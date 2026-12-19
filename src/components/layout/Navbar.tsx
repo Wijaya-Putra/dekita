@@ -1,10 +1,13 @@
 'use client'
-import { BookA, BookOpen, PenLine } from 'lucide-react'
+import { BookA, BookOpen, MessageSquare, PenLine } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ClientOnly } from './ClientOnly'
 import { SfxToggle } from './SfxToggle'
+
+const FEEDBACK_URL = 'https://forms.gle/DMr4quLh7ksRVPS16'
 
 // Resources holds Forms (the Guide), the Particles and the Grammar Patterns.
 const TABS = [
@@ -50,7 +53,13 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="mb-2 ml-auto">
+        <div className="mb-2 ml-auto flex items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" aria-label="Give feedback (opens in a new tab)">
+              <MessageSquare aria-hidden />
+              <span className="hidden sm:inline">Feedback</span>
+            </a>
+          </Button>
           <ClientOnly>
             <SfxToggle />
           </ClientOnly>
