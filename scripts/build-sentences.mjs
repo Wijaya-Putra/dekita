@@ -40,13 +40,20 @@ const PER_WORD_FORM = 2
 const scriptOf = (ch) => (/\p{Script=Han}|々/u.test(ch) ? 'kanji' : /\p{Script=Hiragana}/u.test(ch) ? 'hiragana' : /\p{Script=Katakana}|ー/u.test(ch) ? 'katakana' : 'other')
 
 /** Spellings that are the potential of a verb and another verb too: 入れる is "can enter" and "to put in". The translation tells them apart. */
-const SHARED_POTENTIALS = ['入れる', '立てる', '役に立てる', '取れる', '解ける', '弾ける', '割れる', '休める', '進める', '引ける', '切れる', '撮れる', '採れる', '捕れる', '見渡せる', '稼げる']
+const SHARED_POTENTIALS = ['入れる', '立てる', '役に立てる', '取れる', '解ける', '弾ける', '割れる', '休める', '進める', '引ける', '切れる', '撮れる', '採れる', '捕れる', '見渡せる', '稼げる', '着ける']
+/** For these the words before tell, not the English: 役に立てる, 駅に着ける. */
+const POTENTIAL_AFTER = { 立てる: /役に$/, 着ける: /(?<!身)に[はも]?$/ }
+
+/** Words that a sentence mostly has in kana, though the site shows kanji. A rule in SAME_SPELLING must tell them from other verbs. */
+const KANA_TOO = ['いい', 'つける', 'おる']
+/** Other verbs and adjectives that kuromoji gives for a Word: よかった is from よい, and it often reads おります as おりる. */
+const READ_AS = { いい: ['よい', '良い'], おる: ['おりる'] }
 
 /**
  * Builds the lookup of Accepted Answers: answer text -> [{ word, form, dictionary, heads, saysCan }].
  * otherWords: the spellings of all Words that are not a potential themselves (読める).
- * Only the spelling that the word list uses (the kanji forms) is searched. Searching the kana of a
- * kanji Word (かく for 書く) would match inside many other words.
+ * Only the spelling that the word list uses (the kanji forms) is searched, and the kana of KANA_TOO. Searching
+ * the kana of each kanji Word (かく for 書く) would match inside many other words.
  */
 export function buildAnswerIndex(wordForms, otherWords = new Set()) {
   const index = new Map()
@@ -55,6 +62,7 @@ export function buildAnswerIndex(wordForms, otherWords = new Set()) {
   const curated = new Set(['欠かす', ...Object.entries(wordForms).flatMap(([word, forms]) => [word, forms.dictionary?.[0]])])
   for (const [word, forms] of Object.entries(wordForms)) {
     const dictionary = forms.dictionary?.[0] ?? ''
+    const dictionaries = [...(forms.dictionary ?? []), ...(READ_AS[word] ?? [])]
     const potentials = new Set(Object.keys(forms).filter((form) => form.split(' ').includes('potential')).flatMap((form) => forms[form]))
     const isTwin = (forms.passive ?? []).some((answer) => potentials.has(answer))
     for (const [form, answers] of Object.entries(forms)) {
@@ -64,10 +72,10 @@ export function buildAnswerIndex(wordForms, otherWords = new Set()) {
       // 続ける is the Word 続ける, not the potential of 続く, and 動かせない is from the Word 動かす, not from 動く.
       const taken = plain.filter((spelling) => (family === 'potential' ? otherWords : curated).has(spelling) && !/(できる|られる)$/.test(spelling) && !SHARED_POTENTIALS.includes(spelling))
       // The dictionary forms that kuromoji gives for the Word in this Form. It reads 信じない as 信じる, 愛さない as 愛す, and the command 撃て！ as 撃てる.
-      const heads = new Set([...plain, dictionary, dictionary.replace(/ずる$/, 'じる'), dictionary.replace(/する$/, 'す'), ...(form === 'imperative' ? (forms.potential ?? []) : [])])
+      const heads = new Set([...plain, ...dictionaries.flatMap((d) => [d, d.replace(/ずる$/, 'じる'), d.replace(/する$/, 'す')]), ...(form === 'imperative' ? (forms.potential ?? []) : [])])
       for (const answer of new Set(answers)) {
         // A form that does not start like the Word (ない for ある) is another word in a sentence. The exception is した for する.
-        if (answer[0] !== dictionary[0] && (dictionary !== 'する' || family === 'potential')) continue
+        if (!dictionaries.some((d) => answer[0] === d[0]) && (dictionary !== 'する' || family === 'potential')) continue
         // 食べられる is "can eat" and "is eaten", and only the English tells which. 食べられた stays the passive, but 食べられなかった is nearly always "could not eat".
         const isTwinPassive = form.includes('passive') && (family === 'causative' ? answer.includes('せられ') : isTwin)
         if (isTwinPassive && (potentials.has(answer) || form.includes('negative'))) continue
@@ -82,11 +90,12 @@ export function buildAnswerIndex(wordForms, otherWords = new Set()) {
   return { index, maxLength }
 }
 
-/** The English of a potential, of a negative command and of 要る. "I don't" is no command: 〜と思うな. */
+/** The English of a potential, of a negative command, of くれる and あげる, and of 要る. "I don't" is no command: 〜と思うな. */
 const SAYS_CAN = /\b(can|can't|cannot|could|couldn't|able|unable|possible|impossible)\b/i
 const SAYS_DO_NOT = /(?<!\b(I|we|they|you) )\b(don['’]t|do not|never|stop)\b/i
+const SAYS_GIVE = /\b(gave|giv(e|en|es|ing))\b/i
 const SAYS_NEED = /\b(needs?|needed|requires?|required|wants?|wanted|takes?|took)\b/i
-/** Sentences that the check still reads as the wrong Word, found by reading them: dictionary form -> Tatoeba IDs. 庭園に入れます is 入る, not 入れる. */
+/** Sentences that the check still reads as the wrong Word, found by reading them: Word key -> Tatoeba IDs. 庭園に入れます is 入る, not 入れる, and 頭痛が直った means 治る. */
 export const MISREAD = {
   入る: [11257868],
   入れる: [122090, 219322, 222126],
@@ -104,21 +113,50 @@ export const MISREAD = {
   上げる: [3467089, 3467098],
   求める: [12328591],
   違える: [124774],
+  くれる: [10999751],
+  直る: [123820],
+  延ばす: [109831],
+  超える: [227789],
+  '辛い(つらい)': [202477, 7290237],
 }
-/** Words that share their spelling with a verb of another reading (issue #178): the test is true when the sentence means the Word. */
+/** Two Words of the list with one spelling (issue #180): the test is true when the sentence means the first one, and false for the second one. */
+const SAME_SPELLING_PAIRS = [
+  ['吐く(つく)', '吐く', ({ before }) => /(嘘|うそ|ウソ|溜め?息|ため息)を?$/.test(before)],
+  ['抱く(だく)', '抱く', ({ en }) => /\b(arms?|h[eo]lds?|holding|hug\w*|carr(y|ie)\w*|embrac\w*|eggs?|bab(y|ies))\b/i.test(en)],
+  ['被る', 'かぶる', ({ en }) => /\b(suffer|loss|damage)/i.test(en)],
+  ['くぐる', '潜る', ({ before }) => before.endsWith('を')],
+  ['突く(つつく)', '突く', ({ en }) => /\b(pok|peck|nudg)/i.test(en)],
+  ['弾く(はじく)', '弾く', ({ en }) => /\b(flick|flip|snap|repel)/i.test(en)],
+  ['退ける(どける)', '退ける', ({ en }) => /\b(mov|remov|clear)/i.test(en)],
+  ['解く(ほどく)', '解く', ({ en }) => /\b(unti|undo|undid|unfasten|unpack|loosen)/i.test(en)],
+  ['打つ(ぶつ)', '打つ', ({ en }) => /\b(slap|spank)/i.test(en)],
+  ['留める(とどめる)', '留める', ({ before }) => /(程度|範囲|最小限|最低限|心)に$/.test(before)],
+  ['来る(きたる)', '来る', () => false], // kuromoji reads きたる in 来る十日 as no verb.
+  // ひらく has an object, is passive, or is said of a thing that unfolds or loads; a door, a shop and a hole are あく.
+  ['開く', '開く(あく)', ({ before, text }) => /(を(広く|大きく)?|よ|側に)$/.test(before) || /^開か[れせ]/.test(text) || /(花|蕾|ファイル|リンク|(?<!日)本)[がは、][^。]*$/.test(before)],
+  ['辛い', '辛い(つらい)', ({ en }) => /\b(hot|spicy|salty)\b/i.test(en)],
+  ['摘む(つむ)', '摘む', ({ en }) => /\bpick/i.test(en)],
+]
+/** Words that share their spelling with another verb or ending, by Word key: the test is true when the sentence means the Word. */
 const SAME_SPELLING = {
+  ...Object.fromEntries(SAME_SPELLING_PAIRS.flatMap(([first, second, test]) => [[first, test], [second, (sentence) => !test(sentence)]])),
   止める: ({ en }) => !/\b(quit|g[ai]v(e|ing) (it )?up|abstain|let's|don't|stop(ped)? (\w+ing|until))\b|\bstop[,.?!]/i.test(en), // とめる, not やめる
-  吐く: ({ before }) => /(嘘|うそ|ウソ|溜め?息|ため息)を?$/.test(before), // つく, not はく
-  抱く: ({ en }) => !/\b(arms?|h[eo]lds?|holding|hug\w*|carr(y|ie)\w*|embrac\w*|eggs?|bab(y|ies))\b/i.test(en), // いだく, not だく
   空く: ({ en }) => /\b(hungry|hunger|crowded)\b/i.test(en), // すく, not あく
-  開く: ({ before }) => !/(穴|店|館|銀行|時)[^を]*$/.test(before), // ひらく, not あく
-  辛い: ({ en }) => /\b(hot|spicy|salty)\b/i.test(en), // からい, not つらい
-  摘む: ({ en }) => !/\bpick/i.test(en), // つまむ, not つむ
   擦る: ({ before }) => !before.endsWith('マッチを'), // こする, not する
   脅かす: ({ en }) => /\b(scar|surpris|startl|frighten)/i.test(en), // おどかす, not おびやかす
-  被る: ({ en }) => !/\b(suffer|loss|damage)/i.test(en), // かぶる, not こうむる
-  潜る: ({ before }) => before.endsWith('を'), // くぐる, not もぐる
   帰す: ({ before }) => !/(水泡|烏有|無|灰燼)に$/.test(before), // かえす, not きす
+  堪える: ({ before }) => !/を(ぐっと|じっと|必死に|何とか|なんとか)?$/.test(before), // たえる, not こらえる
+  おる: ({ text, en }) => !/^居(る|れ|られ)/.test(text) && !/\b(off|down|weight)\b/i.test(en), // おる, not いる or おりる
+  くるむ: ({ en }) => /\b(wrap|tuck|bundl)/i.test(en), // not 〜て + くるんだ
+  つける: ({ en }) => /\b(turn|switch)(s|es|ed|ing)?\b.*\bon\b|\b(lit|lights?) (a|an|the|his|her|my)\b/i.test(en), // 点ける, not 付ける
+  くれる: ({ after, en }) => SAYS_GIVE.test(en) && !/^や[らりるっ]/.test(after), // to me: not 暮れる, and not くれてやる
+  あげる: ({ before, en }) => SAYS_GIVE.test(en) && !/(例|声|悲鳴|叫び)を$/.test(before), // not 上げる or 挙げる
+  いい: ({ before }) => !/(かっこ|カッコ|格好)$/.test(before), // not かっこいい
+  十分だ: ({ en }) => !/\bminutes?\b/i.test(en), // じゅうぶん, not じゅっぷん
+  暇: ({ before }) => !/[お御]$/.test(before), // ひまする, not お暇(おいとま)する
+  埋める: ({ before }) => !/[顔骨]を$/.test(before), // うめる, not うずめる
+  描く: ({ before }) => !/(図を|絵に)$/.test(before), // えがく, not the かく of 地図を描く and 絵に描いたよう
+  叩く: ({ before }) => !before.endsWith('引っ'), // たたく, not 引っ叩(ぱた)く
 }
 /** する after one of these belongs to that word: 勉強する, お待ちする, がっかりする. */
 const TAKES_SURU = ['名詞', '接頭詞', '動詞', '副詞']
@@ -161,7 +199,7 @@ function findHead(tokens, heads) {
 }
 
 /** True when the tokens read the text from start to end as this Form of the Word (issue #178). The match must be whole words: 食べた in 食べたい ends inside たい. */
-function isAnswer({ jp, en }, tokens, start, end, { form, dictionary, heads, saysCan }) {
+function isAnswer({ jp, en }, tokens, start, end, { word, form, dictionary, heads, saysCan }) {
   const first = tokens.findIndex((t) => t.start === start)
   const last = tokens.findIndex((t) => endsAt(t, end, form))
   // た in 食べたがる is たい, not the past.
@@ -180,10 +218,12 @@ function isAnswer({ jp, en }, tokens, start, end, { form, dictionary, heads, say
   if (form === 'imperative negative' && !SAYS_DO_NOT.test(en)) return false
 
   if (saysCan !== undefined && saysCan !== SAYS_CAN.test(en)) return false
-  if (SAME_SPELLING[dictionary]?.({ before, en }) === false) return false
+  if (SAME_SPELLING[word]?.({ before, text, after, en }) === false) return false
+  // 静かで ends in the て-form of だ. 静かではなく and 静かである are other Forms, and で in 無料で is the Particle.
+  if (form === 'te-form' && spelling.endsWith('だ') && (tokens[last].basic !== 'だ' || /^(は|も|な[いかくけ]|あ[るりっろれ]|ござ)/.test(after))) return false
   if (SHARED_POTENTIALS.includes(spelling)) {
     // 入れない is the potential of 入る or a plain Form of 入れる, so only one of the two can have the sentence.
-    const isPotential = (spelling === '立てる' && before.endsWith('役に')) || (SAYS_CAN.test(en) && !/(を|手に)$/.test(before) && !/^こと[がもは]?(でき|出来)/.test(after))
+    const isPotential = POTENTIAL_AFTER[spelling]?.test(before) || (SAYS_CAN.test(en) && !/(を|手に)$/.test(before) && !/^こと[がもは]?(でき|出来)/.test(after))
     const asksPotential = form.includes('potential')
     if (asksPotential !== (spelling === dictionary) && asksPotential !== isPotential) return false
   }
@@ -192,9 +232,9 @@ function isAnswer({ jp, en }, tokens, start, end, { form, dictionary, heads, say
   if (previous) return !(basic === 'できる' && previous.pos === '副詞')
   if (scriptOf(head.surface[0]) === 'hiragana' && scriptOf(before.at(-1) ?? '') === 'hiragana' && head.detail === '非自立') return false
   if ([dictionary, spelling].some((word) => ['する', 'できる', '出来る'].includes(word)) && isSuruPart(tokens[first - 1])) return false
-  // 見てはいない and 泣いてばかりいる are the ending 〜ている with a particle inside.
+  // 見てはいない and 泣いてばかりいる are the ending 〜ている with a particle inside, and 手伝ってくれた is the ending 〜てくれる.
   const verbBefore = tokens.slice(0, first).findLast((t) => t.pos !== '助詞' || t.detail === '接続助詞')
-  if (['いる', 'ある', 'おる'].includes(basic) && verbBefore?.detail === '接続助詞' && /^[てで]/.test(verbBefore.surface)) return false
+  if (['いる', 'ある', 'おる', 'くれる', 'あげる'].includes(basic) && verbBefore?.detail === '接続助詞' && /^[てで]/.test(verbBefore.surface)) return false
   // お金がいる is 要る.
   if (basic === 'いる' && before.endsWith('が') && SAYS_NEED.test(en)) return false
   // 学生ではありません and 高くありません are the negative of だ and 高い, and あれ is "that one".
@@ -316,7 +356,9 @@ export function curatedAnswers(engine) {
   const readings = engine.calculateAllReadingConjugations(words, rules)
   const wordForms = {}
   for (const key of Object.keys(words)) {
-    if (!words[key].unverified) wordForms[key] = engine.getVerbForms(conjugations[key], readings[key]).kanji
+    if (words[key].unverified) continue
+    const { kanji, hiragana } = engine.getVerbForms(conjugations[key], readings[key])
+    wordForms[key] = KANA_TOO.includes(key) ? Object.fromEntries(Object.keys(kanji).map((form) => [form, [...new Set([...kanji[form], ...hiragana[form]])]])) : kanji
   }
   const otherWords = Object.entries({ ...uncommon, ...common, ...words }).filter(([key]) => !engine.POTENTIAL_WORDS.includes(key))
   return { words, wordForms, answerIndex: buildAnswerIndex(wordForms, new Set(otherWords.flatMap(([key, word]) => [key, engine.kanjiForm(word.dictionary)]))) }
@@ -372,7 +414,7 @@ async function main() {
     const found = findAnswers({ jp: text, en }, answerIndex, tokenize)
     if (found.size === 0) dropped['contains no Accepted Answer of any Word']++
     for (const [key, matches] of found) {
-      if (MISREAD[words[key].dictionary]?.includes(id)) continue
+      if (MISREAD[key]?.includes(id)) continue
       const verdict = judge(matches, text)
       if (!verdict.ok) perWord[verdict.reason]++
       else if (count(key, verdict.form) >= PER_WORD_FORM) perWord[`over the limit of ${PER_WORD_FORM} sentences per Word and Form`]++

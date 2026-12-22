@@ -121,8 +121,9 @@ export const DROP = {
   grid: 'no sound grid fits the reading',
 }
 
-// kuromoji reads 日本 as にっぽん; in a learner's sentence it is にほん.
-export const kana = (t) => (t.surface_form === '日本' ? 'にほん' : tokenKana(t))
+// kuromoji reads these as にっぽん and はくはつ; in a learner's sentence they are にほん and しらが.
+const READ_AS = { 日本: 'にほん', 白髪: 'しらが' }
+export const kana = (t) => READ_AS[t.surface_form] ?? tokenKana(t)
 
 /** The stem parts of one kuromoji token: kana as text, the kanji with their reading as ruby when a kanji is above the level. */
 export function tokenParts(text, kana, easyKanji) {

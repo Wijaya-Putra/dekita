@@ -51,13 +51,13 @@ describe('the shipped Example Sentences (issue #119)', () => {
 
 /** "Word: sentence (label)" for each Example Sentence that the rules of build-sentences.mjs do not keep with this Form and Blank. */
 function labelProblems(sentences, tokenize) {
-  const { words, answerIndex } = curatedAnswers(engine)
+  const { answerIndex } = curatedAnswers(engine)
   const found = []
   for (const [word, list] of Object.entries(sentences)) {
     for (const s of list) {
       const matches = findAnswers(s, answerIndex, tokenize).get(word)
       const verdict = matches ? judge(matches, s.jp) : { ok: false }
-      if (!verdict.ok || verdict.form !== s.form || verdict.blank !== s.blank || MISREAD[words[word].dictionary]?.includes(s.id)) found.push(`${word}: ${s.jp} (${s.form})`)
+      if (!verdict.ok || verdict.form !== s.form || verdict.blank !== s.blank || MISREAD[word]?.includes(s.id)) found.push(`${word}: ${s.jp} (${s.form})`)
     }
   }
   return found
