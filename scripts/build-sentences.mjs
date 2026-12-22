@@ -151,12 +151,26 @@ const SAME_SPELLING = {
   つける: ({ en }) => /\b(turn|switch)(s|es|ed|ing)?\b.*\bon\b|\b(lit|lights?) (a|an|the|his|her|my)\b/i.test(en), // 点ける, not 付ける
   くれる: ({ after, en }) => SAYS_GIVE.test(en) && !/^や[らりるっ]/.test(after), // to me: not 暮れる, and not くれてやる
   あげる: ({ before, en }) => SAYS_GIVE.test(en) && !/(例|声|悲鳴|叫び)を$/.test(before), // not 上げる or 挙げる
-  いい: ({ before }) => !/(かっこ|カッコ|格好)$/.test(before), // not かっこいい
+  いい: ({ before, text }) => !/(かっこ|カッコ|格好)$/.test(before) && !text.startsWith('良'), // not かっこいい, and 良かった is of the Word 良い
   十分だ: ({ en }) => !/\bminutes?\b/i.test(en), // じゅうぶん, not じゅっぷん
   暇: ({ before }) => !/[お御]$/.test(before), // ひまする, not お暇(おいとま)する
   埋める: ({ before }) => !/[顔骨]を$/.test(before), // うめる, not うずめる
   描く: ({ before }) => !/(図を|絵に)$/.test(before), // えがく, not the かく of 地図を描く and 絵に描いたよう
   叩く: ({ before }) => !before.endsWith('引っ'), // たたく, not 引っ叩(ぱた)く
+  欲しい: ({ before }) => !/[てで]$/.test(before), // not the ending of 守って欲しい
+  臭い: ({ before, en }) => !/(めんど|な|[こそあ]の)$/.test(before) && !/suspicious/i.test(en), // くさい, not the noun 臭い(におい)
+  難い: ({ before }) => /(^|[はがもに、。])$/.test(before), // かたい, not the がたい of 信じ難い
+  易い: ({ before }) => /(^|[はがもに、。])$/.test(before), // not the ending of 勉強し易い
+  生ける: ({ before }) => !before.endsWith('とし'), // not 生きとし生けるもの
+  '捲る(まくる)': ({ before }) => before.endsWith('を'), // not the ending of かけまくる
+  化する: ({ before }) => before.endsWith('と'), // not ドラマ化する
+  回す: ({ before }) => !/(いじくり|追いかけ)$/.test(before), // not the ending of 追いかけ回す
+  移す: ({ before }) => !before.endsWith('書き'), // not 書き移す
+  賢い: ({ before }) => !before.endsWith('ずる'), // not ずる賢い
+  脆い: ({ before }) => !before.endsWith('涙'), // not 涙もろい
+  驕る: ({ text }) => text !== '驕れる', // not the old 驕れる者
+  役立つ: ({ text }) => text !== '役立たず', // not the noun 役立たず
+  お目出度い: ({ en }) => !/\bidiot\b/i.test(en), // not おめでたい of a foolish person
 }
 /** する after one of these belongs to that word: 勉強する, お待ちする, がっかりする. */
 const TAKES_SURU = ['名詞', '接頭詞', '動詞', '副詞']
@@ -192,7 +206,9 @@ function findHead(tokens, heads) {
     const noun = `${spelled}${token.surface}だ`
     const spelling = heads.has(noun) ? noun : spelled + token.basic
     // れる and せる are 接尾: 刺さ + れる is 刺す, not 刺される, the potential of 刺さる.
-    if (heads.has(spelling) && (spelling === noun || token.pos === '形容詞' || (token.pos === '動詞' && token.detail !== '接尾'))) return { ...token, spelling, previous: tokens[i - 1] }
+    // It reads 申し訳ない as the noun 申し訳, with the mark of a word that takes ない, and ない.
+    const isNai = token.basic === 'ない' && tokens[i - 1]?.detail === 'ナイ形容詞語幹'
+    if (heads.has(spelling) && (spelling === noun || token.pos === '形容詞' || isNai || (token.pos === '動詞' && token.detail !== '接尾'))) return { ...token, spelling, previous: tokens[i - 1] }
     spelled += token.surface
   }
   return null
