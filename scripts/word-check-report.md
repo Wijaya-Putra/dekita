@@ -2,7 +2,7 @@
 
 Made by `node scripts/check-words.mjs` from JMdict 2026-11-23 (jmdict-simplified 3.6.2+20261123231529). Do not edit by hand.
 
-2944 Words checked: 0 corrected, 4 unverified, 46 key mismatches, 0 suru meanings changed.
+3153 Words checked: 0 corrected, 4 unverified, 46 key mismatches, 0 suru meanings changed.
 
 ## Corrected Verb Groups (0)
 
@@ -82,7 +82,7 @@ JMdict has no verb gloss for these Words. Add a "to do X" meaning to scripts/sur
 | Key | Dictionary form | Reading | Verb Group | Meaning | JMdict glosses |
 |---|---|---|---|---|---|
 
-## Meanings that look like a noun (12)
+## Meanings that look like a noun (13)
 
 These meanings match `^to \w+(ion|ment|ness|ity)\b`. Each must be a real English verb (for example "to comment").
 
@@ -100,3 +100,4 @@ These meanings match `^to \w+(ion|ment|ness|ity)\b`. Each must be a real English
 | 実験 | 実験する | to experiment |
 | 実施 | 実施する | to implement |
 | 機能 | 機能する | to function |
+| 苦しめる | 苦しめる | to torment |
