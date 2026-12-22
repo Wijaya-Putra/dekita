@@ -15,8 +15,8 @@
       "en": "I meet her every week."
     },
     {
-      "jp": "同僚は駅で会う。",
-      "en": "My coworkers meet at the station."
+      "jp": "同僚と駅で会う。",
+      "en": "I meet my coworker at the station."
     }
   ],
   "行く": [
@@ -86,7 +86,7 @@
     },
     {
       "jp": "私は遅く寝る。",
-      "en": "I sleep late."
+      "en": "I go to bed late."
     }
   ],
   "飲む": [
