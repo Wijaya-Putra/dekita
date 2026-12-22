@@ -19,33 +19,8 @@ Made by `node scripts/build-words.mjs` from JMdict 2026-11-23 (jmdict-simplified
 ## Words added (0)
 
 
-## Words removed (25)
+## Words removed (0)
 
-- うろうろ
-- そっと
-- ドキドキ
-- のんびり
-- はっきり
-- ほっと
-- オープン
-- ふわふわ
-- 演習
-- 怪我
-- びっくり
-- 喧嘩
-- 減点
-- 雇用
-- 交易
-- 公開
-- 錯覚
-- 指示
-- 修了
-- 清算
-- 絶望
-- 点火
-- 放棄
-- 養成
-- 慣用
 
 ## Words skipped (1580)
 

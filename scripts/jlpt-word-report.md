@@ -11,226 +11,240 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with な | Sentences with の | On the site |
 |---|---|---|---|---|---|---|---|
 
-### Left out (216)
+### Pass, but with another level on the site (9)
 
 | JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with な | Sentences with の | On the site |
 |---|---|---|---|---|---|---|---|
-| N5 | あまり | あまり | no | no | 1 | 2 | - |
-| N5 | いかが | いかが | no | yes | 1 | 0 | - |
-| N5 | 大人 | おとな | no | no | 0 | 12 | - |
-| N5 | 同じ | おなじ | no | no | 0 | 0 | - |
-| N5 | 黄色 | きいろ | no | yes | 0 | 7 | - |
-| N5 | すぐ | すぐ | no | no | 0 | 1 | - |
-| N5 | たくさん | たくさん | no | yes | 0 | 193 | - |
-| N5 | 多分 | たぶん | no | no | 0 | 0 | - |
-| N5 | 本当 | ほんとう | no | yes | 0 | 131 | - |
-| N5 | まだ | まだ | no | no | 0 | 0 | - |
-| N4 | 味 | あじ | no | no | 0 | 8 | - |
-| N4 | 安心 | あんしん | no | yes | 0 | 0 | - |
-| N4 | 一生懸命 | いっしょうけんめい | no | no | 0 | 0 | - |
-| N4 | 一杯 | いっぱい | no | no | 0 | 7 | - |
-| N4 | 格好 | かっこう | no | no | 0 | 0 | - |
-| N4 | 邪魔 | じゃま | no | yes | 0 | 0 | - |
-| N4 | 心配 | しんぱい | no | no | 1 | 1 | - |
-| N4 | ずいぶん | ずいぶん | no | no | 0 | 0 | - |
-| N4 | そう | そう | no | no | 79 | 0 | - |
-| N4 | ソフト | ソフト | yes | yes | 0 | 1 | - |
-| N4 | たいてい | たいてい | yes | no | 0 | 24 | - |
-| N4 | 楽しみ | たのしみ | no | no | 2 | 5 | - |
-| N4 | なかなか | なかなか | no | no | 0 | 4 | - |
-| N4 | 寝坊 | ねぼう | no | yes | 0 | 0 | - |
-| N4 | 反対 | はんたい | no | yes | 0 | 3 | - |
-| N4 | 久しぶり | ひさしぶり | no | no | 0 | 5 | - |
-| N4 | 普通 | ふつう | no | yes | 0 | 32 | - |
-| N4 | 不便 | ふべん | no | yes | 0 | 0 | 不便だ (N4) |
-| N4 | 別 | べつ | no | yes | 0 | 68 | - |
-| N3 | あいにく | あいにく | yes | no | 0 | 2 | - |
-| N3 | ＯＵＴ | アウト | no | no | 0 | 0 | - |
-| N3 | あちこち | あちこち | no | no | 0 | 1 | - |
-| N3 | 安定 | あんてい | no | yes | 0 | 0 | - |
-| N3 | いたずら | いたずら | no | yes | 1 | 1 | - |
-| N3 | 永遠 | えいえん | no | yes | 0 | 3 | - |
-| N3 | 永久 | えいきゅう | no | yes | 0 | 0 | - |
-| N3 | オーバー | オーバー | no | yes | 0 | 1 | - |
-| N3 | おしゃべり | おしゃべり | no | no | 2 | 0 | - |
-| N3 | かなり | かなり | no | no | 0 | 25 | - |
-| N3 | 神 | かみ | no | no | 0 | 12 | - |
-| N3 | 感心 | かんしん | no | yes | 0 | 0 | - |
-| N3 | 機嫌 | きげん | no | no | 0 | 0 | - |
-| N3 | 疑問 | ぎもん | no | yes | 0 | 2 | - |
-| N3 | 逆 | ぎゃく | no | no | 0 | 2 | - |
-| N3 | 共通 | きょうつう | no | yes | 0 | 8 | - |
-| N3 | 偶然 | ぐうぜん | no | yes | 0 | 5 | - |
-| N3 | クラシック | クラシック | no | yes | 0 | 3 | - |
-| N3 | ケチ | けち | no | no | 2 | 0 | - |
-| N3 | 現金 | げんきん | no | no | 2 | 0 | - |
-| N3 | 幸運 | こううん | no | yes | 0 | 3 | - |
-| N3 | 高速 | こうそく | yes | no | 0 | 0 | - |
-| N3 | 最高 | さいこう | no | no | 0 | 31 | - |
-| N3 | 最低 | さいてい | no | no | 1 | 1 | - |
-| N3 | 幸い | さいわい | no | yes | 1 | 0 | - |
-| N3 | さっぱり | さっぱり | no | no | 0 | 0 | - |
-| N3 | 直 | じき | yes | no | 0 | 0 | - |
-| N3 | 順 | じゅん | no | no | 0 | 0 | - |
-| N3 | 贅沢 | ぜいたく | no | yes | 1 | 0 | - |
-| N3 | 相当 | そうとう | no | yes | 0 | 2 | - |
-| N3 | そっくり | そっくり | no | no | 1 | 2 | - |
-| N3 | 損 | そん | no | no | 1 | 0 | - |
-| N3 | 大 | だい | no | no | 0 | 18 | - |
-| N3 | 大気 | たいき | no | no | 0 | 0 | - |
-| N3 | たっぷり | たっぷり | no | no | 0 | 0 | - |
-| N3 | たま | たま | no | no | 0 | 0 | - rare reading or spelling |
-| N3 | 茶 | ちゃ | no | no | 0 | 0 | - |
-| N3 | 直接 | ちょくせつ | yes | no | 0 | 0 | - |
-| N3 | 罪 | つみ | no | yes | 1 | 2 | - |
-| N3 | 同一 | どういつ | no | yes | 0 | 0 | - |
-| N3 | 同様 | どうよう | no | yes | 0 | 2 | - |
-| N3 | 突然 | とつぜん | no | no | 0 | 5 | - |
-| N3 | 発明 | はつめい | no | no | 0 | 1 | - |
-| N3 | 非常 | ひじょう | no | yes | 1 | 0 | - |
-| N3 | ぴったり | ぴったり | no | yes | 0 | 3 | - |
-| N3 | 秘密 | ひみつ | no | yes | 1 | 6 | - |
-| N3 | 平等 | びょうどう | no | yes | 1 | 0 | - |
-| N3 | 不可 | ふか | no | no | 0 | 0 | - |
-| N3 | 無事 | ぶじ | no | yes | 0 | 0 | - |
-| N3 | 不正 | ふせい | no | yes | 1 | 0 | - |
-| N3 | 不足 | ふそく | no | no | 0 | 1 | - |
-| N3 | 不平 | ふへい | no | yes | 0 | 0 | - |
-| N3 | 不満 | ふまん | no | no | 1 | 0 | - |
-| N3 | 冒険 | ぼうけん | no | no | 0 | 0 | - |
-| N3 | 骨 | ほね | no | no | 0 | 2 | - |
-| N3 | 満足 | まんぞく | no | yes | 0 | 2 | - |
-| N3 | 迷惑 | めいわく | no | yes | 0 | 0 | - |
-| N3 | もっとも | もっとも | no | yes | 0 | 0 | - |
-| N3 | 連続 | れんぞく | no | no | 0 | 0 | - |
-| N2 | 当たり前 | あたりまえ | no | yes | 0 | 14 | - |
-| N2 | 案外 | あんがい | no | yes | 0 | 0 | - |
-| N2 | イコール | イコール | yes | no | 0 | 0 | - |
-| N2 | 格別 | かくべつ | no | yes | 0 | 0 | - |
-| N2 | 空っぽ | からっぽ | no | yes | 0 | 1 | - |
-| N2 | 乾燥 | かんそう | no | no | 0 | 0 | - |
-| N2 | 傑作 | けっさく | no | yes | 0 | 0 | - |
-| N2 | 謙遜 | けんそん | no | yes | 0 | 0 | - |
-| N2 | 孝行 | こうこう | no | yes | 0 | 0 | - |
-| N2 | 公正 | こうせい | no | yes | 0 | 0 | - |
-| N2 | ご苦労様 | ごくろうさま | no | no | 0 | 0 | - |
-| N2 | 逆さ | さかさ | no | no | 0 | 0 | - |
-| N2 | さすが | さすが | no | no | 0 | 0 | - |
-| N2 | 洒落 | しゃれ | no | yes | 0 | 0 | - |
-| N2 | 純情 | じゅんじょう | no | yes | 0 | 0 | - |
-| N2 | センチ | センチ | no | yes | 0 | 0 | - |
-| N2 | たいそう | たいそう | no | no | 1 | 0 | - |
-| N2 | 直角 | ちょっかく | no | yes | 0 | 0 | - |
-| N2 | 凸凹 | でこぼこ | no | no | 0 | 1 | - |
-| N2 | でたらめ | でたらめ | no | yes | 0 | 0 | - |
-| N2 | 電波 | でんぱ | no | no | 0 | 0 | - |
-| N2 | 同格 | どうかく | no | yes | 0 | 0 | - |
-| N2 | 斜め | ななめ | no | yes | 0 | 1 | - |
-| N2 | にわか | にわか | yes | no | 0 | 0 | - |
-| N2 | ピカピカ | ぴかぴか | no | no | 0 | 1 | - |
-| N2 | 皮肉 | ひにく | no | yes | 1 | 0 | - |
-| N2 | 広々 | ひろびろ | no | no | 0 | 0 | - |
-| N2 | 不運 | ふうん | no | yes | 0 | 0 | - |
-| N2 | ふわふわ | ふわふわ | no | no | 0 | 1 | - |
-| N2 | 別々 | べつべつ | no | yes | 0 | 5 | - |
-| N2 | ぼろ | ぼろ | no | yes | 0 | 0 | - rare reading or spelling |
-| N2 | まあまあ | まあまあ | no | no | 0 | 1 | - |
-| N2 | 無限 | むげん | no | yes | 0 | 1 | - |
-| N2 | 無数 | むすう | no | yes | 0 | 9 | - |
-| N2 | もともと | もともと | no | no | 0 | 0 | - |
-| N2 | やたら | やたらに | no | no | 0 | 0 | - |
-| N2 | 欲張り | よくばり | no | yes | 1 | 0 | - |
-| N2 | 乱暴 | らんぼう | no | yes | 0 | 0 | - |
-| N1 | あべこべ | あべこべ | no | yes | 0 | 0 | - |
-| N1 | 甘口 | あまくち | yes | no | 0 | 0 | - |
-| N1 | 安静 | あんせい | no | yes | 0 | 0 | - |
-| N1 | 一律 | いちりつ | no | yes | 0 | 0 | - |
-| N1 | インターナショナル | インターナショナル | yes | no | 0 | 0 | - |
-| N1 | 受身 | うけみ | no | no | 0 | 0 | - |
-| N1 | 虚ろ | うつろ | no | yes | 0 | 0 | - |
-| N1 | 浮気 | うわき | no | yes | 0 | 0 | - |
-| N1 | 上手 | うわて | yes | yes | 2 | 0 | - rare reading or spelling |
-| N1 | 艶 | えん | yes | no | 0 | 0 | - rare reading or spelling |
-| N1 | 大柄 | おおがら | yes | yes | 0 | 0 | - rare reading or spelling |
-| N1 | オートマチック | オートマチック | no | yes | 0 | 0 | - |
-| N1 | オープン | オープン | no | yes | 0 | 0 | - |
-| N1 | 乙 | おつ | no | yes | 0 | 1 | - |
-| N1 | 華奢 | かしゃ | yes | yes | 1 | 0 | - rare reading or spelling |
-| N1 | 過多 | かた | no | yes | 0 | 0 | - |
-| N1 | 華美 | かび | no | yes | 0 | 0 | - |
-| N1 | 過密 | かみつ | no | yes | 0 | 0 | - |
-| N1 | 感無量 | かんむりょう | no | yes | 0 | 0 | - |
-| N1 | 寛容 | かんよう | no | yes | 1 | 0 | - |
-| N1 | 気まぐれ | きまぐれ | no | yes | 1 | 0 | - |
-| N1 | 近眼 | きんがん | no | no | 0 | 0 | - |
-| N1 | 緊急 | きんきゅう | no | yes | 0 | 9 | - |
-| N1 | 空腹 | くうふく | no | no | 0 | 4 | - |
-| N1 | 愚痴 | ぐち | no | no | 0 | 0 | - |
-| N1 | 倹約 | けんやく | no | no | 0 | 0 | - |
-| N1 | 豪儀 | ごうぎ | yes | yes | 1 | 0 | - rare reading or spelling |
-| N1 | 好評 | こうひょう | no | no | 0 | 0 | - |
-| N1 | 孤独 | こどく | no | yes | 1 | 0 | - |
-| N1 | 細やか | こまやか | yes | yes | 1 | 0 | - rare reading or spelling |
-| N1 | 固有 | こゆう | no | yes | 0 | 0 | - |
-| N1 | 自在 | じざい | no | yes | 0 | 0 | - |
-| N1 | 始末 | しまつ | no | no | 0 | 0 | - |
-| N1 | 洒落 | しゃらく | yes | yes | 0 | 0 | - rare reading or spelling |
-| N1 | 真実 | しんじつ | no | no | 0 | 0 | - |
-| N1 | 神秘 | しんぴ | no | yes | 0 | 0 | - |
-| N1 | ずるずる | ずるずる | no | no | 0 | 0 | - |
-| N1 | 正規 | せいき | no | yes | 0 | 0 | - |
-| N1 | 相応 | そうおう | yes | yes | 0 | 2 | - |
-| N1 | 対等 | たいとう | no | yes | 1 | 0 | - |
-| N1 | 怠慢 | たいまん | no | yes | 1 | 0 | - |
-| N1 | 単一 | たんいつ | yes | yes | 0 | 2 | - |
-| N1 | 短気 | たんき | no | yes | 1 | 0 | - |
-| N1 | 単独 | たんどく | no | no | 0 | 0 | - |
-| N1 | 通 | つう | no | no | 0 | 0 | - |
-| N1 | 月並み | つきなみ | no | no | 0 | 0 | - |
-| N1 | 的 | てき | no | no | 4 | 0 | - |
-| N1 | 独自 | どくじ | no | yes | 0 | 8 | - |
-| N1 | 特有 | とくゆう | no | yes | 0 | 5 | - |
-| N1 | ナンセンス | ナンセンス | no | yes | 1 | 0 | - |
-| N1 | 値打ち | ねうち | no | no | 0 | 0 | - |
-| N1 | ネガ | ネガ | no | no | 0 | 0 | - |
-| N1 | 年長 | ねんちょう | no | yes | 0 | 0 | - |
-| N1 | 薄弱 | はくじゃく | no | yes | 0 | 0 | - |
-| N1 | 半端 | はんぱ | no | yes | 0 | 0 | - |
-| N1 | ひたすら | ひたすら | no | no | 0 | 0 | - |
-| N1 | びっしょり | びっしょり | yes | no | 0 | 0 | - |
-| N1 | 必然 | ひつぜん | no | no | 0 | 0 | - |
-| N1 | 人柄 | ひとがら | yes | no | 0 | 0 | - |
-| N1 | 一筋 | ひとすじ | no | yes | 0 | 1 | - |
-| N1 | 微量 | びりょう | no | no | 0 | 0 | - |
-| N1 | 貧困 | ひんこん | no | no | 0 | 0 | - |
-| N1 | 貧乏 | びんぼう | yes | yes | 1 | 2 | - |
-| N1 | ぶかぶか | ぶかぶか | no | yes | 0 | 0 | - |
-| N1 | 不景気 | ふけいき | no | yes | 0 | 0 | - |
-| N1 | 不審 | ふしん | no | yes | 0 | 0 | - |
-| N1 | 不振 | ふしん | no | yes | 0 | 0 | - |
-| N1 | 不調 | ふちょう | no | yes | 0 | 0 | - |
-| N1 | 不服 | ふふく | no | yes | 0 | 0 | - |
-| N1 | ぶらぶら | ぶらぶら | no | no | 0 | 0 | - |
-| N1 | 不良 | ふりょう | no | yes | 0 | 1 | - |
-| N1 | ブルー | ブルー | no | yes | 0 | 5 | - |
-| N1 | 平行 | へいこう | no | yes | 0 | 0 | - |
-| N1 | 閉口 | へいこう | no | no | 0 | 0 | - |
-| N1 | ペコペコ | ぺこぺこ | yes | no | 0 | 0 | - |
-| N1 | 本気 | ほんき | no | yes | 0 | 0 | - |
-| N1 | まちまち | まちまち | no | yes | 0 | 0 | - |
-| N1 | 未定 | みてい | no | yes | 0 | 0 | - |
-| N1 | 未練 | みれん | no | yes | 0 | 0 | - |
-| N1 | 無効 | むこう | no | yes | 0 | 1 | - |
-| N1 | 無知 | むち | no | yes | 1 | 0 | - |
-| N1 | 無念 | むねん | no | yes | 1 | 0 | - |
-| N1 | 無能 | むのう | no | yes | 0 | 0 | - |
-| N1 | 名誉 | めいよ | no | yes | 1 | 1 | - |
-| N1 | 物好き | ものずき | no | yes | 0 | 0 | - |
-| N1 | 優位 | ゆうい | no | yes | 0 | 0 | - |
-| N1 | 優勢 | ゆうせい | no | yes | 0 | 0 | - |
-| N1 | 洋風 | ようふう | no | yes | 0 | 0 | - |
-| N1 | よっぽど | よっぽど | no | yes | 0 | 2 | - |
-| N1 | 良質 | りょうしつ | yes | yes | 0 | 2 | - |
+| N5 | 丈夫 | じょうぶ | yes | yes | 3 | 0 | 丈夫だ (N3) |
+| N5 | 立派 | りっぱ | yes | yes | 20 | 0 | 立派だ (N3) |
+| N4 | 簡単 | かんたん | yes | yes | 42 | 0 | 簡単だ (N5) |
+| N4 | 親切 | しんせつ | yes | yes | 8 | 1 | 親切だ (N5) |
+| N4 | 適当 | てきとう | yes | yes | 4 | 0 | 適当だ (N3) |
+| N4 | 熱心 | ねっしん | yes | yes | 2 | 0 | 熱心だ (N3) |
+| N3 | 素敵 | すてき | yes | yes | 86 | 0 | 素敵だ (N4) |
+| N3 | 楽 | らく | no | yes | 4 | 1 | 楽だ (N4) |
+| N2 | 平気 | へいき | yes | yes | 0 | 0 | 平気だ (N3) |
+
+### Left out (216)
+
+| JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with な | Sentences with の | On the site | Why |
+|---|---|---|---|---|---|---|---|---|
+| N5 | あまり | あまり | no | no | 1 | 2 | - | the sentences have の, not な |
+| N5 | いかが | いかが | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N5 | 大人 | おとな | no | no | 0 | 12 | - | the sentences have の, not な |
+| N5 | 同じ | おなじ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N5 | 黄色 | きいろ | no | yes | 0 | 7 | - | the sentences have の, not な |
+| N5 | すぐ | すぐ | no | no | 0 | 1 | - | the sentences have の, not な |
+| N5 | たくさん | たくさん | no | yes | 0 | 193 | - | the sentences have の, not な |
+| N5 | 多分 | たぶん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N5 | 本当 | ほんとう | no | yes | 0 | 131 | - | the sentences have の, not な |
+| N5 | まだ | まだ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 味 | あじ | no | no | 0 | 8 | - | the sentences have の, not な |
+| N4 | 安心 | あんしん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 一生懸命 | いっしょうけんめい | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 一杯 | いっぱい | no | no | 0 | 7 | - | the sentences have の, not な |
+| N4 | 格好 | かっこう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 邪魔 | じゃま | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 心配 | しんぱい | no | no | 1 | 1 | - | fewer than 2 of the 3 sources |
+| N4 | ずいぶん | ずいぶん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | そう | そう | no | no | 79 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | ソフト | ソフト | yes | yes | 0 | 1 | - | the sentences have の, not な |
+| N4 | たいてい | たいてい | yes | no | 0 | 24 | - | the sentences have の, not な |
+| N4 | 楽しみ | たのしみ | no | no | 2 | 5 | - | fewer than 2 of the 3 sources |
+| N4 | なかなか | なかなか | no | no | 0 | 4 | - | the sentences have の, not な |
+| N4 | 寝坊 | ねぼう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N4 | 反対 | はんたい | no | yes | 0 | 3 | - | the sentences have の, not な |
+| N4 | 久しぶり | ひさしぶり | no | no | 0 | 5 | - | the sentences have の, not な |
+| N4 | 普通 | ふつう | no | yes | 0 | 32 | - | the sentences have の, not な |
+| N4 | 不便 | ふべん | no | yes | 0 | 0 | 不便だ (N4) | fewer than 2 of the 3 sources |
+| N4 | 別 | べつ | no | yes | 0 | 68 | - | the sentences have の, not な |
+| N3 | あいにく | あいにく | yes | no | 0 | 2 | - | the sentences have の, not な |
+| N3 | ＯＵＴ | アウト | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | あちこち | あちこち | no | no | 0 | 1 | - | the sentences have の, not な |
+| N3 | 安定 | あんてい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | いたずら | いたずら | no | yes | 1 | 1 | - | fewer than 2 of the 3 sources |
+| N3 | 永遠 | えいえん | no | yes | 0 | 3 | - | the sentences have の, not な |
+| N3 | 永久 | えいきゅう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | オーバー | オーバー | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N3 | おしゃべり | おしゃべり | no | no | 2 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | かなり | かなり | no | no | 0 | 25 | - | the sentences have の, not な |
+| N3 | 神 | かみ | no | no | 0 | 12 | - | the sentences have の, not な |
+| N3 | 感心 | かんしん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 機嫌 | きげん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 疑問 | ぎもん | no | yes | 0 | 2 | - | the sentences have の, not な |
+| N3 | 逆 | ぎゃく | no | no | 0 | 2 | - | the sentences have の, not な |
+| N3 | 共通 | きょうつう | no | yes | 0 | 8 | - | the sentences have の, not な |
+| N3 | 偶然 | ぐうぜん | no | yes | 0 | 5 | - | the sentences have の, not な |
+| N3 | クラシック | クラシック | no | yes | 0 | 3 | - | the sentences have の, not な |
+| N3 | ケチ | けち | no | no | 2 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 現金 | げんきん | no | no | 2 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 幸運 | こううん | no | yes | 0 | 3 | - | the sentences have の, not な |
+| N3 | 高速 | こうそく | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 最高 | さいこう | no | no | 0 | 31 | - | the sentences have の, not な |
+| N3 | 最低 | さいてい | no | no | 1 | 1 | - | fewer than 2 of the 3 sources |
+| N3 | 幸い | さいわい | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | さっぱり | さっぱり | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 直 | じき | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 順 | じゅん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 贅沢 | ぜいたく | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 相当 | そうとう | no | yes | 0 | 2 | - | the sentences have の, not な |
+| N3 | そっくり | そっくり | no | no | 1 | 2 | - | the sentences have の, not な |
+| N3 | 損 | そん | no | no | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 大 | だい | no | no | 0 | 18 | - | the sentences have の, not な |
+| N3 | 大気 | たいき | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | たっぷり | たっぷり | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | たま | たま | no | no | 0 | 0 | - | a rare reading of a common spelling |
+| N3 | 茶 | ちゃ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 直接 | ちょくせつ | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 罪 | つみ | no | yes | 1 | 2 | - | the sentences have の, not な |
+| N3 | 同一 | どういつ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 同様 | どうよう | no | yes | 0 | 2 | - | the sentences have の, not な |
+| N3 | 突然 | とつぜん | no | no | 0 | 5 | - | the sentences have の, not な |
+| N3 | 発明 | はつめい | no | no | 0 | 1 | - | the sentences have の, not な |
+| N3 | 非常 | ひじょう | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | ぴったり | ぴったり | no | yes | 0 | 3 | - | the sentences have の, not な |
+| N3 | 秘密 | ひみつ | no | yes | 1 | 6 | - | the sentences have の, not な |
+| N3 | 平等 | びょうどう | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 不可 | ふか | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 無事 | ぶじ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 不正 | ふせい | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 不足 | ふそく | no | no | 0 | 1 | - | the sentences have の, not な |
+| N3 | 不平 | ふへい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 不満 | ふまん | no | no | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 冒険 | ぼうけん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 骨 | ほね | no | no | 0 | 2 | - | the sentences have の, not な |
+| N3 | 満足 | まんぞく | no | yes | 0 | 2 | - | the sentences have の, not な |
+| N3 | 迷惑 | めいわく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | もっとも | もっとも | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N3 | 連続 | れんぞく | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 当たり前 | あたりまえ | no | yes | 0 | 14 | - | the sentences have の, not な |
+| N2 | 案外 | あんがい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | イコール | イコール | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 格別 | かくべつ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 空っぽ | からっぽ | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N2 | 乾燥 | かんそう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 傑作 | けっさく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 謙遜 | けんそん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 孝行 | こうこう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 公正 | こうせい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | ご苦労様 | ごくろうさま | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 逆さ | さかさ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | さすが | さすが | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 洒落 | しゃれ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 純情 | じゅんじょう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | センチ | センチ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | たいそう | たいそう | no | no | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 直角 | ちょっかく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 凸凹 | でこぼこ | no | no | 0 | 1 | - | the sentences have の, not な |
+| N2 | でたらめ | でたらめ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 電波 | でんぱ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 同格 | どうかく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 斜め | ななめ | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N2 | にわか | にわか | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | ピカピカ | ぴかぴか | no | no | 0 | 1 | - | the sentences have の, not な |
+| N2 | 皮肉 | ひにく | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 広々 | ひろびろ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 不運 | ふうん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | ふわふわ | ふわふわ | no | no | 0 | 1 | - | the sentences have の, not な |
+| N2 | 別々 | べつべつ | no | yes | 0 | 5 | - | the sentences have の, not な |
+| N2 | ぼろ | ぼろ | no | yes | 0 | 0 | - | a rare reading of a common spelling |
+| N2 | まあまあ | まあまあ | no | no | 0 | 1 | - | the sentences have の, not な |
+| N2 | 無限 | むげん | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N2 | 無数 | むすう | no | yes | 0 | 9 | - | the sentences have の, not な |
+| N2 | もともと | もともと | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | やたら | やたらに | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 欲張り | よくばり | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N2 | 乱暴 | らんぼう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | あべこべ | あべこべ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 甘口 | あまくち | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 安静 | あんせい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 一律 | いちりつ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | インターナショナル | インターナショナル | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 受身 | うけみ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 虚ろ | うつろ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 浮気 | うわき | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 上手 | うわて | yes | yes | 2 | 0 | - | a rare reading of a common spelling |
+| N1 | 艶 | えん | yes | no | 0 | 0 | - | a rare reading of a common spelling |
+| N1 | 大柄 | おおがら | yes | yes | 0 | 0 | - | a rare reading of a common spelling |
+| N1 | オートマチック | オートマチック | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | オープン | オープン | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 乙 | おつ | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N1 | 華奢 | かしゃ | yes | yes | 1 | 0 | - | a rare reading of a common spelling |
+| N1 | 過多 | かた | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 華美 | かび | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 過密 | かみつ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 感無量 | かんむりょう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 寛容 | かんよう | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 気まぐれ | きまぐれ | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 近眼 | きんがん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 緊急 | きんきゅう | no | yes | 0 | 9 | - | the sentences have の, not な |
+| N1 | 空腹 | くうふく | no | no | 0 | 4 | - | the sentences have の, not な |
+| N1 | 愚痴 | ぐち | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 倹約 | けんやく | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 豪儀 | ごうぎ | yes | yes | 1 | 0 | - | a rare reading of a common spelling |
+| N1 | 好評 | こうひょう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 孤独 | こどく | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 細やか | こまやか | yes | yes | 1 | 0 | - | a rare reading of a common spelling |
+| N1 | 固有 | こゆう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 自在 | じざい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 始末 | しまつ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 洒落 | しゃらく | yes | yes | 0 | 0 | - | a rare reading of a common spelling |
+| N1 | 真実 | しんじつ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 神秘 | しんぴ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | ずるずる | ずるずる | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 正規 | せいき | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 相応 | そうおう | yes | yes | 0 | 2 | - | the sentences have の, not な |
+| N1 | 対等 | たいとう | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 怠慢 | たいまん | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 単一 | たんいつ | yes | yes | 0 | 2 | - | the sentences have の, not な |
+| N1 | 短気 | たんき | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 単独 | たんどく | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 通 | つう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 月並み | つきなみ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 的 | てき | no | no | 4 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 独自 | どくじ | no | yes | 0 | 8 | - | the sentences have の, not な |
+| N1 | 特有 | とくゆう | no | yes | 0 | 5 | - | the sentences have の, not な |
+| N1 | ナンセンス | ナンセンス | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 値打ち | ねうち | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | ネガ | ネガ | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 年長 | ねんちょう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 薄弱 | はくじゃく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 半端 | はんぱ | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | ひたすら | ひたすら | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | びっしょり | びっしょり | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 必然 | ひつぜん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 人柄 | ひとがら | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 一筋 | ひとすじ | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N1 | 微量 | びりょう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 貧困 | ひんこん | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 貧乏 | びんぼう | yes | yes | 1 | 2 | - | the sentences have の, not な |
+| N1 | ぶかぶか | ぶかぶか | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不景気 | ふけいき | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不審 | ふしん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不振 | ふしん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不調 | ふちょう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不服 | ふふく | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | ぶらぶら | ぶらぶら | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 不良 | ふりょう | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N1 | ブルー | ブルー | no | yes | 0 | 5 | - | the sentences have の, not な |
+| N1 | 平行 | へいこう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 閉口 | へいこう | no | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | ペコペコ | ぺこぺこ | yes | no | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 本気 | ほんき | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | まちまち | まちまち | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 未定 | みてい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 未練 | みれん | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 無効 | むこう | no | yes | 0 | 1 | - | the sentences have の, not な |
+| N1 | 無知 | むち | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 無念 | むねん | no | yes | 1 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 無能 | むのう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 名誉 | めいよ | no | yes | 1 | 1 | - | fewer than 2 of the 3 sources |
+| N1 | 物好き | ものずき | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 優位 | ゆうい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 優勢 | ゆうせい | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | 洋風 | ようふう | no | yes | 0 | 0 | - | fewer than 2 of the 3 sources |
+| N1 | よっぽど | よっぽど | no | yes | 0 | 2 | - | the sentences have の, not な |
+| N1 | 良質 | りょうしつ | yes | yes | 0 | 2 | - | the sentences have の, not な |
 
 ### Pass (330)
 
@@ -576,182 +590,259 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with する | On the site |
 |---|---|---|---|---|---|---|
 
-### Left out (172)
+### Pass, but with another level on the site (72)
 
 | JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with する | On the site |
 |---|---|---|---|---|---|---|
-| N5 | 節倹 | せっけん | yes | no | 0 | - rare reading or spelling |
-| N5 | どうぞ | どうぞ | no | no | 0 | - |
-| N5 | ノート | ノート | no | no | 0 | ノート (N5) |
-| N5 | 暇 | ひま | no | no | 0 | 暇 (N5) |
-| N5 | プール | プール | no | no | 0 | プール (N5) |
-| N5 | 帽子 | ぼうし | no | no | 0 | 帽子 (N5) |
-| N5 | ポスト | ポスト | no | no | 0 | ポスト (N5) |
-| N4 | 意見 | いけん | no | yes | 1 | 意見 (N4) |
-| N4 | 受付 | うけつけ | no | yes | 1 | 受付 (N4) |
-| N4 | お見舞い | おみまい | no | no | 0 | お見舞い (N4) |
-| N4 | 科学 | かがく | no | no | 0 | 科学 (N4) |
-| N4 | 原因 | げんいん | yes | no | 0 | 原因 (N4) |
-| N4 | 交通 | こうつう | yes | no | 0 | 交通 (N4) |
-| N4 | 十分 | じゅうぶん | no | no | 0 | - |
-| N4 | 将来 | しょうらい | no | no | 1 | - |
-| N4 | すっと | すっと | yes | no | 1 | すっと (N4) |
-| N4 | タイプ | タイプ | no | no | 1 | タイプ (N4) |
-| N4 | 都合 | つごう | no | no | 0 | 都合 (N4) |
-| N4 | 泥棒 | どろぼう | no | no | 0 | 泥棒 (N4) |
-| N4 | 冷房 | れいぼう | yes | no | 0 | 冷房 (N4) |
-| N3 | あちこち | あちこち | yes | no | 0 | あちこち (N3) |
-| N3 | うがい | うがい | yes | no | 0 | うがい (N3) |
-| N3 | オーバー | オーバー | no | no | 0 | オーバー (N4) |
-| N3 | 加減 | かげん | no | yes | 1 | 加減 (N3) |
-| N3 | 感覚 | かんかく | yes | no | 0 | 感覚 (N3) |
-| N3 | キャンプ | キャンプ | yes | no | 1 | キャンプ (N3) |
-| N3 | 教授 | きょうじゅ | no | no | 1 | 教授 (N3) |
-| N3 | 共通 | きょうつう | no | no | 1 | 共通 (N3) |
-| N3 | 結果 | けっか | yes | no | 0 | 結果 (N3) |
-| N3 | 現在 | げんざい | no | no | 0 | - |
-| N3 | コーチ | コーチ | yes | no | 0 | コーチ (N3) |
-| N3 | 裁判 | さいばん | yes | no | 0 | 裁判 (N3) |
-| N3 | 幸い | さいわい | no | no | 0 | 幸い (N3) |
-| N3 | 芝居 | しばい | no | yes | 0 | - |
-| N3 | 障害 | しょうがい | yes | no | 0 | 障害 (N3) |
-| N3 | 信号 | しんごう | yes | no | 0 | 信号 (N3) |
-| N3 | スイッチ | スイッチ | no | no | 0 | スイッチ (N3) |
-| N3 | 贅沢 | ぜいたく | no | no | 0 | 贅沢 (N3) |
-| N3 | たっぷり | たっぷり | no | no | 0 | - |
-| N3 | 便り | たより | yes | no | 0 | 便り (N3) |
-| N3 | ダンス | ダンス | yes | no | 0 | ダンス (N3) |
-| N3 | 注 | ちゅう | yes | no | 0 | 注 (N3) |
-| N3 | 頂戴 | ちょうだい | yes | no | 0 | ちょうだい (N3) |
-| N3 | トンネル | トンネル | no | no | 0 | トンネル (N3) |
-| N3 | ハイキング | ハイキング | yes | no | 0 | ハイキング (N3) |
-| N3 | ぴったり | ぴったり | yes | no | 0 | ぴったり (N3) |
-| N3 | 一言 | ひとこと | yes | no | 0 | 一言 (N3) |
-| N3 | 評判 | ひょうばん | no | no | 0 | 評判 (N3) |
-| N3 | 不自由 | ふじゆう | yes | no | 1 | 不自由 (N3) |
-| N3 | プラス | プラス | yes | no | 0 | プラス (N3) |
-| N3 | 味方 | みかた | no | yes | 1 | 味方 (N3) |
-| N3 | 迷惑 | めいわく | no | no | 0 | 迷惑 (N3) |
-| N3 | 申し訳 | もうしわけ | yes | no | 0 | 申し訳 (N3) |
-| N3 | 予算 | よさん | yes | no | 0 | 予算 (N3) |
-| N3 | 利益 | りえき | no | no | 0 | 利益 (N3) |
-| N2 | 打ち合わせ | うちあわせ | yes | no | 0 | 打合せ (N2) |
-| N2 | 遠足 | えんそく | yes | no | 0 | 遠足 (N2) |
-| N2 | おかわり | おかわり | yes | no | 0 | お代わり (N2) |
-| N2 | お辞儀 | おじぎ | yes | no | 1 | お辞儀 (N3) |
-| N2 | 貸出 | かしだし | yes | no | 1 | 貸し出し (N2) |
-| N2 | カラー | カラー | no | no | 0 | カラー (N2) |
-| N2 | 観念 | かんねん | no | yes | 1 | 観念 (N2) |
-| N2 | 乾杯 | かんぱい | no | yes | 1 | ～杯 (undefined) |
-| N2 | 給与 | きゅうよ | no | yes | 0 | 給与 (N2) |
-| N2 | 孝行 | こうこう | yes | no | 0 | 孝行 (N2) |
-| N2 | 娯楽 | ごらく | yes | no | 0 | 娯楽 (N2) |
-| N2 | コレクション | コレクション | yes | no | 1 | コレクション (N2) |
-| N2 | 差し引き | さしひき | yes | no | 0 | 差し引き (N2) |
-| N2 | しゃっくり | しゃっくり | yes | no | 0 | しゃっくり (N2) |
-| N2 | じゃんけん | じゃんけん | yes | no | 0 | じゃんけん (N2) |
-| N2 | 住居 | じゅうきょ | yes | no | 0 | - |
-| N2 | 上下 | じょうげ | no | yes | 0 | 上下 (N2) |
-| N2 | 推定 | すいてい | yes | no | 1 | 推定 (N2) |
-| N2 | スライド | スライド | no | no | 1 | スライド (N2) |
-| N2 | 前後 | ぜんご | no | no | 0 | - |
-| N2 | 専制 | せんせい | yes | no | 0 | 専制 (N2) |
-| N2 | 速達 | そくたつ | yes | no | 0 | 速達 (N2) |
-| N2 | ダイヤル | ダイヤル | yes | no | 1 | ダイヤル (N2) |
-| N2 | 妥当 | だとう | yes | no | 0 | 妥当 (N2) |
-| N2 | 凸凹 | でこぼこ | yes | no | 1 | 凸凹 (N2) |
-| N2 | 動作 | どうさ | no | yes | 0 | 動作 (N2) |
-| N2 | 仲良し | なかよし | no | no | 0 | 仲良し (N2) |
-| N2 | 乗り換え | のりかえ | yes | no | 0 | 乗換 (N2) |
-| N2 | のろのろ | のろのろ | yes | no | 0 | のろのろ (N2) |
-| N2 | バイバイ | バイバイ | no | no | 0 | バイバイ (N2) |
-| N2 | はきはき | はきはき | yes | no | 0 | はきはき (N2) |
-| N2 | はしご | はしご | no | no | 0 | 梯子 (N2) |
-| N2 | バランス | バランス | yes | no | 0 | バランス (N3) |
-| N2 | 万歳 | ばんざい | yes | no | 0 | 万歳 (N2) |
-| N2 | ピカピカ | ぴかぴか | yes | no | 1 | ぴかぴか (N2) |
-| N2 | 表紙 | ひょうし | no | no | 0 | 表紙 (N2) |
-| N2 | 広々 | ひろびろ | yes | no | 0 | 広々 (N2) |
-| N2 | 瓶詰め | びんづめ | yes | no | 0 | 瓶詰 (N2) |
-| N2 | 無沙汰 | ぶさた | yes | no | 0 | 無沙汰 (N2) |
-| N2 | プログラム | プログラム | no | yes | 0 | プログラム (N2) |
-| N2 | 分量 | ぶんりょう | no | no | 0 | 分量 (N2) |
-| N2 | 膨大 | ぼうだい | no | no | 0 | 膨大 (N2) |
-| N2 | マイナス | マイナス | yes | no | 0 | マイナス (N3) |
-| N2 | まごまご | まごまご | yes | no | 0 | まごまご (N2) |
-| N2 | 摩擦 | まさつ | no | yes | 0 | 摩擦 (N2) |
-| N2 | 夜行 | やこう | yes | no | 0 | 夜行 (N2) |
-| N2 | 乱暴 | らんぼう | yes | no | 0 | 乱暴 (N2) |
-| N2 | 割り算 | わりざん | yes | no | 1 | 割算 (N2) |
-| N1 | 証 | あかし | no | no | 0 | - |
-| N1 | 朝寝坊 | あさねぼう | yes | no | 1 | 朝寝坊 (N2) |
-| N1 | 悪口 | あっこう | yes | no | 0 | - |
-| N1 | 異見 | いけん | no | no | 0 | 異見 (N1) |
-| N1 | 一別 | いちべつ | yes | no | 0 | 一別 (N1) |
-| N1 | 一目 | いちもく | yes | yes | 0 | - rare reading or spelling |
-| N1 | 一敗 | いっぱい | yes | no | 0 | - |
-| N1 | 一変 | いっぺん | yes | no | 1 | 一変 (N1) |
-| N1 | 含嗽 | うがい | yes | yes | 0 | - rare reading or spelling |
-| N1 | 云々 | うんぬん | no | no | 0 | 云々 (N1) |
-| N1 | ＯＫ | オーケー | yes | no | 0 | - |
-| N1 | 落ち葉 | おちば | no | no | 1 | 落葉 (N1) |
-| N1 | おまけ | おまけ | no | yes | 0 | おまけ (N1) |
-| N1 | 確定 | かくてい | yes | no | 1 | 確定 (N1) |
-| N1 | かけっこ | かけっこ | yes | no | 1 | 駆けっこ (N1) |
-| N1 | 火傷 | かしょう | yes | yes | 12 | - rare reading or spelling |
-| N1 | 化石 | かせき | no | yes | 0 | 化石 (N1) |
-| N1 | がっくり | がっくり | yes | no | 1 | がっくり (N1) |
-| N1 | がっちり | がっちり | yes | no | 1 | がっちり (N1) |
-| N1 | 下番 | かばん | yes | no | 0 | - |
-| N1 | 慣習 | かんしゅう | no | no | 0 | 慣習 (N1) |
-| N1 | 寛容 | かんよう | yes | no | 0 | 寛容 (N1) |
-| N1 | きちっと | きちっと | yes | no | 0 | きちっと (N1) |
-| N1 | きっちり | きっちり | yes | no | 1 | きっちり (N1) |
-| N1 | きっぱり | きっぱり | yes | no | 1 | きっぱり (N1) |
-| N1 | 究極 | きゅうきょく | yes | no | 0 | 究極 (N1) |
-| N1 | 共学 | きょうがく | yes | no | 0 | 共学 (N1) |
-| N1 | 共和 | きょうわ | no | no | 0 | 共和 (N1) |
-| N1 | くっきり | くっきり | yes | no | 0 | くっきり (N1) |
-| N1 | 軽快 | けいかい | no | no | 0 | 軽快 (N1) |
-| N1 | げっそり | げっそり | yes | no | 0 | げっそり (N1) |
-| N1 | 興業 | こうぎょう | yes | no | 0 | 興業 (N1) |
-| N1 | 交互 | こうご | yes | no | 0 | 交互 (N1) |
-| N1 | 細工 | さいく | yes | no | 0 | 細工 (N1) |
-| N1 | 在庫 | ざいこ | no | yes | 0 | 在庫 (N1) |
-| N1 | 逆立ち | さかだち | yes | no | 1 | 逆立ち (N1) |
-| N1 | 殺人 | さつじん | yes | no | 0 | 殺人 (N1) |
-| N1 | 自主 | じしゅ | yes | no | 0 | 自主 (N1) |
-| N1 | 修業 | しゅうぎょう | yes | no | 0 | - |
-| N1 | 終始 | しゅうし | no | no | 1 | 終始 (N1) |
-| N1 | 所在 | しょざい | yes | no | 0 | 所在 (N1) |
-| N1 | 新婚 | しんこん | yes | no | 0 | 新婚 (N1) |
-| N1 | すんなり | すんなり | yes | no | 0 | すんなり (N1) |
-| N1 | 相応 | そうおう | yes | no | 0 | 相応 (N1) |
-| N1 | だぶだぶ | だぶだぶ | yes | no | 0 | だぶだぶ (N1) |
-| N1 | ちやほや | ちやほや | yes | no | 0 | ちやほや (N1) |
-| N1 | デッサン | デッサン | yes | no | 0 | デッサン (N1) |
-| N1 | 出直し | でなおし | yes | no | 0 | 出直し (N1) |
-| N1 | 手引き | てびき | yes | no | 0 | 手引 (N1) |
-| N1 | 特産 | とくさん | yes | no | 0 | 特産 (N1) |
-| N1 | 戸締まり | とじまり | yes | no | 0 | 戸締り (N1) |
-| N1 | 共稼ぎ | ともかせぎ | yes | no | 0 | 共稼ぎ (N1) |
-| N1 | ドリル | ドリル | no | no | 0 | ドリル (N1) |
-| N1 | 貧乏 | びんぼう | yes | no | 0 | 貧乏 (N1) |
-| N1 | ファイル | ファイル | no | no | 0 | ファイル (N1) |
-| N1 | ぶかぶか | ぶかぶか | yes | no | 0 | ぶかぶか (N1) |
-| N1 | 負担 | ふたん | no | yes | 0 | 負担 (N1) |
-| N1 | 平行 | へいこう | yes | no | 0 | - |
-| N1 | ペコペコ | ぺこぺこ | no | no | 0 | ぺこぺこ (N1) |
-| N1 | ポイント | ポイント | no | no | 0 | ポイント (N1) |
-| N1 | 封建 | ほうけん | yes | no | 0 | 封建 (N1) |
-| N1 | マーク | マーク | no | yes | 0 | マーク (N1) |
-| N1 | 丸々 | まるまる | yes | no | 0 | 丸々 (N1) |
-| N1 | 密接 | みっせつ | no | no | 0 | 密接 (N1) |
-| N1 | モニター | モニター | yes | no | 0 | モニター (N1) |
-| N1 | 野生 | やせい | no | yes | 0 | 野生 (N1) |
-| N1 | 予感 | よかん | no | yes | 0 | 予感 (N1) |
-| N1 | よそ見 | よそみ | yes | no | 1 | 余所見 (N1) |
-| N1 | 立法 | りっぽう | yes | no | 0 | 立法 (N1) |
+| N4 | 運転 | うんてん | yes | yes | 132 | 運転 (N3) |
+| N2 | インタビュー | インタビュー | yes | yes | 3 | インタビュー (N3) |
+| N2 | うっかり | うっかり | yes | no | 3 | うっかり (N3) |
+| N2 | 応援 | おうえん | yes | yes | 10 | 応援 (N3) |
+| N2 | おしゃれ | おしゃれ | no | no | 5 | お洒落 (N3) |
+| N2 | 活躍 | かつやく | yes | yes | 8 | 活躍 (N3) |
+| N2 | 仮定 | かてい | yes | yes | 4 | 仮定 (N3) |
+| N2 | 乾燥 | かんそう | yes | yes | 7 | 乾燥 (N3) |
+| N2 | 休息 | きゅうそく | yes | yes | 3 | 休息 (N3) |
+| N2 | 省略 | しょうりゃく | yes | yes | 2 | 省略 (N3) |
+| N2 | 生長 | せいちょう | yes | yes | 0 | 生長 (N3) |
+| N2 | 宣伝 | せんでん | yes | yes | 3 | 宣伝 (N3) |
+| N2 | 対照 | たいしょう | yes | yes | 0 | 対照 (N3) |
+| N2 | 通勤 | つうきん | yes | yes | 13 | 通勤 (N3) |
+| N2 | 通訳 | つうやく | yes | yes | 1 | 通訳 (N3) |
+| N2 | 停電 | ていでん | yes | yes | 1 | 停電 (N3) |
+| N2 | トレーニング | トレーニング | yes | yes | 2 | トレーニング (N3) |
+| N2 | 発射 | はっしゃ | yes | yes | 0 | 発射 (N3) |
+| N2 | 反省 | はんせい | yes | yes | 5 | 反省 (N3) |
+| N2 | 引っ越し | ひっこし | yes | yes | 2 | 引越し (N3) |
+| N2 | 包装 | ほうそう | yes | yes | 2 | 包装 (N3) |
+| N2 | 面接 | めんせつ | yes | yes | 0 | 面接 (N3) |
+| N1 | アップ | アップ | yes | yes | 1 | アップ (N3) |
+| N1 | 異動 | いどう | yes | yes | 0 | 異動 (N3) |
+| N1 | 加味 | かみ | yes | yes | 0 | 加味 (N3) |
+| N1 | 刊行 | かんこう | yes | yes | 1 | 刊行 (N3) |
+| N1 | 規制 | きせい | yes | yes | 1 | 規制 (N3) |
+| N1 | 協議 | きょうぎ | yes | yes | 3 | 協議 (N3) |
+| N1 | 享受 | きょうじゅ | yes | yes | 0 | 享受 (N3) |
+| N1 | 協調 | きょうちょう | yes | yes | 0 | 協調 (N3) |
+| N1 | 携帯 | けいたい | yes | yes | 8 | 携帯 (N3) |
+| N1 | 決行 | けっこう | yes | yes | 2 | 決行 (N3) |
+| N1 | 減少 | げんしょう | yes | yes | 4 | 減少 (N3) |
+| N1 | 公演 | こうえん | yes | yes | 0 | 公演 (N3) |
+| N1 | 後悔 | こうかい | yes | yes | 49 | 後悔 (N3) |
+| N1 | 航海 | こうかい | yes | yes | 3 | 航海 (N3) |
+| N1 | 拘束 | こうそく | yes | yes | 1 | 拘束 (N3) |
+| N1 | 荒廃 | こうはい | yes | yes | 0 | 荒廃 (N3) |
+| N1 | 降伏 | こうふく | yes | yes | 2 | 降伏 (N3) |
+| N1 | 興奮 | こうふん | yes | yes | 25 | 興奮 (N3) |
+| N1 | 採集 | さいしゅう | yes | yes | 0 | 採集 (N3) |
+| N1 | 酸化 | さんか | yes | yes | 0 | 酸化 (N3) |
+| N1 | 指揮 | しき | yes | yes | 1 | 指揮 (N3) |
+| N1 | 辞退 | じたい | yes | yes | 2 | 辞退 (N3) |
+| N1 | 志望 | しぼう | yes | yes | 1 | 志望 (N3) |
+| N1 | 修飾 | しゅうしょく | yes | yes | 1 | 修飾 (N3) |
+| N1 | 私用 | しよう | yes | yes | 0 | 私用 (N3) |
+| N1 | 照明 | しょうめい | yes | yes | 0 | 照明 (N3) |
+| N1 | 振興 | しんこう | yes | yes | 0 | 振興 (N3) |
+| N1 | 進行 | しんこう | yes | yes | 6 | 進行 (N3) |
+| N1 | 申告 | しんこく | yes | yes | 5 | 申告 (N3) |
+| N1 | 水洗 | すいせん | yes | yes | 0 | 水洗 (N3) |
+| N1 | 声明 | せいめい | yes | yes | 0 | 声明 (N3) |
+| N1 | 選挙 | せんきょ | yes | yes | 0 | 選挙 (N3) |
+| N1 | 先行 | せんこう | yes | yes | 0 | 先行 (N3) |
+| N1 | 選考 | せんこう | yes | yes | 0 | 選考 (N3) |
+| N1 | 捜査 | そうさ | yes | yes | 0 | 捜査 (N3) |
+| N1 | 操縦 | そうじゅう | yes | yes | 3 | 操縦 (N3) |
+| N1 | 創造 | そうぞう | yes | yes | 2 | 創造 (N3) |
+| N1 | 退学 | たいがく | yes | yes | 3 | 退学 (N3) |
+| N1 | ダウン | ダウン | yes | yes | 6 | ダウン (N3) |
+| N1 | 挑戦 | ちょうせん | yes | yes | 45 | 挑戦 (N3) |
+| N1 | 治療 | ちりょう | yes | yes | 3 | 治療 (N3) |
+| N1 | デザイン | デザイン | yes | yes | 3 | デザイン (N3) |
+| N1 | 転校 | てんこう | yes | yes | 4 | 転校 (N3) |
+| N1 | 伝言 | でんごん | yes | yes | 0 | 伝言 (N3) |
+| N1 | 倒産 | とうさん | yes | yes | 5 | 倒産 (N3) |
+| N1 | 動揺 | どうよう | yes | yes | 8 | 動揺 (N3) |
+| N1 | 保護 | ほご | yes | yes | 6 | 保護 (N3) |
+| N1 | 補償 | ほしょう | yes | yes | 1 | 補償 (N3) |
+| N1 | マッサージ | マッサージ | yes | no | 3 | マッサージ (N3) |
+| N1 | 予想 | よそう | yes | yes | 23 | 予想 (N3) |
+
+### Left out (172)
+
+| JLPT Level | Word | Reading | JMdict says so first | IPADIC says so | Sentences with する | On the site | Why |
+|---|---|---|---|---|---|---|---|
+| N5 | 節倹 | せっけん | yes | no | 0 | - | an error in the list: its せっけん is 石鹸 (soap), a noun |
+| N5 | どうぞ | どうぞ | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N5 | ノート | ノート | no | no | 0 | ノート (N5) | fewer than 2 sentences with する, and not in both dictionaries |
+| N5 | 暇 | ひま | no | no | 0 | 暇 (N5) | fewer than 2 sentences with する, and not in both dictionaries |
+| N5 | プール | プール | no | no | 0 | プール (N5) | fewer than 2 sentences with する, and not in both dictionaries |
+| N5 | 帽子 | ぼうし | no | no | 0 | 帽子 (N5) | fewer than 2 sentences with する, and not in both dictionaries |
+| N5 | ポスト | ポスト | no | no | 0 | ポスト (N5) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 意見 | いけん | no | yes | 1 | 意見 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 受付 | うけつけ | no | yes | 1 | 受付 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | お見舞い | おみまい | no | no | 0 | お見舞い (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 科学 | かがく | no | no | 0 | 科学 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 原因 | げんいん | yes | no | 0 | 原因 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 交通 | こうつう | yes | no | 0 | 交通 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 十分 | じゅうぶん | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 将来 | しょうらい | no | no | 1 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | すっと | すっと | yes | no | 1 | すっと (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | タイプ | タイプ | no | no | 1 | タイプ (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 都合 | つごう | no | no | 0 | 都合 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 泥棒 | どろぼう | no | no | 0 | 泥棒 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N4 | 冷房 | れいぼう | yes | no | 0 | 冷房 (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | あちこち | あちこち | yes | no | 0 | あちこち (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | うがい | うがい | yes | no | 0 | うがい (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | オーバー | オーバー | no | no | 0 | オーバー (N4) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 加減 | かげん | no | yes | 1 | 加減 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 感覚 | かんかく | yes | no | 0 | 感覚 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | キャンプ | キャンプ | yes | no | 1 | キャンプ (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 教授 | きょうじゅ | no | no | 1 | 教授 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 共通 | きょうつう | no | no | 1 | 共通 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 結果 | けっか | yes | no | 0 | 結果 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 現在 | げんざい | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | コーチ | コーチ | yes | no | 0 | コーチ (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 裁判 | さいばん | yes | no | 0 | 裁判 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 幸い | さいわい | no | no | 0 | 幸い (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 芝居 | しばい | no | yes | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 障害 | しょうがい | yes | no | 0 | 障害 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 信号 | しんごう | yes | no | 0 | 信号 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | スイッチ | スイッチ | no | no | 0 | スイッチ (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 贅沢 | ぜいたく | no | no | 0 | 贅沢 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | たっぷり | たっぷり | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 便り | たより | yes | no | 0 | 便り (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | ダンス | ダンス | yes | no | 0 | ダンス (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 注 | ちゅう | yes | no | 0 | 注 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 頂戴 | ちょうだい | yes | no | 0 | ちょうだい (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | トンネル | トンネル | no | no | 0 | トンネル (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | ハイキング | ハイキング | yes | no | 0 | ハイキング (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | ぴったり | ぴったり | yes | no | 0 | ぴったり (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 一言 | ひとこと | yes | no | 0 | 一言 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 評判 | ひょうばん | no | no | 0 | 評判 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 不自由 | ふじゆう | yes | no | 1 | 不自由 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | プラス | プラス | yes | no | 0 | プラス (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 味方 | みかた | no | yes | 1 | 味方 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 迷惑 | めいわく | no | no | 0 | 迷惑 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 申し訳 | もうしわけ | yes | no | 0 | 申し訳 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 予算 | よさん | yes | no | 0 | 予算 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N3 | 利益 | りえき | no | no | 0 | 利益 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 打ち合わせ | うちあわせ | yes | no | 0 | 打合せ (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 遠足 | えんそく | yes | no | 0 | 遠足 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | おかわり | おかわり | yes | no | 0 | お代わり (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | お辞儀 | おじぎ | yes | no | 1 | お辞儀 (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 貸出 | かしだし | yes | no | 1 | 貸し出し (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | カラー | カラー | no | no | 0 | カラー (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 観念 | かんねん | no | yes | 1 | 観念 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 乾杯 | かんぱい | no | yes | 1 | 乾杯 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 給与 | きゅうよ | no | yes | 0 | 給与 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 孝行 | こうこう | yes | no | 0 | 孝行 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 娯楽 | ごらく | yes | no | 0 | 娯楽 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | コレクション | コレクション | yes | no | 1 | コレクション (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 差し引き | さしひき | yes | no | 0 | 差し引き (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | しゃっくり | しゃっくり | yes | no | 0 | しゃっくり (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | じゃんけん | じゃんけん | yes | no | 0 | じゃんけん (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 住居 | じゅうきょ | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 上下 | じょうげ | no | yes | 0 | 上下 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 推定 | すいてい | yes | no | 1 | 推定 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | スライド | スライド | no | no | 1 | スライド (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 前後 | ぜんご | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 専制 | せんせい | yes | no | 0 | 専制 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 速達 | そくたつ | yes | no | 0 | 速達 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | ダイヤル | ダイヤル | yes | no | 1 | ダイヤル (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 妥当 | だとう | yes | no | 0 | 妥当 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 凸凹 | でこぼこ | yes | no | 1 | 凸凹 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 動作 | どうさ | no | yes | 0 | 動作 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 仲良し | なかよし | no | no | 0 | 仲良し (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 乗り換え | のりかえ | yes | no | 0 | 乗換 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | のろのろ | のろのろ | yes | no | 0 | のろのろ (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | バイバイ | バイバイ | no | no | 0 | バイバイ (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | はきはき | はきはき | yes | no | 0 | はきはき (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | はしご | はしご | no | no | 0 | 梯子 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | バランス | バランス | yes | no | 0 | バランス (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 万歳 | ばんざい | yes | no | 0 | 万歳 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | ピカピカ | ぴかぴか | yes | no | 1 | ぴかぴか (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 表紙 | ひょうし | no | no | 0 | 表紙 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 広々 | ひろびろ | yes | no | 0 | 広々 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 瓶詰め | びんづめ | yes | no | 0 | 瓶詰 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 無沙汰 | ぶさた | yes | no | 0 | 無沙汰 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | プログラム | プログラム | no | yes | 0 | プログラム (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 分量 | ぶんりょう | no | no | 0 | 分量 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 膨大 | ぼうだい | no | no | 0 | 膨大 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | マイナス | マイナス | yes | no | 0 | マイナス (N3) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | まごまご | まごまご | yes | no | 0 | まごまご (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 摩擦 | まさつ | no | yes | 0 | 摩擦 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 夜行 | やこう | yes | no | 0 | 夜行 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 乱暴 | らんぼう | yes | no | 0 | 乱暴 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N2 | 割り算 | わりざん | yes | no | 1 | 割算 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 証 | あかし | no | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 朝寝坊 | あさねぼう | yes | no | 1 | 朝寝坊 (N2) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 悪口 | あっこう | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 異見 | いけん | no | no | 0 | 異見 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 一別 | いちべつ | yes | no | 0 | 一別 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 一目 | いちもく | yes | yes | 0 | - | a rare reading of a common spelling |
+| N1 | 一敗 | いっぱい | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 一変 | いっぺん | yes | no | 1 | 一変 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 含嗽 | うがい | yes | yes | 0 | - | an old spelling of うがい, which is on the site |
+| N1 | 云々 | うんぬん | no | no | 0 | 云々 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ＯＫ | オーケー | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 落ち葉 | おちば | no | no | 1 | 落葉 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | おまけ | おまけ | no | yes | 0 | おまけ (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 確定 | かくてい | yes | no | 1 | 確定 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | かけっこ | かけっこ | yes | no | 1 | 駆けっこ (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 火傷 | かしょう | yes | yes | 12 | - | a rare reading of a common spelling |
+| N1 | 化石 | かせき | no | yes | 0 | 化石 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | がっくり | がっくり | yes | no | 1 | がっくり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | がっちり | がっちり | yes | no | 1 | がっちり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 下番 | かばん | yes | no | 0 | - | an error in the list: its かばん is 鞄 (bag), a noun |
+| N1 | 慣習 | かんしゅう | no | no | 0 | 慣習 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 寛容 | かんよう | yes | no | 0 | 寛容 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | きちっと | きちっと | yes | no | 0 | きちっと (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | きっちり | きっちり | yes | no | 1 | きっちり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | きっぱり | きっぱり | yes | no | 1 | きっぱり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 究極 | きゅうきょく | yes | no | 0 | 究極 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 共学 | きょうがく | yes | no | 0 | 共学 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 共和 | きょうわ | no | no | 0 | 共和 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | くっきり | くっきり | yes | no | 0 | くっきり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 軽快 | けいかい | no | no | 0 | 軽快 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | げっそり | げっそり | yes | no | 0 | げっそり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 興業 | こうぎょう | yes | no | 0 | 興業 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 交互 | こうご | yes | no | 0 | 交互 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 細工 | さいく | yes | no | 0 | 細工 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 在庫 | ざいこ | no | yes | 0 | 在庫 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 逆立ち | さかだち | yes | no | 1 | 逆立ち (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 殺人 | さつじん | yes | no | 0 | 殺人 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 自主 | じしゅ | yes | no | 0 | 自主 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 修業 | しゅうぎょう | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 終始 | しゅうし | no | no | 1 | 終始 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 所在 | しょざい | yes | no | 0 | 所在 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 新婚 | しんこん | yes | no | 0 | 新婚 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | すんなり | すんなり | yes | no | 0 | すんなり (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 相応 | そうおう | yes | no | 0 | 相応 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | だぶだぶ | だぶだぶ | yes | no | 0 | だぶだぶ (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ちやほや | ちやほや | yes | no | 0 | ちやほや (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | デッサン | デッサン | yes | no | 0 | デッサン (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 出直し | でなおし | yes | no | 0 | 出直し (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 手引き | てびき | yes | no | 0 | 手引 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 特産 | とくさん | yes | no | 0 | 特産 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 戸締まり | とじまり | yes | no | 0 | 戸締り (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 共稼ぎ | ともかせぎ | yes | no | 0 | 共稼ぎ (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ドリル | ドリル | no | no | 0 | ドリル (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 貧乏 | びんぼう | yes | no | 0 | 貧乏 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ファイル | ファイル | no | no | 0 | ファイル (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ぶかぶか | ぶかぶか | yes | no | 0 | ぶかぶか (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 負担 | ふたん | no | yes | 0 | 負担 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 平行 | へいこう | yes | no | 0 | - | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ペコペコ | ぺこぺこ | no | no | 0 | ぺこぺこ (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | ポイント | ポイント | no | no | 0 | ポイント (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 封建 | ほうけん | yes | no | 0 | 封建 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | マーク | マーク | no | yes | 0 | マーク (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 丸々 | まるまる | yes | no | 0 | 丸々 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 密接 | みっせつ | no | no | 0 | 密接 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | モニター | モニター | yes | no | 0 | モニター (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 野生 | やせい | no | yes | 0 | 野生 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 予感 | よかん | no | yes | 0 | 予感 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | よそ見 | よそみ | yes | no | 1 | 余所見 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
+| N1 | 立法 | りっぽう | yes | no | 0 | 立法 (N1) | fewer than 2 sentences with する, and not in both dictionaries |
 
 ### Pass (1344)
 
@@ -1201,7 +1292,7 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | N2 | 乾燥 | かんそう | yes | yes | 7 | 乾燥 (N3) |
 | N2 | 観測 | かんそく | yes | yes | 3 | 観測 (N2) |
 | N2 | 勘違い | かんちがい | yes | yes | 13 | 勘違い (N2) |
-| N2 | 看病 | かんびょう | yes | yes | 2 | ～病 (undefined) |
+| N2 | 看病 | かんびょう | yes | yes | 2 | 看病 (N2) |
 | N2 | 着替え | きがえ | yes | yes | 1 | 着替え (N2) |
 | N2 | 起床 | きしょう | yes | yes | 5 | 起床 (N2) |
 | N2 | 休業 | きゅうぎょう | yes | yes | 1 | 休業 (N2) |
@@ -1232,7 +1323,7 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | N2 | 合同 | ごうどう | yes | yes | 0 | 合同 (N2) |
 | N2 | 公表 | こうひょう | yes | yes | 4 | 公表 (N2) |
 | N2 | 紅葉 | こうよう | yes | yes | 4 | 紅葉 (N2) |
-| N2 | 交流 | こうりゅう | yes | yes | 3 | ～流 (undefined) |
+| N2 | 交流 | こうりゅう | yes | yes | 3 | 交流 (N2) |
 | N2 | 合流 | ごうりゅう | yes | yes | 3 | 合流 (N2) |
 | N2 | ご無沙汰 | ごぶさた | yes | yes | 0 | 御無沙汰 (N2) |
 | N2 | 混合 | こんごう | yes | yes | 1 | 混合 (N2) |
@@ -1503,7 +1594,7 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | N1 | 休戦 | きゅうせん | yes | yes | 0 | 休戦 (N1) |
 | N1 | 窮乏 | きゅうぼう | yes | yes | 0 | 窮乏 (N1) |
 | N1 | 寄与 | きよ | yes | yes | 2 | 寄与 (N1) |
-| N1 | 共感 | きょうかん | yes | yes | 1 | ～感 (undefined) |
+| N1 | 共感 | きょうかん | yes | yes | 1 | 共感 (N1) |
 | N1 | 協議 | きょうぎ | yes | yes | 3 | 協議 (N3) |
 | N1 | 教訓 | きょうくん | yes | yes | 0 | 教訓 (N1) |
 | N1 | 強行 | きょうこう | yes | yes | 0 | 強行 (N1) |
@@ -1796,7 +1887,7 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | N1 | 対談 | たいだん | yes | yes | 0 | 対談 (N1) |
 | N1 | 滞納 | たいのう | yes | yes | 0 | 滞納 (N1) |
 | N1 | 対比 | たいひ | yes | yes | 0 | 対比 (N1) |
-| N1 | 代弁 | だいべん | yes | yes | 0 | ～弁 (undefined) |
+| N1 | 代弁 | だいべん | yes | yes | 0 | 代弁 (N1) |
 | N1 | 待望 | たいぼう | yes | yes | 0 | 待望 (N1) |
 | N1 | 対面 | たいめん | yes | yes | 0 | 対面 (N1) |
 | N1 | 代用 | だいよう | yes | yes | 1 | 代用 (N1) |
@@ -1841,7 +1932,7 @@ Made by `node scripts/jlpt-words.mjs` from the lists of OpenJLPT (commit 0d1d341
 | N1 | 調和 | ちょうわ | yes | yes | 2 | 調和 (N1) |
 | N1 | 直面 | ちょくめん | no | yes | 14 | 直面 (N1) |
 | N1 | 貯蓄 | ちょちく | yes | yes | 1 | 貯蓄 (N1) |
-| N1 | 直感 | ちょっかん | yes | yes | 1 | ～観 (undefined) |
+| N1 | 直感 | ちょっかん | yes | yes | 1 | 直感 (N1) |
 | N1 | 治療 | ちりょう | yes | yes | 3 | 治療 (N3) |
 | N1 | 沈殿 | ちんでん | yes | yes | 0 | 沈殿 (N1) |
 | N1 | 沈没 | ちんぼつ | yes | yes | 4 | 沈没 (N1) |

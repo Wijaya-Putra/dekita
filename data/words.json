@@ -66141,7 +66141,7 @@
     "急だ": {
         "group": "na-adjective",
         "dictionary": "急だ",
-        "meaning": "sudden or urgent",
+        "meaning": "sudden, urgent or rapid",
         "reading": "きゅうだ",
         "level": "N4",
         "word": "急だ",
@@ -66151,8 +66151,8 @@
             "na-adjective",
             "n4",
             "sudden",
-            "or",
-            "urgent"
+            "urgent",
+            "rapid"
         ],
         "notes": [
             "急だ is a な-adjective."
@@ -68707,7 +68707,7 @@
     "真っ青だ": {
         "group": "na-adjective",
         "dictionary": "真っ青だ",
-        "meaning": "deep blue",
+        "meaning": "deep blue or pale",
         "reading": "まっさおだ",
         "level": "N2",
         "word": "真っ青だ",
@@ -68717,7 +68717,8 @@
             "na-adjective",
             "n2",
             "deep",
-            "blue"
+            "blue",
+            "pale"
         ],
         "notes": [
             "真っ青だ is a な-adjective."
@@ -71903,7 +71904,7 @@
     "ふわふわ": {
         "group": "suru",
         "dictionary": "ふわふわする",
-        "meaning": "to be fluffy",
+        "meaning": "to be fluffy or unsteady",
         "reading": "ふわふわする",
         "level": "N2",
         "word": "ふわふわ",
@@ -71911,7 +71912,7 @@
         "tags": [
             "verb",
             "suru",
-            "to be fluffy",
+            "to be fluffy or unsteady",
             "to",
             "n2"
         ],
@@ -72063,7 +72064,7 @@
     "錯覚": {
         "group": "suru",
         "dictionary": "錯覚する",
-        "meaning": "to misunderstand",
+        "meaning": "to have an illusion",
         "reading": "さっかくする",
         "level": "N1",
         "word": "錯覚",
@@ -72071,7 +72072,7 @@
         "tags": [
             "verb",
             "suru",
-            "to misunderstand",
+            "to have an illusion",
             "to",
             "n1"
         ],

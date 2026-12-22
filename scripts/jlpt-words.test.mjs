@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNaAdjective, isRareReading, isSuruVerb, markAfter } from './jlpt-words.mjs'
+import { isNaAdjective, isRareReading, isSuruVerb, markAfter, whyNoNaAdjective, whyNoSuruVerb } from './jlpt-words.mjs'
 
 describe('which entries of the JLPT lists are な-adjectives (issue #184)', () => {
   it.each([
@@ -13,6 +13,12 @@ describe('which entries of the JLPT lists are な-adjectives (issue #184)', () =
     ['現金', 'only 2 sentences say so', { jmdictFirst: false, ipadic: false, na: 2, no: 0 }, false],
   ])('%s: %s', (_, __, evidence, expected) => {
     expect(isNaAdjective(evidence)).toBe(expected)
+  })
+
+  it('gives the reason for a word that is left out', () => {
+    expect(whyNoNaAdjective({ jmdictFirst: true, ipadic: true, na: 27, no: 0 })).toBe(null)
+    expect(whyNoNaAdjective({ jmdictFirst: true, ipadic: true, na: 0, no: 2 })).toBe('the sentences have の, not な')
+    expect(whyNoNaAdjective({ jmdictFirst: true, ipadic: false, na: 0, no: 0 })).toBe('fewer than 2 of the 3 sources')
   })
 
   const token = (surface_form, pos, basic_form = surface_form) => ({ surface_form, pos, basic_form })
@@ -50,5 +56,10 @@ describe('which entries of the JLPT lists are する verbs (issue #185)', () => 
     ['将来', '1 sentence is not enough', { jmdictFirst: false, ipadic: false, suru: 1 }, false],
   ])('%s: %s', (_, __, evidence, expected) => {
     expect(isSuruVerb(evidence)).toBe(expected)
+  })
+
+  it('gives the reason for a word that is left out', () => {
+    expect(whyNoSuruVerb({ jmdictFirst: true, ipadic: true, suru: 0 })).toBe(null)
+    expect(whyNoSuruVerb({ jmdictFirst: true, ipadic: false, suru: 1 })).toBe('fewer than 2 sentences with する, and not in both dictionaries')
   })
 })

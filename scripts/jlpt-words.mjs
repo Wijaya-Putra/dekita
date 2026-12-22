@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { goodSpelling } from './build-words.mjs'
 import { download, lines, loadTrust } from './build-sentences.mjs'
 import { candidatesFor, indexEntries, loadJmdict } from './check-words.mjs'
 import { makeTokenizer } from './reading.mjs'
@@ -22,19 +23,20 @@ const reportPath = join(root, 'scripts', 'jlpt-word-report.md')
 const OPENJLPT_COMMIT = '0d1d3410bec90bd4098a7c72de820543cb4f707c'
 /** Easiest first: an entry that is in more than one list gets the easiest level. */
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
-const BAD_SPELLING = ['iK', 'oK', 'rK', 'sK', 'ik', 'ok', 'rk', 'sk']
 /** One sentence can be a slip or a wrong reading of kuromoji. */
 const MIN_SENTENCES = 2
 
-/** evidence: { jmdictFirst, ipadic, na, no }; na and no are the numbers of sentences with な and の before a noun. */
-export function isNaAdjective({ jmdictFirst, ipadic, na, no }) {
+/** The reason why a word is no な-adjective, or null. evidence: { jmdictFirst, ipadic, na, no }; na and no are the numbers of sentences with な and の before a noun. */
+export function whyNoNaAdjective({ jmdictFirst, ipadic, na, no }) {
   const inSentences = na >= MIN_SENTENCES
-  if (!inSentences && no > na) return false
-  return [jmdictFirst, ipadic, inSentences].filter(Boolean).length >= 2
+  if (!inSentences && no > na) return 'the sentences have の, not な'
+  return [jmdictFirst, ipadic, inSentences].filter(Boolean).length >= 2 ? null : 'fewer than 2 of the 3 sources'
 }
+export const isNaAdjective = (evidence) => whyNoNaAdjective(evidence) === null
 
-/** evidence: { jmdictFirst, ipadic, suru }; suru is the number of sentences with する. The dictionaries call はっきり an adverb, so the sentences alone are enough. */
-export const isSuruVerb = ({ jmdictFirst, ipadic, suru }) => suru >= MIN_SENTENCES || (jmdictFirst && ipadic)
+/** The reason why a word is no する verb, or null. evidence: { jmdictFirst, ipadic, suru }; suru is the number of sentences with する. The dictionaries call はっきり an adverb, so the sentences alone are enough. */
+export const whyNoSuruVerb = ({ jmdictFirst, ipadic, suru }) => (suru >= MIN_SENTENCES || (jmdictFirst && ipadic) ? null : 'fewer than 2 sentences with する, and not in both dictionaries')
+export const isSuruVerb = (evidence) => whyNoSuruVerb(evidence) === null
 
 /** What the tokens after a word make of it: 'na' in 元気な人, 'no' in 大人の人, 'suru' in 勉強した, or null. In 元気なので and 元気なのだ, な does not describe a noun. */
 export function markAfter([first, second]) {
@@ -43,8 +45,12 @@ export function markAfter([first, second]) {
   return { な: 'na', の: 'no' }[first.surface_form] ?? null
 }
 
-/** 含嗽 is an old spelling of うがい, which JMdict has as a Word of its own. */
-const OLD_SPELLINGS = ['含嗽']
+/** Entries that are left out by hand, with the reason. */
+const LEFT_OUT = {
+  含嗽: 'an old spelling of うがい, which is on the site',
+  節倹: 'an error in the list: its せっけん is 石鹸 (soap), a noun',
+  下番: 'an error in the list: its かばん is 鞄 (bag), a noun',
+}
 
 const isCommon = (entry) => [...entry.kanji, ...entry.kana].some((s) => s.common)
 
@@ -105,7 +111,7 @@ const KINDS = [
     name: 'な-adjectives',
     tag: 'adj-na',
     groups: ['na-adjective'],
-    passes: isNaAdjective,
+    whyNot: whyNoNaAdjective,
     jmdictFirst: (tags) => tags[0] === 'adj-na',
     // 積極的 is 積極 + 的 in IPADIC.
     ipadic: (tokens) => tokens.at(-1)?.pos_detail_1 === '形容動詞語幹' || (tokens.length > 1 && tokens.at(-1).pos_detail_2 === '形容動詞語幹'),
@@ -115,7 +121,7 @@ const KINDS = [
     name: 'する verbs',
     tag: 'vs',
     groups: ['suru', 'aisuru'],
-    passes: isSuruVerb,
+    whyNot: whyNoSuruVerb,
     // A する verb is a noun or an adverb first: the tag is never the first one.
     jmdictFirst: (tags) => tags.includes('vs'),
     ipadic: (tokens) => tokens.length === 1 && tokens[0].pos_detail_1 === 'サ変接続',
@@ -123,26 +129,28 @@ const KINDS = [
   },
 ]
 
-/** JMdict ID -> the curated Word of these Verb Groups. */
-const curatedIds = (words, groups, byText) => new Map(Object.entries(words).filter(([, w]) => groups.includes(w.group)).flatMap(([key, w]) => candidatesFor(w, byText).map((entry) => [entry.id, { key, ...w }])))
+/** JMdict ID -> the curated Word of these Verb Groups. ～感 is 共感する too, but without a JLPT Level. */
+const curatedIds = (words, groups, byText) => new Map(Object.entries(words).filter(([, w]) => w.level && groups.includes(w.group)).flatMap(([key, w]) => candidatesFor(w, byText).map((entry) => [entry.id, { key, ...w }])))
 
 /** The part of the report for one kind of Word: { lines, summary }. */
-function section({ name, tag, passes, jmdictFirst, ipadic, marks }, rows, curated) {
+function section({ name, tag, whyNot, jmdictFirst, ipadic, marks }, rows, curated) {
   const all = rows
     .filter((row) => row.entry.sense.some((s) => s.partOfSpeech.includes(tag)))
     .map((row) => ({ ...row, jmdictFirst: jmdictFirst(row.entry.sense[0].partOfSpeech), ipadic: ipadic(row.tokens) }))
-  const passed = all.filter((row) => passes(row) && !row.rare)
-  const left = all.filter((row) => !passed.includes(row))
+    .map((row) => ({ ...row, reason: row.leftOut ?? whyNot(row) }))
+  const passed = all.filter((row) => !row.reason)
+  const left = all.filter((row) => row.reason)
   const missing = passed.filter((row) => !curated.has(row.entry.id))
   const line = (row) => {
     const site = curated.get(row.entry.id)
-    return `| ${[row.level, row.shown, row.reading, row.jmdictFirst ? 'yes' : 'no', row.ipadic ? 'yes' : 'no', ...Object.values(marks).map((mark) => row[mark]), `${site ? `${site.key} (${site.level})` : '-'}${row.rare ? ' rare reading or spelling' : ''}`].join(' | ')} |`
+    return `| ${[row.level, row.shown, row.reading, row.jmdictFirst ? 'yes' : 'no', row.ipadic ? 'yes' : 'no', ...Object.values(marks).map((mark) => row[mark]), site ? `${site.key} (${site.level})` : '-', ...(row.reason ? [row.reason] : [])].join(' | ')} |`
   }
   const head = ['JLPT Level', 'Word', 'Reading', 'JMdict says so first', 'IPADIC says so', ...Object.keys(marks).map((text) => `Sentences with ${text}`), 'On the site']
-  const table = (list) => [`| ${head.join(' | ')} |`, `|${'---|'.repeat(head.length)}`, ...list.map(line), '']
-  const parts = [['Pass, but not in data/words.json', missing], ['Left out', left], ['Pass', passed]]
+  const table = (list, columns = head) => [`| ${columns.join(' | ')} |`, `|${'---|'.repeat(columns.length)}`, ...list.map(line), '']
+  const otherLevel = passed.filter((row) => curated.has(row.entry.id) && curated.get(row.entry.id).level !== row.level)
+  const parts = [['Pass, but not in data/words.json', missing], ['Pass, but with another level on the site', otherLevel], ['Left out', left, [...head, 'Why']], ['Pass', passed]]
   return {
-    lines: [`## ${name}`, '', `${all.length} entries can be ${name} in JMdict. ${passed.length} pass the rule and ${left.length} are left out.`, '', ...parts.flatMap(([title, list]) => [`### ${title} (${list.length})`, '', ...table(list)])],
+    lines: [`## ${name}`, '', `${all.length} entries can be ${name} in JMdict. ${passed.length} pass the rule and ${left.length} are left out.`, '', ...parts.flatMap(([title, list, columns]) => [`### ${title} (${list.length})`, '', ...table(list, columns)])],
     summary: `${all.length} entries: ${passed.length} ${name}, ${left.length} left out, ${missing.length} not in data/words.json.`,
   }
 }
@@ -164,16 +172,16 @@ async function main() {
   }
 
   const tokenize = await makeTokenizer()
-  const good = (list) => list.filter((s) => !s.tags.some((tag) => BAD_SPELLING.includes(tag))).map((s) => s.text)
+  const good = (list) => list.filter(goodSpelling).map((s) => s.text)
   for (const row of rows.values()) {
     const { entry } = row
     const [kanji, kana] = [good(entry.kanji), good(entry.kana)]
     const kanaToo = kanji.length === 0 || entry.sense.some((s) => s.misc.includes('uk'))
     row.searched = [...kanji, ...(kanaToo ? kana : [])]
     row.shown = kanji.length === 0 || entry.sense[0].misc.includes('uk') ? kana[0] : kanji[0]
-    row.tokens = tokenize(`${row.shown}な人`)
-    row.tokens = row.tokens.slice(0, row.tokens.findIndex((t) => t.surface_form === 'な'))
-    row.rare = isRareReading(entry, row.listed, byText) || OLD_SPELLINGS.includes(row.shown)
+    const tokens = tokenize(`${row.shown}な人`)
+    row.tokens = tokens.slice(0, tokens.findIndex((t) => t.surface_form === 'な'))
+    row.leftOut = LEFT_OUT[row.shown] ?? (isRareReading(entry, row.listed, byText) ? 'a rare reading of a common spelling' : undefined)
   }
   await countUses([...rows.values()], tokenize)
 
