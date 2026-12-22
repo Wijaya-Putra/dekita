@@ -20,7 +20,8 @@ describe('Example Sentences in sentences.json', () => {
     const bad: string[] = []
     for (const [key, list] of Object.entries(sentences)) {
       for (const s of list) {
-        const accepted = formsByWord[key]?.kanji[s.form] ?? []
+        // いい, つける and おる have sentences in kana (issue #180).
+        const accepted = [...(formsByWord[key]?.kanji[s.form] ?? []), ...(formsByWord[key]?.hiragana[s.form] ?? [])]
         const occurrences = s.jp.split(s.blank).length - 1
         if (!words[key] || words[key].unverified || [...s.jp].length > 30 || !accepted.includes(s.blank) || occurrences !== 1) bad.push(`${key}: ${s.jp}`)
       }

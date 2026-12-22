@@ -30,6 +30,7 @@ describe('Form Families', () => {
     expect(formGloss('dictionary', 'i-adjective')).toBe('is ~')
     expect(formGloss('polite past negative', 'na-adjective')).toBe('was not ~')
     expect(formGloss('provisional', 'i-adjective')).toBe('if it is ~ (〜ば)')
+    expect(formGloss('conditional', 'i-adjective')).toBe('if / when it is ~ (〜たら)')
   })
 
   it('glosses the そう and たり Forms of an adjective as a state, not an action (issue #118)', () => {

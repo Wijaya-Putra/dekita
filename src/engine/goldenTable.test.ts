@@ -11,7 +11,7 @@ import { DEFAULT_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS } from './options'
 import { calculateTransformations } from './transformations'
 import { validQuestion } from './validQuestion'
 import type { Rules, VerbFormSet, WordsMap } from './types'
-import { BOTH_NEGATIVES, ONE_KANJI_SURU, POTENTIAL_WORDS, wordRules } from './wordRules'
+import { BOTH_NEGATIVES, NOT_DECIDED, ONE_KANJI_SURU, POTENTIAL_WORDS, wordRules } from './wordRules'
 
 const words = wordsData as unknown as WordsMap
 /** The curated Words and the Words from JMdict. */
@@ -376,8 +376,8 @@ polite causative passive past negative = 愛させられませんでした
     group: 'kuru',
     answers: table(`
 dictionary = 来る
-sonkeigo = いらっしゃる, おいでになる
-polite sonkeigo = いらっしゃいます, おいでになります
+sonkeigo = いらっしゃる, おいでになる, 見える, お見えになる
+polite sonkeigo = いらっしゃいます, おいでになります, 見えます, お見えになります
 kenjougo = 参る
 polite kenjougo = 参ります
 negative = 来ない
@@ -575,8 +575,8 @@ polite prohibition = あってはいけません, あってはなりません
     group: 'iru',
     answers: table(`
 dictionary = いる
-sonkeigo = いらっしゃる
-polite sonkeigo = いらっしゃいます
+sonkeigo = いらっしゃる, おいでになる
+polite sonkeigo = いらっしゃいます, おいでになります
 kenjougo = おる
 polite kenjougo = おります
 negative = いない
@@ -615,6 +615,16 @@ causative passive = いさせられる
 causative passive negative = いさせられない
 causative passive past = いさせられた
 causative passive past negative = いさせられなかった
+desire = いたい
+desire negative = いたくない
+desire past = いたかった
+desire past negative = いたくなかった
+desire te-form = いたくて
+desire te-form negative = いたくなくて
+desire polite = いたいです
+desire polite negative = いたくないです, いたくありません
+desire polite past = いたかったです
+desire polite past negative = いたくなかったです, いたくありませんでした
 volitional = いよう
 polite volitional = いましょう
 tari = いたり
@@ -648,6 +658,10 @@ past = 高かった
 past negative = 高くなかった
 polite past = 高かったです
 polite past negative = 高くなかったです, 高くありませんでした
+te-form = 高くて
+te-form negative = 高くなくて
+conditional = 高かったら
+conditional negative = 高くなかったら
 provisional = 高ければ
 provisional negative = 高くなければ
 tari = 高かったり
@@ -667,6 +681,10 @@ past = 良かった
 past negative = 良くなかった
 polite past = 良かったです
 polite past negative = 良くなかったです, 良くありませんでした
+te-form = 良くて
+te-form negative = 良くなくて
+conditional = 良かったら
+conditional negative = 良くなかったら
 provisional = 良ければ
 provisional negative = 良くなければ
 tari = 良かったり
@@ -686,6 +704,10 @@ past = 静かだった
 past negative = 静かではなかった, 静かじゃなかった
 polite past = 静かでした
 polite past negative = 静かではなかったです, 静かじゃなかったです, 静かではありませんでした, 静かじゃありませんでした
+te-form = 静かで
+te-form negative = 静かではなくて, 静かじゃなくて
+conditional = 静かだったら
+conditional negative = 静かではなかったら, 静かじゃなかったら
 provisional = 静かなら, 静かならば, 静かであれば
 provisional negative = 静かでなければ, 静かじゃなければ
 tari = 静かだったり
@@ -858,9 +880,9 @@ polite volitional = いらっしゃいましょう
 tari = いらっしゃったり
 tari negative = いらっしゃらなかったり
 zu = いらっしゃらず
-nagara = いらっしゃいながら
-sou = いらっしゃいそう
-polite sou = いらっしゃいそうです
+nagara = いらっしゃりながら
+sou = いらっしゃりそう
+polite sou = いらっしゃりそうです
 obligation = いらっしゃらなければならない, いらっしゃらなければいけない, いらっしゃらなくてはならない, いらっしゃらなくてはいけない
 polite obligation = いらっしゃらなければなりません, いらっしゃらなければいけません, いらっしゃらなくてはなりません, いらっしゃらなくてはいけません
 prohibition = いらっしゃってはいけない, いらっしゃってはならない
@@ -1032,8 +1054,9 @@ describe('Golden Table', () => {
 
   const APPLIES: Record<string, { asks: string[]; never: string[] }> = {
     学生だ: { asks: ['te-form', 'tari'], never: ['potential', 'passive', 'causative', 'imperative', 'progressive', 'desire', 'volitional', 'zu', 'nagara', 'sou', 'obligation', 'prohibition'] },
-    高い: { asks: ['tari', 'sou'], never: ['te-form', 'imperative', 'potential', 'causative', 'volitional', 'zu', 'nagara', 'obligation', 'prohibition'] },
-    静かだ: { asks: ['tari', 'sou'], never: ['te-form', 'imperative', 'potential', 'causative', 'volitional', 'zu', 'nagara', 'obligation', 'prohibition'] },
+    高い: { asks: ['te-form', 'conditional', 'tari', 'sou'], never: ['imperative', 'potential', 'causative', 'volitional', 'zu', 'nagara', 'obligation', 'prohibition'] },
+    静かだ: { asks: ['te-form', 'conditional', 'tari', 'sou'], never: ['imperative', 'potential', 'causative', 'volitional', 'zu', 'nagara', 'obligation', 'prohibition'] },
+    いる: { asks: ['desire', 'te-form', 'causative'], never: ['progressive'] },
     ある: { asks: ['zu', 'nagara', 'sou', 'prohibition', 'tari'], never: ['potential', 'passive', 'causative', 'obligation'] },
     書く: { asks: ['tari', 'zu', 'nagara', 'sou', 'obligation', 'prohibition', 'causative'], never: [] },
   }
@@ -1082,7 +1105,14 @@ const KEIGO: Record<string, string> = Object.fromEntries(
 思う = お思いになる | お思いになります | 存じる | 存じます
 訪ねる = お訪ねになる | お訪ねになります | 伺う, お訪ねする | 伺います, お訪ねします
 知る = ご存じだ | ご存じです | 存じる, 存じ上げる | 存じます, 存じ上げます
-居る = いらっしゃる | いらっしゃいます | おる | おります
+居る = いらっしゃる, おいでになる | いらっしゃいます, おいでになります | おる | おります
+くれる = 下さる | 下さいます | - | -
+あげる = おあげになる | おあげになります | 差し上げる | 差し上げます
+上げる = お上げになる | お上げになります | - | -
+尋ねる = お尋ねになる | お尋ねになります | 伺う, お尋ねする | 伺います, お尋ねします
+見せる = お見せになる | お見せになります | お見せする, お目にかける, ご覧に入れる | お見せします, お目にかけます, ご覧に入れます
+借りる = お借りになる | お借りになります | お借りする, 拝借する | お借りします, 拝借します
+おる = - | - | - | -
 死ぬ = お亡くなりになる | お亡くなりになります | - | -
 得る = - | - | - | -
 似る = - | - | - | -
@@ -1098,11 +1128,29 @@ const KEIGO: Record<string, string> = Object.fromEntries(
 差し上げる = - | - | - | -
 拝見 = - | - | 拝見いたす | 拝見いたします
 お目に掛かる = - | - | - | -
-お世話になる = - | - | - | -
+お世話になりました = - | - | - | -
 おいでになる = - | - | - | -
 召し上がる = お召し上がりになる | お召し上がりになります | - | -
 召す = お召しになる | お召しになります | - | -
 お手伝い = お手伝いなさる | お手伝いなさいます | お手伝いいたす | お手伝いいたします
+風邪をひく = - | - | - | -
+気を付ける = - | - | - | -
+かく (はじを) = - | - | - | -
+役に立つ = - | - | - | -
+気に入る = - | - | - | -
+間に合う = - | - | - | -
+立ち上がる = お立ち上がりになる | お立ち上がりになります | - | -
+死に絶える = お死に絶えになる | お死に絶えになります | - | -
+～きる = お召しになる | お召しになります | - | -
+診る = - | - | - | -
+看る = - | - | - | -
+値する = - | - | - | -
+逝去 = 逝去なさる | 逝去なさいます | - | -
+崩御 = 崩御なさる | 崩御なさいます | - | -
+臨席 = 臨席なさる | 臨席なさいます | - | -
+清聴 = 清聴なさる | 清聴なさいます | - | -
+恵贈 = 恵贈なさる | 恵贈なさいます | - | -
+笑納 = - | - | - | -
 `
     .trim()
     .split('\n')
@@ -1110,7 +1158,7 @@ const KEIGO: Record<string, string> = Object.fromEntries(
 )
 const KEIGO_FORMS = ['sonkeigo', 'polite sonkeigo', 'kenjougo', 'polite kenjougo']
 
-describe('Keigo Golden Table (issues #30 and #178)', () => {
+describe('Keigo Golden Table (issues #30, #178 and #180)', () => {
   for (const [key, cells] of Object.entries(KEIGO)) {
     it(`${key}: ${cells}`, () => {
       const forms = formsOf(key)
@@ -1125,7 +1173,8 @@ describe('Keigo Golden Table (issues #30 and #178)', () => {
   it('gives the kana answer of a keigo Form', () => {
     expect(formsOf('書く').hiragana.sonkeigo).toEqual(['おかきになる'])
     expect(formsOf('食べる').hiragana['polite sonkeigo']).toEqual(['めしあがります'])
-    expect(sorted(formsOf('来る').hiragana.sonkeigo)).toEqual(['いらっしゃる', 'おいでになる'])
+    expect(formsOf('来る').hiragana.sonkeigo).toEqual(['いらっしゃる', 'おいでになる', 'みえる', 'おみえになる'])
+    expect(formsOf('借りる').hiragana.kenjougo).toEqual(['おかりする', 'はいしゃくする'])
     expect(formsOf('来る').hiragana.kenjougo).toEqual(['まいる'])
     expect(formsOf('見る').hiragana.kenjougo).toEqual(['はいけんする'])
   })
@@ -1160,7 +1209,7 @@ negative = 害さない, 害しない
   達する: table(`
 negative = 達しない
 imperative = 達しろ
-passive = 達される
+passive = 達せられる, 達される
 potential = -
 polite potential negative = -
 sonkeigo = -
@@ -1171,7 +1220,19 @@ negative = 関しない
 potential = -
 kenjougo = -
 `),
-  // 値する and 恋する are not in that group.
+  値する: table(`
+negative = 値しない
+potential = -
+polite potential negative = -
+`),
+  罰する: table(`
+negative = 罰しない
+passive = 罰せられる, 罰される
+passive past = 罰せられた, 罰された
+polite passive negative = 罰せられません, 罰されません
+causative passive = 罰させられる
+`),
+  // 恋する is not in that group.
   恋する: table(`
 negative = 恋しない
 potential = 恋できる
@@ -1204,6 +1265,19 @@ polite potential = -
   開く: table(`
 potential = 開ける
 `),
+  // No one decides to do these.
+  降る: table(`
+potential = -
+polite potential negative = -
+passive = 降られる
+`),
+  ...Object.fromEntries(['咲く', '晴れる', '割れる', '取れる', '困る', '始まる', '閉まる', '疲れる', '治る', '慣れる', '勝る', '意味'].map((key) => [key, { potential: ['-'], 'potential negative': ['-'] }])),
+  残る: table(`
+potential = 残れる
+`),
+  見落とす: table(`
+potential negative = 見落とせない
+`),
   通り掛かる: table(`
 potential = 通りかかれる
 `),
@@ -1215,7 +1289,27 @@ progressive = -
 polite progressive past = -
 te-form = 居て
 `),
+  // 呉れる has its own tag in JMdict (v1-s), for this imperative.
+  くれる: table(`
+potential = -
+imperative = くれ
+imperative negative = くれるな
+negative = くれない
+`),
+  食いつきがいい: table(`
+negative = 食いつきが良くない
+past = 食いつきが良かった
+polite = 食いつきがいいです
+te-form = 食いつきが良くて
+sou = 食いつきが良さそう
+`),
+  見っともいい: table(`
+negative = 見っとも良くない
+polite past negative = 見っとも良くなかったです, 見っとも良くありませんでした
+`),
   無い: table(`
+te-form = 無くて
+conditional = 無かったら
 sou = 無さそう
 polite sou = 無さそうです
 negative = 無くない
@@ -1244,7 +1338,7 @@ sou = つまらなそう
 `),
 }
 
-describe('Words that do not follow every rule of their Verb Group (issue #178)', () => {
+describe('Words that do not follow every rule of their Verb Group (issues #178 and #180)', () => {
   for (const [key, answers] of Object.entries(OWN_FORMS)) {
     it(`${key}: ${Object.entries(answers).map(([form, expected]) => `${form} ${expected.join(', ')}`).join(' | ')}`, () => {
       const forms = formsOf(key)
@@ -1260,6 +1354,7 @@ describe('Words that do not follow every rule of their Verb Group (issue #178)',
     expect(formsOf('いる').kanji.imperative[0]).toBe('いろ')
     expect(formsOf('食べる').kanji['desire polite negative'][0]).toBe('食べたくないです')
     expect(formsOf('属する').kanji.negative[0]).toBe('属さない')
+    expect(formsOf('罰する').kanji.passive[0]).toBe('罰せられる')
   })
 
   it('gives the kana answer too', () => {
@@ -1269,7 +1364,7 @@ describe('Words that do not follow every rule of their Verb Group (issue #178)',
   })
 
   it('names only Words that exist', () => {
-    const keys = [...ONE_KANJI_SURU, ...POTENTIAL_WORDS, ...BOTH_NEGATIVES, ...HUMBLE_WORDS, ...Object.keys(KEIGO_IRREGULARS)]
+    const keys = [...ONE_KANJI_SURU, ...POTENTIAL_WORDS, ...NOT_DECIDED, ...BOTH_NEGATIVES, ...HUMBLE_WORDS, ...Object.keys(KEIGO_IRREGULARS)]
     expect(keys.filter((key) => !allWords[key])).toEqual([])
   })
 

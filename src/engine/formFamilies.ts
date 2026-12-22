@@ -79,6 +79,8 @@ const ADJECTIVE_GLOSSES: Record<string, string> = {
   'past negative': 'was not ~',
   'te-form': 'is ~ and…',
   'te-form negative': 'is not ~ and…',
+  conditional: 'if / when it is ~ (〜たら)',
+  'conditional negative': 'if it is not ~ (〜なかったら)',
   provisional: 'if it is ~ (〜ば)',
   'provisional negative': 'if it is not ~ (〜なければ)',
   tari: 'is sometimes ~',
