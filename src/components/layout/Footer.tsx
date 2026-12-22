@@ -31,6 +31,10 @@ export function Footer() {
             Example Sentences: <A href="https://tatoeba.org/">Tatoeba</A>, under <A href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</A>.
           </li>
           <li>
+            JLPT Levels of Words: <A href="https://www.tanos.co.uk/jlpt/">Jonathan Waller&apos;s JLPT lists</A> (CC BY), through{' '}
+            <A href="https://github.com/evanclan/OpenJLPT">OpenJLPT</A>.
+          </li>
+          <li>
             Grammar Patterns: based on <A href="https://github.com/evanclan/OpenJLPT">OpenJLPT</A>, under{' '}
             <A href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</A>.
           </li>

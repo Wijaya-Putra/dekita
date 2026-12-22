@@ -71,4 +71,6 @@ The Example Sentences of the Fill-in-the-Blank mode (`data/sentences.json`) come
 
 Verb Groups, readings and English meanings are checked against and taken from [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified). JMdict is the property of the [Electronic Dictionary Research and Development Group (EDRDG)](https://www.edrdg.org/) and is used in conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html), the Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0). The suru-verb meanings in `scripts/suru-meanings.json` are adapted from JMdict glosses and are shared under the same licence.
 
+The JLPT Levels of the Words are estimates (no official list exists since 2010). They come from [Jonathan Waller's JLPT lists](https://www.tanos.co.uk/jlpt/), under a Creative Commons Attribution licence (CC BY), through [OpenJLPT](https://github.com/evanclan/OpenJLPT) (CC BY-SA 4.0).
+
 The Grammar Patterns are based on the grammar dataset of [OpenJLPT](https://github.com/evanclan/OpenJLPT) (`data/grammar/`), under the Creative Commons Attribution-ShareAlike 4.0 licence ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The site's changes to them are shared under the same licence.
