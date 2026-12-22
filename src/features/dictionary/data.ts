@@ -2,6 +2,7 @@
 import common from '@/data/jmdict-common.json'
 import meanings from '@/data/jmdict-meanings.json'
 import uncommon from '@/data/jmdict-uncommon.json'
+import moved from '@/data/moved-words.json'
 import rulesData from '@/data/rules.json'
 import sentencesData from '@/data/sentences.json'
 import curated from '@/data/words.json'
@@ -18,3 +19,5 @@ export const PRERENDERED_KEYS = Object.keys(ALL_WORDS).filter((key) => key in (c
 export const RULES = rulesData as unknown as Rules
 export const SENTENCES = sentencesData as unknown as SentencesMap
 export const MEANINGS = meanings as Record<string, string[]>
+/** Old Word key → new Word key, so that an old link still finds its Word (scripts/build-words.mjs). */
+export const MOVED = moved as Record<string, string | undefined>

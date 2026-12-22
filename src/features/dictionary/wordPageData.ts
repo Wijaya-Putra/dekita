@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { formTable, kanjiForm } from '@/engine'
-import { ALL_WORDS, MEANINGS, RULES, SENTENCES } from './data'
+import { ALL_WORDS, MEANINGS, MOVED, RULES, SENTENCES } from './data'
 import type { WordPageProps } from './WordPage'
 
 /** The Word key from the URL segment. A segment can arrive still percent-encoded. */
@@ -22,6 +22,9 @@ export function wordPageProps(segment: string): WordPageProps | null {
   const sentences = [...handSentence, ...(SENTENCES[wordKey] ?? [])].filter((s, i, all) => all.findIndex((t) => t.jp === s.jp) === i)
   return { wordKey, word, meanings: MEANINGS[wordKey] ?? [word.meaning], sentences, forms: formTable(word, RULES, wordKey) }
 }
+
+/** The new key of a Word that had this key before, if any. */
+export const newKeyOf = (segment: string) => MOVED[keyOf(segment)]
 
 const DESCRIPTION_MEANINGS_LENGTH = 120
 
