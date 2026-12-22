@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNaAdjective, isRareReading, markAfter } from './jlpt-words.mjs'
+import { isNaAdjective, isRareReading, isSuruVerb, markAfter } from './jlpt-words.mjs'
 
 describe('which entries of the JLPT lists are な-adjectives (issue #184)', () => {
   it.each([
@@ -25,11 +25,30 @@ describe('which entries of the JLPT lists are な-adjectives (issue #184)', () =
     expect(markAfter([])).toBe(null)
   })
 
+  it('counts する in all its Forms, and できる (issue #185)', () => {
+    expect(markAfter([token('し', '動詞', 'する'), token('た', '助動詞')])).toBe('suru')
+    expect(markAfter([token('する', '動詞')])).toBe('suru')
+    expect(markAfter([token('できる', '動詞'), token('。', '記号')])).toBe('suru')
+  })
+
   const entry = (id, kanji, kana, common) => ({ id, kanji: [{ text: kanji, common, tags: [] }], kana: [{ text: kana, common, tags: [] }] })
   it('leaves out a rare reading of a spelling that another Word has', () => {
     const [joozu, uwate] = [entry('1', '上手', 'じょうず', true), entry('2', '上手', 'うわて', false)]
     const byText = new Map([['上手', [joozu, uwate]]])
     expect(isRareReading(uwate, ['上手'], byText)).toBe(true)
     expect(isRareReading(joozu, ['上手'], byText)).toBe(false)
+  })
+})
+
+describe('which entries of the JLPT lists are する verbs (issue #185)', () => {
+  it.each([
+    ['喧嘩', 'both dictionaries and Tatoeba', { jmdictFirst: true, ipadic: true, suru: 23 }, true],
+    ['はっきり', 'an adverb in both dictionaries, but used as はっきりしない', { jmdictFirst: false, ipadic: false, suru: 21 }, true],
+    ['修了', 'both dictionaries, and no sentence', { jmdictFirst: true, ipadic: true, suru: 0 }, true],
+    ['住居', 'only JMdict says so', { jmdictFirst: true, ipadic: false, suru: 0 }, false],
+    ['芝居', 'only IPADIC says so', { jmdictFirst: false, ipadic: true, suru: 0 }, false],
+    ['将来', '1 sentence is not enough', { jmdictFirst: false, ipadic: false, suru: 1 }, false],
+  ])('%s: %s', (_, __, evidence, expected) => {
+    expect(isSuruVerb(evidence)).toBe(expected)
   })
 })
