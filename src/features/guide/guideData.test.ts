@@ -75,6 +75,17 @@ describe('Guide data', () => {
     expect(exceptions.find((g) => g.group === 'kuru')!.rows[0].rule).toBe('来る → 来て')
   })
 
+  it('shows a common Word as the example, not 要る, 意味する or 生ずる (issue #178)', () => {
+    for (const form of GUIDE_FORMS) {
+      const { rules, exceptions } = formGuide(form)!
+      const keys = [...rules, ...exceptions].flatMap((g) => g.rows).map((row) => row.example?.key)
+      expect(keys.filter((key) => ['要る', '意味', '生ずる'].includes(key!)), form).toEqual([])
+    }
+    const { rules, exceptions } = formGuide('negative')!
+    expect(rules.find((g) => g.group === 'godan')!.rows.find((r) => r.rule === '〜る → 〜らない')!.example!.result).toBe('取らない')
+    expect(exceptions.find((g) => g.group === 'suru')!.rows[0].example!.result).toBe('勉強しない')
+  })
+
   it('leaves out a Verb Group that has no such Form', () => {
     const { rules, exceptions } = formGuide('causative')!
     expect([...rules, ...exceptions].map((g) => g.group)).not.toContain('i-adjective')
