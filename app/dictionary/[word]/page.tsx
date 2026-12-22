@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { PRERENDERED_KEYS } from '@/features/dictionary/data'
 import { WordPage } from '@/features/dictionary/WordPage'
-import { wordMetadata, wordPageProps } from '@/features/dictionary/wordPageData'
+import { newKeyOf, wordMetadata, wordPageProps } from '@/features/dictionary/wordPageData'
 
 // ISR (ADR 0004): the build prerenders the curated and Common Words; any other Word renders on its first visit and stays cached.
 export const dynamicParams = true
@@ -19,7 +19,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function DictionaryWordPage({ params }: { params: Params }) {
-  const props = wordPageProps((await params).word)
-  if (!props) notFound()
-  return <WordPage {...props} />
+  const { word } = await params
+  const props = wordPageProps(word)
+  if (props) return <WordPage {...props} />
+  const newKey = newKeyOf(word)
+  if (newKey) permanentRedirect(`/dictionary/${encodeURIComponent(newKey)}`)
+  notFound()
 }

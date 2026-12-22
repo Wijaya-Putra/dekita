@@ -2,6 +2,7 @@ import { Volume2, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { AnswerList } from '@/features/practice/AnswerList'
+import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,7 +12,6 @@ import { commaList, convertRomajiAtCursor, GROUP_HIGHLIGHTS, MEANING, type Choic
 import { FeedbackBar } from '@/features/practice/FeedbackBar'
 import { speak, useJapaneseVoice } from '@/features/practice/useJapaneseVoice'
 import { playCorrectSfx, playTypingSfx, playWrongSfx } from '@/lib/sfx'
-import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
 type QuestionData = NonNullable<Engine['questionData']>
@@ -38,21 +38,6 @@ export function QuizScreen(engine: Engine) {
     if (choices && feedback) nextRef.current?.focus()
     else inputRef.current?.focus()
   }, [choices, feedback, questionData, showHint])
-
-  // The keys 1–4 pick a choice, but not while the learner types in a text field.
-  useEffect(() => {
-    if (!choices || feedback) return
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
-      if (e.target instanceof HTMLElement && (e.target.closest('input, textarea, select') || e.target.isContentEditable)) return
-      const choice = /^[1-4]$/.test(e.key) ? choices![Number(e.key) - 1] : undefined
-      if (!choice) return
-      e.preventDefault()
-      engine.submitAnswer(choice.text)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [choices, feedback, engine])
 
   useEffect(() => {
     if (!feedback) return
@@ -157,7 +142,7 @@ export function QuizScreen(engine: Engine) {
       {/* Sticky above the phone tab bar (h-14); with interactive-widget=resizes-content (app/layout.tsx), both sit above the phone keyboard. */}
       <div className="bg-background sticky bottom-14 mt-auto md:bottom-0 space-y-3 border-t py-3">
         {choices ? (
-          <ChoiceAnswer choices={choices} feedback={feedback} dictionaryHtml={questionData.explanation.dictionaryHtml} onPick={(choice) => engine.submitAnswer(choice.text)} />
+          <ChoiceAnswer choices={choices} feedback={feedback} dictionaryHtml={questionData.explanation.dictionaryHtml} onPick={engine.submitAnswer} />
         ) : (
           <>
             {feedback && <AnswerComparison questionData={questionData} feedback={feedback} />}
@@ -243,10 +228,10 @@ function reportHref(questionData: QuestionData): string {
 const formName = (form: string) => (form === 'dictionary' ? 'dictionary form' : form)
 
 /**
- * The 4 choices; after the answer they mark the pick and the Accepted Answer, and the bar names the Form of each choice.
+ * The 4 choices; after the answer, the bar above them names the Form of each choice.
  * An English choice of the Meaning Quiz is named by its Japanese Form instead.
  */
-function ChoiceAnswer({ choices, feedback, dictionaryHtml, onPick }: { choices: Choice[]; feedback: Engine['feedback']; dictionaryHtml: string; onPick: (choice: Choice) => void }) {
+function ChoiceAnswer({ choices, feedback, dictionaryHtml, onPick }: { choices: Choice[]; feedback: Engine['feedback']; dictionaryHtml: string; onPick: (choice: string) => void }) {
   const answer = choices.find((c) => c.accepted)!
   const distractors = choices.filter((c) => !c.accepted)
   const explanation = answer.jp
@@ -259,30 +244,7 @@ function ChoiceAnswer({ choices, feedback, dictionaryHtml, onPick }: { choices: 
           <span className="block font-normal">{explanation}</span>
         </FeedbackBar>
       )}
-      <div role="group" aria-label="Choices" className="grid gap-2 sm:grid-cols-2">
-        {choices.map((choice, i) => {
-          const picked = feedback?.response === choice.text
-          const mark = feedback && (choice.accepted ? 'accepted' : picked ? 'picked' : null)
-          return (
-            <button
-              key={choice.form + choice.text}
-              type="button"
-              disabled={!!feedback}
-              onClick={() => onPick(choice)}
-              className={cn(
-                'focus-visible:ring-ring flex min-h-14 items-center gap-3 rounded-md border-2 border-b-4 px-4 py-2 text-left outline-none focus-visible:ring-2',
-                mark === 'accepted' ? 'border-correct bg-correct-tint' : mark === 'picked' ? 'border-destructive bg-wrong-tint' : 'border-input bg-background enabled:hover:bg-accent',
-              )}
-            >
-              <span className="text-muted-foreground rounded-sm border px-2 text-sm font-semibold">{i + 1}</span>
-              <span className={cn('text-xl', !choice.jp && 'jp-text')}>{choice.html}</span>
-              {feedback && (picked || choice.accepted) && (
-                <span className={cn('ml-auto text-sm font-semibold', mark === 'accepted' ? 'text-correct' : 'text-destructive')}>{picked ? 'Your answer' : 'Accepted Answer'}</span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <ChoiceButtons choices={choices.map((c) => c.text)} labels={choices.map((c) => c.html)} english={!!answer.jp} accepted={answer.text} feedback={feedback} onPick={onPick} />
     </div>
   )
 }

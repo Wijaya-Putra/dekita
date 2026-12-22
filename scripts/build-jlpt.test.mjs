@@ -134,8 +134,9 @@ describe('buildQuestion (issue #123)', () => {
     expect(build({ key: '出来る', dictionary: '出来る', reading: 'できる' }, '料理が出来る。', '出来る')).toEqual({ reason: DROP.compound })
   })
 
-  it('reads 日本 as にほん in the furigana, not にっぽん', () => {
+  it('reads 日本 as にほん and 白髪 as しらが in the furigana, not にっぽん and はくはつ', () => {
     expect(build(STUDY, '日本経済を勉強した。', '勉強した').stem).toContainEqual({ text: '日本', ruby: 'にほん' })
+    expect(build(STUDY, '白髪の人が勉強した。', '勉強した').stem).toContainEqual({ text: '白髪', ruby: 'しらが' })
   })
 
   it('names the question by the dictionary form of the Word', () => {

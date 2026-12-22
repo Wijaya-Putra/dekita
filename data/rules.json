@@ -5674,6 +5674,12 @@
                 },
                 {
                     "result": "おいでになる"
+                },
+                {
+                    "result": "見[み]える"
+                },
+                {
+                    "result": "お見[み]えになる"
                 }
             ]
         },
@@ -5684,6 +5690,12 @@
                 },
                 {
                     "result": "おいでになります"
+                },
+                {
+                    "result": "見[み]えます"
+                },
+                {
+                    "result": "お見[み]えになります"
                 }
             ]
         },
@@ -7475,6 +7487,82 @@
                 }
             ]
         },
+        "desire": {
+            "forms": [
+                {
+                    "result": "いたい"
+                }
+            ]
+        },
+        "desire negative": {
+            "forms": [
+                {
+                    "result": "いたくない"
+                }
+            ]
+        },
+        "desire past": {
+            "forms": [
+                {
+                    "result": "いたかった"
+                }
+            ]
+        },
+        "desire past negative": {
+            "forms": [
+                {
+                    "result": "いたくなかった"
+                }
+            ]
+        },
+        "desire te-form": {
+            "forms": [
+                {
+                    "result": "いたくて"
+                }
+            ]
+        },
+        "desire te-form negative": {
+            "forms": [
+                {
+                    "result": "いたくなくて"
+                }
+            ]
+        },
+        "desire polite": {
+            "forms": [
+                {
+                    "result": "いたいです"
+                }
+            ]
+        },
+        "desire polite negative": {
+            "forms": [
+                {
+                    "result": "いたくないです"
+                },
+                {
+                    "result": "いたくありません"
+                }
+            ]
+        },
+        "desire polite past": {
+            "forms": [
+                {
+                    "result": "いたかったです"
+                }
+            ]
+        },
+        "desire polite past negative": {
+            "forms": [
+                {
+                    "result": "いたくなかったです"
+                },
+                {
+                    "result": "いたくありませんでした"
+                }
+            ]
+        },
         "volitional": {
             "forms": [
                 {
@@ -7643,6 +7731,9 @@
             "forms": [
                 {
                     "result": "いらっしゃる"
+                },
+                {
+                    "result": "おいでになる"
                 }
             ]
         },
@@ -7650,6 +7741,9 @@
             "forms": [
                 {
                     "result": "いらっしゃいます"
+                },
+                {
+                    "result": "おいでになります"
                 }
             ]
         },
@@ -7730,6 +7824,38 @@
                 {
                     "before": "い",
                     "after": "くありませんでした"
+                }
+            ]
+        },
+        "te-form": {
+            "forms": [
+                {
+                    "before": "い",
+                    "after": "くて"
+                }
+            ]
+        },
+        "te-form negative": {
+            "forms": [
+                {
+                    "before": "い",
+                    "after": "くなくて"
+                }
+            ]
+        },
+        "conditional": {
+            "forms": [
+                {
+                    "before": "い",
+                    "after": "かったら"
+                }
+            ]
+        },
+        "conditional negative": {
+            "forms": [
+                {
+                    "before": "い",
+                    "after": "くなかったら"
                 }
             ]
         },
@@ -7835,6 +7961,34 @@
                 },
                 {
                     "result": "良[よ]くありませんでした"
+                }
+            ]
+        },
+        "te-form": {
+            "forms": [
+                {
+                    "result": "良[よ]くて"
+                }
+            ]
+        },
+        "te-form negative": {
+            "forms": [
+                {
+                    "result": "良[よ]くなくて"
+                }
+            ]
+        },
+        "conditional": {
+            "forms": [
+                {
+                    "result": "良[よ]かったら"
+                }
+            ]
+        },
+        "conditional negative": {
+            "forms": [
+                {
+                    "result": "良[よ]くなかったら"
                 }
             ]
         },
@@ -7967,6 +8121,46 @@
                 {
                     "before": "だ",
                     "after": "じゃありませんでした"
+                }
+            ]
+        },
+        "te-form": {
+            "forms": [
+                {
+                    "before": "だ",
+                    "after": "で"
+                }
+            ]
+        },
+        "te-form negative": {
+            "forms": [
+                {
+                    "before": "だ",
+                    "after": "ではなくて"
+                },
+                {
+                    "before": "だ",
+                    "after": "じゃなくて"
+                }
+            ]
+        },
+        "conditional": {
+            "forms": [
+                {
+                    "before": "だ",
+                    "after": "だったら"
+                }
+            ]
+        },
+        "conditional negative": {
+            "forms": [
+                {
+                    "before": "だ",
+                    "after": "ではなかったら"
+                },
+                {
+                    "before": "だ",
+                    "after": "じゃなかったら"
                 }
             ]
         },
@@ -9197,7 +9391,7 @@
             "forms": [
                 {
                     "before": "る",
-                    "after": "いながら"
+                    "after": "りながら"
                 }
             ]
         },
@@ -9205,7 +9399,7 @@
             "forms": [
                 {
                     "before": "る",
-                    "after": "いそう"
+                    "after": "りそう"
                 }
             ]
         },
@@ -9213,7 +9407,7 @@
             "forms": [
                 {
                     "before": "る",
-                    "after": "いそうです"
+                    "after": "りそうです"
                 }
             ]
         },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { checkWord, indexEntries, suruMeaning } from './check-words.mjs'
+import words from '../data/words.json'
+import { candidatesFor, checkWord, indexEntries, suruMeaning } from './check-words.mjs'
 
 const entry = (kanji, kana, pos, kanjiTags = []) => ({
   kanji: kanji.map((text) => ({ text, tags: kanjiTags })),
@@ -47,6 +48,29 @@ describe('checkWord', () => {
 
   it('reports a key that is only a search-only spelling, without changing the key', () => {
     expect(checkWord('詰る', word('godan', '詰まる', 'つまる'), byText)).toMatchObject({ group: 'godan', unverified: false, keyMismatch: true })
+  })
+})
+
+describe('candidatesFor', () => {
+  it('takes only the entry that a Word names, because くれる is 呉れる and also 暮れる in kana (issue #180)', () => {
+    const give = { ...entry(['呉れる'], ['くれる'], ['v1-s']), id: '1' }
+    const getDark = { ...entry(['暮れる'], ['くれる'], ['v1']), id: '2' }
+    const index = indexEntries([give, getDark])
+    expect(candidatesFor(word('ichidan', 'くれる', 'くれる'), index)).toEqual([give, getDark])
+    expect(candidatesFor({ ...word('ichidan', 'くれる', 'くれる'), jmdict: '1' }, index)).toEqual([give])
+  })
+})
+
+/** The key has other kanji than the Word, but it is the same verb: JMdict or the 常用漢字表 has no such spelling in normal use, or the two are used alike. */
+const OLD_SPELLINGS = [
+  '清ます', '具わる', '嘗める', '蒸溜', '断える', '濫用', '係わる', '片寄る', '交替', '煎る', '附属', '慶ぶ', '為る', '因る', '具える', '清む', '殖やす', '馴れる', '馴らす', '在る',
+]
+
+describe('data/words.json', () => {
+  it('shows the kanji of its key, so that 登る is not 上る and 直る is not 治る (issue #180)', () => {
+    const kanjiOf = (text) => text.match(/\p{Script=Han}/gu) ?? []
+    const wrong = Object.entries(words).filter(([key, w]) => !key.includes('～') && !OLD_SPELLINGS.includes(key) && kanjiOf(key).length > 0 && kanjiOf(w.dictionary).some((kanji) => !key.includes(kanji)))
+    expect(wrong.map(([key, w]) => `${key} shows ${w.dictionary}`)).toEqual([])
   })
 })
 

@@ -757,8 +757,8 @@
     },
     "こす (みずを～)": {
         "group": "godan",
-        "dictionary": "越す",
-        "meaning": "to cross over (e.g. mountain)",
+        "dictionary": "漉す",
+        "meaning": "to filter",
         "reading": "こす",
         "level": "N1",
         "word": "こす (みずを～)",
@@ -767,14 +767,14 @@
         "tags": [
             "verb",
             "godan",
-            "to cross over (e.g. mountain)",
+            "to filter",
             "to",
             "n1"
         ],
         "notes": [
-            "越す is a godan verb."
+            "漉す is a godan verb."
         ],
-        "common": true
+        "common": false
     },
     "こだわる": {
         "group": "godan",
@@ -1828,8 +1828,8 @@
     },
     "さらう (こどもを～)": {
         "group": "godan",
-        "dictionary": "浚う",
-        "meaning": "to sweep away",
+        "dictionary": "攫う",
+        "meaning": "to kidnap",
         "reading": "さらう",
         "level": "N1",
         "word": "さらう (こどもを～)",
@@ -1838,14 +1838,14 @@
         "tags": [
             "verb",
             "godan",
-            "to sweep away",
+            "to kidnap",
             "to",
             "n1"
         ],
         "notes": [
-            "浚う is a godan verb."
+            "攫う is a godan verb."
         ],
-        "common": true
+        "common": false
     },
     "障る": {
         "group": "godan",
@@ -3049,7 +3049,7 @@
         "dictionary": "止める",
         "meaning": "to stop",
         "reading": "とめる",
-        "level": "N1",
+        "level": "N4",
         "word": "止める",
         "id": "169",
         "sentences": [],
@@ -3058,7 +3058,7 @@
             "ichidan",
             "to stop",
             "to",
-            "n1"
+            "n4"
         ],
         "notes": [
             "止める is a ichidan verb."
@@ -3592,9 +3592,9 @@
     },
     "詰る": {
         "group": "godan",
-        "dictionary": "詰まる",
-        "meaning": "to be packed (with)",
-        "reading": "つまる",
+        "dictionary": "詰る",
+        "meaning": "to rebuke",
+        "reading": "なじる",
         "level": "N1",
         "word": "詰る",
         "id": "200",
@@ -3602,14 +3602,14 @@
         "tags": [
             "verb",
             "godan",
-            "to be packed (with)",
+            "to rebuke",
             "to",
             "n1"
         ],
         "notes": [
-            "詰まる is a godan verb."
+            "詰る is a godan verb."
         ],
-        "common": true
+        "common": false
     },
     "懐く": {
         "group": "godan",
@@ -5755,8 +5755,8 @@
     },
     "納まる": {
         "group": "godan",
-        "dictionary": "収まる",
-        "meaning": "to fit into (a box, frame, category, etc.)",
+        "dictionary": "納まる",
+        "meaning": "to be paid (e.g. taxes)",
         "reading": "おさまる",
         "level": "N1",
         "word": "納まる",
@@ -5765,12 +5765,12 @@
         "tags": [
             "verb",
             "godan",
-            "to fit into (a box, frame, category, etc.)",
+            "to be paid (e.g. taxes)",
             "to",
             "n1"
         ],
         "notes": [
-            "収まる is a godan verb."
+            "納まる is a godan verb."
         ],
         "common": true
     },
@@ -6784,8 +6784,8 @@
     },
     "省みる": {
         "group": "ichidan",
-        "dictionary": "顧みる",
-        "meaning": "to look back on (the past)",
+        "dictionary": "省みる",
+        "meaning": "to reflect on (oneself, past conduct, etc.)",
         "reading": "かえりみる",
         "level": "N1",
         "word": "省みる",
@@ -6794,12 +6794,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to look back on (the past)",
+            "to reflect on (oneself, past conduct, etc.)",
             "to",
             "n1"
         ],
         "notes": [
-            "顧みる is a ichidan verb."
+            "省みる is a ichidan verb."
         ],
         "common": true
     },
@@ -6889,9 +6889,9 @@
     },
     "かく (はじを)": {
         "group": "godan",
-        "dictionary": "書く",
-        "meaning": "to write",
-        "reading": "かく",
+        "dictionary": "恥をかく",
+        "meaning": "to be embarrassed",
+        "reading": "はじをかく",
         "level": "N1",
         "word": "かく (はじを)",
         "id": "385",
@@ -6899,14 +6899,15 @@
         "tags": [
             "verb",
             "godan",
-            "to write",
+            "to be embarrassed",
             "to",
             "n1"
         ],
         "notes": [
-            "書く is a godan verb."
+            "恥をかく is a godan verb."
         ],
-        "common": true
+        "common": false,
+        "phrase": true
     },
     "拡散": {
         "group": "suru",
@@ -7186,7 +7187,7 @@
         "dictionary": "擦る",
         "meaning": "to rub",
         "reading": "こする",
-        "level": "N1",
+        "level": "N2",
         "word": "擦る",
         "id": "400",
         "sentences": [],
@@ -7195,7 +7196,7 @@
             "godan",
             "to rub",
             "to",
-            "n1"
+            "n2"
         ],
         "notes": [
             "擦る is a godan verb."
@@ -8257,7 +8258,7 @@
         "dictionary": "来る",
         "meaning": "to come (spatially or temporally)",
         "reading": "くる",
-        "level": "N1",
+        "level": "N5",
         "word": "来る",
         "id": "459",
         "sentences": [],
@@ -8266,7 +8267,7 @@
             "kuru",
             "to come (spatially or temporally)",
             "to",
-            "n1"
+            "n5"
         ],
         "notes": [
             "来る is a kuru verb."
@@ -8656,7 +8657,6 @@
         "dictionary": "熱狂する",
         "meaning": "to be wildly enthusiastic",
         "reading": "ねっきょうする",
-        "level": "N1",
         "word": "～狂",
         "id": "479",
         "sentences": [],
@@ -8664,8 +8664,7 @@
             "verb",
             "suru",
             "wild enthusiasm",
-            "to",
-            "n1"
+            "to"
         ],
         "notes": [
             "熱狂 is a suru verb."
@@ -10647,9 +10646,9 @@
         "common": true
     },
     "あせる (こえが～)": {
-        "group": "godan",
-        "dictionary": "焦る",
-        "meaning": "to be in a hurry",
+        "group": "ichidan",
+        "dictionary": "褪せる",
+        "meaning": "to fade",
         "reading": "あせる",
         "level": "N1",
         "word": "あせる (こえが～)",
@@ -10657,13 +10656,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "godan",
-            "to be in a hurry",
+            "ichidan",
+            "to fade",
             "to",
             "n1"
         ],
         "notes": [
-            "焦る is a godan verb."
+            "褪せる is a ichidan verb."
         ],
         "common": true
     },
@@ -11554,7 +11553,6 @@
         "dictionary": "保証する",
         "meaning": "to guarantee",
         "reading": "ほしょうする",
-        "level": "N1",
         "word": "～証",
         "id": "632",
         "sentences": [],
@@ -11562,8 +11560,7 @@
             "verb",
             "suru",
             "guarantee",
-            "to",
-            "n1"
+            "to"
         ],
         "notes": [
             "保証 is a suru verb."
@@ -12580,8 +12577,8 @@
     },
     "すくう (みずを～)": {
         "group": "godan",
-        "dictionary": "救う",
-        "meaning": "to rescue (someone)",
+        "dictionary": "掬う",
+        "meaning": "to scoop",
         "reading": "すくう",
         "level": "N1",
         "word": "すくう (みずを～)",
@@ -12590,12 +12587,12 @@
         "tags": [
             "verb",
             "godan",
-            "to rescue (someone)",
+            "to scoop",
             "to",
             "n1"
         ],
         "notes": [
-            "救う is a godan verb."
+            "掬う is a godan verb."
         ],
         "common": true
     },
@@ -12707,8 +12704,8 @@
     "擦れる": {
         "group": "ichidan",
         "dictionary": "擦れる",
-        "meaning": "to be rubbed",
-        "reading": "こすれる",
+        "meaning": "to chafe",
+        "reading": "すれる",
         "level": "N1",
         "word": "擦れる",
         "id": "692",
@@ -12716,7 +12713,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to be rubbed",
+            "to chafe",
             "to",
             "n1"
         ],
@@ -14071,22 +14068,22 @@
     },
     "反る": {
         "group": "godan",
-        "dictionary": "返る",
-        "meaning": "to return",
-        "reading": "かえる",
-        "level": "N1",
+        "dictionary": "反る",
+        "meaning": "to warp",
+        "reading": "そる",
+        "level": "N2",
         "word": "反る",
         "id": "760",
         "sentences": [],
         "tags": [
             "verb",
             "godan",
-            "to return",
+            "to warp",
             "to",
-            "n1"
+            "n2"
         ],
         "notes": [
-            "返る is a godan verb."
+            "反る is a godan verb."
         ],
         "common": true
     },
@@ -14512,8 +14509,8 @@
     },
     "堪える": {
         "group": "ichidan",
-        "dictionary": "耐える",
-        "meaning": "to bear",
+        "dictionary": "堪える",
+        "meaning": "to be fit for",
         "reading": "たえる",
         "level": "N1",
         "word": "堪える",
@@ -14522,12 +14519,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to bear",
+            "to be fit for",
             "to",
             "n1"
         ],
         "notes": [
-            "耐える is a ichidan verb."
+            "堪える is a ichidan verb."
         ],
         "common": true
     },
@@ -14893,7 +14890,6 @@
         "dictionary": "妥当する",
         "meaning": "to be valid",
         "reading": "だとうする",
-        "level": "N1",
         "word": "だと",
         "id": "801",
         "sentences": [],
@@ -14901,8 +14897,7 @@
             "verb",
             "suru",
             "valid",
-            "to",
-            "n1"
+            "to"
         ],
         "notes": [
             "妥当 is a suru verb."
@@ -15228,7 +15223,7 @@
         "group": "ichidan",
         "dictionary": "違える",
         "meaning": "to change",
-        "reading": "たがえる",
+        "reading": "ちがえる",
         "level": "N1",
         "word": "違える",
         "id": "818",
@@ -16216,7 +16211,7 @@
         "dictionary": "突く",
         "meaning": "to prick",
         "reading": "つく",
-        "level": "N1",
+        "level": "N2",
         "word": "突く",
         "id": "870",
         "sentences": [],
@@ -16225,7 +16220,7 @@
             "godan",
             "to prick",
             "to",
-            "n1"
+            "n2"
         ],
         "notes": [
             "突く is a godan verb."
@@ -16255,8 +16250,8 @@
     },
     "謹む": {
         "group": "godan",
-        "dictionary": "慎む",
-        "meaning": "to be careful",
+        "dictionary": "謹む",
+        "meaning": "to be reverent",
         "reading": "つつしむ",
         "level": "N1",
         "word": "謹む",
@@ -16265,12 +16260,12 @@
         "tags": [
             "verb",
             "godan",
-            "to be careful",
+            "to be reverent",
             "to",
             "n1"
         ],
         "notes": [
-            "慎む is a godan verb."
+            "謹む is a godan verb."
         ],
         "common": true
     },
@@ -17245,7 +17240,7 @@
         "dictionary": "弾く",
         "meaning": "to play (a stringed or keyboard instrument)",
         "reading": "ひく",
-        "level": "N1",
+        "level": "N5",
         "word": "弾く",
         "id": "926",
         "sentences": [],
@@ -17254,7 +17249,7 @@
             "godan",
             "to play (a stringed or keyboard instrument)",
             "to",
-            "n1"
+            "n5"
         ],
         "notes": [
             "弾く is a godan verb."
@@ -20857,7 +20852,6 @@
         "dictionary": "意味する",
         "meaning": "to mean",
         "reading": "いみする",
-        "level": "N1",
         "word": "～味",
         "id": "1113",
         "sentences": [],
@@ -20865,8 +20859,7 @@
             "verb",
             "suru",
             "meaning",
-            "to",
-            "n1"
+            "to"
         ],
         "notes": [
             "意味 is a suru verb."
@@ -22409,7 +22402,7 @@
     "避ける": {
         "group": "ichidan",
         "dictionary": "避ける",
-        "meaning": "to avoid (physical contact with)",
+        "meaning": "to avoid (situation)",
         "reading": "さける",
         "level": "N1",
         "word": "避ける",
@@ -22418,7 +22411,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to avoid (physical contact with)",
+            "to avoid (situation)",
             "to",
             "n1"
         ],
@@ -23944,7 +23937,6 @@
         "dictionary": "反省する",
         "meaning": "to reflect (on oneself)",
         "reading": "はんせいする",
-        "level": "N2",
         "word": "～省",
         "id": "1282",
         "sentences": [],
@@ -23952,8 +23944,7 @@
             "verb",
             "suru",
             "reflection",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "反省 is a suru verb."
@@ -23965,7 +23956,6 @@
         "dictionary": "通商する",
         "meaning": "to trade",
         "reading": "つうしょうする",
-        "level": "N2",
         "word": "～商",
         "id": "1283",
         "sentences": [],
@@ -23973,8 +23963,7 @@
             "verb",
             "suru",
             "commerce",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "通商 is a suru verb."
@@ -23986,7 +23975,6 @@
         "dictionary": "優勝する",
         "meaning": "to win the championship",
         "reading": "ゆうしょうする",
-        "level": "N2",
         "word": "～勝",
         "id": "1284",
         "sentences": [],
@@ -23994,8 +23982,7 @@
             "verb",
             "suru",
             "overall victory",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "優勝 is a suru verb."
@@ -24343,7 +24330,6 @@
         "dictionary": "過ぎる",
         "meaning": "to pass through",
         "reading": "すぎる",
-        "level": "N2",
         "word": "～過ぎる",
         "id": "1304",
         "sentences": [],
@@ -24351,8 +24337,7 @@
             "verb",
             "ichidan",
             "to pass through",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "過ぎる is a ichidan verb."
@@ -25013,8 +24998,8 @@
     "逸れる": {
         "group": "ichidan",
         "dictionary": "逸れる",
-        "meaning": "to lose sight of (one's companions)",
-        "reading": "はぐれる",
+        "meaning": "to veer away",
+        "reading": "それる",
         "level": "N2",
         "word": "逸れる",
         "id": "1350",
@@ -25022,7 +25007,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to lose sight of (one's companions)",
+            "to veer away",
             "to",
             "n2"
         ],
@@ -25389,25 +25374,26 @@
         "common": true
     },
     "お世話になりました": {
-        "group": "suru",
-        "dictionary": "お世話する",
-        "meaning": "to help",
-        "reading": "おせわする",
+        "group": "godan",
+        "dictionary": "お世話になる",
+        "meaning": "to be looked after",
+        "reading": "おせわになる",
         "level": "N2",
         "word": "お世話になりました",
         "id": "1377",
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
-            "help",
+            "godan",
+            "to be looked after",
             "to",
             "n2"
         ],
         "notes": [
-            "お世話 is a suru verb."
+            "お世話になる is a godan verb."
         ],
-        "common": false
+        "common": true,
+        "phrase": true
     },
     "落着く": {
         "group": "godan",
@@ -26254,7 +26240,6 @@
         "dictionary": "共感する",
         "meaning": "to sympathize",
         "reading": "きょうかんする",
-        "level": "N2",
         "word": "～感",
         "id": "1428",
         "sentences": [],
@@ -26262,8 +26247,7 @@
             "verb",
             "suru",
             "sympathy",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "共感 is a suru verb."
@@ -26653,7 +26637,6 @@
         "dictionary": "旅行する",
         "meaning": "to travel",
         "reading": "りょこうする",
-        "level": "N2",
         "word": "～行",
         "id": "1449",
         "sentences": [],
@@ -26661,8 +26644,7 @@
             "verb",
             "suru",
             "travel",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "旅行 is a suru verb."
@@ -26674,7 +26656,6 @@
         "dictionary": "授業する",
         "meaning": "to teach a class",
         "reading": "じゅぎょうする",
-        "level": "N2",
         "word": "～業",
         "id": "1450",
         "sentences": [],
@@ -26682,8 +26663,7 @@
             "verb",
             "suru",
             "lesson",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "授業 is a suru verb."
@@ -26779,7 +26759,6 @@
         "dictionary": "着る",
         "meaning": "to wear (from the shoulders down)",
         "reading": "きる",
-        "level": "N2",
         "word": "～きる",
         "id": "1455",
         "sentences": [],
@@ -26787,8 +26766,7 @@
             "verb",
             "ichidan",
             "to wear (from the shoulders down)",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "着る is a ichidan verb."
@@ -26814,7 +26792,8 @@
         "notes": [
             "気をつける is a ichidan verb."
         ],
-        "common": true
+        "common": true,
+        "phrase": true
     },
     "空想": {
         "group": "suru",
@@ -27175,9 +27154,9 @@
     },
     "くるむ": {
         "group": "godan",
-        "dictionary": "包む",
-        "meaning": "to wrap up",
-        "reading": "つつむ",
+        "dictionary": "くるむ",
+        "meaning": "to wrap up (in)",
+        "reading": "くるむ",
         "level": "N2",
         "word": "くるむ",
         "id": "1474",
@@ -27185,12 +27164,12 @@
         "tags": [
             "verb",
             "godan",
-            "to wrap up",
+            "to wrap up (in)",
             "to",
             "n2"
         ],
         "notes": [
-            "包む is a godan verb."
+            "くるむ is a godan verb."
         ],
         "common": true
     },
@@ -27388,7 +27367,6 @@
         "dictionary": "信号する",
         "meaning": "to signal",
         "reading": "しんごうする",
-        "level": "N2",
         "word": "～号",
         "id": "1487",
         "sentences": [],
@@ -27396,8 +27374,7 @@
             "verb",
             "suru",
             "signal",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "信号 is a suru verb."
@@ -27742,9 +27719,9 @@
     },
     "言付ける": {
         "group": "ichidan",
-        "dictionary": "言いつける",
-        "meaning": "to tell (to do)",
-        "reading": "いいつける",
+        "dictionary": "言付ける",
+        "meaning": "to send (via someone else)",
+        "reading": "ことづける",
         "level": "N2",
         "word": "言付ける",
         "id": "1506",
@@ -27752,12 +27729,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to tell (to do)",
+            "to send (via someone else)",
             "to",
             "n2"
         ],
         "notes": [
-            "言いつける is a ichidan verb."
+            "言付ける is a ichidan verb."
         ],
         "common": false
     },
@@ -27973,8 +27950,8 @@
     },
     "捜す": {
         "group": "godan",
-        "dictionary": "探す",
-        "meaning": "to search for",
+        "dictionary": "捜す",
+        "meaning": "to look for (something lost)",
         "reading": "さがす",
         "level": "N2",
         "word": "捜す",
@@ -27983,12 +27960,12 @@
         "tags": [
             "verb",
             "godan",
-            "to search for",
+            "to look for (something lost)",
             "to",
             "n2"
         ],
         "notes": [
-            "探す is a godan verb."
+            "捜す is a godan verb."
         ],
         "common": true
     },
@@ -28207,7 +28184,6 @@
         "dictionary": "生産する",
         "meaning": "to produce",
         "reading": "せいさんする",
-        "level": "N2",
         "word": "～産",
         "id": "1537",
         "sentences": [],
@@ -28215,8 +28191,7 @@
             "verb",
             "suru",
             "production",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "生産 is a suru verb."
@@ -28774,7 +28749,6 @@
         "dictionary": "編集する",
         "meaning": "to edit",
         "reading": "へんしゅうする",
-        "level": "N2",
         "word": "～集",
         "id": "1567",
         "sentences": [],
@@ -28782,8 +28756,7 @@
             "verb",
             "suru",
             "editing",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "編集 is a suru verb."
@@ -28900,7 +28873,6 @@
         "dictionary": "交流する",
         "meaning": "to interact",
         "reading": "こうりゅうする",
-        "level": "N2",
         "word": "～流",
         "id": "1573",
         "sentences": [],
@@ -28908,8 +28880,7 @@
             "verb",
             "suru",
             "exchange (e.g. cultural)",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "交流 is a suru verb."
@@ -29572,7 +29543,6 @@
         "dictionary": "位置する",
         "meaning": "to be located",
         "reading": "いちする",
-        "level": "N2",
         "word": "～いち (にほんいち)",
         "id": "1615",
         "sentences": [],
@@ -29580,8 +29550,7 @@
             "verb",
             "suru",
             "place",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "位置 is a suru verb."
@@ -30496,7 +30465,7 @@
         "dictionary": "退ける",
         "meaning": "to refuse",
         "reading": "しりぞける",
-        "level": "N2",
+        "level": "N1",
         "word": "退ける",
         "id": "1673",
         "sentences": [],
@@ -30505,7 +30474,7 @@
             "ichidan",
             "to refuse",
             "to",
-            "n2"
+            "n1"
         ],
         "notes": [
             "退ける is a ichidan verb."
@@ -30535,9 +30504,9 @@
     },
     "留まる": {
         "group": "godan",
-        "dictionary": "止まる",
-        "meaning": "to stop (moving)",
-        "reading": "とまる",
+        "dictionary": "留まる",
+        "meaning": "to remain",
+        "reading": "とどまる",
         "level": "N2",
         "word": "留まる",
         "id": "1679",
@@ -30545,12 +30514,12 @@
         "tags": [
             "verb",
             "godan",
-            "to stop (moving)",
+            "to remain",
             "to",
             "n2"
         ],
         "notes": [
-            "止まる is a godan verb."
+            "留まる is a godan verb."
         ],
         "common": true
     },
@@ -30598,7 +30567,7 @@
     },
     "捕える": {
         "group": "ichidan",
-        "dictionary": "捉える",
+        "dictionary": "捕らえる",
         "meaning": "to catch",
         "reading": "とらえる",
         "level": "N2",
@@ -30613,7 +30582,7 @@
             "n2"
         ],
         "notes": [
-            "捉える is a ichidan verb."
+            "捕らえる is a ichidan verb."
         ],
         "common": true
     },
@@ -30808,8 +30777,8 @@
     },
     "為す": {
         "group": "godan",
-        "dictionary": "成す",
-        "meaning": "to form",
+        "dictionary": "為す",
+        "meaning": "to carry out",
         "reading": "なす",
         "level": "N2",
         "word": "為す",
@@ -30818,12 +30787,12 @@
         "tags": [
             "verb",
             "godan",
-            "to form",
+            "to carry out",
             "to",
             "n2"
         ],
         "notes": [
-            "成す is a godan verb."
+            "為す is a godan verb."
         ],
         "common": true
     },
@@ -31315,7 +31284,6 @@
         "dictionary": "爆発する",
         "meaning": "to explode",
         "reading": "ばくはつする",
-        "level": "N2",
         "word": "～発",
         "id": "1724",
         "sentences": [],
@@ -31323,8 +31291,7 @@
             "verb",
             "suru",
             "explosion",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "爆発 is a suru verb."
@@ -31651,7 +31618,6 @@
         "dictionary": "消費する",
         "meaning": "to consume",
         "reading": "しょうひする",
-        "level": "N2",
         "word": "～費",
         "id": "1740",
         "sentences": [],
@@ -31659,8 +31625,7 @@
             "verb",
             "suru",
             "consumption",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "消費 is a suru verb."
@@ -32008,7 +31973,6 @@
         "dictionary": "看病する",
         "meaning": "to nurse (a patient)",
         "reading": "かんびょうする",
-        "level": "N2",
         "word": "～病",
         "id": "1762",
         "sentences": [],
@@ -32016,8 +31980,7 @@
             "verb",
             "suru",
             "nursing (a patient)",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "看病 is a suru verb."
@@ -32638,7 +32601,6 @@
         "dictionary": "代弁する",
         "meaning": "to speak for (someone)",
         "reading": "だいべんする",
-        "level": "N2",
         "word": "～弁",
         "id": "1796",
         "sentences": [],
@@ -32646,8 +32608,7 @@
             "verb",
             "suru",
             "speaking by proxy",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "代弁 is a suru verb."
@@ -32680,7 +32641,6 @@
         "dictionary": "防ぐ",
         "meaning": "to defend against",
         "reading": "ふせぐ",
-        "level": "N2",
         "word": "防～",
         "id": "1798",
         "sentences": [],
@@ -32688,8 +32648,7 @@
             "verb",
             "godan",
             "to defend against",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "防ぐ is a godan verb."
@@ -32827,7 +32786,7 @@
         "dictionary": "解く",
         "meaning": "to untie",
         "reading": "とく",
-        "level": "N2",
+        "level": "N3",
         "word": "解く",
         "id": "1805",
         "sentences": [],
@@ -32836,7 +32795,7 @@
             "godan",
             "to untie",
             "to",
-            "n2"
+            "n3"
         ],
         "notes": [
             "解く is a godan verb."
@@ -33247,7 +33206,6 @@
         "dictionary": "署名する",
         "meaning": "to sign",
         "reading": "しょめいする",
-        "level": "N2",
         "word": "～名",
         "id": "1833",
         "sentences": [],
@@ -33255,8 +33213,7 @@
             "verb",
             "suru",
             "signature",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "署名 is a suru verb."
@@ -33434,8 +33391,8 @@
     "潜る": {
         "group": "godan",
         "dictionary": "潜る",
-        "meaning": "to go under",
-        "reading": "くぐる",
+        "meaning": "to dive (into or under water)",
+        "reading": "もぐる",
         "level": "N2",
         "word": "潜る",
         "id": "1845",
@@ -33443,14 +33400,14 @@
         "tags": [
             "verb",
             "godan",
-            "to go under",
+            "to dive (into or under water)",
             "to",
             "n2"
         ],
         "notes": [
             "潜る is a godan verb."
         ],
-        "common": true
+        "common": false
     },
     "もたれる": {
         "group": "ichidan",
@@ -34360,7 +34317,6 @@
         "dictionary": "寄付する",
         "meaning": "to donate",
         "reading": "きふする",
-        "level": "N2",
         "word": "～付",
         "id": "1905",
         "sentences": [],
@@ -34368,8 +34324,7 @@
             "verb",
             "suru",
             "contribution",
-            "to",
-            "n2"
+            "to"
         ],
         "notes": [
             "寄付 is a suru verb."
@@ -34420,8 +34375,8 @@
     },
     "務める": {
         "group": "ichidan",
-        "dictionary": "勤める",
-        "meaning": "to work (for, at, in)",
+        "dictionary": "務める",
+        "meaning": "to serve as",
         "reading": "つとめる",
         "level": "N2",
         "word": "務める",
@@ -34430,12 +34385,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to work (for, at, in)",
+            "to serve as",
             "to",
             "n2"
         ],
         "notes": [
-            "勤める is a ichidan verb."
+            "務める is a ichidan verb."
         ],
         "common": true
     },
@@ -36814,8 +36769,8 @@
     },
     "遭う": {
         "group": "godan",
-        "dictionary": "会う",
-        "meaning": "to meet",
+        "dictionary": "遭う",
+        "meaning": "to encounter (e.g. an accident)",
         "reading": "あう",
         "level": "N3",
         "word": "遭う",
@@ -36824,12 +36779,12 @@
         "tags": [
             "verb",
             "godan",
-            "to meet",
+            "to encounter (e.g. an accident)",
             "to",
             "n3"
         ],
         "notes": [
-            "会う is a godan verb."
+            "遭う is a godan verb."
         ],
         "common": true
     },
@@ -36898,8 +36853,8 @@
     },
     "明ける": {
         "group": "ichidan",
-        "dictionary": "開ける",
-        "meaning": "to open (a door, etc.)",
+        "dictionary": "明ける",
+        "meaning": "to dawn",
         "reading": "あける",
         "level": "N3",
         "word": "明ける",
@@ -36908,19 +36863,19 @@
         "tags": [
             "verb",
             "ichidan",
-            "to open (a door, etc.)",
+            "to dawn",
             "to",
             "n3"
         ],
         "notes": [
-            "開ける is a ichidan verb."
+            "明ける is a ichidan verb."
         ],
         "common": true
     },
     "揚げる": {
         "group": "ichidan",
-        "dictionary": "上げる",
-        "meaning": "to raise",
+        "dictionary": "揚げる",
+        "meaning": "to deep-fry",
         "reading": "あげる",
         "level": "N3",
         "word": "揚げる",
@@ -36929,19 +36884,19 @@
         "tags": [
             "verb",
             "ichidan",
-            "to raise",
+            "to deep-fry",
             "to",
             "n3"
         ],
         "notes": [
-            "上げる is a ichidan verb."
+            "揚げる is a ichidan verb."
         ],
-        "common": true
+        "common": false
     },
     "挙げる": {
         "group": "ichidan",
-        "dictionary": "上げる",
-        "meaning": "to raise",
+        "dictionary": "挙げる",
+        "meaning": "to give (an example)",
         "reading": "あげる",
         "level": "N3",
         "word": "挙げる",
@@ -36950,14 +36905,14 @@
         "tags": [
             "verb",
             "ichidan",
-            "to raise",
+            "to give (an example)",
             "to",
             "n3"
         ],
         "notes": [
-            "上げる is a ichidan verb."
+            "挙げる is a ichidan verb."
         ],
-        "common": true
+        "common": false
     },
     "預かる": {
         "group": "godan",
@@ -37024,8 +36979,8 @@
     },
     "暖まる": {
         "group": "godan",
-        "dictionary": "温まる",
-        "meaning": "to warm oneself",
+        "dictionary": "暖まる",
+        "meaning": "to get warm",
         "reading": "あたたまる",
         "level": "N3",
         "word": "暖まる",
@@ -37034,12 +36989,12 @@
         "tags": [
             "verb",
             "godan",
-            "to warm oneself",
+            "to get warm",
             "to",
             "n3"
         ],
         "notes": [
-            "温まる is a godan verb."
+            "暖まる is a godan verb."
         ],
         "common": true
     },
@@ -37066,8 +37021,8 @@
     },
     "暖める": {
         "group": "ichidan",
-        "dictionary": "温める",
-        "meaning": "to warm (up)",
+        "dictionary": "暖める",
+        "meaning": "to heat (up)",
         "reading": "あたためる",
         "level": "N3",
         "word": "暖める",
@@ -37076,12 +37031,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to warm (up)",
+            "to heat (up)",
             "to",
             "n3"
         ],
         "notes": [
-            "温める is a ichidan verb."
+            "暖める is a ichidan verb."
         ],
         "common": true
     },
@@ -37234,8 +37189,8 @@
     },
     "現す": {
         "group": "godan",
-        "dictionary": "表す",
-        "meaning": "to represent",
+        "dictionary": "現す",
+        "meaning": "to reveal",
         "reading": "あらわす",
         "level": "N3",
         "word": "現す",
@@ -37244,12 +37199,12 @@
         "tags": [
             "verb",
             "godan",
-            "to represent",
+            "to reveal",
             "to",
             "n3"
         ],
         "notes": [
-            "表す is a godan verb."
+            "現す is a godan verb."
         ],
         "common": true
     },
@@ -37446,7 +37401,7 @@
     "抱く": {
         "group": "godan",
         "dictionary": "抱く",
-        "meaning": "to hold in one's arms (e.g. a baby)",
+        "meaning": "to have (a thought or feeling)",
         "reading": "いだく",
         "level": "N3",
         "word": "抱く",
@@ -37455,7 +37410,7 @@
         "tags": [
             "verb",
             "godan",
-            "to hold in one's arms (e.g. a baby)",
+            "to have (a thought or feeling)",
             "to",
             "n3"
         ],
@@ -37886,8 +37841,8 @@
     },
     "討つ": {
         "group": "godan",
-        "dictionary": "撃つ",
-        "meaning": "to shoot (a gun, person, etc.)",
+        "dictionary": "討つ",
+        "meaning": "to attack",
         "reading": "うつ",
         "level": "N3",
         "word": "討つ",
@@ -37896,12 +37851,12 @@
         "tags": [
             "verb",
             "godan",
-            "to shoot (a gun, person, etc.)",
+            "to attack",
             "to",
             "n3"
         ],
         "notes": [
-            "撃つ is a godan verb."
+            "討つ is a godan verb."
         ],
         "common": true
     },
@@ -38579,8 +38534,8 @@
     },
     "納める": {
         "group": "ichidan",
-        "dictionary": "収める",
-        "meaning": "to put (into)",
+        "dictionary": "納める",
+        "meaning": "to pay (fees, taxes, etc.)",
         "reading": "おさめる",
         "level": "N3",
         "word": "納める",
@@ -38589,12 +38544,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to put (into)",
+            "to pay (fees, taxes, etc.)",
             "to",
             "n3"
         ],
         "notes": [
-            "収める is a ichidan verb."
+            "納める is a ichidan verb."
         ],
         "common": true
     },
@@ -38806,7 +38761,8 @@
         "notes": [
             "お目にかかる is a godan verb."
         ],
-        "common": false
+        "common": false,
+        "phrase": true
     },
     "思い付く": {
         "group": "godan",
@@ -38873,8 +38829,8 @@
     },
     "降ろす": {
         "group": "godan",
-        "dictionary": "下ろす",
-        "meaning": "to take down",
+        "dictionary": "降ろす",
+        "meaning": "to drop off (a passenger)",
         "reading": "おろす",
         "level": "N3",
         "word": "降ろす",
@@ -38883,12 +38839,12 @@
         "tags": [
             "verb",
             "godan",
-            "to take down",
+            "to drop off (a passenger)",
             "to",
             "n3"
         ],
         "notes": [
-            "下ろす is a godan verb."
+            "降ろす is a godan verb."
         ],
         "common": true
     },
@@ -39125,8 +39081,8 @@
     },
     "代える": {
         "group": "ichidan",
-        "dictionary": "替える",
-        "meaning": "to replace",
+        "dictionary": "代える",
+        "meaning": "to substitute (person, staff member, player, etc.)",
         "reading": "かえる",
         "level": "N3",
         "word": "代える",
@@ -39135,12 +39091,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to replace",
+            "to substitute (person, staff member, player, etc.)",
             "to",
             "n3"
         ],
         "notes": [
-            "替える is a ichidan verb."
+            "代える is a ichidan verb."
         ],
         "common": true
     },
@@ -39167,8 +39123,8 @@
     },
     "換える": {
         "group": "ichidan",
-        "dictionary": "替える",
-        "meaning": "to replace",
+        "dictionary": "換える",
+        "meaning": "to exchange",
         "reading": "かえる",
         "level": "N3",
         "word": "換える",
@@ -39177,12 +39133,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to replace",
+            "to exchange",
             "to",
             "n3"
         ],
         "notes": [
-            "替える is a ichidan verb."
+            "換える is a ichidan verb."
         ],
         "common": true
     },
@@ -39777,8 +39733,8 @@
     "被る": {
         "group": "godan",
         "dictionary": "被る",
-        "meaning": "to put on (one's head)",
-        "reading": "かぶる",
+        "meaning": "to suffer",
+        "reading": "こうむる",
         "level": "N3",
         "word": "被る",
         "id": "2226",
@@ -39786,14 +39742,14 @@
         "tags": [
             "verb",
             "godan",
-            "to put on (one's head)",
+            "to suffer",
             "to",
             "n3"
         ],
         "notes": [
             "被る is a godan verb."
         ],
-        "common": true
+        "common": false
     },
     "我慢": {
         "group": "suru",
@@ -39881,8 +39837,8 @@
     },
     "代る": {
         "group": "godan",
-        "dictionary": "替わる",
-        "meaning": "to succeed",
+        "dictionary": "代わる",
+        "meaning": "to take the place of",
         "reading": "かわる",
         "level": "N3",
         "word": "代る",
@@ -39891,12 +39847,12 @@
         "tags": [
             "verb",
             "godan",
-            "to succeed",
+            "to take the place of",
             "to",
             "n3"
         ],
         "notes": [
-            "替わる is a godan verb."
+            "代わる is a godan verb."
         ],
         "common": true
     },
@@ -40381,7 +40337,8 @@
         "notes": [
             "気に入る is a godan verb."
         ],
-        "common": true
+        "common": true,
+        "phrase": true
     },
     "記入": {
         "group": "suru",
@@ -41876,8 +41833,8 @@
     },
     "超える": {
         "group": "ichidan",
-        "dictionary": "越える",
-        "meaning": "to cross over",
+        "dictionary": "超える",
+        "meaning": "to exceed",
         "reading": "こえる",
         "level": "N3",
         "word": "超える",
@@ -41886,12 +41843,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to cross over",
+            "to exceed",
             "to",
             "n3"
         ],
         "notes": [
-            "越える is a ichidan verb."
+            "超える is a ichidan verb."
         ],
         "common": true
     },
@@ -42044,8 +42001,8 @@
     },
     "超す": {
         "group": "godan",
-        "dictionary": "越す",
-        "meaning": "to cross over (e.g. mountain)",
+        "dictionary": "超す",
+        "meaning": "to surpass",
         "reading": "こす",
         "level": "N3",
         "word": "超す",
@@ -42054,12 +42011,12 @@
         "tags": [
             "verb",
             "godan",
-            "to cross over (e.g. mountain)",
+            "to surpass",
             "to",
             "n3"
         ],
         "notes": [
-            "越す is a godan verb."
+            "超す is a godan verb."
         ],
         "common": true
     },
@@ -43367,9 +43324,9 @@
     },
     "破れる": {
         "group": "ichidan",
-        "dictionary": "割れる",
-        "meaning": "to break",
-        "reading": "われる",
+        "dictionary": "破れる",
+        "meaning": "to get torn",
+        "reading": "やぶれる",
         "level": "N3",
         "word": "破れる",
         "id": "2423",
@@ -43377,12 +43334,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to break",
+            "to get torn",
             "to",
             "n3"
         ],
         "notes": [
-            "割れる is a ichidan verb."
+            "破れる is a ichidan verb."
         ],
         "common": true
     },
@@ -44123,8 +44080,8 @@
     },
     "傷める": {
         "group": "ichidan",
-        "dictionary": "痛める",
-        "meaning": "to hurt",
+        "dictionary": "傷める",
+        "meaning": "to damage",
         "reading": "いためる",
         "level": "N3",
         "word": "傷める",
@@ -44133,12 +44090,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to hurt",
+            "to damage",
             "to",
             "n3"
         ],
         "notes": [
-            "痛める is a ichidan verb."
+            "傷める is a ichidan verb."
         ],
         "common": true
     },
@@ -44207,7 +44164,7 @@
     },
     "産む": {
         "group": "godan",
-        "dictionary": "生む",
+        "dictionary": "産む",
         "meaning": "to give birth",
         "reading": "うむ",
         "level": "N3",
@@ -44222,7 +44179,7 @@
             "n3"
         ],
         "notes": [
-            "生む is a godan verb."
+            "産む is a godan verb."
         ],
         "common": true
     },
@@ -44357,7 +44314,6 @@
         "dictionary": "直感する",
         "meaning": "to know intuitively",
         "reading": "ちょっかんする",
-        "level": "N3",
         "word": "～観",
         "id": "2480",
         "sentences": [],
@@ -44365,8 +44321,7 @@
             "verb",
             "suru",
             "intuition",
-            "to",
-            "n3"
+            "to"
         ],
         "notes": [
             "直感 is a suru verb."
@@ -45509,9 +45464,9 @@
     },
     "焚く": {
         "group": "godan",
-        "dictionary": "焼く",
-        "meaning": "to burn",
-        "reading": "やく",
+        "dictionary": "焚く",
+        "meaning": "to light (a fire)",
+        "reading": "たく",
         "level": "N3",
         "word": "焚く",
         "id": "2547",
@@ -45519,12 +45474,12 @@
         "tags": [
             "verb",
             "godan",
-            "to burn",
+            "to light (a fire)",
             "to",
             "n3"
         ],
         "notes": [
-            "焼く is a godan verb."
+            "焚く is a godan verb."
         ],
         "common": true
     },
@@ -46475,8 +46430,8 @@
     },
     "着ける": {
         "group": "ichidan",
-        "dictionary": "付ける",
-        "meaning": "to attach",
+        "dictionary": "着ける",
+        "meaning": "to put on",
         "reading": "つける",
         "level": "N3",
         "word": "着ける",
@@ -46485,12 +46440,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to attach",
+            "to put on",
             "to",
             "n3"
         ],
         "notes": [
-            "付ける is a ichidan verb."
+            "着ける is a ichidan verb."
         ],
         "common": true
     },
@@ -47147,8 +47102,8 @@
     },
     "留める": {
         "group": "ichidan",
-        "dictionary": "止める",
-        "meaning": "to stop",
+        "dictionary": "留める",
+        "meaning": "to fasten",
         "reading": "とめる",
         "level": "N3",
         "word": "留める",
@@ -47157,12 +47112,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to stop",
+            "to fasten",
             "to",
             "n3"
         ],
         "notes": [
-            "止める is a ichidan verb."
+            "留める is a ichidan verb."
         ],
         "common": true
     },
@@ -47378,8 +47333,8 @@
     },
     "亡くす": {
         "group": "godan",
-        "dictionary": "無くす",
-        "meaning": "to lose (something)",
+        "dictionary": "亡くす",
+        "meaning": "to lose (through death)",
         "reading": "なくす",
         "level": "N3",
         "word": "亡くす",
@@ -47388,12 +47343,12 @@
         "tags": [
             "verb",
             "godan",
-            "to lose (something)",
+            "to lose (through death)",
             "to",
             "n3"
         ],
         "notes": [
-            "無くす is a godan verb."
+            "亡くす is a godan verb."
         ],
         "common": true
     },
@@ -47840,8 +47795,8 @@
     },
     "載せる": {
         "group": "ichidan",
-        "dictionary": "乗せる",
-        "meaning": "to place on (something)",
+        "dictionary": "載せる",
+        "meaning": "to load (luggage)",
         "reading": "のせる",
         "level": "N3",
         "word": "載せる",
@@ -47850,12 +47805,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to place on (something)",
+            "to load (luggage)",
             "to",
             "n3"
         ],
         "notes": [
-            "乗せる is a ichidan verb."
+            "載せる is a ichidan verb."
         ],
         "common": true
     },
@@ -47966,8 +47921,8 @@
     },
     "延ばす": {
         "group": "godan",
-        "dictionary": "伸ばす",
-        "meaning": "to grow long (e.g. hair, nails)",
+        "dictionary": "延ばす",
+        "meaning": "to postpone",
         "reading": "のばす",
         "level": "N3",
         "word": "延ばす",
@@ -47976,12 +47931,12 @@
         "tags": [
             "verb",
             "godan",
-            "to grow long (e.g. hair, nails)",
+            "to postpone",
             "to",
             "n3"
         ],
         "notes": [
-            "伸ばす is a godan verb."
+            "延ばす is a godan verb."
         ],
         "common": true
     },
@@ -48008,8 +47963,8 @@
     },
     "延びる": {
         "group": "ichidan",
-        "dictionary": "伸びる",
-        "meaning": "to stretch",
+        "dictionary": "延びる",
+        "meaning": "to be prolonged",
         "reading": "のびる",
         "level": "N3",
         "word": "延びる",
@@ -48018,12 +47973,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to stretch",
+            "to be prolonged",
             "to",
             "n3"
         ],
         "notes": [
-            "伸びる is a ichidan verb."
+            "延びる is a ichidan verb."
         ],
         "common": true
     },
@@ -48071,8 +48026,8 @@
     },
     "昇る": {
         "group": "godan",
-        "dictionary": "上る",
-        "meaning": "to ascend",
+        "dictionary": "昇る",
+        "meaning": "to rise",
         "reading": "のぼる",
         "level": "N3",
         "word": "昇る",
@@ -48081,12 +48036,12 @@
         "tags": [
             "verb",
             "godan",
-            "to ascend",
+            "to rise",
             "to",
             "n3"
         ],
         "notes": [
-            "上る is a godan verb."
+            "昇る is a godan verb."
         ],
         "common": true
     },
@@ -48197,8 +48152,8 @@
     },
     "量る": {
         "group": "godan",
-        "dictionary": "計る",
-        "meaning": "to measure",
+        "dictionary": "量る",
+        "meaning": "to weigh",
         "reading": "はかる",
         "level": "N3",
         "word": "量る",
@@ -48207,18 +48162,18 @@
         "tags": [
             "verb",
             "godan",
-            "to measure",
+            "to weigh",
             "to",
             "n3"
         ],
         "notes": [
-            "計る is a godan verb."
+            "量る is a godan verb."
         ],
         "common": true
     },
     "測る": {
         "group": "godan",
-        "dictionary": "計る",
+        "dictionary": "測る",
         "meaning": "to measure",
         "reading": "はかる",
         "level": "N3",
@@ -48233,7 +48188,7 @@
             "n3"
         ],
         "notes": [
-            "計る is a godan verb."
+            "測る is a godan verb."
         ],
         "common": true
     },
@@ -48261,8 +48216,8 @@
     "吐く": {
         "group": "godan",
         "dictionary": "吐く",
-        "meaning": "to breathe out",
-        "reading": "つく",
+        "meaning": "to vomit",
+        "reading": "はく",
         "level": "N3",
         "word": "吐く",
         "id": "2716",
@@ -48270,7 +48225,7 @@
         "tags": [
             "verb",
             "godan",
-            "to breathe out",
+            "to vomit",
             "to",
             "n3"
         ],
@@ -49334,7 +49289,7 @@
         "dictionary": "打つ",
         "meaning": "to hit",
         "reading": "うつ",
-        "level": "N3",
+        "level": "N4",
         "word": "打つ",
         "id": "2775",
         "sentences": [],
@@ -49343,7 +49298,7 @@
             "godan",
             "to hit",
             "to",
-            "n3"
+            "n4"
         ],
         "notes": [
             "打つ is a godan verb."
@@ -49961,7 +49916,7 @@
     },
     "交ざる": {
         "group": "godan",
-        "dictionary": "混ざる",
+        "dictionary": "交ざる",
         "meaning": "to be mixed",
         "reading": "まざる",
         "level": "N3",
@@ -49976,7 +49931,7 @@
             "n3"
         ],
         "notes": [
-            "混ざる is a godan verb."
+            "交ざる is a godan verb."
         ],
         "common": true
     },
@@ -50003,8 +49958,8 @@
     },
     "交じる": {
         "group": "godan",
-        "dictionary": "混じる",
-        "meaning": "to be mixed",
+        "dictionary": "交じる",
+        "meaning": "to mingle with",
         "reading": "まじる",
         "level": "N3",
         "word": "交じる",
@@ -50013,12 +49968,12 @@
         "tags": [
             "verb",
             "godan",
-            "to be mixed",
+            "to mingle with",
             "to",
             "n3"
         ],
         "notes": [
-            "混じる is a godan verb."
+            "交じる is a godan verb."
         ],
         "common": true
     },
@@ -50087,7 +50042,7 @@
     },
     "交ぜる": {
         "group": "ichidan",
-        "dictionary": "混ぜる",
+        "dictionary": "交ぜる",
         "meaning": "to mix",
         "reading": "まぜる",
         "level": "N3",
@@ -50102,7 +50057,7 @@
             "n3"
         ],
         "notes": [
-            "混ぜる is a ichidan verb."
+            "交ぜる is a ichidan verb."
         ],
         "common": true
     },
@@ -51347,7 +51302,7 @@
     },
     "保障": {
         "group": "suru",
-        "dictionary": "保証する",
+        "dictionary": "保障する",
         "meaning": "to guarantee",
         "reading": "ほしょうする",
         "level": "N3",
@@ -51362,7 +51317,7 @@
             "n3"
         ],
         "notes": [
-            "保証 is a suru verb."
+            "保障 is a suru verb."
         ],
         "common": true
     },
@@ -53132,8 +53087,8 @@
     },
     "くれる": {
         "group": "ichidan",
-        "dictionary": "暮れる",
-        "meaning": "to get dark",
+        "dictionary": "くれる",
+        "meaning": "to give (to me)",
         "reading": "くれる",
         "level": "N4",
         "word": "くれる",
@@ -53142,14 +53097,15 @@
         "tags": [
             "verb",
             "ichidan",
-            "to get dark",
+            "to give (to me)",
             "to",
             "n4"
         ],
         "notes": [
-            "暮れる is a ichidan verb."
+            "くれる is a ichidan verb."
         ],
-        "common": true
+        "common": true,
+        "jmdict": "1269130"
     },
     "原因": {
         "group": "suru",
@@ -53303,7 +53259,6 @@
         "dictionary": "出す",
         "meaning": "to take out",
         "reading": "だす",
-        "level": "N4",
         "word": "～だす",
         "id": "3002",
         "sentences": [],
@@ -53311,8 +53266,7 @@
             "verb",
             "godan",
             "to take out",
-            "to",
-            "n4"
+            "to"
         ],
         "notes": [
             "出す is a godan verb."
@@ -53741,8 +53695,8 @@
     },
     "おる": {
         "group": "godan",
-        "dictionary": "折る",
-        "meaning": "to break",
+        "dictionary": "居る",
+        "meaning": "to be (humble)",
         "reading": "おる",
         "level": "N4",
         "word": "おる",
@@ -53751,12 +53705,12 @@
         "tags": [
             "verb",
             "godan",
-            "to break",
+            "to be (humble)",
             "to",
             "n4"
         ],
         "notes": [
-            "折る is a godan verb."
+            "居る is a godan verb."
         ],
         "common": true
     },
@@ -54099,7 +54053,7 @@
     "差し上げる": {
         "group": "ichidan",
         "dictionary": "差し上げる",
-        "meaning": "to lift up",
+        "meaning": "to give (humble)",
         "reading": "さしあげる",
         "level": "N4",
         "word": "差し上げる",
@@ -54108,7 +54062,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to lift up",
+            "to give (humble)",
             "to",
             "n4"
         ],
@@ -54374,7 +54328,6 @@
         "dictionary": "続ける",
         "meaning": "to continue",
         "reading": "つづける",
-        "level": "N4",
         "word": "～続ける",
         "id": "3065",
         "sentences": [],
@@ -54382,8 +54335,7 @@
             "verb",
             "ichidan",
             "to continue",
-            "to",
-            "n4"
+            "to"
         ],
         "notes": [
             "続ける is a ichidan verb."
@@ -54535,7 +54487,8 @@
         "notes": [
             "お出でになる is a godan verb."
         ],
-        "common": false
+        "common": false,
+        "phrase": true
     },
     "変わる": {
         "group": "godan",
@@ -54605,7 +54558,6 @@
         "dictionary": "始める",
         "meaning": "to start",
         "reading": "はじめる",
-        "level": "N4",
         "word": "～始める",
         "id": "3084",
         "sentences": [],
@@ -54613,8 +54565,7 @@
             "verb",
             "ichidan",
             "to start",
-            "to",
-            "n4"
+            "to"
         ],
         "notes": [
             "始める is a ichidan verb."
@@ -54833,8 +54784,8 @@
     },
     "あげる": {
         "group": "ichidan",
-        "dictionary": "上げる",
-        "meaning": "to raise",
+        "dictionary": "あげる",
+        "meaning": "to give (to someone)",
         "reading": "あげる",
         "level": "N4",
         "word": "あげる",
@@ -54843,14 +54794,15 @@
         "tags": [
             "verb",
             "ichidan",
-            "to raise",
+            "to give (to someone)",
             "to",
             "n4"
         ],
         "notes": [
-            "上げる is a ichidan verb."
+            "あげる is a ichidan verb."
         ],
-        "common": true
+        "common": true,
+        "jmdict": "1352320"
     },
     "騒ぐ": {
         "group": "godan",
@@ -55001,7 +54953,7 @@
     },
     "下りる": {
         "group": "ichidan",
-        "dictionary": "降りる",
+        "dictionary": "下りる",
         "meaning": "to descend (e.g. a mountain)",
         "reading": "おりる",
         "level": "N4",
@@ -55016,7 +54968,7 @@
             "n4"
         ],
         "notes": [
-            "降りる is a ichidan verb."
+            "下りる is a ichidan verb."
         ],
         "common": true
     },
@@ -55067,7 +55019,6 @@
         "dictionary": "終わる",
         "meaning": "to end",
         "reading": "おわる",
-        "level": "N4",
         "word": "～おわる",
         "id": "3116",
         "sentences": [],
@@ -55075,8 +55026,7 @@
             "verb",
             "godan",
             "to end",
-            "to",
-            "n4"
+            "to"
         ],
         "notes": [
             "終わる is a godan verb."
@@ -55442,8 +55392,8 @@
     },
     "直る": {
         "group": "godan",
-        "dictionary": "治る",
-        "meaning": "to get better",
+        "dictionary": "直る",
+        "meaning": "to be repaired",
         "reading": "なおる",
         "level": "N4",
         "word": "直る",
@@ -55452,12 +55402,12 @@
         "tags": [
             "verb",
             "godan",
-            "to get better",
+            "to be repaired",
             "to",
             "n4"
         ],
         "notes": [
-            "治る is a godan verb."
+            "直る is a godan verb."
         ],
         "common": true
     },
@@ -56215,7 +56165,8 @@
         "notes": [
             "間に合う is a godan verb."
         ],
-        "common": true
+        "common": true,
+        "phrase": true
     },
     "役に立つ": {
         "group": "godan",
@@ -56236,7 +56187,8 @@
         "notes": [
             "役に立つ is a godan verb."
         ],
-        "common": true
+        "common": true,
+        "phrase": true
     },
     "戻る": {
         "group": "godan",
@@ -56787,7 +56739,7 @@
     "浴びる": {
         "group": "ichidan",
         "dictionary": "浴びる",
-        "meaning": "to dash over oneself (e.g. water)",
+        "meaning": "to take (e.g. shower)",
         "reading": "あびる",
         "level": "N5",
         "word": "浴びる",
@@ -56796,7 +56748,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to dash over oneself (e.g. water)",
+            "to take (e.g. shower)",
             "to",
             "n5"
         ],
@@ -57230,7 +57182,7 @@
     "降りる": {
         "group": "ichidan",
         "dictionary": "降りる",
-        "meaning": "to descend (e.g. a mountain)",
+        "meaning": "to get off (e.g. a bus)",
         "reading": "おりる",
         "level": "N5",
         "word": "降りる",
@@ -57239,7 +57191,7 @@
         "tags": [
             "verb",
             "ichidan",
-            "to descend (e.g. a mountain)",
+            "to get off (e.g. a bus)",
             "to",
             "n5"
         ],
@@ -57755,7 +57707,7 @@
     "差す": {
         "group": "godan",
         "dictionary": "差す",
-        "meaning": "to shine",
+        "meaning": "to hold up (an umbrella, etc.)",
         "reading": "さす",
         "level": "N5",
         "word": "差す",
@@ -57764,7 +57716,7 @@
         "tags": [
             "verb",
             "godan",
-            "to shine",
+            "to hold up (an umbrella, etc.)",
             "to",
             "n5"
         ],
@@ -58279,8 +58231,8 @@
     },
     "つける": {
         "group": "ichidan",
-        "dictionary": "付ける",
-        "meaning": "to attach",
+        "dictionary": "点ける",
+        "meaning": "to turn on",
         "reading": "つける",
         "level": "N5",
         "word": "つける",
@@ -58289,12 +58241,12 @@
         "tags": [
             "verb",
             "ichidan",
-            "to attach",
+            "to turn on",
             "to",
             "n5"
         ],
         "notes": [
-            "付ける is a ichidan verb."
+            "点ける is a ichidan verb."
         ],
         "common": true
     },
@@ -58699,8 +58651,8 @@
     },
     "登る": {
         "group": "godan",
-        "dictionary": "上る",
-        "meaning": "to ascend",
+        "dictionary": "登る",
+        "meaning": "to climb",
         "reading": "のぼる",
         "level": "N5",
         "word": "登る",
@@ -58709,12 +58661,12 @@
         "tags": [
             "verb",
             "godan",
-            "to ascend",
+            "to climb",
             "to",
             "n5"
         ],
         "notes": [
-            "上る is a godan verb."
+            "登る is a godan verb."
         ],
         "common": true
     },
@@ -58765,7 +58717,6 @@
         "dictionary": "乾杯する",
         "meaning": "to make a toast",
         "reading": "かんぱいする",
-        "level": "N5",
         "word": "～杯",
         "id": "3367",
         "sentences": [],
@@ -58773,8 +58724,7 @@
             "verb",
             "suru",
             "toast",
-            "to",
-            "n5"
+            "to"
         ],
         "notes": [
             "乾杯 is a suru verb."
@@ -58909,7 +58859,7 @@
     },
     "貼る": {
         "group": "godan",
-        "dictionary": "張る",
+        "dictionary": "貼る",
         "meaning": "to stick",
         "reading": "はる",
         "level": "N5",
@@ -58924,7 +58874,7 @@
             "n5"
         ],
         "notes": [
-            "張る is a godan verb."
+            "貼る is a godan verb."
         ],
         "common": true
     },
@@ -59456,7 +59406,7 @@
     "渡す": {
         "group": "godan",
         "dictionary": "渡す",
-        "meaning": "to ferry across (e.g. a river)",
+        "meaning": "to hand over",
         "reading": "わたす",
         "level": "N5",
         "word": "渡す",
@@ -59465,7 +59415,7 @@
         "tags": [
             "verb",
             "godan",
-            "to ferry across (e.g. a river)",
+            "to hand over",
             "to",
             "n5"
         ],
@@ -61351,5 +61301,424 @@
         "notes": [
             "だ is the copula (\"to be\"). It follows a noun, here 学生 (student)."
         ]
+    },
+    "打つ(ぶつ)": {
+        "group": "godan",
+        "dictionary": "打つ",
+        "meaning": "to hit (someone)",
+        "reading": "ぶつ",
+        "level": "N3",
+        "word": "打つ(ぶつ)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to hit (someone)",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "打つ is a godan verb."
+        ],
+        "common": true
+    },
+    "抱く(だく)": {
+        "group": "godan",
+        "dictionary": "抱く",
+        "meaning": "to hold in one's arms (e.g. a baby)",
+        "reading": "だく",
+        "level": "N3",
+        "word": "抱く(だく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to hold in one's arms (e.g. a baby)",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "抱く is a godan verb."
+        ],
+        "common": true
+    },
+    "解く(ほどく)": {
+        "group": "godan",
+        "dictionary": "解く",
+        "meaning": "to undo",
+        "reading": "ほどく",
+        "level": "N2",
+        "word": "解く(ほどく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to undo",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "解く is a godan verb."
+        ],
+        "common": true
+    },
+    "退ける(どける)": {
+        "group": "ichidan",
+        "dictionary": "退ける",
+        "meaning": "to move (something, someone) aside",
+        "reading": "どける",
+        "level": "N2",
+        "word": "退ける(どける)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to move (something, someone) aside",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "退ける is a ichidan verb."
+        ],
+        "common": true
+    },
+    "来る(きたる)": {
+        "group": "godan",
+        "dictionary": "来る",
+        "meaning": "to arrive",
+        "reading": "きたる",
+        "level": "N1",
+        "word": "来る(きたる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to arrive",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "来る is a godan verb."
+        ],
+        "common": false
+    },
+    "弾く(はじく)": {
+        "group": "godan",
+        "dictionary": "弾く",
+        "meaning": "to flip",
+        "reading": "はじく",
+        "level": "N1",
+        "word": "弾く(はじく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to flip",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "弾く is a godan verb."
+        ],
+        "common": true
+    },
+    "突く(つつく)": {
+        "group": "godan",
+        "dictionary": "突く",
+        "meaning": "to poke",
+        "reading": "つつく",
+        "level": "N1",
+        "word": "突く(つつく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to poke",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "突く is a godan verb."
+        ],
+        "common": true
+    },
+    "留める(とどめる)": {
+        "group": "ichidan",
+        "dictionary": "留める",
+        "meaning": "to hold back",
+        "reading": "とどめる",
+        "level": "N1",
+        "word": "留める(とどめる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to hold back",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "留める is a ichidan verb."
+        ],
+        "common": true
+    },
+    "掠る": {
+        "group": "godan",
+        "dictionary": "掠る",
+        "meaning": "to graze (e.g. bullet)",
+        "reading": "かする",
+        "level": "N1",
+        "word": "掠る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to graze (e.g. bullet)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "掠る is a godan verb."
+        ],
+        "common": false
+    },
+    "吐く(つく)": {
+        "group": "godan",
+        "dictionary": "吐く",
+        "meaning": "to breathe out",
+        "reading": "つく",
+        "level": "N1",
+        "word": "吐く(つく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to breathe out",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "吐く is a godan verb."
+        ],
+        "common": true
+    },
+    "張る": {
+        "group": "godan",
+        "dictionary": "張る",
+        "meaning": "to stretch",
+        "reading": "はる",
+        "level": "N3",
+        "word": "張る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to stretch",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "張る is a godan verb."
+        ],
+        "common": true
+    },
+    "生む": {
+        "group": "godan",
+        "dictionary": "生む",
+        "meaning": "to produce",
+        "reading": "うむ",
+        "level": "N3",
+        "word": "生む",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to produce",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "生む is a godan verb."
+        ],
+        "common": true
+    },
+    "下ろす": {
+        "group": "godan",
+        "dictionary": "下ろす",
+        "meaning": "to take down",
+        "reading": "おろす",
+        "level": "N3",
+        "word": "下ろす",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to take down",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "下ろす is a godan verb."
+        ],
+        "common": true
+    },
+    "替わる": {
+        "group": "godan",
+        "dictionary": "替わる",
+        "meaning": "to replace",
+        "reading": "かわる",
+        "level": "N3",
+        "word": "替わる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to replace",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "替わる is a godan verb."
+        ],
+        "common": true
+    },
+    "捉える": {
+        "group": "ichidan",
+        "dictionary": "捉える",
+        "meaning": "to grasp (e.g. meaning)",
+        "reading": "とらえる",
+        "level": "N2",
+        "word": "捉える",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to grasp (e.g. meaning)",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "捉える is a ichidan verb."
+        ],
+        "common": true
+    },
+    "痛める": {
+        "group": "ichidan",
+        "dictionary": "痛める",
+        "meaning": "to hurt",
+        "reading": "いためる",
+        "level": "N1",
+        "word": "痛める",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to hurt",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "痛める is a ichidan verb."
+        ],
+        "common": true
+    },
+    "慎む": {
+        "group": "godan",
+        "dictionary": "慎む",
+        "meaning": "to be careful",
+        "reading": "つつしむ",
+        "level": "N1",
+        "word": "慎む",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to be careful",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "慎む is a godan verb."
+        ],
+        "common": true
+    },
+    "返る": {
+        "group": "godan",
+        "dictionary": "返る",
+        "meaning": "to return",
+        "reading": "かえる",
+        "level": "N1",
+        "word": "返る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to return",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "返る is a godan verb."
+        ],
+        "common": true
+    },
+    "開く(あく)": {
+        "group": "godan",
+        "dictionary": "開く",
+        "meaning": "to open (e.g. doors)",
+        "reading": "あく",
+        "level": "N5",
+        "word": "開く(あく)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to open (e.g. doors)",
+            "to",
+            "n5"
+        ],
+        "notes": [
+            "開く is a godan verb."
+        ],
+        "common": true
+    },
+    "辛い(つらい)": {
+        "group": "i-adjective",
+        "dictionary": "辛い",
+        "meaning": "painful",
+        "reading": "つらい",
+        "level": "N3",
+        "word": "辛い(つらい)",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "painful"
+        ],
+        "notes": [
+            "辛い is an い-adjective."
+        ],
+        "common": true
+    },
+    "摘む(つむ)": {
+        "group": "godan",
+        "dictionary": "摘む",
+        "meaning": "to pick (e.g. flowers)",
+        "reading": "つむ",
+        "level": "N3",
+        "word": "摘む(つむ)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to pick (e.g. flowers)",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "摘む is a godan verb."
+        ],
+        "common": true
     }
 }

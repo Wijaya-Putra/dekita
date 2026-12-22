@@ -47,12 +47,20 @@ describe('buildQuestionPool', () => {
 describe('JLPT Levels in words.json', () => {
   const words = Object.values(wordsData as unknown as Record<string, Word>)
   const levels = LEVEL_OPTION_KEYS.filter((key) => /^n[1-5]$/.test(key))
+  /** ～行, 防～ and だと: the JLPT lists give these a level, but the Word shows a whole verb. */
+  const isEnding = (word: Word) => /^～|～$/.test(word.word) || word.word === 'だと'
 
   it('gives every Word exactly one of N5, N4, N3, N2, N1, in its level and in its tags', () => {
-    for (const word of words) {
+    for (const word of words.filter((w) => !isEnding(w))) {
       expect(['N5', 'N4', 'N3', 'N2', 'N1'], word.word).toContain(word.level)
-      expect(word.tags.filter((tag) => /^n[1-5]$/.test(tag)), word.word).toEqual([word.level.toLowerCase()])
+      expect(word.tags.filter((tag) => /^n[1-5]$/.test(tag)), word.word).toEqual([word.level?.toLowerCase()])
     }
+  })
+
+  it('gives no level to the entry of an ending: the N2 of 〜行 is not the level of 旅行する, which is N5 (issue #180)', () => {
+    const endings = words.filter(isEnding)
+    expect(endings).toHaveLength(30)
+    for (const word of endings) expect([word.level, word.tags.filter((tag) => /^n[1-5]$/.test(tag))], word.word).toEqual([undefined, []])
   })
 
   it('makes each level filter pick exactly the Words of that level', () => {

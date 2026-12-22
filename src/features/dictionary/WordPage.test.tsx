@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import moved from '@/data/moved-words.json'
 import DictionaryWordPage, { generateMetadata, generateStaticParams } from '../../../app/dictionary/[word]/page'
 import { ALL_WORDS, PRERENDERED_KEYS } from './data'
 import { wordPageProps } from './wordPageData'
@@ -75,5 +76,14 @@ describe('/dictionary/[word]', () => {
     expect(keys).not.toContain('あどけない') // an uncommon Word
     expect(keys.length).toBe(PRERENDERED_KEYS.length)
     expect(ALL_WORDS['あどけない']).toBeDefined()
+  })
+
+  it('sends the old link of a Word that has a new key to its page (issue #180)', async () => {
+    // Next.js redirects by an error with the kind of redirect and the URL in its digest.
+    await expect(DictionaryWordPage(params(encodeURIComponent('直る(なおる)')))).rejects.toMatchObject({
+      digest: `NEXT_REDIRECT;replace;/dictionary/${encodeURIComponent('直る')};308;`,
+    })
+    await expect(DictionaryWordPage(params('no such Word'))).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' })
+    expect(Object.entries(moved).filter(([from, to]) => ALL_WORDS[from] || !ALL_WORDS[to])).toEqual([])
   })
 })
