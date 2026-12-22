@@ -65993,5 +65993,5751 @@
             "煩わしい is an い-adjective."
         ],
         "common": true
+    },
+    "嫌だ": {
+        "group": "na-adjective",
+        "dictionary": "嫌だ",
+        "meaning": "disliking or unpleasant",
+        "reading": "いやだ",
+        "level": "N5",
+        "word": "嫌だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "disliking",
+            "or",
+            "unpleasant"
+        ],
+        "notes": [
+            "嫌だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "色々だ": {
+        "group": "na-adjective",
+        "dictionary": "いろいろだ",
+        "meaning": "various",
+        "reading": "いろいろだ",
+        "level": "N5",
+        "word": "色々だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "various"
+        ],
+        "notes": [
+            "いろいろだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "結構だ": {
+        "group": "na-adjective",
+        "dictionary": "結構だ",
+        "meaning": "splendid or fine",
+        "reading": "けっこうだ",
+        "level": "N5",
+        "word": "結構だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "splendid",
+            "or",
+            "fine"
+        ],
+        "notes": [
+            "結構だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大丈夫だ": {
+        "group": "na-adjective",
+        "dictionary": "大丈夫だ",
+        "meaning": "all right or safe",
+        "reading": "だいじょうぶだ",
+        "level": "N5",
+        "word": "大丈夫だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "all",
+            "right",
+            "or",
+            "safe"
+        ],
+        "notes": [
+            "大丈夫だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大好きだ": {
+        "group": "na-adjective",
+        "dictionary": "大好きだ",
+        "meaning": "liking very much",
+        "reading": "だいすきだ",
+        "level": "N5",
+        "word": "大好きだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "liking",
+            "very",
+            "much"
+        ],
+        "notes": [
+            "大好きだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大変だ": {
+        "group": "na-adjective",
+        "dictionary": "大変だ",
+        "meaning": "serious or difficult",
+        "reading": "たいへんだ",
+        "level": "N5",
+        "word": "大変だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "serious",
+            "or",
+            "difficult"
+        ],
+        "notes": [
+            "大変だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ直ぐだ": {
+        "group": "na-adjective",
+        "dictionary": "まっすぐだ",
+        "meaning": "straight",
+        "reading": "まっすぐだ",
+        "level": "N5",
+        "word": "真っ直ぐだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n5",
+            "straight"
+        ],
+        "notes": [
+            "まっすぐだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "急だ": {
+        "group": "na-adjective",
+        "dictionary": "急だ",
+        "meaning": "sudden or urgent",
+        "reading": "きゅうだ",
+        "level": "N4",
+        "word": "急だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "sudden",
+            "or",
+            "urgent"
+        ],
+        "notes": [
+            "急だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "盛んだ": {
+        "group": "na-adjective",
+        "dictionary": "盛んだ",
+        "meaning": "popular or thriving",
+        "reading": "さかんだ",
+        "level": "N4",
+        "word": "盛んだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "popular",
+            "or",
+            "thriving"
+        ],
+        "notes": [
+            "盛んだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "確かだ": {
+        "group": "na-adjective",
+        "dictionary": "確かだ",
+        "meaning": "certain or reliable",
+        "reading": "たしかだ",
+        "level": "N4",
+        "word": "確かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "certain",
+            "or",
+            "reliable"
+        ],
+        "notes": [
+            "確かだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "駄目だ": {
+        "group": "na-adjective",
+        "dictionary": "だめだ",
+        "meaning": "no good",
+        "reading": "だめだ",
+        "level": "N4",
+        "word": "駄目だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "no",
+            "good"
+        ],
+        "notes": [
+            "だめだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "丁寧だ": {
+        "group": "na-adjective",
+        "dictionary": "丁寧だ",
+        "meaning": "polite or careful",
+        "reading": "ていねいだ",
+        "level": "N4",
+        "word": "丁寧だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "polite",
+            "or",
+            "careful"
+        ],
+        "notes": [
+            "丁寧だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無理だ": {
+        "group": "na-adjective",
+        "dictionary": "無理だ",
+        "meaning": "impossible or unreasonable",
+        "reading": "むりだ",
+        "level": "N4",
+        "word": "無理だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n4",
+            "impossible",
+            "or",
+            "unreasonable"
+        ],
+        "notes": [
+            "無理だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "明らかだ": {
+        "group": "na-adjective",
+        "dictionary": "明らかだ",
+        "meaning": "clear or obvious",
+        "reading": "あきらかだ",
+        "level": "N3",
+        "word": "明らかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "clear",
+            "or",
+            "obvious"
+        ],
+        "notes": [
+            "明らかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "新ただ": {
+        "group": "na-adjective",
+        "dictionary": "新ただ",
+        "meaning": "new",
+        "reading": "あらただ",
+        "level": "N3",
+        "word": "新ただ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "new"
+        ],
+        "notes": [
+            "新ただ is a な-adjective."
+        ],
+        "common": true
+    },
+    "哀れだ": {
+        "group": "na-adjective",
+        "dictionary": "哀れだ",
+        "meaning": "pitiful",
+        "reading": "あわれだ",
+        "level": "N3",
+        "word": "哀れだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "pitiful"
+        ],
+        "notes": [
+            "哀れだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "意外だ": {
+        "group": "na-adjective",
+        "dictionary": "意外だ",
+        "meaning": "unexpected",
+        "reading": "いがいだ",
+        "level": "N3",
+        "word": "意外だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "unexpected"
+        ],
+        "notes": [
+            "意外だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "異常だ": {
+        "group": "na-adjective",
+        "dictionary": "異常だ",
+        "meaning": "abnormal",
+        "reading": "いじょうだ",
+        "level": "N3",
+        "word": "異常だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "abnormal"
+        ],
+        "notes": [
+            "異常だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "偉大だ": {
+        "group": "na-adjective",
+        "dictionary": "偉大だ",
+        "meaning": "great",
+        "reading": "いだいだ",
+        "level": "N3",
+        "word": "偉大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "great"
+        ],
+        "notes": [
+            "偉大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "穏やかだ": {
+        "group": "na-adjective",
+        "dictionary": "穏やかだ",
+        "meaning": "calm or gentle",
+        "reading": "おだやかだ",
+        "level": "N3",
+        "word": "穏やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "calm",
+            "or",
+            "gentle"
+        ],
+        "notes": [
+            "穏やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "温暖だ": {
+        "group": "na-adjective",
+        "dictionary": "温暖だ",
+        "meaning": "warm",
+        "reading": "おんだんだ",
+        "level": "N3",
+        "word": "温暖だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "warm"
+        ],
+        "notes": [
+            "温暖だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "快適だ": {
+        "group": "na-adjective",
+        "dictionary": "快適だ",
+        "meaning": "comfortable",
+        "reading": "かいてきだ",
+        "level": "N3",
+        "word": "快適だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "comfortable"
+        ],
+        "notes": [
+            "快適だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "確実だ": {
+        "group": "na-adjective",
+        "dictionary": "確実だ",
+        "meaning": "certain or reliable",
+        "reading": "かくじつだ",
+        "level": "N3",
+        "word": "確実だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "certain",
+            "or",
+            "reliable"
+        ],
+        "notes": [
+            "確実だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "可能だ": {
+        "group": "na-adjective",
+        "dictionary": "可能だ",
+        "meaning": "possible",
+        "reading": "かのうだ",
+        "level": "N3",
+        "word": "可能だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "possible"
+        ],
+        "notes": [
+            "可能だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "可哀想だ": {
+        "group": "na-adjective",
+        "dictionary": "かわいそうだ",
+        "meaning": "poor or pitiable",
+        "reading": "かわいそうだ",
+        "level": "N3",
+        "word": "可哀想だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "poor",
+            "or",
+            "pitiable"
+        ],
+        "notes": [
+            "かわいそうだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "完全だ": {
+        "group": "na-adjective",
+        "dictionary": "完全だ",
+        "meaning": "perfect or complete",
+        "reading": "かんぜんだ",
+        "level": "N3",
+        "word": "完全だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "perfect",
+            "or",
+            "complete"
+        ],
+        "notes": [
+            "完全だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "貴重だ": {
+        "group": "na-adjective",
+        "dictionary": "貴重だ",
+        "meaning": "precious",
+        "reading": "きちょうだ",
+        "level": "N3",
+        "word": "貴重だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "precious"
+        ],
+        "notes": [
+            "貴重だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "気の毒だ": {
+        "group": "na-adjective",
+        "dictionary": "気の毒だ",
+        "meaning": "pitiful or unfortunate",
+        "reading": "きのどくだ",
+        "level": "N3",
+        "word": "気の毒だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "pitiful",
+            "or",
+            "unfortunate"
+        ],
+        "notes": [
+            "気の毒だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "奇妙だ": {
+        "group": "na-adjective",
+        "dictionary": "奇妙だ",
+        "meaning": "strange",
+        "reading": "きみょうだ",
+        "level": "N3",
+        "word": "奇妙だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "strange"
+        ],
+        "notes": [
+            "奇妙だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "急激だ": {
+        "group": "na-adjective",
+        "dictionary": "急激だ",
+        "meaning": "sudden or drastic",
+        "reading": "きゅうげきだ",
+        "level": "N3",
+        "word": "急激だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "sudden",
+            "or",
+            "drastic"
+        ],
+        "notes": [
+            "急激だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "急速だ": {
+        "group": "na-adjective",
+        "dictionary": "急速だ",
+        "meaning": "rapid",
+        "reading": "きゅうそくだ",
+        "level": "N3",
+        "word": "急速だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "rapid"
+        ],
+        "notes": [
+            "急速だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "器用だ": {
+        "group": "na-adjective",
+        "dictionary": "器用だ",
+        "meaning": "skillful",
+        "reading": "きようだ",
+        "level": "N3",
+        "word": "器用だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "skillful"
+        ],
+        "notes": [
+            "器用だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "強力だ": {
+        "group": "na-adjective",
+        "dictionary": "強力だ",
+        "meaning": "powerful",
+        "reading": "きょうりょくだ",
+        "level": "N3",
+        "word": "強力だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "powerful"
+        ],
+        "notes": [
+            "強力だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "巨大だ": {
+        "group": "na-adjective",
+        "dictionary": "巨大だ",
+        "meaning": "huge",
+        "reading": "きょだいだ",
+        "level": "N3",
+        "word": "巨大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "huge"
+        ],
+        "notes": [
+            "巨大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "健康だ": {
+        "group": "na-adjective",
+        "dictionary": "健康だ",
+        "meaning": "healthy",
+        "reading": "けんこうだ",
+        "level": "N3",
+        "word": "健康だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "healthy"
+        ],
+        "notes": [
+            "健康だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "高価だ": {
+        "group": "na-adjective",
+        "dictionary": "高価だ",
+        "meaning": "expensive",
+        "reading": "こうかだ",
+        "level": "N3",
+        "word": "高価だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "expensive"
+        ],
+        "notes": [
+            "高価だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "豪華だ": {
+        "group": "na-adjective",
+        "dictionary": "豪華だ",
+        "meaning": "luxurious",
+        "reading": "ごうかだ",
+        "level": "N3",
+        "word": "豪華だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "luxurious"
+        ],
+        "notes": [
+            "豪華だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "幸福だ": {
+        "group": "na-adjective",
+        "dictionary": "幸福だ",
+        "meaning": "happy",
+        "reading": "こうふくだ",
+        "level": "N3",
+        "word": "幸福だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "happy"
+        ],
+        "notes": [
+            "幸福だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "公平だ": {
+        "group": "na-adjective",
+        "dictionary": "公平だ",
+        "meaning": "fair",
+        "reading": "こうへいだ",
+        "level": "N3",
+        "word": "公平だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "fair"
+        ],
+        "notes": [
+            "公平だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "困難だ": {
+        "group": "na-adjective",
+        "dictionary": "困難だ",
+        "meaning": "difficult",
+        "reading": "こんなんだ",
+        "level": "N3",
+        "word": "困難だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "difficult"
+        ],
+        "notes": [
+            "困難だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "様々だ": {
+        "group": "na-adjective",
+        "dictionary": "様々だ",
+        "meaning": "various",
+        "reading": "さまざまだ",
+        "level": "N3",
+        "word": "様々だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "various"
+        ],
+        "notes": [
+            "様々だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "幸せだ": {
+        "group": "na-adjective",
+        "dictionary": "幸せだ",
+        "meaning": "happy",
+        "reading": "しあわせだ",
+        "level": "N3",
+        "word": "幸せだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "happy"
+        ],
+        "notes": [
+            "幸せだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "自然だ": {
+        "group": "na-adjective",
+        "dictionary": "自然だ",
+        "meaning": "natural",
+        "reading": "しぜんだ",
+        "level": "N3",
+        "word": "自然だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "natural"
+        ],
+        "notes": [
+            "自然だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "重大だ": {
+        "group": "na-adjective",
+        "dictionary": "重大だ",
+        "meaning": "serious",
+        "reading": "じゅうだいだ",
+        "level": "N3",
+        "word": "重大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "serious"
+        ],
+        "notes": [
+            "重大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "重要だ": {
+        "group": "na-adjective",
+        "dictionary": "重要だ",
+        "meaning": "important",
+        "reading": "じゅうようだ",
+        "level": "N3",
+        "word": "重要だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "important"
+        ],
+        "notes": [
+            "重要だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "主要だ": {
+        "group": "na-adjective",
+        "dictionary": "主要だ",
+        "meaning": "main",
+        "reading": "しゅようだ",
+        "level": "N3",
+        "word": "主要だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "main"
+        ],
+        "notes": [
+            "主要だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "順調だ": {
+        "group": "na-adjective",
+        "dictionary": "順調だ",
+        "meaning": "favorable or doing well",
+        "reading": "じゅんちょうだ",
+        "level": "N3",
+        "word": "順調だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "favorable",
+            "or",
+            "doing",
+            "well"
+        ],
+        "notes": [
+            "順調だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "上等だ": {
+        "group": "na-adjective",
+        "dictionary": "上等だ",
+        "meaning": "superior",
+        "reading": "じょうとうだ",
+        "level": "N3",
+        "word": "上等だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "superior"
+        ],
+        "notes": [
+            "上等だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真剣だ": {
+        "group": "na-adjective",
+        "dictionary": "真剣だ",
+        "meaning": "serious or earnest",
+        "reading": "しんけんだ",
+        "level": "N3",
+        "word": "真剣だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "serious",
+            "or",
+            "earnest"
+        ],
+        "notes": [
+            "真剣だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "深刻だ": {
+        "group": "na-adjective",
+        "dictionary": "深刻だ",
+        "meaning": "serious or severe",
+        "reading": "しんこくだ",
+        "level": "N3",
+        "word": "深刻だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "serious",
+            "or",
+            "severe"
+        ],
+        "notes": [
+            "深刻だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "新鮮だ": {
+        "group": "na-adjective",
+        "dictionary": "新鮮だ",
+        "meaning": "fresh",
+        "reading": "しんせんだ",
+        "level": "N3",
+        "word": "新鮮だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "fresh"
+        ],
+        "notes": [
+            "新鮮だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "慎重だ": {
+        "group": "na-adjective",
+        "dictionary": "慎重だ",
+        "meaning": "careful",
+        "reading": "しんちょうだ",
+        "level": "N3",
+        "word": "慎重だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "careful"
+        ],
+        "notes": [
+            "慎重だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "正確だ": {
+        "group": "na-adjective",
+        "dictionary": "正確だ",
+        "meaning": "accurate",
+        "reading": "せいかくだ",
+        "level": "N3",
+        "word": "正確だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "accurate"
+        ],
+        "notes": [
+            "正確だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "清潔だ": {
+        "group": "na-adjective",
+        "dictionary": "清潔だ",
+        "meaning": "clean",
+        "reading": "せいけつだ",
+        "level": "N3",
+        "word": "清潔だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "clean"
+        ],
+        "notes": [
+            "清潔だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "正式だ": {
+        "group": "na-adjective",
+        "dictionary": "正式だ",
+        "meaning": "formal or official",
+        "reading": "せいしきだ",
+        "level": "N3",
+        "word": "正式だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "formal",
+            "or",
+            "official"
+        ],
+        "notes": [
+            "正式だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "積極的だ": {
+        "group": "na-adjective",
+        "dictionary": "積極的だ",
+        "meaning": "positive or active",
+        "reading": "せっきょくてきだ",
+        "level": "N3",
+        "word": "積極的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "positive",
+            "or",
+            "active"
+        ],
+        "notes": [
+            "積極的だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "粗末だ": {
+        "group": "na-adjective",
+        "dictionary": "粗末だ",
+        "meaning": "crude or shabby",
+        "reading": "そまつだ",
+        "level": "N3",
+        "word": "粗末だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "crude",
+            "or",
+            "shabby"
+        ],
+        "notes": [
+            "粗末だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "退屈だ": {
+        "group": "na-adjective",
+        "dictionary": "退屈だ",
+        "meaning": "boring",
+        "reading": "たいくつだ",
+        "level": "N3",
+        "word": "退屈だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "boring"
+        ],
+        "notes": [
+            "退屈だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "平らだ": {
+        "group": "na-adjective",
+        "dictionary": "平らだ",
+        "meaning": "flat",
+        "reading": "たいらだ",
+        "level": "N3",
+        "word": "平らだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "flat"
+        ],
+        "notes": [
+            "平らだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "単純だ": {
+        "group": "na-adjective",
+        "dictionary": "単純だ",
+        "meaning": "simple",
+        "reading": "たんじゅんだ",
+        "level": "N3",
+        "word": "単純だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "simple"
+        ],
+        "notes": [
+            "単純だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "適切だ": {
+        "group": "na-adjective",
+        "dictionary": "適切だ",
+        "meaning": "appropriate",
+        "reading": "てきせつだ",
+        "level": "N3",
+        "word": "適切だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "appropriate"
+        ],
+        "notes": [
+            "適切だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "適度だ": {
+        "group": "na-adjective",
+        "dictionary": "適度だ",
+        "meaning": "moderate",
+        "reading": "てきどだ",
+        "level": "N3",
+        "word": "適度だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "moderate"
+        ],
+        "notes": [
+            "適度だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "独特だ": {
+        "group": "na-adjective",
+        "dictionary": "独特だ",
+        "meaning": "unique or peculiar",
+        "reading": "どくとくだ",
+        "level": "N3",
+        "word": "独特だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "unique",
+            "or",
+            "peculiar"
+        ],
+        "notes": [
+            "独特だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "馬鹿だ": {
+        "group": "na-adjective",
+        "dictionary": "ばかだ",
+        "meaning": "stupid",
+        "reading": "ばかだ",
+        "level": "N3",
+        "word": "馬鹿だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "stupid"
+        ],
+        "notes": [
+            "ばかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "莫大だ": {
+        "group": "na-adjective",
+        "dictionary": "莫大だ",
+        "meaning": "vast",
+        "reading": "ばくだいだ",
+        "level": "N3",
+        "word": "莫大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "vast"
+        ],
+        "notes": [
+            "莫大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ハンサムだ": {
+        "group": "na-adjective",
+        "dictionary": "ハンサムだ",
+        "meaning": "handsome",
+        "reading": "ハンサムだ",
+        "level": "N3",
+        "word": "ハンサムだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "handsome"
+        ],
+        "notes": [
+            "ハンサムだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "必死だ": {
+        "group": "na-adjective",
+        "dictionary": "必死だ",
+        "meaning": "desperate",
+        "reading": "ひっしだ",
+        "level": "N3",
+        "word": "必死だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "desperate"
+        ],
+        "notes": [
+            "必死だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "微妙だ": {
+        "group": "na-adjective",
+        "dictionary": "微妙だ",
+        "meaning": "subtle or tricky",
+        "reading": "びみょうだ",
+        "level": "N3",
+        "word": "微妙だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "subtle",
+            "or",
+            "tricky"
+        ],
+        "notes": [
+            "微妙だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不安だ": {
+        "group": "na-adjective",
+        "dictionary": "不安だ",
+        "meaning": "uneasy",
+        "reading": "ふあんだ",
+        "level": "N3",
+        "word": "不安だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "uneasy"
+        ],
+        "notes": [
+            "不安だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不幸だ": {
+        "group": "na-adjective",
+        "dictionary": "不幸だ",
+        "meaning": "unhappy",
+        "reading": "ふこうだ",
+        "level": "N3",
+        "word": "不幸だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "unhappy"
+        ],
+        "notes": [
+            "不幸だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不思議だ": {
+        "group": "na-adjective",
+        "dictionary": "不思議だ",
+        "meaning": "strange",
+        "reading": "ふしぎだ",
+        "level": "N3",
+        "word": "不思議だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "strange"
+        ],
+        "notes": [
+            "不思議だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不自由だ": {
+        "group": "na-adjective",
+        "dictionary": "不自由だ",
+        "meaning": "inconvenient",
+        "reading": "ふじゆうだ",
+        "level": "N3",
+        "word": "不自由だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "inconvenient"
+        ],
+        "notes": [
+            "不自由だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不利だ": {
+        "group": "na-adjective",
+        "dictionary": "不利だ",
+        "meaning": "unfavorable",
+        "reading": "ふりだ",
+        "level": "N3",
+        "word": "不利だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "unfavorable"
+        ],
+        "notes": [
+            "不利だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "平和だ": {
+        "group": "na-adjective",
+        "dictionary": "平和だ",
+        "meaning": "peaceful",
+        "reading": "へいわだ",
+        "level": "N3",
+        "word": "平和だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "peaceful"
+        ],
+        "notes": [
+            "平和だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "豊富だ": {
+        "group": "na-adjective",
+        "dictionary": "豊富だ",
+        "meaning": "abundant",
+        "reading": "ほうふだ",
+        "level": "N3",
+        "word": "豊富だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "abundant"
+        ],
+        "notes": [
+            "豊富だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ赤だ": {
+        "group": "na-adjective",
+        "dictionary": "真っ赤だ",
+        "meaning": "bright red",
+        "reading": "まっかだ",
+        "level": "N3",
+        "word": "真っ赤だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "bright",
+            "red"
+        ],
+        "notes": [
+            "真っ赤だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "見事だ": {
+        "group": "na-adjective",
+        "dictionary": "見事だ",
+        "meaning": "splendid",
+        "reading": "みごとだ",
+        "level": "N3",
+        "word": "見事だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "splendid"
+        ],
+        "notes": [
+            "見事だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "密だ": {
+        "group": "na-adjective",
+        "dictionary": "密だ",
+        "meaning": "dense or close",
+        "reading": "みつだ",
+        "level": "N3",
+        "word": "密だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "dense",
+            "or",
+            "close"
+        ],
+        "notes": [
+            "密だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "妙だ": {
+        "group": "na-adjective",
+        "dictionary": "妙だ",
+        "meaning": "strange",
+        "reading": "みょうだ",
+        "level": "N3",
+        "word": "妙だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "strange"
+        ],
+        "notes": [
+            "妙だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無駄だ": {
+        "group": "na-adjective",
+        "dictionary": "無駄だ",
+        "meaning": "useless",
+        "reading": "むだだ",
+        "level": "N3",
+        "word": "無駄だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "useless"
+        ],
+        "notes": [
+            "無駄だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "夢中だ": {
+        "group": "na-adjective",
+        "dictionary": "夢中だ",
+        "meaning": "absorbed in",
+        "reading": "むちゅうだ",
+        "level": "N3",
+        "word": "夢中だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "absorbed",
+            "in"
+        ],
+        "notes": [
+            "夢中だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "明確だ": {
+        "group": "na-adjective",
+        "dictionary": "明確だ",
+        "meaning": "clear or definite",
+        "reading": "めいかくだ",
+        "level": "N3",
+        "word": "明確だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "clear",
+            "or",
+            "definite"
+        ],
+        "notes": [
+            "明確だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "面倒だ": {
+        "group": "na-adjective",
+        "dictionary": "面倒だ",
+        "meaning": "troublesome",
+        "reading": "めんどうだ",
+        "level": "N3",
+        "word": "面倒だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "troublesome"
+        ],
+        "notes": [
+            "面倒だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "厄介だ": {
+        "group": "na-adjective",
+        "dictionary": "厄介だ",
+        "meaning": "troublesome",
+        "reading": "やっかいだ",
+        "level": "N3",
+        "word": "厄介だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "troublesome"
+        ],
+        "notes": [
+            "厄介だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有効だ": {
+        "group": "na-adjective",
+        "dictionary": "有効だ",
+        "meaning": "valid or effective",
+        "reading": "ゆうこうだ",
+        "level": "N3",
+        "word": "有効だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "valid",
+            "or",
+            "effective"
+        ],
+        "notes": [
+            "有効だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "優秀だ": {
+        "group": "na-adjective",
+        "dictionary": "優秀だ",
+        "meaning": "excellent",
+        "reading": "ゆうしゅうだ",
+        "level": "N3",
+        "word": "優秀だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "excellent"
+        ],
+        "notes": [
+            "優秀だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有能だ": {
+        "group": "na-adjective",
+        "dictionary": "有能だ",
+        "meaning": "capable",
+        "reading": "ゆうのうだ",
+        "level": "N3",
+        "word": "有能だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "capable"
+        ],
+        "notes": [
+            "有能だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有利だ": {
+        "group": "na-adjective",
+        "dictionary": "有利だ",
+        "meaning": "advantageous",
+        "reading": "ゆうりだ",
+        "level": "N3",
+        "word": "有利だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "advantageous"
+        ],
+        "notes": [
+            "有利だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "愉快だ": {
+        "group": "na-adjective",
+        "dictionary": "愉快だ",
+        "meaning": "pleasant",
+        "reading": "ゆかいだ",
+        "level": "N3",
+        "word": "愉快だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "pleasant"
+        ],
+        "notes": [
+            "愉快だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "容易だ": {
+        "group": "na-adjective",
+        "dictionary": "容易だ",
+        "meaning": "easy",
+        "reading": "よういだ",
+        "level": "N3",
+        "word": "容易だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "easy"
+        ],
+        "notes": [
+            "容易だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "陽気だ": {
+        "group": "na-adjective",
+        "dictionary": "陽気だ",
+        "meaning": "cheerful",
+        "reading": "ようきだ",
+        "level": "N3",
+        "word": "陽気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "cheerful"
+        ],
+        "notes": [
+            "陽気だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "余分だ": {
+        "group": "na-adjective",
+        "dictionary": "余分だ",
+        "meaning": "extra",
+        "reading": "よぶんだ",
+        "level": "N3",
+        "word": "余分だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "extra"
+        ],
+        "notes": [
+            "余分だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "利口だ": {
+        "group": "na-adjective",
+        "dictionary": "利口だ",
+        "meaning": "clever",
+        "reading": "りこうだ",
+        "level": "N3",
+        "word": "利口だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "clever"
+        ],
+        "notes": [
+            "利口だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "冷静だ": {
+        "group": "na-adjective",
+        "dictionary": "冷静だ",
+        "meaning": "calm",
+        "reading": "れいせいだ",
+        "level": "N3",
+        "word": "冷静だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "calm"
+        ],
+        "notes": [
+            "冷静だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "我儘だ": {
+        "group": "na-adjective",
+        "dictionary": "わがままだ",
+        "meaning": "selfish",
+        "reading": "わがままだ",
+        "level": "N3",
+        "word": "我儘だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "selfish"
+        ],
+        "notes": [
+            "わがままだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "僅かだ": {
+        "group": "na-adjective",
+        "dictionary": "わずかだ",
+        "meaning": "slight",
+        "reading": "わずかだ",
+        "level": "N3",
+        "word": "僅かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n3",
+            "slight"
+        ],
+        "notes": [
+            "わずかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "曖昧だ": {
+        "group": "na-adjective",
+        "dictionary": "曖昧だ",
+        "meaning": "vague",
+        "reading": "あいまいだ",
+        "level": "N2",
+        "word": "曖昧だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "vague"
+        ],
+        "notes": [
+            "曖昧だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "安易だ": {
+        "group": "na-adjective",
+        "dictionary": "安易だ",
+        "meaning": "easy",
+        "reading": "あんいだ",
+        "level": "N2",
+        "word": "安易だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "easy"
+        ],
+        "notes": [
+            "安易だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "意地悪だ": {
+        "group": "na-adjective",
+        "dictionary": "意地悪だ",
+        "meaning": "mean",
+        "reading": "いじわるだ",
+        "level": "N2",
+        "word": "意地悪だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "mean"
+        ],
+        "notes": [
+            "意地悪だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大雑把だ": {
+        "group": "na-adjective",
+        "dictionary": "大雑把だ",
+        "meaning": "rough",
+        "reading": "おおざっぱだ",
+        "level": "N2",
+        "word": "大雑把だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "rough"
+        ],
+        "notes": [
+            "大雑把だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "お洒落だ": {
+        "group": "na-adjective",
+        "dictionary": "おしゃれだ",
+        "meaning": "stylish",
+        "reading": "おしゃれだ",
+        "level": "N2",
+        "word": "お洒落だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "stylish"
+        ],
+        "notes": [
+            "おしゃれだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "過剰だ": {
+        "group": "na-adjective",
+        "dictionary": "過剰だ",
+        "meaning": "excessive",
+        "reading": "かじょうだ",
+        "level": "N2",
+        "word": "過剰だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "excessive"
+        ],
+        "notes": [
+            "過剰だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "下品だ": {
+        "group": "na-adjective",
+        "dictionary": "下品だ",
+        "meaning": "vulgar",
+        "reading": "げひんだ",
+        "level": "N2",
+        "word": "下品だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "vulgar"
+        ],
+        "notes": [
+            "下品だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "謙虚だ": {
+        "group": "na-adjective",
+        "dictionary": "謙虚だ",
+        "meaning": "modest",
+        "reading": "けんきょだ",
+        "level": "N2",
+        "word": "謙虚だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "modest"
+        ],
+        "notes": [
+            "謙虚だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "厳重だ": {
+        "group": "na-adjective",
+        "dictionary": "厳重だ",
+        "meaning": "strict",
+        "reading": "げんじゅうだ",
+        "level": "N2",
+        "word": "厳重だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "strict"
+        ],
+        "notes": [
+            "厳重だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "強引だ": {
+        "group": "na-adjective",
+        "dictionary": "強引だ",
+        "meaning": "pushy",
+        "reading": "ごういんだ",
+        "level": "N2",
+        "word": "強引だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "pushy"
+        ],
+        "notes": [
+            "強引だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "高級だ": {
+        "group": "na-adjective",
+        "dictionary": "高級だ",
+        "meaning": "high-class",
+        "reading": "こうきゅうだ",
+        "level": "N2",
+        "word": "高級だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "high-class"
+        ],
+        "notes": [
+            "高級だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "高度だ": {
+        "group": "na-adjective",
+        "dictionary": "高度だ",
+        "meaning": "advanced",
+        "reading": "こうどだ",
+        "level": "N2",
+        "word": "高度だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "advanced"
+        ],
+        "notes": [
+            "高度だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "高等だ": {
+        "group": "na-adjective",
+        "dictionary": "高等だ",
+        "meaning": "high grade",
+        "reading": "こうとうだ",
+        "level": "N2",
+        "word": "高等だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "high",
+            "grade"
+        ],
+        "notes": [
+            "高等だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "逆さまだ": {
+        "group": "na-adjective",
+        "dictionary": "逆さまだ",
+        "meaning": "upside down",
+        "reading": "さかさまだ",
+        "level": "N2",
+        "word": "逆さまだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "upside",
+            "down"
+        ],
+        "notes": [
+            "逆さまだ is a な-adjective."
+        ],
+        "common": false
+    },
+    "爽やかだ": {
+        "group": "na-adjective",
+        "dictionary": "爽やかだ",
+        "meaning": "refreshing",
+        "reading": "さわやかだ",
+        "level": "N2",
+        "word": "爽やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "refreshing"
+        ],
+        "notes": [
+            "爽やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "四角だ": {
+        "group": "na-adjective",
+        "dictionary": "四角だ",
+        "meaning": "square",
+        "reading": "しかくだ",
+        "level": "N2",
+        "word": "四角だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "square"
+        ],
+        "notes": [
+            "四角だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "地味だ": {
+        "group": "na-adjective",
+        "dictionary": "地味だ",
+        "meaning": "plain",
+        "reading": "じみだ",
+        "level": "N2",
+        "word": "地味だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "plain"
+        ],
+        "notes": [
+            "地味だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "純粋だ": {
+        "group": "na-adjective",
+        "dictionary": "純粋だ",
+        "meaning": "pure",
+        "reading": "じゅんすいだ",
+        "level": "N2",
+        "word": "純粋だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "pure"
+        ],
+        "notes": [
+            "純粋だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "消極的だ": {
+        "group": "na-adjective",
+        "dictionary": "消極的だ",
+        "meaning": "passive",
+        "reading": "しょうきょくてきだ",
+        "level": "N2",
+        "word": "消極的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "passive"
+        ],
+        "notes": [
+            "消極的だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "垂直だ": {
+        "group": "na-adjective",
+        "dictionary": "垂直だ",
+        "meaning": "vertical",
+        "reading": "すいちょくだ",
+        "level": "N2",
+        "word": "垂直だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "vertical"
+        ],
+        "notes": [
+            "垂直だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "水平だ": {
+        "group": "na-adjective",
+        "dictionary": "水平だ",
+        "meaning": "horizontal",
+        "reading": "すいへいだ",
+        "level": "N2",
+        "word": "水平だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "horizontal"
+        ],
+        "notes": [
+            "水平だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "素直だ": {
+        "group": "na-adjective",
+        "dictionary": "素直だ",
+        "meaning": "obedient or honest",
+        "reading": "すなおだ",
+        "level": "N2",
+        "word": "素直だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "obedient",
+            "or",
+            "honest"
+        ],
+        "notes": [
+            "素直だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "スマートだ": {
+        "group": "na-adjective",
+        "dictionary": "スマートだ",
+        "meaning": "stylish or slim",
+        "reading": "スマートだ",
+        "level": "N2",
+        "word": "スマートだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "stylish",
+            "or",
+            "slim"
+        ],
+        "notes": [
+            "スマートだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "率直だ": {
+        "group": "na-adjective",
+        "dictionary": "率直だ",
+        "meaning": "frank",
+        "reading": "そっちょくだ",
+        "level": "N2",
+        "word": "率直だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "frank"
+        ],
+        "notes": [
+            "率直だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "妥当だ": {
+        "group": "na-adjective",
+        "dictionary": "妥当だ",
+        "meaning": "appropriate",
+        "reading": "だとうだ",
+        "level": "N2",
+        "word": "妥当だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "appropriate"
+        ],
+        "notes": [
+            "妥当だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "強気だ": {
+        "group": "na-adjective",
+        "dictionary": "強気だ",
+        "meaning": "confident",
+        "reading": "つよきだ",
+        "level": "N2",
+        "word": "強気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "confident"
+        ],
+        "notes": [
+            "強気だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "的確だ": {
+        "group": "na-adjective",
+        "dictionary": "的確だ",
+        "meaning": "accurate",
+        "reading": "てきかくだ",
+        "level": "N2",
+        "word": "的確だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "accurate"
+        ],
+        "notes": [
+            "的確だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "手ごろだ": {
+        "group": "na-adjective",
+        "dictionary": "手ごろだ",
+        "meaning": "handy or reasonable",
+        "reading": "てごろだ",
+        "level": "N2",
+        "word": "手ごろだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "handy",
+            "or",
+            "reasonable"
+        ],
+        "notes": [
+            "手ごろだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "透明だ": {
+        "group": "na-adjective",
+        "dictionary": "透明だ",
+        "meaning": "transparent",
+        "reading": "とうめいだ",
+        "level": "N2",
+        "word": "透明だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "transparent"
+        ],
+        "notes": [
+            "透明だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "特殊だ": {
+        "group": "na-adjective",
+        "dictionary": "特殊だ",
+        "meaning": "special",
+        "reading": "とくしゅだ",
+        "level": "N2",
+        "word": "特殊だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "special"
+        ],
+        "notes": [
+            "特殊だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "生意気だ": {
+        "group": "na-adjective",
+        "dictionary": "生意気だ",
+        "meaning": "impertinent",
+        "reading": "なまいきだ",
+        "level": "N2",
+        "word": "生意気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "impertinent"
+        ],
+        "notes": [
+            "生意気だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "呑気だ": {
+        "group": "na-adjective",
+        "dictionary": "のんきだ",
+        "meaning": "carefree",
+        "reading": "のんきだ",
+        "level": "N2",
+        "word": "呑気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "carefree"
+        ],
+        "notes": [
+            "のんきだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "派手だ": {
+        "group": "na-adjective",
+        "dictionary": "派手だ",
+        "meaning": "showy",
+        "reading": "はでだ",
+        "level": "N2",
+        "word": "派手だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "showy"
+        ],
+        "notes": [
+            "派手だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "卑怯だ": {
+        "group": "na-adjective",
+        "dictionary": "卑怯だ",
+        "meaning": "cowardly",
+        "reading": "ひきょうだ",
+        "level": "N2",
+        "word": "卑怯だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "cowardly"
+        ],
+        "notes": [
+            "卑怯だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不規則だ": {
+        "group": "na-adjective",
+        "dictionary": "不規則だ",
+        "meaning": "irregular",
+        "reading": "ふきそくだ",
+        "level": "N2",
+        "word": "不規則だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "irregular"
+        ],
+        "notes": [
+            "不規則だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不潔だ": {
+        "group": "na-adjective",
+        "dictionary": "不潔だ",
+        "meaning": "unclean",
+        "reading": "ふけつだ",
+        "level": "N2",
+        "word": "不潔だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "unclean"
+        ],
+        "notes": [
+            "不潔だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "物騒だ": {
+        "group": "na-adjective",
+        "dictionary": "物騒だ",
+        "meaning": "dangerous",
+        "reading": "ぶっそうだ",
+        "level": "N2",
+        "word": "物騒だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "dangerous"
+        ],
+        "notes": [
+            "物騒だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "フリーだ": {
+        "group": "na-adjective",
+        "dictionary": "フリーだ",
+        "meaning": "free",
+        "reading": "フリーだ",
+        "level": "N2",
+        "word": "フリーだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "free"
+        ],
+        "notes": [
+            "フリーだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "平凡だ": {
+        "group": "na-adjective",
+        "dictionary": "平凡だ",
+        "meaning": "ordinary",
+        "reading": "へいぼんだ",
+        "level": "N2",
+        "word": "平凡だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "ordinary"
+        ],
+        "notes": [
+            "平凡だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "膨大だ": {
+        "group": "na-adjective",
+        "dictionary": "膨大だ",
+        "meaning": "huge",
+        "reading": "ぼうだいだ",
+        "level": "N2",
+        "word": "膨大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "huge"
+        ],
+        "notes": [
+            "膨大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "朗らかだ": {
+        "group": "na-adjective",
+        "dictionary": "朗らかだ",
+        "meaning": "cheerful",
+        "reading": "ほがらかだ",
+        "level": "N2",
+        "word": "朗らかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "cheerful"
+        ],
+        "notes": [
+            "朗らかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ暗だ": {
+        "group": "na-adjective",
+        "dictionary": "真っ暗だ",
+        "meaning": "pitch-dark",
+        "reading": "まっくらだ",
+        "level": "N2",
+        "word": "真っ暗だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "pitch-dark"
+        ],
+        "notes": [
+            "真っ暗だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ黒だ": {
+        "group": "na-adjective",
+        "dictionary": "真っ黒だ",
+        "meaning": "pitch-black",
+        "reading": "まっくろだ",
+        "level": "N2",
+        "word": "真っ黒だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "pitch-black"
+        ],
+        "notes": [
+            "真っ黒だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ青だ": {
+        "group": "na-adjective",
+        "dictionary": "真っ青だ",
+        "meaning": "deep blue",
+        "reading": "まっさおだ",
+        "level": "N2",
+        "word": "真っ青だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "deep",
+            "blue"
+        ],
+        "notes": [
+            "真っ青だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "真っ白だ": {
+        "group": "na-adjective",
+        "dictionary": "真っ白だ",
+        "meaning": "pure white",
+        "reading": "まっしろだ",
+        "level": "N2",
+        "word": "真っ白だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "pure",
+            "white"
+        ],
+        "notes": [
+            "真っ白だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "稀だ": {
+        "group": "na-adjective",
+        "dictionary": "まれだ",
+        "meaning": "rare",
+        "reading": "まれだ",
+        "level": "N2",
+        "word": "稀だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "rare"
+        ],
+        "notes": [
+            "まれだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "惨めだ": {
+        "group": "na-adjective",
+        "dictionary": "惨めだ",
+        "meaning": "miserable",
+        "reading": "みじめだ",
+        "level": "N2",
+        "word": "惨めだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "miserable"
+        ],
+        "notes": [
+            "惨めだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "滅茶苦茶だ": {
+        "group": "na-adjective",
+        "dictionary": "めちゃくちゃだ",
+        "meaning": "absurd or messy",
+        "reading": "めちゃくちゃだ",
+        "level": "N2",
+        "word": "滅茶苦茶だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "absurd",
+            "or",
+            "messy"
+        ],
+        "notes": [
+            "めちゃくちゃだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "モダンだ": {
+        "group": "na-adjective",
+        "dictionary": "モダンだ",
+        "meaning": "modern",
+        "reading": "モダンだ",
+        "level": "N2",
+        "word": "モダンだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "modern"
+        ],
+        "notes": [
+            "モダンだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "幼稚だ": {
+        "group": "na-adjective",
+        "dictionary": "幼稚だ",
+        "meaning": "childish",
+        "reading": "ようちだ",
+        "level": "N2",
+        "word": "幼稚だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "childish"
+        ],
+        "notes": [
+            "幼稚だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "余計だ": {
+        "group": "na-adjective",
+        "dictionary": "余計だ",
+        "meaning": "extra or unnecessary",
+        "reading": "よけいだ",
+        "level": "N2",
+        "word": "余計だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n2",
+            "extra",
+            "or",
+            "unnecessary"
+        ],
+        "notes": [
+            "余計だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "鮮やかだ": {
+        "group": "na-adjective",
+        "dictionary": "鮮やかだ",
+        "meaning": "vivid",
+        "reading": "あざやかだ",
+        "level": "N1",
+        "word": "鮮やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "vivid"
+        ],
+        "notes": [
+            "鮮やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "あやふやだ": {
+        "group": "na-adjective",
+        "dictionary": "あやふやだ",
+        "meaning": "uncertain",
+        "reading": "あやふやだ",
+        "level": "N1",
+        "word": "あやふやだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "uncertain"
+        ],
+        "notes": [
+            "あやふやだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "いい加減だ": {
+        "group": "na-adjective",
+        "dictionary": "いい加減だ",
+        "meaning": "irresponsible or vague",
+        "reading": "いいかげんだ",
+        "level": "N1",
+        "word": "いい加減だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "irresponsible",
+            "or",
+            "vague"
+        ],
+        "notes": [
+            "いい加減だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "粋だ": {
+        "group": "na-adjective",
+        "dictionary": "粋だ",
+        "meaning": "chic or stylish",
+        "reading": "いきだ",
+        "level": "N1",
+        "word": "粋だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "chic",
+            "or",
+            "stylish"
+        ],
+        "notes": [
+            "粋だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "一様だ": {
+        "group": "na-adjective",
+        "dictionary": "一様だ",
+        "meaning": "uniform",
+        "reading": "いちようだ",
+        "level": "N1",
+        "word": "一様だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "uniform"
+        ],
+        "notes": [
+            "一様だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "陰気だ": {
+        "group": "na-adjective",
+        "dictionary": "陰気だ",
+        "meaning": "gloomy",
+        "reading": "いんきだ",
+        "level": "N1",
+        "word": "陰気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "gloomy"
+        ],
+        "notes": [
+            "陰気だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "エレガントだ": {
+        "group": "na-adjective",
+        "dictionary": "エレガントだ",
+        "meaning": "elegant",
+        "reading": "エレガントだ",
+        "level": "N1",
+        "word": "エレガントだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "elegant"
+        ],
+        "notes": [
+            "エレガントだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "円滑だ": {
+        "group": "na-adjective",
+        "dictionary": "円滑だ",
+        "meaning": "smooth",
+        "reading": "えんかつだ",
+        "level": "N1",
+        "word": "円滑だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "smooth"
+        ],
+        "notes": [
+            "円滑だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "婉曲だ": {
+        "group": "na-adjective",
+        "dictionary": "婉曲だ",
+        "meaning": "euphemistic",
+        "reading": "えんきょくだ",
+        "level": "N1",
+        "word": "婉曲だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "euphemistic"
+        ],
+        "notes": [
+            "婉曲だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "円満だ": {
+        "group": "na-adjective",
+        "dictionary": "円満だ",
+        "meaning": "harmonious",
+        "reading": "えんまんだ",
+        "level": "N1",
+        "word": "円満だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "harmonious"
+        ],
+        "notes": [
+            "円満だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大げさだ": {
+        "group": "na-adjective",
+        "dictionary": "大げさだ",
+        "meaning": "exaggerated",
+        "reading": "おおげさだ",
+        "level": "N1",
+        "word": "大げさだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "exaggerated"
+        ],
+        "notes": [
+            "大げさだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大幅だ": {
+        "group": "na-adjective",
+        "dictionary": "大幅だ",
+        "meaning": "big or drastic",
+        "reading": "おおはばだ",
+        "level": "N1",
+        "word": "大幅だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "big",
+            "or",
+            "drastic"
+        ],
+        "notes": [
+            "大幅だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "臆病だ": {
+        "group": "na-adjective",
+        "dictionary": "臆病だ",
+        "meaning": "cowardly",
+        "reading": "おくびょうだ",
+        "level": "N1",
+        "word": "臆病だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "cowardly"
+        ],
+        "notes": [
+            "臆病だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "厳かだ": {
+        "group": "na-adjective",
+        "dictionary": "厳かだ",
+        "meaning": "solemn",
+        "reading": "おごそかだ",
+        "level": "N1",
+        "word": "厳かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "solemn"
+        ],
+        "notes": [
+            "厳かだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "愚かだ": {
+        "group": "na-adjective",
+        "dictionary": "愚かだ",
+        "meaning": "foolish",
+        "reading": "おろかだ",
+        "level": "N1",
+        "word": "愚かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "foolish"
+        ],
+        "notes": [
+            "愚かだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "疎かだ": {
+        "group": "na-adjective",
+        "dictionary": "おろそかだ",
+        "meaning": "negligent",
+        "reading": "おろそかだ",
+        "level": "N1",
+        "word": "疎かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "negligent"
+        ],
+        "notes": [
+            "おろそかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "温和だ": {
+        "group": "na-adjective",
+        "dictionary": "温和だ",
+        "meaning": "mild",
+        "reading": "おんわだ",
+        "level": "N1",
+        "word": "温和だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "mild"
+        ],
+        "notes": [
+            "温和だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "微かだ": {
+        "group": "na-adjective",
+        "dictionary": "かすかだ",
+        "meaning": "faint",
+        "reading": "かすかだ",
+        "level": "N1",
+        "word": "微かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "faint"
+        ],
+        "notes": [
+            "かすかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "活発だ": {
+        "group": "na-adjective",
+        "dictionary": "活発だ",
+        "meaning": "lively",
+        "reading": "かっぱつだ",
+        "level": "N1",
+        "word": "活発だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "lively"
+        ],
+        "notes": [
+            "活発だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "簡易だ": {
+        "group": "na-adjective",
+        "dictionary": "簡易だ",
+        "meaning": "simple",
+        "reading": "かんいだ",
+        "level": "N1",
+        "word": "簡易だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "simple"
+        ],
+        "notes": [
+            "簡易だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "簡潔だ": {
+        "group": "na-adjective",
+        "dictionary": "簡潔だ",
+        "meaning": "concise",
+        "reading": "かんけつだ",
+        "level": "N1",
+        "word": "簡潔だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "concise"
+        ],
+        "notes": [
+            "簡潔だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "頑固だ": {
+        "group": "na-adjective",
+        "dictionary": "頑固だ",
+        "meaning": "stubborn",
+        "reading": "がんこだ",
+        "level": "N1",
+        "word": "頑固だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "stubborn"
+        ],
+        "notes": [
+            "頑固だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "頑丈だ": {
+        "group": "na-adjective",
+        "dictionary": "頑丈だ",
+        "meaning": "sturdy",
+        "reading": "がんじょうだ",
+        "level": "N1",
+        "word": "頑丈だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "sturdy"
+        ],
+        "notes": [
+            "頑丈だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "肝心だ": {
+        "group": "na-adjective",
+        "dictionary": "肝心だ",
+        "meaning": "essential",
+        "reading": "かんじんだ",
+        "level": "N1",
+        "word": "肝心だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "essential"
+        ],
+        "notes": [
+            "肝心だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "簡素だ": {
+        "group": "na-adjective",
+        "dictionary": "簡素だ",
+        "meaning": "simple",
+        "reading": "かんそだ",
+        "level": "N1",
+        "word": "簡素だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "simple"
+        ],
+        "notes": [
+            "簡素だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "完璧だ": {
+        "group": "na-adjective",
+        "dictionary": "完璧だ",
+        "meaning": "perfect",
+        "reading": "かんぺきだ",
+        "level": "N1",
+        "word": "完璧だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "perfect"
+        ],
+        "notes": [
+            "完璧だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "気軽だ": {
+        "group": "na-adjective",
+        "dictionary": "気軽だ",
+        "meaning": "carefree",
+        "reading": "きがるだ",
+        "level": "N1",
+        "word": "気軽だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "carefree"
+        ],
+        "notes": [
+            "気軽だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "気障だ": {
+        "group": "na-adjective",
+        "dictionary": "きざだ",
+        "meaning": "affected or pretentious",
+        "reading": "きざだ",
+        "level": "N1",
+        "word": "気障だ",
+        "jmdict": "1222310",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "affected",
+            "or",
+            "pretentious"
+        ],
+        "notes": [
+            "きざだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "几帳面だ": {
+        "group": "na-adjective",
+        "dictionary": "几帳面だ",
+        "meaning": "methodical",
+        "reading": "きちょうめんだ",
+        "level": "N1",
+        "word": "几帳面だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "methodical"
+        ],
+        "notes": [
+            "几帳面だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "生真面目だ": {
+        "group": "na-adjective",
+        "dictionary": "生真面目だ",
+        "meaning": "overserious",
+        "reading": "きまじめだ",
+        "level": "N1",
+        "word": "生真面目だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "overserious"
+        ],
+        "notes": [
+            "生真面目だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "窮屈だ": {
+        "group": "na-adjective",
+        "dictionary": "窮屈だ",
+        "meaning": "tight or cramped",
+        "reading": "きゅうくつだ",
+        "level": "N1",
+        "word": "窮屈だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "tight",
+            "or",
+            "cramped"
+        ],
+        "notes": [
+            "窮屈だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "強硬だ": {
+        "group": "na-adjective",
+        "dictionary": "強硬だ",
+        "meaning": "firm or unyielding",
+        "reading": "きょうこうだ",
+        "level": "N1",
+        "word": "強硬だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "firm",
+            "or",
+            "unyielding"
+        ],
+        "notes": [
+            "強硬だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "強烈だ": {
+        "group": "na-adjective",
+        "dictionary": "強烈だ",
+        "meaning": "intense",
+        "reading": "きょうれつだ",
+        "level": "N1",
+        "word": "強烈だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "intense"
+        ],
+        "notes": [
+            "強烈だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "極端だ": {
+        "group": "na-adjective",
+        "dictionary": "極端だ",
+        "meaning": "extreme",
+        "reading": "きょくたんだ",
+        "level": "N1",
+        "word": "極端だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "extreme"
+        ],
+        "notes": [
+            "極端だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "清らかだ": {
+        "group": "na-adjective",
+        "dictionary": "清らかだ",
+        "meaning": "clean or pure",
+        "reading": "きよらかだ",
+        "level": "N1",
+        "word": "清らかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "clean",
+            "or",
+            "pure"
+        ],
+        "notes": [
+            "清らかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "気楽だ": {
+        "group": "na-adjective",
+        "dictionary": "気楽だ",
+        "meaning": "carefree",
+        "reading": "きらくだ",
+        "level": "N1",
+        "word": "気楽だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "carefree"
+        ],
+        "notes": [
+            "気楽だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "煌びやかだ": {
+        "group": "na-adjective",
+        "dictionary": "きらびやかだ",
+        "meaning": "gorgeous",
+        "reading": "きらびやかだ",
+        "level": "N1",
+        "word": "煌びやかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "gorgeous"
+        ],
+        "notes": [
+            "きらびやかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "勤勉だ": {
+        "group": "na-adjective",
+        "dictionary": "勤勉だ",
+        "meaning": "diligent",
+        "reading": "きんべんだ",
+        "level": "N1",
+        "word": "勤勉だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "diligent"
+        ],
+        "notes": [
+            "勤勉だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "軽快だ": {
+        "group": "na-adjective",
+        "dictionary": "軽快だ",
+        "meaning": "light or cheerful",
+        "reading": "けいかいだ",
+        "level": "N1",
+        "word": "軽快だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "light",
+            "or",
+            "cheerful"
+        ],
+        "notes": [
+            "軽快だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "軽率だ": {
+        "group": "na-adjective",
+        "dictionary": "軽率だ",
+        "meaning": "rash",
+        "reading": "けいそつだ",
+        "level": "N1",
+        "word": "軽率だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "rash"
+        ],
+        "notes": [
+            "軽率だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "健在だ": {
+        "group": "na-adjective",
+        "dictionary": "健在だ",
+        "meaning": "alive and well",
+        "reading": "けんざいだ",
+        "level": "N1",
+        "word": "健在だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "alive",
+            "and",
+            "well"
+        ],
+        "notes": [
+            "健在だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "健全だ": {
+        "group": "na-adjective",
+        "dictionary": "健全だ",
+        "meaning": "healthy",
+        "reading": "けんぜんだ",
+        "level": "N1",
+        "word": "健全だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "healthy"
+        ],
+        "notes": [
+            "健全だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "厳密だ": {
+        "group": "na-adjective",
+        "dictionary": "厳密だ",
+        "meaning": "strict or precise",
+        "reading": "げんみつだ",
+        "level": "N1",
+        "word": "厳密だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "strict",
+            "or",
+            "precise"
+        ],
+        "notes": [
+            "厳密だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "賢明だ": {
+        "group": "na-adjective",
+        "dictionary": "賢明だ",
+        "meaning": "wise",
+        "reading": "けんめいだ",
+        "level": "N1",
+        "word": "賢明だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "wise"
+        ],
+        "notes": [
+            "賢明だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "高尚だ": {
+        "group": "na-adjective",
+        "dictionary": "高尚だ",
+        "meaning": "refined",
+        "reading": "こうしょうだ",
+        "level": "N1",
+        "word": "高尚だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "refined"
+        ],
+        "notes": [
+            "高尚だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "好調だ": {
+        "group": "na-adjective",
+        "dictionary": "好調だ",
+        "meaning": "in good shape",
+        "reading": "こうちょうだ",
+        "level": "N1",
+        "word": "好調だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "in",
+            "good",
+            "shape"
+        ],
+        "notes": [
+            "好調だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "巧妙だ": {
+        "group": "na-adjective",
+        "dictionary": "巧妙だ",
+        "meaning": "ingenious",
+        "reading": "こうみょうだ",
+        "level": "N1",
+        "word": "巧妙だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "ingenious"
+        ],
+        "notes": [
+            "巧妙だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "小柄だ": {
+        "group": "na-adjective",
+        "dictionary": "小柄だ",
+        "meaning": "petite",
+        "reading": "こがらだ",
+        "level": "N1",
+        "word": "小柄だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "petite"
+        ],
+        "notes": [
+            "小柄だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "滑稽だ": {
+        "group": "na-adjective",
+        "dictionary": "滑稽だ",
+        "meaning": "funny",
+        "reading": "こっけいだ",
+        "level": "N1",
+        "word": "滑稽だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "funny"
+        ],
+        "notes": [
+            "滑稽だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "粉々だ": {
+        "group": "na-adjective",
+        "dictionary": "粉々だ",
+        "meaning": "in very small pieces",
+        "reading": "こなごなだ",
+        "level": "N1",
+        "word": "粉々だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "in",
+            "very",
+            "small",
+            "pieces"
+        ],
+        "notes": [
+            "粉々だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "雑だ": {
+        "group": "na-adjective",
+        "dictionary": "雑だ",
+        "meaning": "sloppy",
+        "reading": "ざつだ",
+        "level": "N1",
+        "word": "雑だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "sloppy"
+        ],
+        "notes": [
+            "雑だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "残酷だ": {
+        "group": "na-adjective",
+        "dictionary": "残酷だ",
+        "meaning": "cruel",
+        "reading": "ざんこくだ",
+        "level": "N1",
+        "word": "残酷だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "cruel"
+        ],
+        "notes": [
+            "残酷だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "シックだ": {
+        "group": "na-adjective",
+        "dictionary": "シックだ",
+        "meaning": "chic",
+        "reading": "シックだ",
+        "level": "N1",
+        "word": "シックだ",
+        "jmdict": "1060610",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "chic"
+        ],
+        "notes": [
+            "シックだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "質素だ": {
+        "group": "na-adjective",
+        "dictionary": "質素だ",
+        "meaning": "simple or frugal",
+        "reading": "しっそだ",
+        "level": "N1",
+        "word": "質素だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "simple",
+            "or",
+            "frugal"
+        ],
+        "notes": [
+            "質素だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ジャンボだ": {
+        "group": "na-adjective",
+        "dictionary": "ジャンボだ",
+        "meaning": "jumbo-sized",
+        "reading": "ジャンボだ",
+        "level": "N1",
+        "word": "ジャンボだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "jumbo-sized"
+        ],
+        "notes": [
+            "ジャンボだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "柔軟だ": {
+        "group": "na-adjective",
+        "dictionary": "柔軟だ",
+        "meaning": "flexible",
+        "reading": "じゅうなんだ",
+        "level": "N1",
+        "word": "柔軟だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "flexible"
+        ],
+        "notes": [
+            "柔軟だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "詳細だ": {
+        "group": "na-adjective",
+        "dictionary": "詳細だ",
+        "meaning": "detailed",
+        "reading": "しょうさいだ",
+        "level": "N1",
+        "word": "詳細だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "detailed"
+        ],
+        "notes": [
+            "詳細だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "神聖だ": {
+        "group": "na-adjective",
+        "dictionary": "神聖だ",
+        "meaning": "holy or sacred",
+        "reading": "しんせいだ",
+        "level": "N1",
+        "word": "神聖だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "holy",
+            "or",
+            "sacred"
+        ],
+        "notes": [
+            "神聖だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "迅速だ": {
+        "group": "na-adjective",
+        "dictionary": "迅速だ",
+        "meaning": "quick",
+        "reading": "じんそくだ",
+        "level": "N1",
+        "word": "迅速だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "quick"
+        ],
+        "notes": [
+            "迅速だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "健やかだ": {
+        "group": "na-adjective",
+        "dictionary": "健やかだ",
+        "meaning": "healthy",
+        "reading": "すこやかだ",
+        "level": "N1",
+        "word": "健やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "healthy"
+        ],
+        "notes": [
+            "健やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "精巧だ": {
+        "group": "na-adjective",
+        "dictionary": "精巧だ",
+        "meaning": "elaborate",
+        "reading": "せいこうだ",
+        "level": "N1",
+        "word": "精巧だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "elaborate"
+        ],
+        "notes": [
+            "精巧だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "誠実だ": {
+        "group": "na-adjective",
+        "dictionary": "誠実だ",
+        "meaning": "sincere",
+        "reading": "せいじつだ",
+        "level": "N1",
+        "word": "誠実だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "sincere"
+        ],
+        "notes": [
+            "誠実だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "清純だ": {
+        "group": "na-adjective",
+        "dictionary": "清純だ",
+        "meaning": "pure",
+        "reading": "せいじゅんだ",
+        "level": "N1",
+        "word": "清純だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "pure"
+        ],
+        "notes": [
+            "清純だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "正常だ": {
+        "group": "na-adjective",
+        "dictionary": "正常だ",
+        "meaning": "normal",
+        "reading": "せいじょうだ",
+        "level": "N1",
+        "word": "正常だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "normal"
+        ],
+        "notes": [
+            "正常だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "盛大だ": {
+        "group": "na-adjective",
+        "dictionary": "盛大だ",
+        "meaning": "grand",
+        "reading": "せいだいだ",
+        "level": "N1",
+        "word": "盛大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "grand"
+        ],
+        "notes": [
+            "盛大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "静的だ": {
+        "group": "na-adjective",
+        "dictionary": "静的だ",
+        "meaning": "static",
+        "reading": "せいてきだ",
+        "level": "N1",
+        "word": "静的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "static"
+        ],
+        "notes": [
+            "静的だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "正当だ": {
+        "group": "na-adjective",
+        "dictionary": "正当だ",
+        "meaning": "just or proper",
+        "reading": "せいとうだ",
+        "level": "N1",
+        "word": "正当だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "just",
+            "or",
+            "proper"
+        ],
+        "notes": [
+            "正当だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "精密だ": {
+        "group": "na-adjective",
+        "dictionary": "精密だ",
+        "meaning": "precise",
+        "reading": "せいみつだ",
+        "level": "N1",
+        "word": "精密だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "precise"
+        ],
+        "notes": [
+            "精密だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "切実だ": {
+        "group": "na-adjective",
+        "dictionary": "切実だ",
+        "meaning": "earnest or pressing",
+        "reading": "せつじつだ",
+        "level": "N1",
+        "word": "切実だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "earnest",
+            "or",
+            "pressing"
+        ],
+        "notes": [
+            "切実だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "先天的だ": {
+        "group": "na-adjective",
+        "dictionary": "先天的だ",
+        "meaning": "innate",
+        "reading": "せんてんてきだ",
+        "level": "N1",
+        "word": "先天的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "innate"
+        ],
+        "notes": [
+            "先天的だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "善良だ": {
+        "group": "na-adjective",
+        "dictionary": "善良だ",
+        "meaning": "good",
+        "reading": "ぜんりょうだ",
+        "level": "N1",
+        "word": "善良だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "good"
+        ],
+        "notes": [
+            "善良だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "早急だ": {
+        "group": "na-adjective",
+        "dictionary": "早急だ",
+        "meaning": "immediate or urgent",
+        "reading": "そうきゅうだ",
+        "level": "N1",
+        "word": "早急だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "immediate",
+            "or",
+            "urgent"
+        ],
+        "notes": [
+            "早急だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "壮大だ": {
+        "group": "na-adjective",
+        "dictionary": "壮大だ",
+        "meaning": "magnificent",
+        "reading": "そうだいだ",
+        "level": "N1",
+        "word": "壮大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "magnificent"
+        ],
+        "notes": [
+            "壮大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "素朴だ": {
+        "group": "na-adjective",
+        "dictionary": "素朴だ",
+        "meaning": "simple",
+        "reading": "そぼくだ",
+        "level": "N1",
+        "word": "素朴だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "simple"
+        ],
+        "notes": [
+            "素朴だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ぞんざいだ": {
+        "group": "na-adjective",
+        "dictionary": "ぞんざいだ",
+        "meaning": "careless or rude",
+        "reading": "ぞんざいだ",
+        "level": "N1",
+        "word": "ぞんざいだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "careless",
+            "or",
+            "rude"
+        ],
+        "notes": [
+            "ぞんざいだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "大胆だ": {
+        "group": "na-adjective",
+        "dictionary": "大胆だ",
+        "meaning": "bold",
+        "reading": "だいたんだ",
+        "level": "N1",
+        "word": "大胆だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "bold"
+        ],
+        "notes": [
+            "大胆だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "台無しだ": {
+        "group": "na-adjective",
+        "dictionary": "台無しだ",
+        "meaning": "spoiled or ruined",
+        "reading": "だいなしだ",
+        "level": "N1",
+        "word": "台無しだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "spoiled",
+            "or",
+            "ruined"
+        ],
+        "notes": [
+            "台無しだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "タイムリーだ": {
+        "group": "na-adjective",
+        "dictionary": "タイムリーだ",
+        "meaning": "timely",
+        "reading": "タイムリーだ",
+        "level": "N1",
+        "word": "タイムリーだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "timely"
+        ],
+        "notes": [
+            "タイムリーだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "巧みだ": {
+        "group": "na-adjective",
+        "dictionary": "巧みだ",
+        "meaning": "skillful",
+        "reading": "たくみだ",
+        "level": "N1",
+        "word": "巧みだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "skillful"
+        ],
+        "notes": [
+            "巧みだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "達者だ": {
+        "group": "na-adjective",
+        "dictionary": "達者だ",
+        "meaning": "in good health or skilled",
+        "reading": "たっしゃだ",
+        "level": "N1",
+        "word": "達者だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "in",
+            "good",
+            "health",
+            "or",
+            "skilled"
+        ],
+        "notes": [
+            "達者だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "だぶだぶだ": {
+        "group": "na-adjective",
+        "dictionary": "だぶだぶだ",
+        "meaning": "baggy",
+        "reading": "だぶだぶだ",
+        "level": "N1",
+        "word": "だぶだぶだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "baggy"
+        ],
+        "notes": [
+            "だぶだぶだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "多忙だ": {
+        "group": "na-adjective",
+        "dictionary": "多忙だ",
+        "meaning": "very busy",
+        "reading": "たぼうだ",
+        "level": "N1",
+        "word": "多忙だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "very",
+            "busy"
+        ],
+        "notes": [
+            "多忙だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "多様だ": {
+        "group": "na-adjective",
+        "dictionary": "多様だ",
+        "meaning": "diverse",
+        "reading": "たようだ",
+        "level": "N1",
+        "word": "多様だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "diverse"
+        ],
+        "notes": [
+            "多様だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "単調だ": {
+        "group": "na-adjective",
+        "dictionary": "単調だ",
+        "meaning": "monotonous",
+        "reading": "たんちょうだ",
+        "level": "N1",
+        "word": "単調だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "monotonous"
+        ],
+        "notes": [
+            "単調だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "知的だ": {
+        "group": "na-adjective",
+        "dictionary": "知的だ",
+        "meaning": "intellectual",
+        "reading": "ちてきだ",
+        "level": "N1",
+        "word": "知的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "intellectual"
+        ],
+        "notes": [
+            "知的だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "忠実だ": {
+        "group": "na-adjective",
+        "dictionary": "忠実だ",
+        "meaning": "faithful",
+        "reading": "ちゅうじつだ",
+        "level": "N1",
+        "word": "忠実だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "faithful"
+        ],
+        "notes": [
+            "忠実だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "長大だ": {
+        "group": "na-adjective",
+        "dictionary": "長大だ",
+        "meaning": "long and large",
+        "reading": "ちょうだいだ",
+        "level": "N1",
+        "word": "長大だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "long",
+            "and",
+            "large"
+        ],
+        "notes": [
+            "長大だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "重宝だ": {
+        "group": "na-adjective",
+        "dictionary": "重宝だ",
+        "meaning": "convenient",
+        "reading": "ちょうほうだ",
+        "level": "N1",
+        "word": "重宝だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "convenient"
+        ],
+        "notes": [
+            "重宝だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "著名だ": {
+        "group": "na-adjective",
+        "dictionary": "著名だ",
+        "meaning": "famous",
+        "reading": "ちょめいだ",
+        "level": "N1",
+        "word": "著名だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "famous"
+        ],
+        "notes": [
+            "著名だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "痛切だ": {
+        "group": "na-adjective",
+        "dictionary": "痛切だ",
+        "meaning": "keen or acute",
+        "reading": "つうせつだ",
+        "level": "N1",
+        "word": "痛切だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "keen",
+            "or",
+            "acute"
+        ],
+        "notes": [
+            "痛切だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "手軽だ": {
+        "group": "na-adjective",
+        "dictionary": "手軽だ",
+        "meaning": "easy",
+        "reading": "てがるだ",
+        "level": "N1",
+        "word": "手軽だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "easy"
+        ],
+        "notes": [
+            "手軽だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "適宜だ": {
+        "group": "na-adjective",
+        "dictionary": "適宜だ",
+        "meaning": "suitable",
+        "reading": "てきぎだ",
+        "level": "N1",
+        "word": "適宜だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "suitable"
+        ],
+        "notes": [
+            "適宜だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "手近だ": {
+        "group": "na-adjective",
+        "dictionary": "手近だ",
+        "meaning": "near",
+        "reading": "てぢかだ",
+        "level": "N1",
+        "word": "手近だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "near"
+        ],
+        "notes": [
+            "手近だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "動的だ": {
+        "group": "na-adjective",
+        "dictionary": "動的だ",
+        "meaning": "dynamic",
+        "reading": "どうてきだ",
+        "level": "N1",
+        "word": "動的だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "dynamic"
+        ],
+        "notes": [
+            "動的だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "同等だ": {
+        "group": "na-adjective",
+        "dictionary": "同等だ",
+        "meaning": "equal",
+        "reading": "どうとうだ",
+        "level": "N1",
+        "word": "同等だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "equal"
+        ],
+        "notes": [
+            "同等だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ドライだ": {
+        "group": "na-adjective",
+        "dictionary": "ドライだ",
+        "meaning": "dry or unemotional",
+        "reading": "ドライだ",
+        "level": "N1",
+        "word": "ドライだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "dry",
+            "or",
+            "unemotional"
+        ],
+        "notes": [
+            "ドライだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "鈍感だ": {
+        "group": "na-adjective",
+        "dictionary": "鈍感だ",
+        "meaning": "insensitive",
+        "reading": "どんかんだ",
+        "level": "N1",
+        "word": "鈍感だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "insensitive"
+        ],
+        "notes": [
+            "鈍感だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "和やかだ": {
+        "group": "na-adjective",
+        "dictionary": "和やかだ",
+        "meaning": "calm or congenial",
+        "reading": "なごやかだ",
+        "level": "N1",
+        "word": "和やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "calm",
+            "or",
+            "congenial"
+        ],
+        "notes": [
+            "和やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "滑らかだ": {
+        "group": "na-adjective",
+        "dictionary": "滑らかだ",
+        "meaning": "smooth",
+        "reading": "なめらかだ",
+        "level": "N1",
+        "word": "滑らかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "smooth"
+        ],
+        "notes": [
+            "滑らかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "長閑だ": {
+        "group": "na-adjective",
+        "dictionary": "のどかだ",
+        "meaning": "tranquil",
+        "reading": "のどかだ",
+        "level": "N1",
+        "word": "長閑だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "tranquil"
+        ],
+        "notes": [
+            "のどかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "華やかだ": {
+        "group": "na-adjective",
+        "dictionary": "華やかだ",
+        "meaning": "gorgeous",
+        "reading": "はなやかだ",
+        "level": "N1",
+        "word": "華やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "gorgeous"
+        ],
+        "notes": [
+            "華やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "遥かだ": {
+        "group": "na-adjective",
+        "dictionary": "はるかだ",
+        "meaning": "far away",
+        "reading": "はるかだ",
+        "level": "N1",
+        "word": "遥かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "far",
+            "away"
+        ],
+        "notes": [
+            "はるかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "悲惨だ": {
+        "group": "na-adjective",
+        "dictionary": "悲惨だ",
+        "meaning": "tragic or miserable",
+        "reading": "ひさんだ",
+        "level": "N1",
+        "word": "悲惨だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "tragic",
+            "or",
+            "miserable"
+        ],
+        "notes": [
+            "悲惨だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "密かだ": {
+        "group": "na-adjective",
+        "dictionary": "密かだ",
+        "meaning": "secret",
+        "reading": "ひそかだ",
+        "level": "N1",
+        "word": "密かだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "secret"
+        ],
+        "notes": [
+            "密かだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "敏感だ": {
+        "group": "na-adjective",
+        "dictionary": "敏感だ",
+        "meaning": "sensitive",
+        "reading": "びんかんだ",
+        "level": "N1",
+        "word": "敏感だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "sensitive"
+        ],
+        "notes": [
+            "敏感だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "貧弱だ": {
+        "group": "na-adjective",
+        "dictionary": "貧弱だ",
+        "meaning": "poor or feeble",
+        "reading": "ひんじゃくだ",
+        "level": "N1",
+        "word": "貧弱だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "poor",
+            "or",
+            "feeble"
+        ],
+        "notes": [
+            "貧弱だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "頻繁だ": {
+        "group": "na-adjective",
+        "dictionary": "頻繁だ",
+        "meaning": "frequent",
+        "reading": "ひんぱんだ",
+        "level": "N1",
+        "word": "頻繁だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "frequent"
+        ],
+        "notes": [
+            "頻繁だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不意だ": {
+        "group": "na-adjective",
+        "dictionary": "不意だ",
+        "meaning": "sudden or unexpected",
+        "reading": "ふいだ",
+        "level": "N1",
+        "word": "不意だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "sudden",
+            "or",
+            "unexpected"
+        ],
+        "notes": [
+            "不意だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不可欠だ": {
+        "group": "na-adjective",
+        "dictionary": "不可欠だ",
+        "meaning": "indispensable",
+        "reading": "ふかけつだ",
+        "level": "N1",
+        "word": "不可欠だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "indispensable"
+        ],
+        "notes": [
+            "不可欠だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不吉だ": {
+        "group": "na-adjective",
+        "dictionary": "不吉だ",
+        "meaning": "ominous",
+        "reading": "ふきつだ",
+        "level": "N1",
+        "word": "不吉だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "ominous"
+        ],
+        "notes": [
+            "不吉だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不順だ": {
+        "group": "na-adjective",
+        "dictionary": "不順だ",
+        "meaning": "irregular",
+        "reading": "ふじゅんだ",
+        "level": "N1",
+        "word": "不順だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "irregular"
+        ],
+        "notes": [
+            "不順だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不当だ": {
+        "group": "na-adjective",
+        "dictionary": "不当だ",
+        "meaning": "unfair",
+        "reading": "ふとうだ",
+        "level": "N1",
+        "word": "不当だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "unfair"
+        ],
+        "notes": [
+            "不当だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無難だ": {
+        "group": "na-adjective",
+        "dictionary": "無難だ",
+        "meaning": "safe or acceptable",
+        "reading": "ぶなんだ",
+        "level": "N1",
+        "word": "無難だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "safe",
+            "or",
+            "acceptable"
+        ],
+        "notes": [
+            "無難だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "不憫だ": {
+        "group": "na-adjective",
+        "dictionary": "不憫だ",
+        "meaning": "pitiful",
+        "reading": "ふびんだ",
+        "level": "N1",
+        "word": "不憫だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "pitiful"
+        ],
+        "notes": [
+            "不憫だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "不明だ": {
+        "group": "na-adjective",
+        "dictionary": "不明だ",
+        "meaning": "unclear",
+        "reading": "ふめいだ",
+        "level": "N1",
+        "word": "不明だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "unclear"
+        ],
+        "notes": [
+            "不明だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無礼だ": {
+        "group": "na-adjective",
+        "dictionary": "無礼だ",
+        "meaning": "rude",
+        "reading": "ぶれいだ",
+        "level": "N1",
+        "word": "無礼だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "rude"
+        ],
+        "notes": [
+            "無礼だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ふんだんだ": {
+        "group": "na-adjective",
+        "dictionary": "ふんだんだ",
+        "meaning": "plentiful",
+        "reading": "ふんだんだ",
+        "level": "N1",
+        "word": "ふんだんだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "plentiful"
+        ],
+        "notes": [
+            "ふんだんだ is a な-adjective."
+        ],
+        "common": false
+    },
+    "ベストだ": {
+        "group": "na-adjective",
+        "dictionary": "ベストだ",
+        "meaning": "best",
+        "reading": "ベストだ",
+        "level": "N1",
+        "word": "ベストだ",
+        "jmdict": "1119530",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "best"
+        ],
+        "notes": [
+            "ベストだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "増しだ": {
+        "group": "na-adjective",
+        "dictionary": "ましだ",
+        "meaning": "better",
+        "reading": "ましだ",
+        "level": "N1",
+        "word": "増しだ",
+        "jmdict": "1611600",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "better"
+        ],
+        "notes": [
+            "ましだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "未熟だ": {
+        "group": "na-adjective",
+        "dictionary": "未熟だ",
+        "meaning": "unripe or inexperienced",
+        "reading": "みじゅくだ",
+        "level": "N1",
+        "word": "未熟だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "unripe",
+            "or",
+            "inexperienced"
+        ],
+        "notes": [
+            "未熟だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "身近だ": {
+        "group": "na-adjective",
+        "dictionary": "身近だ",
+        "meaning": "familiar or close to one",
+        "reading": "みぢかだ",
+        "level": "N1",
+        "word": "身近だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "familiar",
+            "or",
+            "close",
+            "to",
+            "one"
+        ],
+        "notes": [
+            "身近だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "密接だ": {
+        "group": "na-adjective",
+        "dictionary": "密接だ",
+        "meaning": "close",
+        "reading": "みっせつだ",
+        "level": "N1",
+        "word": "密接だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "close"
+        ],
+        "notes": [
+            "密接だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無意味だ": {
+        "group": "na-adjective",
+        "dictionary": "無意味だ",
+        "meaning": "meaningless",
+        "reading": "むいみだ",
+        "level": "N1",
+        "word": "無意味だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "meaningless"
+        ],
+        "notes": [
+            "無意味だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無口だ": {
+        "group": "na-adjective",
+        "dictionary": "無口だ",
+        "meaning": "taciturn",
+        "reading": "むくちだ",
+        "level": "N1",
+        "word": "無口だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "taciturn"
+        ],
+        "notes": [
+            "無口だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無邪気だ": {
+        "group": "na-adjective",
+        "dictionary": "無邪気だ",
+        "meaning": "innocent",
+        "reading": "むじゃきだ",
+        "level": "N1",
+        "word": "無邪気だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "innocent"
+        ],
+        "notes": [
+            "無邪気だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無茶だ": {
+        "group": "na-adjective",
+        "dictionary": "無茶だ",
+        "meaning": "unreasonable or reckless",
+        "reading": "むちゃだ",
+        "level": "N1",
+        "word": "無茶だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "unreasonable",
+            "or",
+            "reckless"
+        ],
+        "notes": [
+            "無茶だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無茶苦茶だ": {
+        "group": "na-adjective",
+        "dictionary": "むちゃくちゃだ",
+        "meaning": "absurd or reckless",
+        "reading": "むちゃくちゃだ",
+        "level": "N1",
+        "word": "無茶苦茶だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "absurd",
+            "or",
+            "reckless"
+        ],
+        "notes": [
+            "むちゃくちゃだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "無用だ": {
+        "group": "na-adjective",
+        "dictionary": "無用だ",
+        "meaning": "useless or unnecessary",
+        "reading": "むようだ",
+        "level": "N1",
+        "word": "無用だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "useless",
+            "or",
+            "unnecessary"
+        ],
+        "notes": [
+            "無用だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "明白だ": {
+        "group": "na-adjective",
+        "dictionary": "明白だ",
+        "meaning": "obvious",
+        "reading": "めいはくだ",
+        "level": "N1",
+        "word": "明白だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "obvious"
+        ],
+        "notes": [
+            "明白だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "明瞭だ": {
+        "group": "na-adjective",
+        "dictionary": "明瞭だ",
+        "meaning": "clear or distinct",
+        "reading": "めいりょうだ",
+        "level": "N1",
+        "word": "明瞭だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "clear",
+            "or",
+            "distinct"
+        ],
+        "notes": [
+            "明瞭だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "明朗だ": {
+        "group": "na-adjective",
+        "dictionary": "明朗だ",
+        "meaning": "cheerful",
+        "reading": "めいろうだ",
+        "level": "N1",
+        "word": "明朗だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "cheerful"
+        ],
+        "notes": [
+            "明朗だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "猛烈だ": {
+        "group": "na-adjective",
+        "dictionary": "猛烈だ",
+        "meaning": "fierce",
+        "reading": "もうれつだ",
+        "level": "N1",
+        "word": "猛烈だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "fierce"
+        ],
+        "notes": [
+            "猛烈だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "憂鬱だ": {
+        "group": "na-adjective",
+        "dictionary": "憂鬱だ",
+        "meaning": "gloomy",
+        "reading": "ゆううつだ",
+        "level": "N1",
+        "word": "憂鬱だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "gloomy"
+        ],
+        "notes": [
+            "憂鬱だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有益だ": {
+        "group": "na-adjective",
+        "dictionary": "有益だ",
+        "meaning": "beneficial",
+        "reading": "ゆうえきだ",
+        "level": "N1",
+        "word": "有益だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "beneficial"
+        ],
+        "notes": [
+            "有益だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "勇敢だ": {
+        "group": "na-adjective",
+        "dictionary": "勇敢だ",
+        "meaning": "brave",
+        "reading": "ゆうかんだ",
+        "level": "N1",
+        "word": "勇敢だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "brave"
+        ],
+        "notes": [
+            "勇敢だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "優美だ": {
+        "group": "na-adjective",
+        "dictionary": "優美だ",
+        "meaning": "graceful",
+        "reading": "ゆうびだ",
+        "level": "N1",
+        "word": "優美だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "graceful"
+        ],
+        "notes": [
+            "優美だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有望だ": {
+        "group": "na-adjective",
+        "dictionary": "有望だ",
+        "meaning": "promising",
+        "reading": "ゆうぼうだ",
+        "level": "N1",
+        "word": "有望だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "promising"
+        ],
+        "notes": [
+            "有望だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "有力だ": {
+        "group": "na-adjective",
+        "dictionary": "有力だ",
+        "meaning": "influential",
+        "reading": "ゆうりょくだ",
+        "level": "N1",
+        "word": "有力だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "influential"
+        ],
+        "notes": [
+            "有力だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ユニークだ": {
+        "group": "na-adjective",
+        "dictionary": "ユニークだ",
+        "meaning": "unique",
+        "reading": "ユニークだ",
+        "level": "N1",
+        "word": "ユニークだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "unique"
+        ],
+        "notes": [
+            "ユニークだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "緩やかだ": {
+        "group": "na-adjective",
+        "dictionary": "緩やかだ",
+        "meaning": "loose or gentle",
+        "reading": "ゆるやかだ",
+        "level": "N1",
+        "word": "緩やかだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "loose",
+            "or",
+            "gentle"
+        ],
+        "notes": [
+            "緩やかだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "利根だ": {
+        "group": "na-adjective",
+        "dictionary": "利根だ",
+        "meaning": "intelligent",
+        "reading": "りこんだ",
+        "level": "N1",
+        "word": "利根だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "intelligent"
+        ],
+        "notes": [
+            "利根だ is a な-adjective."
+        ],
+        "common": false
+    },
+    "良好だ": {
+        "group": "na-adjective",
+        "dictionary": "良好だ",
+        "meaning": "good",
+        "reading": "りょうこうだ",
+        "level": "N1",
+        "word": "良好だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "good"
+        ],
+        "notes": [
+            "良好だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ルーズだ": {
+        "group": "na-adjective",
+        "dictionary": "ルーズだ",
+        "meaning": "careless or loose-fitting",
+        "reading": "ルーズだ",
+        "level": "N1",
+        "word": "ルーズだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "careless",
+            "or",
+            "loose-fitting"
+        ],
+        "notes": [
+            "ルーズだ is a な-adjective."
+        ],
+        "common": true
+    },
+    "冷酷だ": {
+        "group": "na-adjective",
+        "dictionary": "冷酷だ",
+        "meaning": "cruel",
+        "reading": "れいこくだ",
+        "level": "N1",
+        "word": "冷酷だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "cruel"
+        ],
+        "notes": [
+            "冷酷だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "冷淡だ": {
+        "group": "na-adjective",
+        "dictionary": "冷淡だ",
+        "meaning": "cold or indifferent",
+        "reading": "れいたんだ",
+        "level": "N1",
+        "word": "冷淡だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "cold",
+            "or",
+            "indifferent"
+        ],
+        "notes": [
+            "冷淡だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "露骨だ": {
+        "group": "na-adjective",
+        "dictionary": "露骨だ",
+        "meaning": "blatant",
+        "reading": "ろこつだ",
+        "level": "N1",
+        "word": "露骨だ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "blatant"
+        ],
+        "notes": [
+            "露骨だ is a な-adjective."
+        ],
+        "common": true
+    },
+    "ロマンチックだ": {
+        "group": "na-adjective",
+        "dictionary": "ロマンチックだ",
+        "meaning": "romantic",
+        "reading": "ロマンチックだ",
+        "level": "N1",
+        "word": "ロマンチックだ",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "na-adjective",
+            "n1",
+            "romantic"
+        ],
+        "notes": [
+            "ロマンチックだ is a な-adjective."
+        ],
+        "common": true
     }
 }

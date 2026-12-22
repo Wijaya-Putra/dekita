@@ -59,6 +59,12 @@ describe('candidatesFor', () => {
     expect(candidatesFor(word('ichidan', 'くれる', 'くれる'), index)).toEqual([give, getDark])
     expect(candidatesFor({ ...word('ichidan', 'くれる', 'くれる'), jmdict: '1' }, index)).toEqual([give])
   })
+
+  it('does the same for a な-adjective in kana, because きざ is also the kana of other entries (issue #184)', () => {
+    const affected = { ...entry(['気障'], ['きざ'], ['adj-na']), id: '1' }
+    const other = { ...entry(['危座'], ['きざ'], ['n']), id: '2' }
+    expect(candidatesFor({ ...word('na-adjective', 'きざだ', 'きざだ'), jmdict: '1' }, indexEntries([affected, other]))).toEqual([affected])
+  })
 })
 
 /** The key has other kanji than the Word, but it is the same verb: JMdict or the 常用漢字表 has no such spelling in normal use, or the two are used alike. */
