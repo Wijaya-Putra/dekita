@@ -170,6 +170,7 @@ const SAME_SPELLING = {
   脆い: ({ before }) => !before.endsWith('涙'), // not 涙もろい
   驕る: ({ text }) => text !== '驕れる', // not the old 驕れる者
   役立つ: ({ text }) => text !== '役立たず', // not the noun 役立たず
+  妙だ: ({ before }) => !before.endsWith('言い得て'), // not the set phrase 言い得て妙
   お目出度い: ({ en }) => !/\bidiot\b/i.test(en), // not おめでたい of a foolish person
 }
 /** する after one of these belongs to that word: 勉強する, お待ちする, がっかりする. */
@@ -197,6 +198,9 @@ export function readTokens(text, tokenize) {
 
 /** True when the token ends the match. A te-form can end inside てる, the short ている: 食べて|る. */
 const endsAt = (token, end, form) => token.end === end || (form.endsWith('te-form') && ['てる', 'でる'].includes(token.basic) && token.start + 1 === end)
+
+/** の in 時間の無駄, な in ような陽気, 大きな in 大きな幸せ. The の of 走るのが is a noun in kuromoji. */
+const describesNoun = (token) => token?.pos === '連体詞' || (token?.pos === '助詞' && token.surface === 'の') || (token?.pos === '助動詞' && token.surface === 'な')
 
 /** The first verb or adjective of a match, when it is the Word: 読め in 読めた is the verb 読める, so it is not 読む. */
 function findHead(tokens, heads) {
@@ -235,6 +239,8 @@ function isAnswer({ jp, en }, tokens, start, end, { word, form, dictionary, head
 
   if (saysCan !== undefined && saysCan !== SAYS_CAN.test(en)) return false
   if (SAME_SPELLING[word]?.({ before, text, after, en }) === false) return false
+  // 時間の無駄だ and 大きな幸せだ: a word that describes a noun makes the な-adjective a noun. 学生だ is one: it shows the copula.
+  if (word !== '学生だ' && spelling.endsWith('だ') && describesNoun(tokens[first - 1])) return false
   // 静かで ends in the て-form of だ. 静かではなく and 静かである are other Forms, and で in 無料で is the Particle.
   if (form === 'te-form' && spelling.endsWith('だ') && (tokens[last].basic !== 'だ' || /^(は|も|な[いかくけ]|あ[るりっろれ]|ござ)/.test(after))) return false
   if (SHARED_POTENTIALS.includes(spelling)) {

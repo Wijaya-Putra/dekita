@@ -130,6 +130,17 @@ describe('the Form label of an Example Sentence (issue #178)', () => {
     ['役立つ', '地図は役立った。', 'The map was useful.', 'past: 役立った'],
     ['役立つ', '俺って役立たずだな。', "I'm useless.", null],
     ['お目出度い', 'あいつは本当におめでたい人間だ。', 'He is really a perfect idiot.', null],
+    // な-adjectives that are nouns too (issue #184): a word that describes them makes them a noun.
+    ['馬鹿だ', '彼はばかだ。', 'He is foolish.', 'dictionary: ばかだ'],
+    ['馬鹿だ', '彼は文字どおりのばかだ。', 'He is a real fool.', null],
+    ['無駄だ', '眠いときに勉強しても無駄だ。', 'It is no use studying when you are sleepy.', 'dictionary: 無駄だ'],
+    ['無駄だ', '時間の無駄ですよ。', "You're wasting your time.", null],
+    ['陽気だ', '彼女はいつも陽気だ。', 'She is always cheerful.', 'dictionary: 陽気だ'],
+    ['陽気だ', '今日は汗ばむような陽気だ。', "It's warm enough today to bring out a slight sweat.", null],
+    ['幸せだ', 'これは大きな幸せだ。', 'This is a great happiness.', null],
+    ['学生だ', '彼女は優秀な学生だ。', 'She is an excellent student.', 'dictionary: 学生だ'], // The copula stands after a noun.
+    ['妙だ', '彼のあだ名は言い得て妙だよね。', 'That nickname fits him perfectly.', null],
+    ['妙だ', 'それは妙だ。', 'That is strange.', 'dictionary: 妙だ'],
     // Two Words of the list with one spelling (issue #180).
     ['吐く', '彼は血を吐いた。', 'He vomited blood.', 'past: 吐いた'],
     ['吐く(つく)', '彼は血を吐いた。', 'He vomited blood.', null],

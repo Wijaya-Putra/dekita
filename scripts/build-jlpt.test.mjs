@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildQuestion, DROP, soundGrid, targetReading } from './build-jlpt.mjs'
+import { buildQuestion, DROP, soundGrid, targetReading, otherReadings } from './build-jlpt.mjs'
 import { makeTokenizer } from './reading.mjs'
 
 describe('targetReading (issue #123)', () => {
@@ -145,5 +145,21 @@ describe('buildQuestion (issue #123)', () => {
 
   it('drops a Word whose reading is too short for a sound grid', () => {
     expect(build({ key: '無理', dictionary: '無理だ', reading: 'むりだ' }, '無理だよ。', '無理だ')).toEqual({ reason: DROP.grid })
+  })
+})
+
+describe('otherReadings', () => {
+  const entry = (kanji, ...kana) => ({ kanji: [{ text: kanji }], kana: kana.map((text) => ({ text })) })
+  const byText = new Map([
+    ['大丈夫', [entry('大丈夫', 'だいじょうぶ', 'だいじょぶ'), entry('大丈夫', 'だいじょうふ')]],
+    ['修理', [entry('修理', 'しゅうり', 'しゅり', 'すり')]],
+    ['辛い', [entry('辛い', 'からい'), entry('辛い', 'つらい')]],
+  ])
+  it.each([
+    [{ group: 'na-adjective', dictionary: '大丈夫だ', reading: 'だいじょうぶだ' }, ['だいじょぶだ', 'だいじょうふだ']],
+    [{ group: 'suru', dictionary: '修理する', reading: 'しゅうりする' }, ['しゅりする', 'すりする']],
+    [{ group: 'i-adjective', dictionary: '辛い', reading: 'からい' }, ['つらい']],
+  ])('gives the readings that no Distractor can have, because they are right too: %o (issue #184)', (word, expected) => {
+    expect(otherReadings(word, byText)).toEqual(expected)
   })
 })
