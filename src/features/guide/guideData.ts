@@ -84,13 +84,19 @@ export interface FormGuide {
 const tables = new Map<string, FormRow[]>()
 const tableOf = (key: string) => tables.get(key) ?? tables.set(key, formTable(WORDS[key], RULES, key)).get(key)!
 
-/** The curated Words of a group, the lowest JLPT Level first. */
+/** Common Words for the rules whose first Word by JLPT Level is a poor example: 要る, 意味する and 生ずる. */
+const FIRST_EXAMPLES = ['取る', '勉強', '信ずる']
+
+/** The curated Words of a group: the FIRST_EXAMPLES, then the lowest JLPT Level first. */
 function wordsOf(group: string): Array<[string, Word]> {
-  // A Word with no JLPT Level sorts last.
-  const rank = (word: Word) => (word.level ? LEVEL_ORDER.indexOf(word.level) : LEVEL_ORDER.length)
+  const rank = (key: string, word: Word) => {
+    if (FIRST_EXAMPLES.includes(key)) return -1
+    // A Word with no JLPT Level sorts last.
+    return word.level ? LEVEL_ORDER.indexOf(word.level) : LEVEL_ORDER.length
+  }
   return Object.entries(WORDS)
     .filter(([, word]) => word.group === group && !word.unverified)
-    .sort(([, a], [, b]) => rank(a) - rank(b))
+    .sort(([keyA, a], [keyB, b]) => rank(keyA, a) - rank(keyB, b))
 }
 
 function exampleFor(group: string, form: string, before: string | undefined, target: string, prefix = ''): GuideExample | null {

@@ -3,6 +3,7 @@ import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import type { Rules, WordsMap } from './types'
 import { explainRule, GROUP_HIGHLIGHTS, GROUP_LABELS, REGULAR_GROUPS } from './ruleExplanation'
+import { wordRules } from './wordRules'
 
 const rules = rulesData as unknown as Rules
 const words = wordsData as unknown as WordsMap
@@ -46,6 +47,16 @@ describe('explainRule', () => {
     expect(explainRule('honorific', 'polite', '下[くだ]さる', rules).exception).toBe(true) // 下さいます, not 下さります
     expect(explainRule('aru', 'negative', 'ある', rules).exception).toBe(true) // ない, not あらない
     expect(explainRule('kuru', 'negative', '来[く]る', rules).exception).toBe(true)
+  })
+
+  it('marks a Word that breaks the rule of its Verb Group as an exception: 無い needs さ before そう (issue #178)', () => {
+    const nai = { ...words['高い'], dictionary: '無い', sasou: true }
+    expect(explainRule('i-adjective', 'sou', '無い', wordRules('無い', nai, rules))).toMatchObject({ text: expect.stringMatching(/: 〜い → 〜さそう$/), exception: true })
+    expect(explainRule('i-adjective', 'sou', '高い', wordRules('高い', words['高い'], rules))).toMatchObject({ text: expect.stringMatching(/: 〜い → 〜そう$/), exception: false })
+  })
+
+  it('names the Verb Group of 愛する and shows its own rule (issue #178)', () => {
+    expect(explainRule('aisuru', 'negative', '愛する', rules)).toEqual({ text: '愛する-type suru verb: 〜する → 〜さない', exception: true, guideHref: '/forms/negative' })
   })
 
   it('keeps the reading of a fixed result, because the reading change is the exception', () => {

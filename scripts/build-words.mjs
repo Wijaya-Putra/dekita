@@ -2,7 +2,7 @@
 //   node scripts/build-words.mjs
 // - Every JMdict verb and adjective that is not archaic, obsolete or rare becomes a Word.
 // - data/words.json is the hand-curated data. It wins: a JMdict entry that a curated Word matches gives no new Word.
-//   The script only sets `common` on each curated Word.
+//   The script only sets `common` and `sasou` on each curated Word.
 // - New Words go to data/jmdict-common.json (Common Words) and data/jmdict-uncommon.json. Never edit them by hand.
 // - data/jmdict-meanings.json holds every meaning of each Word (one string per JMdict sense), for the Dictionary only.
 // Writes those files and scripts/word-build-report.md. The same input gives the same output.
@@ -33,6 +33,16 @@ const isVerbOrAdjective = (tag) => /^v(?![it]$)/.test(tag) || /^adj-(i|ix|na|ku|
 const meaningsOf = (senses) => [...new Set(senses.map((s) => s.gloss.map((g) => g.text).join('; ')))]
 const isCommon = (entry) => [...entry.kanji, ...entry.kana].some((s) => s.common)
 const goodSpelling = (s) => !s.tags.some((tag) => BAD_SPELLING.includes(tag))
+/** 無い after a particle or くない is a word of its own (意気地のない), also when JMdict lists no spelling with 無い. しがない is one word. */
+const OWN_NAI = /((?<!^し)が|[のもはでく]|じゃ|しか|までに|かつて|二度|相違|数限り|半端|危なげ|屈託)ない$/
+/**
+ * True for an い-adjective that ends in the word 無い or 良い, so そう needs さ: 仕方なさそう, 程よさそう.
+ * In 少ない and 危ない, ない is only the ending: 少なそう. JMdict tells them apart: it has the spelling 仕方無い, but not 少無い.
+ */
+export function takesSa(entry, text) {
+  const spelled = (end) => entry.kanji.some((k) => k.text.endsWith(end))
+  return (/(ない|無い)$/.test(text) && (spelled('無い') || OWN_NAI.test(text))) || (/[よ良好]い$/.test(text) && spelled('良い'))
+}
 /** vs-i marks a whole verb (…する); without する in the spelling the suru rules cannot apply. */
 const groupOf = (tag, text) => (tag === 'vs-i' && !text.endsWith('する') ? undefined : GROUP_OF_TAG[tag])
 
@@ -50,7 +60,8 @@ function makeWord(entry, group, spelling, kana, senses, suruMeanings) {
     reading += 'だ'
   }
   const meaning = (group === 'suru' && suruMeaning(word, [{ ...entry, sense: senses }], suruMeanings)) || glosses
-  return { group, dictionary, meaning, reading, word, common: isCommon(entry), jmdict: entry.id, sentences: [], tags: [], notes: [] }
+  const sasou = group === 'i-adjective' && takesSa(entry, dictionary) ? { sasou: true } : {}
+  return { group, dictionary, meaning, reading, word, common: isCommon(entry), ...sasou, jmdict: entry.id, sentences: [], tags: [], notes: [] }
 }
 
 /**
@@ -61,6 +72,7 @@ export function buildWords({ entries, curated, previous, suruMeanings }) {
   const byText = indexEntries(entries)
   const covered = new Set()
   const curatedCommon = {}
+  const curatedSasou = new Set()
   const meanings = {}
   for (const [key, word] of Object.entries(curated)) {
     const matches = candidatesFor(word, byText)
@@ -68,6 +80,7 @@ export function buildWords({ entries, curated, previous, suruMeanings }) {
     if (senses.length > 0) meanings[key] = meaningsOf(senses)
     // No match (the copula, an unverified Word): JMdict says nothing, so the Word stays in the default Quiz Pool.
     if (matches.length > 0) curatedCommon[key] = matches.some(isCommon)
+    if (word.group === 'i-adjective' && matches.some((entry) => takesSa(entry, word.dictionary))) curatedSasou.add(key)
     for (const entry of matches) for (const tag of ACCEPT[word.group] ?? []) if (GROUP_OF_TAG[tag]) covered.add(`${entry.id}:${GROUP_OF_TAG[tag]}`)
   }
 
@@ -130,7 +143,7 @@ export function buildWords({ entries, curated, previous, suruMeanings }) {
     meanings[c.key] = c.meanings
   }
   const collisions = candidates.filter((c) => c.key && c.key !== c.word.word).map((c) => ({ key: c.word.word, newKey: c.key }))
-  return { words, meanings, curatedCommon, skipped, collisions }
+  return { words, meanings, curatedCommon, curatedSasou, skipped, collisions }
 }
 
 const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {})
@@ -142,11 +155,13 @@ function main() {
   const raw = readFileSync(wordsPath, 'utf8')
   const curated = JSON.parse(raw)
   const previous = { ...readJson(commonPath), ...readJson(uncommonPath) }
-  const { words, meanings, curatedCommon, skipped, collisions } = buildWords({ entries: jmdict.words, curated, previous, suruMeanings: readJson(suruMeaningsPath) })
+  const { words, meanings, curatedCommon, curatedSasou, skipped, collisions } = buildWords({ entries: jmdict.words, curated, previous, suruMeanings: readJson(suruMeaningsPath) })
 
   for (const [key, word] of Object.entries(curated)) {
     if (key in curatedCommon) word.common = curatedCommon[key]
     else delete word.common
+    if (curatedSasou.has(key)) word.sasou = true
+    else delete word.sasou
   }
   const eol = raw.includes('\r\n') ? '\r\n' : '\n'
   writeFileSync(wordsPath, JSON.stringify(curated, null, 4).replace(/\n/g, eol) + (raw.endsWith('\n') ? eol : ''))

@@ -2,7 +2,7 @@
 
 Made by `node scripts/build-words.mjs` from JMdict 2026-11-23 (jmdict-simplified 3.6.2+20261123231529). Do not edit by hand.
 
-30831 JMdict Words (4944 Common Words), 2779 of 2923 curated Words are Common Words (3 have no JMdict match). 1580 skipped, 189 key collisions.
+30831 JMdict Words (4944 Common Words), 2780 of 2923 curated Words are Common Words (2 have no JMdict match). 1580 skipped, 189 key collisions.
 
 | Verb Group | Words |
 |---|---|

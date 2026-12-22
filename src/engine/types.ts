@@ -19,6 +19,8 @@ export interface Word {
   jmdict?: string
   /** Set by scripts/check-words.mjs when JMdict cannot confirm the Word. The Word never appears in a quiz. */
   unverified?: boolean
+  /** An い-adjective that ends in the word 無い or 良い, so そう needs さ: 仕方なさそう. Set by scripts/build-words.mjs. */
+  sasou?: boolean
 }
 
 export type WordsMap = Record<string, Word>
@@ -29,6 +31,8 @@ export interface RuleForm {
   /** Put in front of the Word, for example the お of お書きになる. */
   prefix?: string
   result?: string
+  /** Set by wordRules when one Word breaks the rule of its Verb Group: 無い → 無さそう. */
+  exception?: boolean
 }
 
 export interface RuleConjugation {

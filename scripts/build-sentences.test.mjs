@@ -1,59 +1,122 @@
-import { describe, expect, it } from 'vitest'
-import { buildAnswerIndex, DISTRUST, findAnswers, judge, readTrust } from './build-sentences.mjs'
+import { beforeAll, describe, expect, it } from 'vitest'
+import * as engine from '../src/engine/index.ts'
+import { curatedAnswers, DISTRUST, findAnswers, judge, readTrust } from './build-sentences.mjs'
+import { makeTokenizer } from './reading.mjs'
 
-const index = buildAnswerIndex({
-  書く: { dictionary: ['書く'], past: ['書いた'], conditional: ['書いたら'], 'imperative negative': ['書くな'] },
-  会う: { dictionary: ['会う'], past: ['会った'] },
-  いる: { dictionary: ['いる'] },
-  静かだ: { dictionary: ['静かだ'], provisional: ['静かなら'], conditional: ['静かなら'] },
-})
+let tokenize
+let answerIndex
+beforeAll(async () => {
+  tokenize = await makeTokenizer()
+  answerIndex = curatedAnswers(engine).answerIndex
+}, 60_000)
 
-const answers = (text, word) => (findAnswers(text, index).get(word) ?? []).map((m) => [m.text, m.forms])
+const verdictOf = (word, jp, en) => {
+  const matches = findAnswers({ jp, en }, answerIndex, tokenize).get(word)
+  return matches ? judge(matches, jp) : { ok: false, reason: 'no Accepted Answer' }
+}
+/** "Form: Blank" that the build gives this Word in the sentence, or null when it does not keep the sentence for the Word. */
+const labelOf = (word, jp, en) => {
+  const verdict = verdictOf(word, jp, en)
+  return verdict.ok ? `${verdict.form}: ${verdict.blank}` : null
+}
 
 describe('findAnswers', () => {
-  it('lets the longest Accepted Answer win (書いたら is the conditional, not the past)', () => {
-    expect(answers('手紙を書いたら送ります。', '書く')).toEqual([['書いたら', ['conditional']]])
+  it.each([
+    ['the longest Accepted Answer wins', '書く', '手紙を書いたら送ります。', 'I will send the letter when I have written it.', 'conditional: 書いたら'],
+    ['a match inside another word does not count', '会う', '駅で出会った。', 'We met at the station.', null],
+    ['', '会う', '駅で会った。', 'We met at the station.', 'past: 会った'],
+    ['書くなんて is 書く + なんて', '書く', '手紙を書くなんて。', 'Imagine, writing a letter!', 'dictionary: 書く'],
+    ['ない is not the negative of ある', 'ある', '申し訳ない。', 'I am sorry.', null],
+  ])('%s: %s in %s', (_, word, jp, en, expected) => {
+    expect(labelOf(word, jp, en)).toBe(expected)
   })
+})
 
-  it('skips a match that continues a word starting before it (会う inside 出会う, いる inside ている)', () => {
-    expect(answers('駅で出会った。', '会う')).toEqual([])
-    expect(answers('本を読んでいる。', 'いる')).toEqual([])
-    expect(answers('駅で会った。', '会う')).toEqual([['会った', ['past']]])
-  })
-
-  it('reads 書くなんて as 書く + なんて, not the imperative negative 書くな', () => {
-    expect(answers('手紙を書くなんて。', '書く')).toEqual([['書く', ['dictionary']]])
-    expect(answers('書くなよ。', '書く')).toEqual([['書くな', ['imperative negative']]])
-    expect(answers('書くな！', '書く')).toEqual([['書くな', ['imperative negative']]])
+describe('the Form label of an Example Sentence (issue #178)', () => {
+  it.each([
+    // The match is a piece of a longer ending.
+    ['読む', '僕らは読めた。', 'We could read.', null],
+    ['取り戻す', '遅れを取り戻せればなあ。', 'I wish I could make up for lost time.', null],
+    ['食べる', 'ケーキが食べたい。', 'I want to eat cake.', 'desire: 食べたい'],
+    ['食べる', '子供がケーキを食べたがる。', 'The child wants to eat cake.', null],
+    ['食べる', 'もう食べたらしい。', 'It seems that they have already eaten.', 'past: 食べた'],
+    ['食べる', '彼は食べないでしょう。', 'He will probably not eat.', 'negative: 食べない'],
+    ['開ける', '窓を開けていただけませんか。', 'Would you mind opening the window?', 'te-form: 開けて'],
+    // The match is a piece of a longer verb.
+    ['越す', '隣に引っ越した。', 'We moved next door.', null],
+    ['続く', '仕事を続ける。', 'I will continue working.', null],
+    // A command, and な that is only an exclamation.
+    ['読む', 'これを読め！', 'Read this!', 'imperative: 読め'],
+    ['触る', '触るな！', "Don't touch!", 'imperative negative: 触るな'],
+    ['見える', 'トムは若く見えるな。', 'Tom looks young.', null],
+    ['思う', '彼は来ないと思うな。', "I don't think he will come.", null],
+    // いる and ある as an ending.
+    ['いる', '門の前に犬がいる。', 'There is a dog in front of the gate.', 'dictionary: いる'],
+    ['いる', '本を読んでいる。', 'I am reading a book.', null],
+    ['いる', '彼女は泣いてばかりいる。', 'She does nothing but cry.', null],
+    ['いる', 'お金がいる。', 'I need money.', null],
+    ['ある', '部屋に机がある。', 'There is a desk in the room.', 'dictionary: ある'],
+    ['ある', '私は学生ではありません。', 'I am not a student.', null],
+    ['ある', 'この本は高くありません。', 'This book is not expensive.', null],
+    // する and the する verbs.
+    ['する', '昨日は何をしたの？', 'What did you do yesterday?', 'past: した'],
+    ['する', '昨日は勉強した。', 'I studied yesterday.', null],
+    ['勉強', '昨日は勉強した。', 'I studied yesterday.', 'past: 勉強した'],
+    ['する', '結果にがっかりした。', 'I was disappointed at the result.', null],
+    // Two verbs with one spelling.
+    ['降る', '六月は雨が降ります。', 'It rains in June.', 'polite: 降ります'],
+    ['降りる', '六月は雨が降ります。', 'It rains in June.', null],
+    ['降りる', '次の駅で降ります。', 'I am getting off at the next station.', 'polite: 降ります'],
+    ['行う', '医者が手術を行った。', 'The doctor performed the operation.', 'past: 行った'],
+    ['行く', '昨日動物園に行った。', 'I went to the zoo yesterday.', 'past: 行った'],
+    ['通う', '姉は大学に通っている。', 'My sister goes to college.', 'progressive: 通っている'],
+    ['通る', '家の前を馬が通った。', 'A horse passed my house.', 'past: 通った'],
+    // The potential, and a Word with the same spelling.
+    ['弾く', '彼女はピアノが弾けます。', 'She can play the piano.', 'polite potential: 弾けます'],
+    ['入る', 'ここには入れない。', "You can't enter here.", 'potential negative: 入れない'],
+    ['入れる', 'コーヒーに砂糖は入れない。', "I don't put sugar in my coffee.", 'negative: 入れない'],
+    ['入れる', '中には入れなかったよ。', "I couldn't get in.", null],
+    ['入れる', '砂糖は入れなかった。', "I didn't add sugar.", 'past negative: 入れなかった'],
+    ['進める', '計画があれば効率よく進められる。', 'With a plan, you can make progress efficiently.', 'potential: 進められる'],
+    ['立つ', 'お役に立てないと思います。', "I'm afraid I can't help you.", 'potential negative: 立てない'],
+    ['欠く', '努力が欠かせない。', 'Effort is indispensable.', null],
+    // Two verbs with one spelling and two readings.
+    ['止める', 'タクシーを止めた。', 'I stopped a taxi.', 'past: 止めた'],
+    ['止める', '父は煙草を止めた。', 'My father gave up smoking.', null],
+    ['吐く', 'どうして嘘を吐くの？', 'Why do you lie?', 'dictionary: 吐く'],
+    ['吐く', '彼は血を吐いた。', 'He vomited blood.', null],
+    ['抱く', '私は疑問を抱いた。', 'I had doubts.', 'past: 抱いた'],
+    ['抱く', '彼女は赤ん坊を抱いた。', 'She held the baby.', null],
+    ['空く', 'お腹が空いた。', 'I am hungry.', 'past: 空いた'],
+    ['空く', '椅子が二つ空いていた。', 'Two seats were vacant.', null],
+    ['開く', 'パーティーを開いた。', 'We had a party.', 'past: 開いた'],
+    ['開く', '店は九時まで開いている。', 'The store is open until nine.', null],
+    ['辛い', 'このカレーは辛い。', 'This curry is hot.', 'dictionary: 辛い'],
+    ['辛い', '時差ボケで辛い。', "I've got a bad case of jet lag.", null],
+    // 〜られる of an ichidan verb is the potential and the passive.
+    ['食べる', '魚が食べられない。', "I can't eat fish.", 'potential negative: 食べられない'],
+    ['食べる', '子どもの頃、魚が食べられなかった。', "I couldn't eat fish when I was a child.", null],
+    ['褒める', '先生に褒められた。', 'I was praised by the teacher.', 'passive past: 褒められた'],
+    ['刺す', '蜂に刺された。', 'I was stung by a bee.', 'passive past: 刺された'],
+    ['待つ', '一時間も待たされた。', 'I was kept waiting for an hour.', 'causative passive past: 待たされた'],
+    // kuromoji reads に関する as one particle.
+    ['関する', '魚に関する本を読んだ。', 'I read a book about fish.', 'dictionary: 関する'],
+  ])('%s in %s (%s) is %s', (word, jp, en, expected) => {
+    expect(labelOf(word, jp, en)).toBe(expected)
   })
 })
 
 describe('judge (rule 3)', () => {
-  it('keeps a sentence with exactly one Accepted Answer of one Form', () => {
-    expect(judge(findAnswers('駅で会った。', index).get('会う'), '駅で会った。')).toEqual({ ok: true, form: 'past', blank: '会った' })
-  })
-
   it('drops a sentence with two Accepted Answers of the Word', () => {
-    expect(judge(findAnswers('会った人にまた会う。', index).get('会う'), '会った人にまた会う。').ok).toBe(false)
+    expect(verdictOf('会う', '会った人にまた会う。', 'I meet again the person that I met.')).toMatchObject({ ok: false, reason: 'contains more than one Accepted Answer of the Word' })
   })
 
   it('drops a sentence whose Accepted Answer fits more than one Form', () => {
-    expect(judge(findAnswers('静かなら寝る。', index).get('静かだ'), '静かなら寝る。')).toMatchObject({ ok: false, reason: 'the Accepted Answer fits more than one Form' })
-  })
-})
-
-describe('the 2 bugs that the data test found', () => {
-  it('drops a sentence whose blank text appears twice, even when the boundary rule skipped one copy', () => {
-    const idx = buildAnswerIndex({ いい: { dictionary: ['いい'], polite: ['いいです'] } })
-    const text = '「吸ってもいいですか」「はい、いいですよ」'
-    expect(judge(findAnswers(text, idx).get('いい'), text).ok).toBe(false)
+    expect(judge([{ text: '静かなら', forms: ['provisional', 'conditional'] }], '静かなら寝る。')).toEqual({ ok: false, reason: 'the Accepted Answer fits more than one Form' })
   })
 
-  it('never matches a form that does not start like the Word (ない for ある)', () => {
-    const idx = buildAnswerIndex({ ある: { dictionary: ['ある'], negative: ['ない'], past: ['あった'] } })
-    expect(findAnswers('申し訳ない。', idx).get('ある')).toBeUndefined()
-    expect(findAnswers('机があった。', idx).get('ある')).toBeUndefined() // が + あった: same script, skipped
-    expect([...findAnswers('机、あった。', idx).get('ある')].map((m) => m.text)).toEqual(['あった'])
+  it('drops a sentence whose blank text appears twice, even when findAnswers skipped one copy', () => {
+    expect(verdictOf('いい', '「吸ってもいいですか」「はい、いいですよ」', '"May I smoke?" "Yes, go ahead."').ok).toBe(false)
   })
 })
 

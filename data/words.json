@@ -6468,7 +6468,7 @@
         "common": true
     },
     "害する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "害する",
         "meaning": "to injure",
         "reading": "がいする",
@@ -6478,13 +6478,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to injure",
             "to",
             "n1"
         ],
         "notes": [
-            "害する is a suru verb."
+            "害する is a suru verb, but its negative is 害さない."
         ],
         "common": true
     },
@@ -11697,7 +11697,7 @@
         "common": true
     },
     "称する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "称する",
         "meaning": "to call",
         "reading": "しょうする",
@@ -11707,13 +11707,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to call",
             "to",
             "n1"
         ],
         "notes": [
-            "称する is a suru verb."
+            "称する is a suru verb, but its negative is 称さない."
         ],
         "common": true
     },
@@ -13776,7 +13776,7 @@
         "common": true
     },
     "即する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "即する",
         "meaning": "to conform to",
         "reading": "そくする",
@@ -13786,13 +13786,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to conform to",
             "to",
             "n1"
         ],
         "notes": [
-            "即する is a suru verb."
+            "即する is a suru verb, but its negative is 即さない."
         ],
         "common": true
     },
@@ -24906,7 +24906,7 @@
         "common": true
     },
     "属する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "属する",
         "meaning": "to belong to",
         "reading": "ぞくする",
@@ -24916,13 +24916,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to belong to",
             "to",
             "n2"
         ],
         "notes": [
-            "属する is a suru verb."
+            "属する is a suru verb, but its negative is 属さない."
         ],
         "common": true
     },
@@ -36792,7 +36792,7 @@
         "common": true
     },
     "愛する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "愛する",
         "meaning": "to love",
         "reading": "あいする",
@@ -36802,13 +36802,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to love",
             "to",
             "n3"
         ],
         "notes": [
-            "愛する is a suru verb."
+            "愛する is a suru verb, but its negative is 愛さない."
         ],
         "common": true
     },
@@ -46768,7 +46768,7 @@
         "common": true
     },
     "適する": {
-        "group": "suru",
+        "group": "aisuru",
         "dictionary": "適する",
         "meaning": "to fit",
         "reading": "てきする",
@@ -46778,13 +46778,13 @@
         "sentences": [],
         "tags": [
             "verb",
-            "suru",
+            "aisuru",
             "to fit",
             "to",
             "n3"
         ],
         "notes": [
-            "適する is a suru verb."
+            "適する is a suru verb, but its negative is 適さない."
         ],
         "common": true
     },
@@ -58006,7 +58006,7 @@
     },
     "する": {
         "group": "suru",
-        "dictionary": "為るする",
+        "dictionary": "する",
         "meaning": "to do",
         "reading": "する",
         "level": "N5",
@@ -58021,9 +58021,9 @@
             "n5"
         ],
         "notes": [
-            "為る is a suru verb."
+            "する is an irregular verb."
         ],
-        "unverified": true
+        "common": true
     },
     "座る": {
         "group": "godan",
