@@ -41,7 +41,7 @@ function ownSenses(entry, senses, texts, readings) {
   return own.length > 0 ? own : senses
 }
 const isCommon = (entry) => [...entry.kanji, ...entry.kana].some((s) => s.common)
-const goodSpelling = (s) => !s.tags.some((tag) => BAD_SPELLING.includes(tag))
+export const goodSpelling = (s) => !s.tags.some((tag) => BAD_SPELLING.includes(tag))
 /** 無い after a particle or くない is a word of its own (意気地のない), also when JMdict lists no spelling with 無い. しがない is one word. */
 const OWN_NAI = /((?<!^し)が|[のもはでく]|じゃ|しか|までに|かつて|二度|相違|数限り|半端|危なげ|屈託)ない$/
 /**

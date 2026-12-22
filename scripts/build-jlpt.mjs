@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { indexEntries, loadJmdict } from './check-words.mjs'
 import { makeTokenizer, MISREAD, tokenKana, toHiragana } from './reading.mjs'
 
 const KANJI = /[\p{Script=Han}々]/u
@@ -192,13 +193,18 @@ const PER_WORD = 2
 // 来る reads き/こ by Form, and いい reads よ in its other Forms: the kanji part does not keep one reading.
 const SKIP_GROUPS = ['kuru', 'ii', 'copula']
 
+/** The other readings that JMdict has for the spelling of a Word: 大丈夫 is だいじょぶ too, so that is no wrong choice. */
+export function otherReadings({ group, dictionary, reading }, byText) {
+  const ending = { suru: 'する', 'na-adjective': 'だ' }[group] ?? ''
+  const stem = dictionary.slice(0, dictionary.length - ending.length)
+  const all = [[dictionary, ''], [stem, ending]].flatMap(([text, end]) => (byText.get(text) ?? []).flatMap((entry) => entry.kana.map((k) => k.text + end)))
+  return [...new Set(all)].filter((r) => r !== reading)
+}
+
 async function main() {
   const words = readJson('words.json')
   const sentences = readJson('sentences.json')
-  const readings = new Map()
-  for (const name of ['jmdict-common.json', 'jmdict-uncommon.json', 'words.json']) {
-    for (const w of Object.values(readJson(name))) readings.set(w.dictionary, new Set([...(readings.get(w.dictionary) ?? []), w.reading]))
-  }
+  const byText = indexEntries(loadJmdict().words)
   const tokenize = await makeTokenizer()
   const easyKanji = new Set()
   // 2 Word keys can share a dictionary form (保証する): the same sentence then gives the same question once.
@@ -215,8 +221,8 @@ async function main() {
       for (const sentence of sentences[key] ?? []) {
         // Only Tatoeba sentences: the hand-written ones have no native-speaker check.
         if (!sentence.id) continue
-        const forbidden = [...readings.get(w.dictionary)].flatMap((r) => {
-          const t = r !== w.reading && targetReading(w.dictionary, r, sentence.blank)
+        const forbidden = otherReadings(w, byText).flatMap((r) => {
+          const t = targetReading(w.dictionary, r, sentence.blank)
           return t ? [t.stemReading + t.tail] : []
         })
         const q = buildQuestion({ word: { dictionary: w.dictionary, reading: w.reading }, sentence: { id: sentence.id, ja: sentence.jp, blank: sentence.blank }, level, tokens: tokenize(sentence.jp), forbidden, easyKanji })

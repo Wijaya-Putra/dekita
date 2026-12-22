@@ -55,9 +55,9 @@ describe('/dictionary/[word]', () => {
   })
 
   it('says "No level" for a Word with no JLPT Level, and links "Practise this Word" to a quiz with only this Word', async () => {
-    render(await DictionaryWordPage(params(encodeURIComponent('明白だ'))))
+    render(await DictionaryWordPage(params(encodeURIComponent('爽快だ'))))
     expect(screen.getByText('No level')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Practise this Word' })).toHaveAttribute('href', '/practice?word=' + encodeURIComponent('明白だ'))
+    expect(screen.getByRole('link', { name: 'Practise this Word' })).toHaveAttribute('href', '/practice?word=' + encodeURIComponent('爽快だ'))
   })
 
   it('gives each Word its own title and meta description', async () => {
@@ -72,7 +72,7 @@ describe('/dictionary/[word]', () => {
   it('prerenders the curated and Common Words only; the other Words render on demand', () => {
     const keys = generateStaticParams().map((p) => p.word)
     expect(keys).toContain('食べる')
-    expect(keys).toContain('明白だ')
+    expect(keys).toContain('爽快だ')
     expect(keys).not.toContain('あどけない') // an uncommon Word
     expect(keys.length).toBe(PRERENDERED_KEYS.length)
     expect(ALL_WORDS['あどけない']).toBeDefined()

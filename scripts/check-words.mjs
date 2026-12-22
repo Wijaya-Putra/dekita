@@ -83,9 +83,10 @@ function lookup(byText, text, reading) {
 
 export function candidatesFor(word, byText) {
   const { group, dictionary, reading } = word
-  if (group === 'na-adjective') return lookup(byText, stripDa(dictionary), stripDa(reading))
   // A curated Word in kana names its entry: くれる is 呉れる and also 暮れる.
-  if (group !== 'suru') return lookup(byText, dictionary, reading).filter((entry) => !word.jmdict || entry.id === word.jmdict)
+  const named = (entry) => !word.jmdict || entry.id === word.jmdict
+  if (group === 'na-adjective') return lookup(byText, stripDa(dictionary), stripDa(reading)).filter(named)
+  if (group !== 'suru') return lookup(byText, dictionary, reading).filter(named)
   // A suru Word is a noun tagged vs (勉強), or a whole verb tagged vs-s / vs-i (愛する).
   return [...lookup(byText, stripSuru(dictionary), stripSuru(reading)), ...lookup(byText, dictionary, reading)]
 }
