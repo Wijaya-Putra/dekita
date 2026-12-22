@@ -2,7 +2,7 @@
 
 Made by `node scripts/check-words.mjs` from JMdict 2026-11-23 (jmdict-simplified 3.6.2+20261123231529). Do not edit by hand.
 
-3447 Words checked: 0 corrected, 4 unverified, 46 key mismatches, 0 suru meanings changed.
+3472 Words checked: 0 corrected, 4 unverified, 46 key mismatches, 0 suru meanings changed.
 
 ## Corrected Verb Groups (0)
 

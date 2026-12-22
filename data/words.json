@@ -71739,5 +71739,505 @@
             "ロマンチックだ is a な-adjective."
         ],
         "common": true
+    },
+    "怪我": {
+        "group": "suru",
+        "dictionary": "怪我する",
+        "meaning": "to get injured",
+        "reading": "けがする",
+        "level": "N4",
+        "word": "怪我",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to get injured",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "怪我する is a suru verb."
+        ],
+        "common": true
+    },
+    "喧嘩": {
+        "group": "suru",
+        "dictionary": "喧嘩する",
+        "meaning": "to quarrel",
+        "reading": "けんかする",
+        "level": "N4",
+        "word": "喧嘩",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to quarrel",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "喧嘩する is a suru verb."
+        ],
+        "common": true
+    },
+    "びっくり": {
+        "group": "suru",
+        "dictionary": "びっくりする",
+        "meaning": "to be surprised",
+        "reading": "びっくりする",
+        "level": "N4",
+        "word": "びっくり",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to be surprised",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "びっくりする is a suru verb."
+        ],
+        "common": true
+    },
+    "はっきり": {
+        "group": "suru",
+        "dictionary": "はっきりする",
+        "meaning": "to be clear",
+        "reading": "はっきりする",
+        "level": "N4",
+        "word": "はっきり",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to be clear",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "はっきりする is a suru verb."
+        ],
+        "common": true
+    },
+    "そっと": {
+        "group": "suru",
+        "dictionary": "そっとする",
+        "meaning": "to leave alone",
+        "reading": "そっとする",
+        "level": "N3",
+        "word": "そっと",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to leave alone",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "そっとする is a suru verb."
+        ],
+        "common": true
+    },
+    "のんびり": {
+        "group": "suru",
+        "dictionary": "のんびりする",
+        "meaning": "to relax",
+        "reading": "のんびりする",
+        "level": "N3",
+        "word": "のんびり",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to relax",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "のんびりする is a suru verb."
+        ],
+        "common": true
+    },
+    "うろうろ": {
+        "group": "suru",
+        "dictionary": "うろうろする",
+        "meaning": "to wander aimlessly",
+        "reading": "うろうろする",
+        "level": "N2",
+        "word": "うろうろ",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to wander aimlessly",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "うろうろする is a suru verb."
+        ],
+        "common": true
+    },
+    "ドキドキ": {
+        "group": "suru",
+        "dictionary": "ドキドキする",
+        "meaning": "to beat fast (of the heart)",
+        "reading": "ドキドキする",
+        "level": "N2",
+        "word": "ドキドキ",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to beat fast (of the heart)",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "ドキドキする is a suru verb."
+        ],
+        "common": true
+    },
+    "ふわふわ": {
+        "group": "suru",
+        "dictionary": "ふわふわする",
+        "meaning": "to be fluffy",
+        "reading": "ふわふわする",
+        "level": "N2",
+        "word": "ふわふわ",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to be fluffy",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "ふわふわする is a suru verb."
+        ],
+        "common": true
+    },
+    "演習": {
+        "group": "suru",
+        "dictionary": "演習する",
+        "meaning": "to practice",
+        "reading": "えんしゅうする",
+        "level": "N1",
+        "word": "演習",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to practice",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "演習する is a suru verb."
+        ],
+        "common": true
+    },
+    "オープン": {
+        "group": "suru",
+        "dictionary": "オープンする",
+        "meaning": "to open",
+        "reading": "オープンする",
+        "level": "N1",
+        "word": "オープン",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to open",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "オープンする is a suru verb."
+        ],
+        "common": true
+    },
+    "慣用": {
+        "group": "suru",
+        "dictionary": "慣用する",
+        "meaning": "to use customarily",
+        "reading": "かんようする",
+        "level": "N1",
+        "word": "慣用",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to use customarily",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "慣用する is a suru verb."
+        ],
+        "common": false
+    },
+    "減点": {
+        "group": "suru",
+        "dictionary": "減点する",
+        "meaning": "to deduct points",
+        "reading": "げんてんする",
+        "level": "N1",
+        "word": "減点",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to deduct points",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "減点する is a suru verb."
+        ],
+        "common": true
+    },
+    "交易": {
+        "group": "suru",
+        "dictionary": "交易する",
+        "meaning": "to trade",
+        "reading": "こうえきする",
+        "level": "N1",
+        "word": "交易",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to trade",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "交易する is a suru verb."
+        ],
+        "common": true
+    },
+    "公開": {
+        "group": "suru",
+        "dictionary": "公開する",
+        "meaning": "to open to the public",
+        "reading": "こうかいする",
+        "level": "N1",
+        "word": "公開",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to open to the public",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "公開する is a suru verb."
+        ],
+        "common": true
+    },
+    "雇用": {
+        "group": "suru",
+        "dictionary": "雇用する",
+        "meaning": "to employ",
+        "reading": "こようする",
+        "level": "N1",
+        "word": "雇用",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to employ",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "雇用する is a suru verb."
+        ],
+        "common": true
+    },
+    "錯覚": {
+        "group": "suru",
+        "dictionary": "錯覚する",
+        "meaning": "to misunderstand",
+        "reading": "さっかくする",
+        "level": "N1",
+        "word": "錯覚",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to misunderstand",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "錯覚する is a suru verb."
+        ],
+        "common": true
+    },
+    "指示": {
+        "group": "suru",
+        "dictionary": "指示する",
+        "meaning": "to instruct",
+        "reading": "しじする",
+        "level": "N1",
+        "word": "指示",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to instruct",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "指示する is a suru verb."
+        ],
+        "common": true
+    },
+    "修了": {
+        "group": "suru",
+        "dictionary": "修了する",
+        "meaning": "to complete (a course)",
+        "reading": "しゅうりょうする",
+        "level": "N1",
+        "word": "修了",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to complete (a course)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "修了する is a suru verb."
+        ],
+        "common": true
+    },
+    "清算": {
+        "group": "suru",
+        "dictionary": "清算する",
+        "meaning": "to settle (debts)",
+        "reading": "せいさんする",
+        "level": "N1",
+        "word": "清算",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to settle (debts)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "清算する is a suru verb."
+        ],
+        "common": true
+    },
+    "絶望": {
+        "group": "suru",
+        "dictionary": "絶望する",
+        "meaning": "to despair",
+        "reading": "ぜつぼうする",
+        "level": "N1",
+        "word": "絶望",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to despair",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "絶望する is a suru verb."
+        ],
+        "common": true
+    },
+    "点火": {
+        "group": "suru",
+        "dictionary": "点火する",
+        "meaning": "to ignite",
+        "reading": "てんかする",
+        "level": "N1",
+        "word": "点火",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to ignite",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "点火する is a suru verb."
+        ],
+        "common": true
+    },
+    "放棄": {
+        "group": "suru",
+        "dictionary": "放棄する",
+        "meaning": "to abandon",
+        "reading": "ほうきする",
+        "level": "N1",
+        "word": "放棄",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to abandon",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "放棄する is a suru verb."
+        ],
+        "common": true
+    },
+    "ほっと": {
+        "group": "suru",
+        "dictionary": "ほっとする",
+        "meaning": "to feel relieved",
+        "reading": "ほっとする",
+        "level": "N1",
+        "word": "ほっと",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to feel relieved",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "ほっとする is a suru verb."
+        ],
+        "common": true
+    },
+    "養成": {
+        "group": "suru",
+        "dictionary": "養成する",
+        "meaning": "to train",
+        "reading": "ようせいする",
+        "level": "N1",
+        "word": "養成",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to train",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "養成する is a suru verb."
+        ],
+        "common": true
     }
 }
