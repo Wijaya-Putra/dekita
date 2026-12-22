@@ -20,6 +20,10 @@ describe('searchWords', () => {
     expect(top('タベル')).toContain('食べる')
   })
 
+  it.each([['煩い', 'うるさい'], ['凄い', 'すごい'], ['酷い', 'ひどい']])('finds %s by its kanji, though it shows %s (issue #182)', (kanji, shown) => {
+    expect(searchWords(index, kanji)[0]).toMatchObject({ k: kanji, w: shown })
+  })
+
   it('puts an exact spelling first', () => {
     expect(top('食べる')[0]).toBe('食べる')
     expect(top('taberu')[0]).toBe('食べる')

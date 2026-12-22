@@ -61720,5 +61720,4278 @@
             "摘む is a godan verb."
         ],
         "common": true
+    },
+    "煩い": {
+        "group": "i-adjective",
+        "dictionary": "うるさい",
+        "meaning": "noisy or annoying",
+        "reading": "うるさい",
+        "level": "N5",
+        "word": "煩い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "noisy",
+            "or",
+            "annoying"
+        ],
+        "notes": [
+            "うるさい is an い-adjective."
+        ],
+        "common": true
+    },
+    "丸い": {
+        "group": "i-adjective",
+        "dictionary": "丸い",
+        "meaning": "round",
+        "reading": "まるい",
+        "level": "N5",
+        "word": "丸い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "round"
+        ],
+        "notes": [
+            "丸い is an い-adjective."
+        ],
+        "common": true
+    },
+    "青い": {
+        "group": "i-adjective",
+        "dictionary": "青い",
+        "meaning": "blue",
+        "reading": "あおい",
+        "level": "N5",
+        "word": "青い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "blue"
+        ],
+        "notes": [
+            "青い is an い-adjective."
+        ],
+        "common": true
+    },
+    "赤い": {
+        "group": "i-adjective",
+        "dictionary": "赤い",
+        "meaning": "red",
+        "reading": "あかい",
+        "level": "N5",
+        "word": "赤い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "red"
+        ],
+        "notes": [
+            "赤い is an い-adjective."
+        ],
+        "common": true
+    },
+    "暖かい": {
+        "group": "i-adjective",
+        "dictionary": "暖かい",
+        "meaning": "warm",
+        "reading": "あたたかい",
+        "level": "N5",
+        "word": "暖かい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "warm"
+        ],
+        "notes": [
+            "暖かい is an い-adjective."
+        ],
+        "common": true
+    },
+    "厚い": {
+        "group": "i-adjective",
+        "dictionary": "厚い",
+        "meaning": "thick",
+        "reading": "あつい",
+        "level": "N5",
+        "word": "厚い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "thick"
+        ],
+        "notes": [
+            "厚い is an い-adjective."
+        ],
+        "common": true
+    },
+    "薄い": {
+        "group": "i-adjective",
+        "dictionary": "薄い",
+        "meaning": "thin or pale",
+        "reading": "うすい",
+        "level": "N5",
+        "word": "薄い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "thin",
+            "or",
+            "pale"
+        ],
+        "notes": [
+            "薄い is an い-adjective."
+        ],
+        "common": true
+    },
+    "黄色い": {
+        "group": "i-adjective",
+        "dictionary": "黄色い",
+        "meaning": "yellow",
+        "reading": "きいろい",
+        "level": "N5",
+        "word": "黄色い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "yellow"
+        ],
+        "notes": [
+            "黄色い is an い-adjective."
+        ],
+        "common": true
+    },
+    "黒い": {
+        "group": "i-adjective",
+        "dictionary": "黒い",
+        "meaning": "black",
+        "reading": "くろい",
+        "level": "N5",
+        "word": "黒い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "black"
+        ],
+        "notes": [
+            "黒い is an い-adjective."
+        ],
+        "common": true
+    },
+    "白い": {
+        "group": "i-adjective",
+        "dictionary": "白い",
+        "meaning": "white",
+        "reading": "しろい",
+        "level": "N5",
+        "word": "白い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "white"
+        ],
+        "notes": [
+            "白い is an い-adjective."
+        ],
+        "common": true
+    },
+    "涼しい": {
+        "group": "i-adjective",
+        "dictionary": "涼しい",
+        "meaning": "cool or refreshing",
+        "reading": "すずしい",
+        "level": "N5",
+        "word": "涼しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "cool",
+            "or",
+            "refreshing"
+        ],
+        "notes": [
+            "涼しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "温い": {
+        "group": "i-adjective",
+        "dictionary": "ぬるい",
+        "meaning": "lukewarm",
+        "reading": "ぬるい",
+        "level": "N5",
+        "word": "温い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "lukewarm"
+        ],
+        "notes": [
+            "ぬるい is an い-adjective."
+        ],
+        "common": true
+    },
+    "太い": {
+        "group": "i-adjective",
+        "dictionary": "太い",
+        "meaning": "fat or thick",
+        "reading": "ふとい",
+        "level": "N5",
+        "word": "太い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "fat",
+            "or",
+            "thick"
+        ],
+        "notes": [
+            "太い is an い-adjective."
+        ],
+        "common": true
+    },
+    "欲しい": {
+        "group": "i-adjective",
+        "dictionary": "欲しい",
+        "meaning": "wanted",
+        "reading": "ほしい",
+        "level": "N5",
+        "word": "欲しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "wanted"
+        ],
+        "notes": [
+            "欲しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "細い": {
+        "group": "i-adjective",
+        "dictionary": "細い",
+        "meaning": "thin or slender",
+        "reading": "ほそい",
+        "level": "N5",
+        "word": "細い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n5",
+            "thin",
+            "or",
+            "slender"
+        ],
+        "notes": [
+            "細い is an い-adjective."
+        ],
+        "common": true
+    },
+    "硬い": {
+        "group": "i-adjective",
+        "dictionary": "硬い",
+        "meaning": "hard or stiff",
+        "reading": "かたい",
+        "level": "N4",
+        "word": "硬い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "hard",
+            "or",
+            "stiff"
+        ],
+        "notes": [
+            "硬い is an い-adjective."
+        ],
+        "common": true
+    },
+    "柔らかい": {
+        "group": "i-adjective",
+        "dictionary": "柔らかい",
+        "meaning": "soft",
+        "reading": "やわらかい",
+        "level": "N4",
+        "word": "柔らかい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "soft"
+        ],
+        "notes": [
+            "柔らかい is an い-adjective."
+        ],
+        "common": true
+    },
+    "浅い": {
+        "group": "i-adjective",
+        "dictionary": "浅い",
+        "meaning": "shallow",
+        "reading": "あさい",
+        "level": "N4",
+        "word": "浅い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "shallow"
+        ],
+        "notes": [
+            "浅い is an い-adjective."
+        ],
+        "common": true
+    },
+    "美しい": {
+        "group": "i-adjective",
+        "dictionary": "美しい",
+        "meaning": "beautiful",
+        "reading": "うつくしい",
+        "level": "N4",
+        "word": "美しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "beautiful"
+        ],
+        "notes": [
+            "美しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "上手い": {
+        "group": "i-adjective",
+        "dictionary": "うまい",
+        "meaning": "skillful or delicious",
+        "reading": "うまい",
+        "level": "N4",
+        "word": "上手い",
+        "jmdict": "1310460",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "skillful",
+            "or",
+            "delicious"
+        ],
+        "notes": [
+            "うまい is an い-adjective."
+        ],
+        "common": true
+    },
+    "可笑しい": {
+        "group": "i-adjective",
+        "dictionary": "おかしい",
+        "meaning": "funny or strange",
+        "reading": "おかしい",
+        "level": "N4",
+        "word": "可笑しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "funny",
+            "or",
+            "strange"
+        ],
+        "notes": [
+            "おかしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "厳しい": {
+        "group": "i-adjective",
+        "dictionary": "厳しい",
+        "meaning": "strict or severe",
+        "reading": "きびしい",
+        "level": "N4",
+        "word": "厳しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "strict",
+            "or",
+            "severe"
+        ],
+        "notes": [
+            "厳しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "細かい": {
+        "group": "i-adjective",
+        "dictionary": "細かい",
+        "meaning": "small or fine",
+        "reading": "こまかい",
+        "level": "N4",
+        "word": "細かい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "small",
+            "or",
+            "fine"
+        ],
+        "notes": [
+            "細かい is an い-adjective."
+        ],
+        "common": true
+    },
+    "下がる": {
+        "group": "godan",
+        "dictionary": "下がる",
+        "meaning": "to go down",
+        "reading": "さがる",
+        "level": "N4",
+        "word": "下がる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to go down",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "下がる is a godan verb."
+        ],
+        "common": true
+    },
+    "寂しい": {
+        "group": "i-adjective",
+        "dictionary": "寂しい",
+        "meaning": "lonely",
+        "reading": "さびしい",
+        "level": "N4",
+        "word": "寂しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "lonely"
+        ],
+        "notes": [
+            "寂しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "凄い": {
+        "group": "i-adjective",
+        "dictionary": "すごい",
+        "meaning": "amazing or great",
+        "reading": "すごい",
+        "level": "N4",
+        "word": "凄い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "amazing",
+            "or",
+            "great"
+        ],
+        "notes": [
+            "すごい is an い-adjective."
+        ],
+        "common": true
+    },
+    "素晴らしい": {
+        "group": "i-adjective",
+        "dictionary": "素晴らしい",
+        "meaning": "wonderful",
+        "reading": "すばらしい",
+        "level": "N4",
+        "word": "素晴らしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "wonderful"
+        ],
+        "notes": [
+            "素晴らしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "正しい": {
+        "group": "i-adjective",
+        "dictionary": "正しい",
+        "meaning": "right or correct",
+        "reading": "ただしい",
+        "level": "N4",
+        "word": "正しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "right",
+            "or",
+            "correct"
+        ],
+        "notes": [
+            "正しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "苦い": {
+        "group": "i-adjective",
+        "dictionary": "苦い",
+        "meaning": "bitter",
+        "reading": "にがい",
+        "level": "N4",
+        "word": "苦い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "bitter"
+        ],
+        "notes": [
+            "苦い is an い-adjective."
+        ],
+        "common": true
+    },
+    "恥ずかしい": {
+        "group": "i-adjective",
+        "dictionary": "恥ずかしい",
+        "meaning": "embarrassing or embarrassed",
+        "reading": "はずかしい",
+        "level": "N4",
+        "word": "恥ずかしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "embarrassing",
+            "or",
+            "embarrassed"
+        ],
+        "notes": [
+            "恥ずかしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "酷い": {
+        "group": "i-adjective",
+        "dictionary": "ひどい",
+        "meaning": "cruel or terrible",
+        "reading": "ひどい",
+        "level": "N4",
+        "word": "酷い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "cruel",
+            "or",
+            "terrible"
+        ],
+        "notes": [
+            "ひどい is an い-adjective."
+        ],
+        "common": true
+    },
+    "深い": {
+        "group": "i-adjective",
+        "dictionary": "深い",
+        "meaning": "deep",
+        "reading": "ふかい",
+        "level": "N4",
+        "word": "深い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "deep"
+        ],
+        "notes": [
+            "深い is an い-adjective."
+        ],
+        "common": true
+    },
+    "降り出す": {
+        "group": "godan",
+        "dictionary": "降り出す",
+        "meaning": "to begin to rain",
+        "reading": "ふりだす",
+        "level": "N4",
+        "word": "降り出す",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to begin to rain",
+            "to",
+            "n4"
+        ],
+        "notes": [
+            "降り出す is a godan verb."
+        ],
+        "common": false
+    },
+    "珍しい": {
+        "group": "i-adjective",
+        "dictionary": "珍しい",
+        "meaning": "rare or unusual",
+        "reading": "めずらしい",
+        "level": "N4",
+        "word": "珍しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "rare",
+            "or",
+            "unusual"
+        ],
+        "notes": [
+            "珍しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "宜しい": {
+        "group": "i-adjective",
+        "dictionary": "よろしい",
+        "meaning": "good or all right",
+        "reading": "よろしい",
+        "level": "N4",
+        "word": "宜しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n4",
+            "good",
+            "or",
+            "all",
+            "right"
+        ],
+        "notes": [
+            "よろしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "いけない": {
+        "group": "i-adjective",
+        "dictionary": "いけない",
+        "meaning": "bad or wrong",
+        "reading": "いけない",
+        "level": "N3",
+        "word": "いけない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "bad",
+            "or",
+            "wrong"
+        ],
+        "notes": [
+            "いけない is an い-adjective."
+        ],
+        "common": true
+    },
+    "移す": {
+        "group": "godan",
+        "dictionary": "移す",
+        "meaning": "to transfer",
+        "reading": "うつす",
+        "level": "N3",
+        "word": "移す",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to transfer",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "移す is a godan verb."
+        ],
+        "common": true
+    },
+    "幼い": {
+        "group": "i-adjective",
+        "dictionary": "幼い",
+        "meaning": "very young or childish",
+        "reading": "おさない",
+        "level": "N3",
+        "word": "幼い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "very",
+            "young",
+            "or",
+            "childish"
+        ],
+        "notes": [
+            "幼い is an い-adjective."
+        ],
+        "common": true
+    },
+    "恐ろしい": {
+        "group": "i-adjective",
+        "dictionary": "恐ろしい",
+        "meaning": "terrifying or dreadful",
+        "reading": "おそろしい",
+        "level": "N3",
+        "word": "恐ろしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "terrifying",
+            "or",
+            "dreadful"
+        ],
+        "notes": [
+            "恐ろしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "賢い": {
+        "group": "i-adjective",
+        "dictionary": "賢い",
+        "meaning": "wise or clever",
+        "reading": "かしこい",
+        "level": "N3",
+        "word": "賢い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "wise",
+            "or",
+            "clever"
+        ],
+        "notes": [
+            "賢い is an い-adjective."
+        ],
+        "common": true
+    },
+    "可愛らしい": {
+        "group": "i-adjective",
+        "dictionary": "可愛らしい",
+        "meaning": "lovely or cute",
+        "reading": "かわいらしい",
+        "level": "N3",
+        "word": "可愛らしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "lovely",
+            "or",
+            "cute"
+        ],
+        "notes": [
+            "可愛らしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "きつい": {
+        "group": "i-adjective",
+        "dictionary": "きつい",
+        "meaning": "hard or tight",
+        "reading": "きつい",
+        "level": "N3",
+        "word": "きつい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "hard",
+            "or",
+            "tight"
+        ],
+        "notes": [
+            "きつい is an い-adjective."
+        ],
+        "common": true
+    },
+    "臭い": {
+        "group": "i-adjective",
+        "dictionary": "臭い",
+        "meaning": "smelly",
+        "reading": "くさい",
+        "level": "N3",
+        "word": "臭い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "smelly"
+        ],
+        "notes": [
+            "臭い is an い-adjective."
+        ],
+        "common": true
+    },
+    "苦しい": {
+        "group": "i-adjective",
+        "dictionary": "苦しい",
+        "meaning": "painful or difficult",
+        "reading": "くるしい",
+        "level": "N3",
+        "word": "苦しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "painful",
+            "or",
+            "difficult"
+        ],
+        "notes": [
+            "苦しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "詳しい": {
+        "group": "i-adjective",
+        "dictionary": "詳しい",
+        "meaning": "detailed or knowledgeable",
+        "reading": "くわしい",
+        "level": "N3",
+        "word": "詳しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "detailed",
+            "or",
+            "knowledgeable"
+        ],
+        "notes": [
+            "詳しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "濃い": {
+        "group": "i-adjective",
+        "dictionary": "濃い",
+        "meaning": "thick or strong",
+        "reading": "こい",
+        "level": "N3",
+        "word": "濃い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "thick",
+            "or",
+            "strong"
+        ],
+        "notes": [
+            "濃い is an い-adjective."
+        ],
+        "common": true
+    },
+    "親しい": {
+        "group": "i-adjective",
+        "dictionary": "親しい",
+        "meaning": "close (e.g. friend)",
+        "reading": "したしい",
+        "level": "N3",
+        "word": "親しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "close",
+            "(e.g.",
+            "friend)"
+        ],
+        "notes": [
+            "親しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "しまう": {
+        "group": "godan",
+        "dictionary": "しまう",
+        "meaning": "to put away",
+        "reading": "しまう",
+        "level": "N3",
+        "word": "しまう",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to put away",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "しまう is a godan verb."
+        ],
+        "common": true
+    },
+    "鋭い": {
+        "group": "i-adjective",
+        "dictionary": "鋭い",
+        "meaning": "sharp",
+        "reading": "するどい",
+        "level": "N3",
+        "word": "鋭い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "sharp"
+        ],
+        "notes": [
+            "鋭い is an い-adjective."
+        ],
+        "common": true
+    },
+    "堪らない": {
+        "group": "i-adjective",
+        "dictionary": "たまらない",
+        "meaning": "unbearable",
+        "reading": "たまらない",
+        "level": "N3",
+        "word": "堪らない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "unbearable"
+        ],
+        "notes": [
+            "たまらない is an い-adjective."
+        ],
+        "common": true
+    },
+    "違いない": {
+        "group": "i-adjective",
+        "dictionary": "違いない",
+        "meaning": "sure",
+        "reading": "ちがいない",
+        "level": "N3",
+        "word": "違いない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "sure"
+        ],
+        "notes": [
+            "違いない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "とんでもない": {
+        "group": "i-adjective",
+        "dictionary": "とんでもない",
+        "meaning": "outrageous or absurd",
+        "reading": "とんでもない",
+        "level": "N3",
+        "word": "とんでもない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "outrageous",
+            "or",
+            "absurd"
+        ],
+        "notes": [
+            "とんでもない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "激しい": {
+        "group": "i-adjective",
+        "dictionary": "激しい",
+        "meaning": "violent or intense",
+        "reading": "はげしい",
+        "level": "N3",
+        "word": "激しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "violent",
+            "or",
+            "intense"
+        ],
+        "notes": [
+            "激しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "轢く": {
+        "group": "godan",
+        "dictionary": "轢く",
+        "meaning": "to run over (with a vehicle)",
+        "reading": "ひく",
+        "level": "N3",
+        "word": "轢く",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to run over (with a vehicle)",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "轢く is a godan verb."
+        ],
+        "common": true
+    },
+    "等しい": {
+        "group": "i-adjective",
+        "dictionary": "等しい",
+        "meaning": "equal",
+        "reading": "ひとしい",
+        "level": "N3",
+        "word": "等しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "equal"
+        ],
+        "notes": [
+            "等しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "貧しい": {
+        "group": "i-adjective",
+        "dictionary": "貧しい",
+        "meaning": "poor",
+        "reading": "まずしい",
+        "level": "N3",
+        "word": "貧しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "poor"
+        ],
+        "notes": [
+            "貧しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "回す": {
+        "group": "godan",
+        "dictionary": "回す",
+        "meaning": "to turn (something)",
+        "reading": "まわす",
+        "level": "N3",
+        "word": "回す",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to turn (something)",
+            "to",
+            "n3"
+        ],
+        "notes": [
+            "回す is a godan verb."
+        ],
+        "common": true
+    },
+    "良い": {
+        "group": "i-adjective",
+        "dictionary": "良い",
+        "meaning": "good",
+        "reading": "よい",
+        "level": "N3",
+        "word": "良い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n3",
+            "good"
+        ],
+        "notes": [
+            "良い is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "堪える(こらえる)": {
+        "group": "ichidan",
+        "dictionary": "こらえる",
+        "meaning": "to endure",
+        "reading": "こらえる",
+        "level": "N2",
+        "word": "堪える(こらえる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to endure",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "こらえる is a ichidan verb."
+        ],
+        "common": false
+    },
+    "憎い": {
+        "group": "i-adjective",
+        "dictionary": "憎い",
+        "meaning": "hateful",
+        "reading": "にくい",
+        "level": "N2",
+        "word": "憎い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "hateful"
+        ],
+        "notes": [
+            "憎い is an い-adjective."
+        ],
+        "common": true
+    },
+    "青白い": {
+        "group": "i-adjective",
+        "dictionary": "青白い",
+        "meaning": "pale",
+        "reading": "あおじろい",
+        "level": "N2",
+        "word": "青白い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "pale"
+        ],
+        "notes": [
+            "青白い is an い-adjective."
+        ],
+        "common": true
+    },
+    "厚かましい": {
+        "group": "i-adjective",
+        "dictionary": "厚かましい",
+        "meaning": "shameless or impudent",
+        "reading": "あつかましい",
+        "level": "N2",
+        "word": "厚かましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "shameless",
+            "or",
+            "impudent"
+        ],
+        "notes": [
+            "厚かましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "危うい": {
+        "group": "i-adjective",
+        "dictionary": "危うい",
+        "meaning": "dangerous or precarious",
+        "reading": "あやうい",
+        "level": "N2",
+        "word": "危うい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "dangerous",
+            "or",
+            "precarious"
+        ],
+        "notes": [
+            "危うい is an い-adjective."
+        ],
+        "common": true
+    },
+    "怪しい": {
+        "group": "i-adjective",
+        "dictionary": "怪しい",
+        "meaning": "suspicious or doubtful",
+        "reading": "あやしい",
+        "level": "N2",
+        "word": "怪しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "suspicious",
+            "or",
+            "doubtful"
+        ],
+        "notes": [
+            "怪しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "荒い": {
+        "group": "i-adjective",
+        "dictionary": "荒い",
+        "meaning": "rough or wild",
+        "reading": "あらい",
+        "level": "N2",
+        "word": "荒い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "rough",
+            "or",
+            "wild"
+        ],
+        "notes": [
+            "荒い is an い-adjective."
+        ],
+        "common": true
+    },
+    "粗い": {
+        "group": "i-adjective",
+        "dictionary": "粗い",
+        "meaning": "coarse or rough",
+        "reading": "あらい",
+        "level": "N2",
+        "word": "粗い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "coarse",
+            "or",
+            "rough"
+        ],
+        "notes": [
+            "粗い is an い-adjective."
+        ],
+        "common": true
+    },
+    "有難い": {
+        "group": "i-adjective",
+        "dictionary": "ありがたい",
+        "meaning": "grateful or appreciated",
+        "reading": "ありがたい",
+        "level": "N2",
+        "word": "有難い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "grateful",
+            "or",
+            "appreciated"
+        ],
+        "notes": [
+            "ありがたい is an い-adjective."
+        ],
+        "common": true
+    },
+    "慌ただしい": {
+        "group": "i-adjective",
+        "dictionary": "慌ただしい",
+        "meaning": "hectic or hurried",
+        "reading": "あわただしい",
+        "level": "N2",
+        "word": "慌ただしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "hectic",
+            "or",
+            "hurried"
+        ],
+        "notes": [
+            "慌ただしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "勇ましい": {
+        "group": "i-adjective",
+        "dictionary": "勇ましい",
+        "meaning": "brave",
+        "reading": "いさましい",
+        "level": "N2",
+        "word": "勇ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "brave"
+        ],
+        "notes": [
+            "勇ましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "薄暗い": {
+        "group": "i-adjective",
+        "dictionary": "薄暗い",
+        "meaning": "dim or gloomy",
+        "reading": "うすぐらい",
+        "level": "N2",
+        "word": "薄暗い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "dim",
+            "or",
+            "gloomy"
+        ],
+        "notes": [
+            "薄暗い is an い-adjective."
+        ],
+        "common": true
+    },
+    "羨ましい": {
+        "group": "i-adjective",
+        "dictionary": "羨ましい",
+        "meaning": "envious or enviable",
+        "reading": "うらやましい",
+        "level": "N2",
+        "word": "羨ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "envious",
+            "or",
+            "enviable"
+        ],
+        "notes": [
+            "羨ましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "偉い": {
+        "group": "i-adjective",
+        "dictionary": "偉い",
+        "meaning": "great or admirable",
+        "reading": "えらい",
+        "level": "N2",
+        "word": "偉い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "great",
+            "or",
+            "admirable"
+        ],
+        "notes": [
+            "偉い is an い-adjective."
+        ],
+        "common": true
+    },
+    "惜しい": {
+        "group": "i-adjective",
+        "dictionary": "惜しい",
+        "meaning": "regrettable or precious",
+        "reading": "おしい",
+        "level": "N2",
+        "word": "惜しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "regrettable",
+            "or",
+            "precious"
+        ],
+        "notes": [
+            "惜しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "大人しい": {
+        "group": "i-adjective",
+        "dictionary": "おとなしい",
+        "meaning": "quiet or gentle",
+        "reading": "おとなしい",
+        "level": "N2",
+        "word": "大人しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "quiet",
+            "or",
+            "gentle"
+        ],
+        "notes": [
+            "おとなしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "お目出度い": {
+        "group": "i-adjective",
+        "dictionary": "おめでたい",
+        "meaning": "worthy of celebration",
+        "reading": "おめでたい",
+        "level": "N2",
+        "word": "お目出度い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "worthy",
+            "of",
+            "celebration"
+        ],
+        "notes": [
+            "おめでたい is an い-adjective."
+        ],
+        "common": false
+    },
+    "思いがけない": {
+        "group": "i-adjective",
+        "dictionary": "思いがけない",
+        "meaning": "unexpected",
+        "reading": "おもいがけない",
+        "level": "N2",
+        "word": "思いがけない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "unexpected"
+        ],
+        "notes": [
+            "思いがけない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "重たい": {
+        "group": "i-adjective",
+        "dictionary": "重たい",
+        "meaning": "heavy",
+        "reading": "おもたい",
+        "level": "N2",
+        "word": "重たい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "heavy"
+        ],
+        "notes": [
+            "重たい is an い-adjective."
+        ],
+        "common": true
+    },
+    "痒い": {
+        "group": "i-adjective",
+        "dictionary": "かゆい",
+        "meaning": "itchy",
+        "reading": "かゆい",
+        "level": "N2",
+        "word": "痒い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "itchy"
+        ],
+        "notes": [
+            "かゆい is an い-adjective."
+        ],
+        "common": true
+    },
+    "清い": {
+        "group": "i-adjective",
+        "dictionary": "清い",
+        "meaning": "pure or clean",
+        "reading": "きよい",
+        "level": "N2",
+        "word": "清い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "pure",
+            "or",
+            "clean"
+        ],
+        "notes": [
+            "清い is an い-adjective."
+        ],
+        "common": true
+    },
+    "下らない": {
+        "group": "i-adjective",
+        "dictionary": "くだらない",
+        "meaning": "trivial or stupid",
+        "reading": "くだらない",
+        "level": "N2",
+        "word": "下らない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "trivial",
+            "or",
+            "stupid"
+        ],
+        "notes": [
+            "くだらない is an い-adjective."
+        ],
+        "common": true
+    },
+    "くどい": {
+        "group": "i-adjective",
+        "dictionary": "くどい",
+        "meaning": "wordy or long-winded",
+        "reading": "くどい",
+        "level": "N2",
+        "word": "くどい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "wordy",
+            "or",
+            "long-winded"
+        ],
+        "notes": [
+            "くどい is an い-adjective."
+        ],
+        "common": true
+    },
+    "悔しい": {
+        "group": "i-adjective",
+        "dictionary": "悔しい",
+        "meaning": "frustrated or disappointed",
+        "reading": "くやしい",
+        "level": "N2",
+        "word": "悔しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "frustrated",
+            "or",
+            "disappointed"
+        ],
+        "notes": [
+            "悔しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "煙い": {
+        "group": "i-adjective",
+        "dictionary": "煙い",
+        "meaning": "smoky",
+        "reading": "けむい",
+        "level": "N2",
+        "word": "煙い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "smoky"
+        ],
+        "notes": [
+            "煙い is an い-adjective."
+        ],
+        "common": true
+    },
+    "険しい": {
+        "group": "i-adjective",
+        "dictionary": "険しい",
+        "meaning": "steep or stern",
+        "reading": "けわしい",
+        "level": "N2",
+        "word": "険しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "steep",
+            "or",
+            "stern"
+        ],
+        "notes": [
+            "険しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "恋しい": {
+        "group": "i-adjective",
+        "dictionary": "恋しい",
+        "meaning": "missed or longed for",
+        "reading": "こいしい",
+        "level": "N2",
+        "word": "恋しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "missed",
+            "or",
+            "longed",
+            "for"
+        ],
+        "notes": [
+            "恋しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "乞う": {
+        "group": "tou",
+        "dictionary": "乞う",
+        "meaning": "to beg",
+        "reading": "こう",
+        "level": "N2",
+        "word": "乞う",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "tou",
+            "to beg",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "乞う is a tou verb."
+        ],
+        "common": true
+    },
+    "騒がしい": {
+        "group": "i-adjective",
+        "dictionary": "騒がしい",
+        "meaning": "noisy or boisterous",
+        "reading": "さわがしい",
+        "level": "N2",
+        "word": "騒がしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "noisy",
+            "or",
+            "boisterous"
+        ],
+        "notes": [
+            "騒がしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "塩辛い": {
+        "group": "i-adjective",
+        "dictionary": "塩辛い",
+        "meaning": "salty",
+        "reading": "しおからい",
+        "level": "N2",
+        "word": "塩辛い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "salty"
+        ],
+        "notes": [
+            "塩辛い is an い-adjective."
+        ],
+        "common": true
+    },
+    "四角い": {
+        "group": "i-adjective",
+        "dictionary": "四角い",
+        "meaning": "square",
+        "reading": "しかくい",
+        "level": "N2",
+        "word": "四角い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "square"
+        ],
+        "notes": [
+            "四角い is an い-adjective."
+        ],
+        "common": true
+    },
+    "執拗い": {
+        "group": "i-adjective",
+        "dictionary": "しつこい",
+        "meaning": "persistent or obstinate",
+        "reading": "しつこい",
+        "level": "N2",
+        "word": "執拗い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "persistent",
+            "or",
+            "obstinate"
+        ],
+        "notes": [
+            "しつこい is an い-adjective."
+        ],
+        "common": true
+    },
+    "しょうがない": {
+        "group": "i-adjective",
+        "dictionary": "しょうがない",
+        "meaning": "inevitable or unavoidable",
+        "reading": "しょうがない",
+        "level": "N2",
+        "word": "しょうがない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "inevitable",
+            "or",
+            "unavoidable"
+        ],
+        "notes": [
+            "しょうがない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "図々しい": {
+        "group": "i-adjective",
+        "dictionary": "図々しい",
+        "meaning": "brazen or shameless",
+        "reading": "ずうずうしい",
+        "level": "N2",
+        "word": "図々しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "brazen",
+            "or",
+            "shameless"
+        ],
+        "notes": [
+            "図々しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "酸っぱい": {
+        "group": "i-adjective",
+        "dictionary": "酸っぱい",
+        "meaning": "sour",
+        "reading": "すっぱい",
+        "level": "N2",
+        "word": "酸っぱい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "sour"
+        ],
+        "notes": [
+            "酸っぱい is an い-adjective."
+        ],
+        "common": true
+    },
+    "済まない": {
+        "group": "i-adjective",
+        "dictionary": "すまない",
+        "meaning": "sorry",
+        "reading": "すまない",
+        "level": "N2",
+        "word": "済まない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "sorry"
+        ],
+        "notes": [
+            "すまない is an い-adjective."
+        ],
+        "common": true
+    },
+    "ずるい": {
+        "group": "i-adjective",
+        "dictionary": "ずるい",
+        "meaning": "sly or sneaky",
+        "reading": "ずるい",
+        "level": "N2",
+        "word": "ずるい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "sly",
+            "or",
+            "sneaky"
+        ],
+        "notes": [
+            "ずるい is an い-adjective."
+        ],
+        "common": true
+    },
+    "騒々しい": {
+        "group": "i-adjective",
+        "dictionary": "騒々しい",
+        "meaning": "loud or noisy",
+        "reading": "そうぞうしい",
+        "level": "N2",
+        "word": "騒々しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "loud",
+            "or",
+            "noisy"
+        ],
+        "notes": [
+            "騒々しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "そそっかしい": {
+        "group": "i-adjective",
+        "dictionary": "そそっかしい",
+        "meaning": "careless or hasty",
+        "reading": "そそっかしい",
+        "level": "N2",
+        "word": "そそっかしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "careless",
+            "or",
+            "hasty"
+        ],
+        "notes": [
+            "そそっかしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "発つ": {
+        "group": "godan",
+        "dictionary": "発つ",
+        "meaning": "to depart (on a journey, trip, etc.)",
+        "reading": "たつ",
+        "level": "N2",
+        "word": "発つ",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to depart (on a journey, trip, etc.)",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "発つ is a godan verb."
+        ],
+        "common": false
+    },
+    "頼もしい": {
+        "group": "i-adjective",
+        "dictionary": "頼もしい",
+        "meaning": "reliable or dependable",
+        "reading": "たのもしい",
+        "level": "N2",
+        "word": "頼もしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "reliable",
+            "or",
+            "dependable"
+        ],
+        "notes": [
+            "頼もしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "だらしない": {
+        "group": "i-adjective",
+        "dictionary": "だらしない",
+        "meaning": "sloppy or untidy",
+        "reading": "だらしない",
+        "level": "N2",
+        "word": "だらしない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "sloppy",
+            "or",
+            "untidy"
+        ],
+        "notes": [
+            "だらしない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "力強い": {
+        "group": "i-adjective",
+        "dictionary": "力強い",
+        "meaning": "powerful",
+        "reading": "ちからづよい",
+        "level": "N2",
+        "word": "力強い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "powerful"
+        ],
+        "notes": [
+            "力強い is an い-adjective."
+        ],
+        "common": true
+    },
+    "茶色い": {
+        "group": "i-adjective",
+        "dictionary": "茶色い",
+        "meaning": "light brown",
+        "reading": "ちゃいろい",
+        "level": "N2",
+        "word": "茶色い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "light",
+            "brown"
+        ],
+        "notes": [
+            "茶色い is an い-adjective."
+        ],
+        "common": false
+    },
+    "出迎える": {
+        "group": "ichidan",
+        "dictionary": "出迎える",
+        "meaning": "to greet",
+        "reading": "でむかえる",
+        "level": "N2",
+        "word": "出迎える",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to greet",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "出迎える is a ichidan verb."
+        ],
+        "common": true
+    },
+    "退く(どく)": {
+        "group": "godan",
+        "dictionary": "どく",
+        "meaning": "to step aside",
+        "reading": "どく",
+        "level": "N2",
+        "word": "退く(どく)",
+        "jmdict": "1595080",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to step aside",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "どく is a godan verb."
+        ],
+        "common": true
+    },
+    "治す": {
+        "group": "godan",
+        "dictionary": "治す",
+        "meaning": "to cure",
+        "reading": "なおす",
+        "level": "N2",
+        "word": "治す",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to cure",
+            "to",
+            "n2"
+        ],
+        "notes": [
+            "治す is a godan verb."
+        ],
+        "common": true
+    },
+    "懐かしい": {
+        "group": "i-adjective",
+        "dictionary": "懐かしい",
+        "meaning": "nostalgic or fondly remembered",
+        "reading": "なつかしい",
+        "level": "N2",
+        "word": "懐かしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "nostalgic",
+            "or",
+            "fondly",
+            "remembered"
+        ],
+        "notes": [
+            "懐かしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "憎らしい": {
+        "group": "i-adjective",
+        "dictionary": "憎らしい",
+        "meaning": "odious or detestable",
+        "reading": "にくらしい",
+        "level": "N2",
+        "word": "憎らしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "odious",
+            "or",
+            "detestable"
+        ],
+        "notes": [
+            "憎らしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "鈍い": {
+        "group": "i-adjective",
+        "dictionary": "鈍い",
+        "meaning": "dull or blunt",
+        "reading": "にぶい",
+        "level": "N2",
+        "word": "鈍い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "dull",
+            "or",
+            "blunt"
+        ],
+        "notes": [
+            "鈍い is an い-adjective."
+        ],
+        "common": true
+    },
+    "馬鹿らしい": {
+        "group": "i-adjective",
+        "dictionary": "馬鹿らしい",
+        "meaning": "absurd or foolish",
+        "reading": "ばからしい",
+        "level": "N2",
+        "word": "馬鹿らしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "absurd",
+            "or",
+            "foolish"
+        ],
+        "notes": [
+            "馬鹿らしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "甚だしい": {
+        "group": "i-adjective",
+        "dictionary": "甚だしい",
+        "meaning": "extreme or excessive",
+        "reading": "はなはだしい",
+        "level": "N2",
+        "word": "甚だしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "extreme",
+            "or",
+            "excessive"
+        ],
+        "notes": [
+            "甚だしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "眩しい": {
+        "group": "i-adjective",
+        "dictionary": "眩しい",
+        "meaning": "dazzling",
+        "reading": "まぶしい",
+        "level": "N2",
+        "word": "眩しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "dazzling"
+        ],
+        "notes": [
+            "眩しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "みっともない": {
+        "group": "i-adjective",
+        "dictionary": "みっともない",
+        "meaning": "shameful or unsightly",
+        "reading": "みっともない",
+        "level": "N2",
+        "word": "みっともない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "shameful",
+            "or",
+            "unsightly"
+        ],
+        "notes": [
+            "みっともない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "醜い": {
+        "group": "i-adjective",
+        "dictionary": "醜い",
+        "meaning": "ugly",
+        "reading": "みにくい",
+        "level": "N2",
+        "word": "醜い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "ugly"
+        ],
+        "notes": [
+            "醜い is an い-adjective."
+        ],
+        "common": true
+    },
+    "蒸し暑い": {
+        "group": "i-adjective",
+        "dictionary": "蒸し暑い",
+        "meaning": "humid or sultry",
+        "reading": "むしあつい",
+        "level": "N2",
+        "word": "蒸し暑い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "humid",
+            "or",
+            "sultry"
+        ],
+        "notes": [
+            "蒸し暑い is an い-adjective."
+        ],
+        "common": true
+    },
+    "目出度い": {
+        "group": "i-adjective",
+        "dictionary": "めでたい",
+        "meaning": "happy or auspicious",
+        "reading": "めでたい",
+        "level": "N2",
+        "word": "目出度い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "happy",
+            "or",
+            "auspicious"
+        ],
+        "notes": [
+            "めでたい is an い-adjective."
+        ],
+        "common": true
+    },
+    "面倒くさい": {
+        "group": "i-adjective",
+        "dictionary": "めんどくさい",
+        "meaning": "bothersome or tiresome",
+        "reading": "めんどくさい",
+        "level": "N2",
+        "word": "面倒くさい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "bothersome",
+            "or",
+            "tiresome"
+        ],
+        "notes": [
+            "めんどくさい is an い-adjective."
+        ],
+        "common": true
+    },
+    "申し訳ない": {
+        "group": "i-adjective",
+        "dictionary": "申し訳ない",
+        "meaning": "inexcusable",
+        "reading": "もうしわけない",
+        "level": "N2",
+        "word": "申し訳ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "inexcusable"
+        ],
+        "notes": [
+            "申し訳ない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "勿体ない": {
+        "group": "i-adjective",
+        "dictionary": "もったいない",
+        "meaning": "wasteful",
+        "reading": "もったいない",
+        "level": "N2",
+        "word": "勿体ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "wasteful"
+        ],
+        "notes": [
+            "もったいない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "物凄い": {
+        "group": "i-adjective",
+        "dictionary": "ものすごい",
+        "meaning": "tremendous or incredible",
+        "reading": "ものすごい",
+        "level": "N2",
+        "word": "物凄い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "tremendous",
+            "or",
+            "incredible"
+        ],
+        "notes": [
+            "ものすごい is an い-adjective."
+        ],
+        "common": true
+    },
+    "喧しい": {
+        "group": "i-adjective",
+        "dictionary": "やかましい",
+        "meaning": "noisy or strict",
+        "reading": "やかましい",
+        "level": "N2",
+        "word": "喧しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "noisy",
+            "or",
+            "strict"
+        ],
+        "notes": [
+            "やかましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "やむを得ない": {
+        "group": "i-adjective",
+        "dictionary": "やむを得ない",
+        "meaning": "unavoidable",
+        "reading": "やむをえない",
+        "level": "N2",
+        "word": "やむを得ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "unavoidable"
+        ],
+        "notes": [
+            "やむを得ない is an い-adjective."
+        ],
+        "common": true
+    },
+    "緩い": {
+        "group": "i-adjective",
+        "dictionary": "緩い",
+        "meaning": "loose",
+        "reading": "ゆるい",
+        "level": "N2",
+        "word": "緩い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "loose"
+        ],
+        "notes": [
+            "緩い is an い-adjective."
+        ],
+        "common": true
+    },
+    "若々しい": {
+        "group": "i-adjective",
+        "dictionary": "若々しい",
+        "meaning": "youthful",
+        "reading": "わかわかしい",
+        "level": "N2",
+        "word": "若々しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n2",
+            "youthful"
+        ],
+        "notes": [
+            "若々しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "悪どい": {
+        "group": "i-adjective",
+        "dictionary": "あくどい",
+        "meaning": "vicious or gaudy",
+        "reading": "あくどい",
+        "level": "N1",
+        "word": "悪どい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "vicious",
+            "or",
+            "gaudy"
+        ],
+        "notes": [
+            "あくどい is an い-adjective."
+        ],
+        "common": false
+    },
+    "浅ましい": {
+        "group": "i-adjective",
+        "dictionary": "浅ましい",
+        "meaning": "wretched or shameful",
+        "reading": "あさましい",
+        "level": "N1",
+        "word": "浅ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "wretched",
+            "or",
+            "shameful"
+        ],
+        "notes": [
+            "浅ましい is an い-adjective."
+        ],
+        "common": false
+    },
+    "呆気ない": {
+        "group": "i-adjective",
+        "dictionary": "あっけない",
+        "meaning": "abrupt or unsatisfying",
+        "reading": "あっけない",
+        "level": "N1",
+        "word": "呆気ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "abrupt",
+            "or",
+            "unsatisfying"
+        ],
+        "notes": [
+            "あっけない is an い-adjective."
+        ],
+        "common": false,
+        "sasou": true
+    },
+    "荒っぽい": {
+        "group": "i-adjective",
+        "dictionary": "荒っぽい",
+        "meaning": "rough or violent",
+        "reading": "あらっぽい",
+        "level": "N1",
+        "word": "荒っぽい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "rough",
+            "or",
+            "violent"
+        ],
+        "notes": [
+            "荒っぽい is an い-adjective."
+        ],
+        "common": true
+    },
+    "生ける": {
+        "group": "ichidan",
+        "dictionary": "生ける",
+        "meaning": "to arrange (flowers)",
+        "reading": "いける",
+        "level": "N1",
+        "word": "生ける",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to arrange (flowers)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "生ける is a ichidan verb."
+        ],
+        "common": true
+    },
+    "痛む": {
+        "group": "godan",
+        "dictionary": "痛む",
+        "meaning": "to hurt",
+        "reading": "いたむ",
+        "level": "N1",
+        "word": "痛む",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to hurt",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "痛む is a godan verb."
+        ],
+        "common": true
+    },
+    "著しい": {
+        "group": "i-adjective",
+        "dictionary": "著しい",
+        "meaning": "remarkable or striking",
+        "reading": "いちじるしい",
+        "level": "N1",
+        "word": "著しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "remarkable",
+            "or",
+            "striking"
+        ],
+        "notes": [
+            "著しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "卑しい": {
+        "group": "i-adjective",
+        "dictionary": "卑しい",
+        "meaning": "vulgar or lowly",
+        "reading": "いやしい",
+        "level": "N1",
+        "word": "卑しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "vulgar",
+            "or",
+            "lowly"
+        ],
+        "notes": [
+            "卑しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "嫌らしい": {
+        "group": "i-adjective",
+        "dictionary": "いやらしい",
+        "meaning": "unpleasant or lewd",
+        "reading": "いやらしい",
+        "level": "N1",
+        "word": "嫌らしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "unpleasant",
+            "or",
+            "lewd"
+        ],
+        "notes": [
+            "いやらしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "打ち合わせる": {
+        "group": "ichidan",
+        "dictionary": "打ち合わせる",
+        "meaning": "to arrange (e.g. a meeting)",
+        "reading": "うちあわせる",
+        "level": "N1",
+        "word": "打ち合わせる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to arrange (e.g. a meeting)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "打ち合わせる is a ichidan verb."
+        ],
+        "common": true
+    },
+    "鬱陶しい": {
+        "group": "i-adjective",
+        "dictionary": "うっとうしい",
+        "meaning": "gloomy or irritating",
+        "reading": "うっとうしい",
+        "level": "N1",
+        "word": "鬱陶しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "gloomy",
+            "or",
+            "irritating"
+        ],
+        "notes": [
+            "うっとうしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "驕る": {
+        "group": "godan",
+        "dictionary": "驕る",
+        "meaning": "to be arrogant",
+        "reading": "おごる",
+        "level": "N1",
+        "word": "驕る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to be arrogant",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "驕る is a godan verb."
+        ],
+        "common": true
+    },
+    "おっかない": {
+        "group": "i-adjective",
+        "dictionary": "おっかない",
+        "meaning": "frightening or scary",
+        "reading": "おっかない",
+        "level": "N1",
+        "word": "おっかない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "frightening",
+            "or",
+            "scary"
+        ],
+        "notes": [
+            "おっかない is an い-adjective."
+        ],
+        "common": false
+    },
+    "夥しい": {
+        "group": "i-adjective",
+        "dictionary": "おびただしい",
+        "meaning": "innumerable or immense",
+        "reading": "おびただしい",
+        "level": "N1",
+        "word": "夥しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "innumerable",
+            "or",
+            "immense"
+        ],
+        "notes": [
+            "おびただしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "化する": {
+        "group": "suru",
+        "dictionary": "化する",
+        "meaning": "to change (into)",
+        "reading": "かする",
+        "level": "N1",
+        "word": "化する",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "suru",
+            "to change (into)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "化する is a suru verb."
+        ],
+        "common": false
+    },
+    "難い": {
+        "group": "i-adjective",
+        "dictionary": "難い",
+        "meaning": "difficult or hard",
+        "reading": "かたい",
+        "level": "N1",
+        "word": "難い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "difficult",
+            "or",
+            "hard"
+        ],
+        "notes": [
+            "難い is an い-adjective."
+        ],
+        "common": true
+    },
+    "涸れる": {
+        "group": "ichidan",
+        "dictionary": "涸れる",
+        "meaning": "to dry up (spring, pond, etc.)",
+        "reading": "かれる",
+        "level": "N1",
+        "word": "涸れる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to dry up (spring, pond, etc.)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "涸れる is a ichidan verb."
+        ],
+        "common": false
+    },
+    "きまり悪い": {
+        "group": "i-adjective",
+        "dictionary": "きまり悪い",
+        "meaning": "embarrassed or ashamed",
+        "reading": "きまりわるい",
+        "level": "N1",
+        "word": "きまり悪い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "embarrassed",
+            "or",
+            "ashamed"
+        ],
+        "notes": [
+            "きまり悪い is an い-adjective."
+        ],
+        "common": false
+    },
+    "切り替える": {
+        "group": "ichidan",
+        "dictionary": "切り替える",
+        "meaning": "to switch",
+        "reading": "きりかえる",
+        "level": "N1",
+        "word": "切り替える",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to switch",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "切り替える is a ichidan verb."
+        ],
+        "common": true
+    },
+    "禁ずる": {
+        "group": "zuru",
+        "dictionary": "禁ずる",
+        "meaning": "to forbid",
+        "reading": "きんずる",
+        "level": "N1",
+        "word": "禁ずる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "zuru",
+            "to forbid",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "禁ずる is a zuru verb."
+        ],
+        "common": true
+    },
+    "くすぐったい": {
+        "group": "i-adjective",
+        "dictionary": "くすぐったい",
+        "meaning": "ticklish",
+        "reading": "くすぐったい",
+        "level": "N1",
+        "word": "くすぐったい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "ticklish"
+        ],
+        "notes": [
+            "くすぐったい is an い-adjective."
+        ],
+        "common": true
+    },
+    "苦しめる": {
+        "group": "ichidan",
+        "dictionary": "苦しめる",
+        "meaning": "to torment",
+        "reading": "くるしめる",
+        "level": "N1",
+        "word": "苦しめる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to torment",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "苦しめる is a ichidan verb."
+        ],
+        "common": true
+    },
+    "汚らわしい": {
+        "group": "i-adjective",
+        "dictionary": "汚らわしい",
+        "meaning": "filthy or dirty",
+        "reading": "けがらわしい",
+        "level": "N1",
+        "word": "汚らわしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "filthy",
+            "or",
+            "dirty"
+        ],
+        "notes": [
+            "汚らわしい is an い-adjective."
+        ],
+        "common": false
+    },
+    "煙たい": {
+        "group": "i-adjective",
+        "dictionary": "煙たい",
+        "meaning": "smoky or awkward",
+        "reading": "けむたい",
+        "level": "N1",
+        "word": "煙たい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "smoky",
+            "or",
+            "awkward"
+        ],
+        "notes": [
+            "煙たい is an い-adjective."
+        ],
+        "common": true
+    },
+    "漕ぐ": {
+        "group": "godan",
+        "dictionary": "こぐ",
+        "meaning": "to row",
+        "reading": "こぐ",
+        "level": "N1",
+        "word": "漕ぐ",
+        "jmdict": "1400530",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to row",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "こぐ is a godan verb."
+        ],
+        "common": true
+    },
+    "凝る(こごる)": {
+        "group": "godan",
+        "dictionary": "こごる",
+        "meaning": "to congeal",
+        "reading": "こごる",
+        "level": "N1",
+        "word": "凝る(こごる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to congeal",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "こごる is a godan verb."
+        ],
+        "common": false
+    },
+    "心強い": {
+        "group": "i-adjective",
+        "dictionary": "心強い",
+        "meaning": "reassuring or heartening",
+        "reading": "こころづよい",
+        "level": "N1",
+        "word": "心強い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "reassuring",
+            "or",
+            "heartening"
+        ],
+        "notes": [
+            "心強い is an い-adjective."
+        ],
+        "common": true
+    },
+    "心細い": {
+        "group": "i-adjective",
+        "dictionary": "心細い",
+        "meaning": "helpless or forlorn",
+        "reading": "こころぼそい",
+        "level": "N1",
+        "word": "心細い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "helpless",
+            "or",
+            "forlorn"
+        ],
+        "notes": [
+            "心細い is an い-adjective."
+        ],
+        "common": true
+    },
+    "快い": {
+        "group": "i-adjective",
+        "dictionary": "快い",
+        "meaning": "pleasant or refreshing",
+        "reading": "こころよい",
+        "level": "N1",
+        "word": "快い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "pleasant",
+            "or",
+            "refreshing"
+        ],
+        "notes": [
+            "快い is an い-adjective."
+        ],
+        "common": true
+    },
+    "好ましい": {
+        "group": "i-adjective",
+        "dictionary": "好ましい",
+        "meaning": "desirable or likeable",
+        "reading": "このましい",
+        "level": "N1",
+        "word": "好ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "desirable",
+            "or",
+            "likeable"
+        ],
+        "notes": [
+            "好ましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "混む": {
+        "group": "godan",
+        "dictionary": "混む",
+        "meaning": "to be crowded",
+        "reading": "こむ",
+        "level": "N1",
+        "word": "混む",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to be crowded",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "混む is a godan verb."
+        ],
+        "common": true
+    },
+    "差し引く": {
+        "group": "godan",
+        "dictionary": "差し引く",
+        "meaning": "to deduct",
+        "reading": "さしひく",
+        "level": "N1",
+        "word": "差し引く",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to deduct",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "差し引く is a godan verb."
+        ],
+        "common": false
+    },
+    "認める(したためる)": {
+        "group": "ichidan",
+        "dictionary": "したためる",
+        "meaning": "to write (e.g. a letter)",
+        "reading": "したためる",
+        "level": "N1",
+        "word": "認める(したためる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to write (e.g. a letter)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "したためる is a ichidan verb."
+        ],
+        "common": false
+    },
+    "仕付ける": {
+        "group": "ichidan",
+        "dictionary": "しつける",
+        "meaning": "to train",
+        "reading": "しつける",
+        "level": "N1",
+        "word": "仕付ける",
+        "jmdict": "1305350",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to train",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "しつける is a ichidan verb."
+        ],
+        "common": false
+    },
+    "渋い": {
+        "group": "i-adjective",
+        "dictionary": "渋い",
+        "meaning": "astringent or refined",
+        "reading": "しぶい",
+        "level": "N1",
+        "word": "渋い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "astringent",
+            "or",
+            "refined"
+        ],
+        "notes": [
+            "渋い is an い-adjective."
+        ],
+        "common": true
+    },
+    "しぶとい": {
+        "group": "i-adjective",
+        "dictionary": "しぶとい",
+        "meaning": "tenacious or tough",
+        "reading": "しぶとい",
+        "level": "N1",
+        "word": "しぶとい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "tenacious",
+            "or",
+            "tough"
+        ],
+        "notes": [
+            "しぶとい is an い-adjective."
+        ],
+        "common": false
+    },
+    "準ずる": {
+        "group": "zuru",
+        "dictionary": "準ずる",
+        "meaning": "to follow (a rule, precedent, etc.)",
+        "reading": "じゅんずる",
+        "level": "N1",
+        "word": "準ずる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "zuru",
+            "to follow (a rule, precedent, etc.)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "準ずる is a zuru verb."
+        ],
+        "common": true
+    },
+    "清々しい": {
+        "group": "i-adjective",
+        "dictionary": "清々しい",
+        "meaning": "refreshing",
+        "reading": "すがすがしい",
+        "level": "N1",
+        "word": "清々しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "refreshing"
+        ],
+        "notes": [
+            "清々しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "廃れる": {
+        "group": "ichidan",
+        "dictionary": "廃れる",
+        "meaning": "to go out of use",
+        "reading": "すたれる",
+        "level": "N1",
+        "word": "廃れる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to go out of use",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "廃れる is a ichidan verb."
+        ],
+        "common": false
+    },
+    "すばしっこい": {
+        "group": "i-adjective",
+        "dictionary": "すばしっこい",
+        "meaning": "nimble or agile",
+        "reading": "すばしっこい",
+        "level": "N1",
+        "word": "すばしっこい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "nimble",
+            "or",
+            "agile"
+        ],
+        "notes": [
+            "すばしっこい is an い-adjective."
+        ],
+        "common": false
+    },
+    "素早い": {
+        "group": "i-adjective",
+        "dictionary": "素早い",
+        "meaning": "quick or swift",
+        "reading": "すばやい",
+        "level": "N1",
+        "word": "素早い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "quick",
+            "or",
+            "swift"
+        ],
+        "notes": [
+            "素早い is an い-adjective."
+        ],
+        "common": true
+    },
+    "切ない": {
+        "group": "i-adjective",
+        "dictionary": "切ない",
+        "meaning": "heartrending or painful",
+        "reading": "せつない",
+        "level": "N1",
+        "word": "切ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "heartrending",
+            "or",
+            "painful"
+        ],
+        "notes": [
+            "切ない is an い-adjective."
+        ],
+        "common": true
+    },
+    "素っ気ない": {
+        "group": "i-adjective",
+        "dictionary": "そっけない",
+        "meaning": "curt or blunt",
+        "reading": "そっけない",
+        "level": "N1",
+        "word": "素っ気ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "curt",
+            "or",
+            "blunt"
+        ],
+        "notes": [
+            "そっけない is an い-adjective."
+        ],
+        "common": false,
+        "sasou": true
+    },
+    "逞しい": {
+        "group": "i-adjective",
+        "dictionary": "たくましい",
+        "meaning": "strong or sturdy",
+        "reading": "たくましい",
+        "level": "N1",
+        "word": "逞しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "strong",
+            "or",
+            "sturdy"
+        ],
+        "notes": [
+            "たくましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "尊い": {
+        "group": "i-adjective",
+        "dictionary": "尊い",
+        "meaning": "precious or noble",
+        "reading": "とうとい",
+        "level": "N1",
+        "word": "尊い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "precious",
+            "or",
+            "noble"
+        ],
+        "notes": [
+            "尊い is an い-adjective."
+        ],
+        "common": true
+    },
+    "ダブる": {
+        "group": "godan",
+        "dictionary": "ダブる",
+        "meaning": "to overlap",
+        "reading": "ダブる",
+        "level": "N1",
+        "word": "ダブる",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to overlap",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "ダブる is a godan verb."
+        ],
+        "common": false
+    },
+    "容易い": {
+        "group": "i-adjective",
+        "dictionary": "たやすい",
+        "meaning": "easy or simple",
+        "reading": "たやすい",
+        "level": "N1",
+        "word": "容易い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "easy",
+            "or",
+            "simple"
+        ],
+        "notes": [
+            "たやすい is an い-adjective."
+        ],
+        "common": true
+    },
+    "怠い": {
+        "group": "i-adjective",
+        "dictionary": "だるい",
+        "meaning": "sluggish or listless",
+        "reading": "だるい",
+        "level": "N1",
+        "word": "怠い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "sluggish",
+            "or",
+            "listless"
+        ],
+        "notes": [
+            "だるい is an い-adjective."
+        ],
+        "common": true
+    },
+    "近づく": {
+        "group": "godan",
+        "dictionary": "近づく",
+        "meaning": "to approach",
+        "reading": "ちかづく",
+        "level": "N1",
+        "word": "近づく",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to approach",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "近づく is a godan verb."
+        ],
+        "common": true
+    },
+    "契る": {
+        "group": "godan",
+        "dictionary": "契る",
+        "meaning": "to vow",
+        "reading": "ちぎる",
+        "level": "N1",
+        "word": "契る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to vow",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "契る is a godan verb."
+        ],
+        "common": false
+    },
+    "でかい": {
+        "group": "i-adjective",
+        "dictionary": "でかい",
+        "meaning": "huge or enormous",
+        "reading": "でかい",
+        "level": "N1",
+        "word": "でかい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "huge",
+            "or",
+            "enormous"
+        ],
+        "notes": [
+            "でかい is an い-adjective."
+        ],
+        "common": true
+    },
+    "出切る": {
+        "group": "godan",
+        "dictionary": "出切る",
+        "meaning": "to have no more at hand",
+        "reading": "できる",
+        "level": "N1",
+        "word": "出切る",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to have no more at hand",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "出切る is a godan verb."
+        ],
+        "common": false
+    },
+    "乏しい": {
+        "group": "i-adjective",
+        "dictionary": "乏しい",
+        "meaning": "scarce or limited",
+        "reading": "とぼしい",
+        "level": "N1",
+        "word": "乏しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "scarce",
+            "or",
+            "limited"
+        ],
+        "notes": [
+            "乏しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "情け深い": {
+        "group": "i-adjective",
+        "dictionary": "情け深い",
+        "meaning": "compassionate",
+        "reading": "なさけぶかい",
+        "level": "N1",
+        "word": "情け深い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "compassionate"
+        ],
+        "notes": [
+            "情け深い is an い-adjective."
+        ],
+        "common": true
+    },
+    "名高い": {
+        "group": "i-adjective",
+        "dictionary": "名高い",
+        "meaning": "famous or renowned",
+        "reading": "なだかい",
+        "level": "N1",
+        "word": "名高い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "famous",
+            "or",
+            "renowned"
+        ],
+        "notes": [
+            "名高い is an い-adjective."
+        ],
+        "common": true
+    },
+    "何気ない": {
+        "group": "i-adjective",
+        "dictionary": "何気ない",
+        "meaning": "casual or nonchalant",
+        "reading": "なにげない",
+        "level": "N1",
+        "word": "何気ない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "casual",
+            "or",
+            "nonchalant"
+        ],
+        "notes": [
+            "何気ない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "生臭い": {
+        "group": "i-adjective",
+        "dictionary": "生臭い",
+        "meaning": "smelling of fish",
+        "reading": "なまぐさい",
+        "level": "N1",
+        "word": "生臭い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "smelling",
+            "of",
+            "fish"
+        ],
+        "notes": [
+            "生臭い is an い-adjective."
+        ],
+        "common": true
+    },
+    "生ぬるい": {
+        "group": "i-adjective",
+        "dictionary": "生ぬるい",
+        "meaning": "lukewarm or half-hearted",
+        "reading": "なまぬるい",
+        "level": "N1",
+        "word": "生ぬるい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "lukewarm",
+            "or",
+            "half-hearted"
+        ],
+        "notes": [
+            "生ぬるい is an い-adjective."
+        ],
+        "common": true
+    },
+    "悩ましい": {
+        "group": "i-adjective",
+        "dictionary": "悩ましい",
+        "meaning": "troubling or seductive",
+        "reading": "なやましい",
+        "level": "N1",
+        "word": "悩ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "troubling",
+            "or",
+            "seductive"
+        ],
+        "notes": [
+            "悩ましい is an い-adjective."
+        ],
+        "common": false
+    },
+    "馴れ馴れしい": {
+        "group": "i-adjective",
+        "dictionary": "馴れ馴れしい",
+        "meaning": "overly familiar",
+        "reading": "なれなれしい",
+        "level": "N1",
+        "word": "馴れ馴れしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "overly",
+            "familiar"
+        ],
+        "notes": [
+            "馴れ馴れしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "眠たい": {
+        "group": "i-adjective",
+        "dictionary": "眠たい",
+        "meaning": "drowsy or sleepy",
+        "reading": "ねむたい",
+        "level": "N1",
+        "word": "眠たい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "drowsy",
+            "or",
+            "sleepy"
+        ],
+        "notes": [
+            "眠たい is an い-adjective."
+        ],
+        "common": true
+    },
+    "望ましい": {
+        "group": "i-adjective",
+        "dictionary": "望ましい",
+        "meaning": "desirable or preferable",
+        "reading": "のぞましい",
+        "level": "N1",
+        "word": "望ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "desirable",
+            "or",
+            "preferable"
+        ],
+        "notes": [
+            "望ましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "儚い": {
+        "group": "i-adjective",
+        "dictionary": "儚い",
+        "meaning": "fleeting or short-lived",
+        "reading": "はかない",
+        "level": "N1",
+        "word": "儚い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "fleeting",
+            "or",
+            "short-lived"
+        ],
+        "notes": [
+            "儚い is an い-adjective."
+        ],
+        "common": true
+    },
+    "馬鹿馬鹿しい": {
+        "group": "i-adjective",
+        "dictionary": "ばかばかしい",
+        "meaning": "ridiculous or absurd",
+        "reading": "ばかばかしい",
+        "level": "N1",
+        "word": "馬鹿馬鹿しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "ridiculous",
+            "or",
+            "absurd"
+        ],
+        "notes": [
+            "ばかばかしい is an い-adjective."
+        ],
+        "common": false
+    },
+    "華々しい": {
+        "group": "i-adjective",
+        "dictionary": "華々しい",
+        "meaning": "brilliant or glorious",
+        "reading": "はなばなしい",
+        "level": "N1",
+        "word": "華々しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "brilliant",
+            "or",
+            "glorious"
+        ],
+        "notes": [
+            "華々しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "久しい": {
+        "group": "i-adjective",
+        "dictionary": "久しい",
+        "meaning": "long (time that has passed)",
+        "reading": "ひさしい",
+        "level": "N1",
+        "word": "久しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "long",
+            "(time",
+            "that",
+            "has",
+            "passed)"
+        ],
+        "notes": [
+            "久しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "引っ掛ける": {
+        "group": "ichidan",
+        "dictionary": "引っ掛ける",
+        "meaning": "to hook",
+        "reading": "ひっかける",
+        "level": "N1",
+        "word": "引っ掛ける",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "ichidan",
+            "to hook",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "引っ掛ける is a ichidan verb."
+        ],
+        "common": true
+    },
+    "平たい": {
+        "group": "i-adjective",
+        "dictionary": "平たい",
+        "meaning": "flat",
+        "reading": "ひらたい",
+        "level": "N1",
+        "word": "平たい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "flat"
+        ],
+        "notes": [
+            "平たい is an い-adjective."
+        ],
+        "common": true
+    },
+    "相応しい": {
+        "group": "i-adjective",
+        "dictionary": "ふさわしい",
+        "meaning": "suitable or appropriate",
+        "reading": "ふさわしい",
+        "level": "N1",
+        "word": "相応しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "suitable",
+            "or",
+            "appropriate"
+        ],
+        "notes": [
+            "ふさわしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "紛らわしい": {
+        "group": "i-adjective",
+        "dictionary": "紛らわしい",
+        "meaning": "confusing or misleading",
+        "reading": "まぎらわしい",
+        "level": "N1",
+        "word": "紛らわしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "confusing",
+            "or",
+            "misleading"
+        ],
+        "notes": [
+            "紛らわしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "捲る(まくる)": {
+        "group": "godan",
+        "dictionary": "まくる",
+        "meaning": "to roll up (e.g. sleeves)",
+        "reading": "まくる",
+        "level": "N1",
+        "word": "捲る(まくる)",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to roll up (e.g. sleeves)",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "まくる is a godan verb."
+        ],
+        "common": true
+    },
+    "間違う": {
+        "group": "godan",
+        "dictionary": "間違う",
+        "meaning": "to be mistaken",
+        "reading": "まちがう",
+        "level": "N1",
+        "word": "間違う",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to be mistaken",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "間違う is a godan verb."
+        ],
+        "common": true
+    },
+    "待ち遠しい": {
+        "group": "i-adjective",
+        "dictionary": "待ち遠しい",
+        "meaning": "longed-for or anxiously awaited",
+        "reading": "まちどおしい",
+        "level": "N1",
+        "word": "待ち遠しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "longed-for",
+            "or",
+            "anxiously",
+            "awaited"
+        ],
+        "notes": [
+            "待ち遠しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "真ん丸い": {
+        "group": "i-adjective",
+        "dictionary": "真ん丸い",
+        "meaning": "perfectly round",
+        "reading": "まんまるい",
+        "level": "N1",
+        "word": "真ん丸い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "perfectly",
+            "round"
+        ],
+        "notes": [
+            "真ん丸い is an い-adjective."
+        ],
+        "common": false
+    },
+    "見苦しい": {
+        "group": "i-adjective",
+        "dictionary": "見苦しい",
+        "meaning": "unsightly or unseemly",
+        "reading": "みぐるしい",
+        "level": "N1",
+        "word": "見苦しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "unsightly",
+            "or",
+            "unseemly"
+        ],
+        "notes": [
+            "見苦しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "見すぼらしい": {
+        "group": "i-adjective",
+        "dictionary": "みすぼらしい",
+        "meaning": "shabby or unkempt",
+        "reading": "みすぼらしい",
+        "level": "N1",
+        "word": "見すぼらしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "shabby",
+            "or",
+            "unkempt"
+        ],
+        "notes": [
+            "みすぼらしい is an い-adjective."
+        ],
+        "common": false
+    },
+    "虚しい": {
+        "group": "i-adjective",
+        "dictionary": "虚しい",
+        "meaning": "futile or empty",
+        "reading": "むなしい",
+        "level": "N1",
+        "word": "虚しい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "futile",
+            "or",
+            "empty"
+        ],
+        "notes": [
+            "虚しい is an い-adjective."
+        ],
+        "common": true
+    },
+    "目覚ましい": {
+        "group": "i-adjective",
+        "dictionary": "目覚ましい",
+        "meaning": "remarkable or brilliant",
+        "reading": "めざましい",
+        "level": "N1",
+        "word": "目覚ましい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "remarkable",
+            "or",
+            "brilliant"
+        ],
+        "notes": [
+            "目覚ましい is an い-adjective."
+        ],
+        "common": true
+    },
+    "物足りない": {
+        "group": "i-adjective",
+        "dictionary": "物足りない",
+        "meaning": "unsatisfactory",
+        "reading": "ものたりない",
+        "level": "N1",
+        "word": "物足りない",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "unsatisfactory"
+        ],
+        "notes": [
+            "物足りない is an い-adjective."
+        ],
+        "common": true,
+        "sasou": true
+    },
+    "脆い": {
+        "group": "i-adjective",
+        "dictionary": "もろい",
+        "meaning": "fragile or brittle",
+        "reading": "もろい",
+        "level": "N1",
+        "word": "脆い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "fragile",
+            "or",
+            "brittle"
+        ],
+        "notes": [
+            "もろい is an い-adjective."
+        ],
+        "common": true
+    },
+    "役立つ": {
+        "group": "godan",
+        "dictionary": "役立つ",
+        "meaning": "to be useful",
+        "reading": "やくだつ",
+        "level": "N1",
+        "word": "役立つ",
+        "sentences": [],
+        "tags": [
+            "verb",
+            "godan",
+            "to be useful",
+            "to",
+            "n1"
+        ],
+        "notes": [
+            "役立つ is a godan verb."
+        ],
+        "common": true
+    },
+    "易い": {
+        "group": "i-adjective",
+        "dictionary": "易い",
+        "meaning": "easy",
+        "reading": "やすい",
+        "level": "N1",
+        "word": "易い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "easy"
+        ],
+        "notes": [
+            "易い is an い-adjective."
+        ],
+        "common": true
+    },
+    "安っぽい": {
+        "group": "i-adjective",
+        "dictionary": "安っぽい",
+        "meaning": "cheap-looking or tawdry",
+        "reading": "やすっぽい",
+        "level": "N1",
+        "word": "安っぽい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "cheap-looking",
+            "or",
+            "tawdry"
+        ],
+        "notes": [
+            "安っぽい is an い-adjective."
+        ],
+        "common": true
+    },
+    "ややこしい": {
+        "group": "i-adjective",
+        "dictionary": "ややこしい",
+        "meaning": "complicated or confusing",
+        "reading": "ややこしい",
+        "level": "N1",
+        "word": "ややこしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "complicated",
+            "or",
+            "confusing"
+        ],
+        "notes": [
+            "ややこしい is an い-adjective."
+        ],
+        "common": true
+    },
+    "欲深い": {
+        "group": "i-adjective",
+        "dictionary": "欲深い",
+        "meaning": "greedy",
+        "reading": "よくぶかい",
+        "level": "N1",
+        "word": "欲深い",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "greedy"
+        ],
+        "notes": [
+            "欲深い is an い-adjective."
+        ],
+        "common": false
+    },
+    "煩わしい": {
+        "group": "i-adjective",
+        "dictionary": "煩わしい",
+        "meaning": "troublesome or annoying",
+        "reading": "わずらわしい",
+        "level": "N1",
+        "word": "煩わしい",
+        "sentences": [],
+        "tags": [
+            "adjective",
+            "i-adjective",
+            "n1",
+            "troublesome",
+            "or",
+            "annoying"
+        ],
+        "notes": [
+            "煩わしい is an い-adjective."
+        ],
+        "common": true
     }
 }

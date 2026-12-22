@@ -1225,6 +1225,16 @@ negative = 値しない
 potential = -
 polite potential negative = -
 `),
+  // Issue #182: 灰と化する is one word too.
+  化する: table(`
+negative = 化しない
+past = 化した
+te-form = 化して
+potential = -
+passive = 化される
+sonkeigo = -
+kenjougo = -
+`),
   罰する: table(`
 negative = 罰しない
 passive = 罰せられる, 罰される
@@ -1271,7 +1281,7 @@ potential = -
 polite potential negative = -
 passive = 降られる
 `),
-  ...Object.fromEntries(['咲く', '晴れる', '割れる', '取れる', '困る', '始まる', '閉まる', '疲れる', '治る', '慣れる', '勝る', '意味'].map((key) => [key, { potential: ['-'], 'potential negative': ['-'] }])),
+  ...Object.fromEntries(['咲く', '晴れる', '割れる', '取れる', '困る', '始まる', '閉まる', '疲れる', '治る', '慣れる', '勝る', '意味', '降り出す', '間違う', '痛む', '混む'].map((key) => [key, { potential: ['-'], 'potential negative': ['-'] }])),
   残る: table(`
 potential = 残れる
 `),
@@ -1385,7 +1395,7 @@ describe('Verb Group data', () => {
   })
 
   it('gives no Word a noun meaning with "to" in front (e.g. "to development"), only real verbs', () => {
-    const REAL_VERBS = ['comment', 'lament', 'pity', 'partition', 'sanction', 'question', 'supplement', 'experiment', 'implement', 'function']
+    const REAL_VERBS = ['comment', 'lament', 'pity', 'partition', 'sanction', 'question', 'supplement', 'experiment', 'implement', 'function', 'torment']
     const nounLike = Object.values(words)
       .map((word) => word.meaning)
       .filter((meaning) => /^to \w+(ion|ment|ness|ity)\b/.test(meaning) && !REAL_VERBS.includes(meaning.split(' ')[1]))
