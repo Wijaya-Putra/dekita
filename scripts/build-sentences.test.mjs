@@ -140,6 +140,12 @@ describe('the Form label of an Example Sentence (issue #178)', () => {
     ['幸せだ', 'これは大きな幸せだ。', 'This is a great happiness.', null],
     ['学生だ', '彼女は優秀な学生だ。', 'She is an excellent student.', 'dictionary: 学生だ'], // The copula stands after a noun.
     ['妙だ', '彼のあだ名は言い得て妙だよね。', 'That nickname fits him perfectly.', null],
+    // The same for a する verb: そんな怪我した is そんな怪我をした (issue #185).
+    ['怪我', '注意しないと、怪我するよ。', "You will hurt yourself if you're not careful.", 'dictionary: 怪我する'],
+    ['怪我', '何やっててそんな怪我したの？', 'What were you doing to get that injury?', null],
+    ['成人', '私の成人した息子は今留学しています。', 'My grown-up son is studying abroad now.', 'past: 成人した'], // 私の belongs to 息子
+    ['はっきり', '彼がいつ来るのかはっきりしない。', "I don't know for certain when he will come.", 'negative: はっきりしない'],
+    ['はっきり', 'はっきり言うよ。', 'I will be frank.', null],
     ['妙だ', 'それは妙だ。', 'That is strange.', 'dictionary: 妙だ'],
     // Two Words of the list with one spelling (issue #180).
     ['吐く', '彼は血を吐いた。', 'He vomited blood.', 'past: 吐いた'],

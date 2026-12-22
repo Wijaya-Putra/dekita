@@ -239,8 +239,10 @@ function isAnswer({ jp, en }, tokens, start, end, { word, form, dictionary, head
 
   if (saysCan !== undefined && saysCan !== SAYS_CAN.test(en)) return false
   if (SAME_SPELLING[word]?.({ before, text, after, en }) === false) return false
-  // 時間の無駄だ and 大きな幸せだ: a word that describes a noun makes the な-adjective a noun. 学生だ is one: it shows the copula.
-  if (word !== '学生だ' && spelling.endsWith('だ') && describesNoun(tokens[first - 1])) return false
+  // 時間の無駄だ and 大きな幸せだ: a word that describes a noun makes the な-adjective a noun, and the 怪我 of そんな怪我した. 学生だ is one: it shows the copula.
+  // In 私の成人した息子, 私の describes the noun that follows.
+  const isNoun = spelling.endsWith('だ') ? word !== '学生だ' : /.する$/.test(spelling) && !/^[\p{Script=Han}\p{Script=Katakana}]/u.test(after)
+  if (isNoun && describesNoun(tokens[first - 1])) return false
   // 静かで ends in the て-form of だ. 静かではなく and 静かである are other Forms, and で in 無料で is the Particle.
   if (form === 'te-form' && spelling.endsWith('だ') && (tokens[last].basic !== 'だ' || /^(は|も|な[いかくけ]|あ[るりっろれ]|ござ)/.test(after))) return false
   if (SHARED_POTENTIALS.includes(spelling)) {
