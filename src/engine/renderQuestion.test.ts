@@ -162,6 +162,16 @@ describe('buildQuestionData', () => {
       expect(data.explanation.conversionHint).toContain('add 「らない」')
     })
 
+    it('describes the own rule of a Word that breaks the rule of its Verb Group (issue #178)', () => {
+      const sou: Transformation = { from: 'dictionary', to: 'sou', phrase: 'sou', type: 'sou', from_tags: [], to_tags: ['sou'], tags: ['sou'] }
+      const own: WordsMap = { 無い: { ...words['高い'], dictionary: '無い', reading: 'ない', word: '無い', sasou: true } }
+      const data = buildQuestionData({ entry: '無い', transformation: sou, id: 'x' }, own, calculateAllConjugations(own, rules), DEFAULT_OPTIONS, () => 0, calculateAllReadingConjugations(own, rules), rules)
+      expect(data.answerKanji).toEqual(['無さそう'])
+      expect(data.answerKana).toEqual(['なさそう'])
+      expect(data.explanation.conversionHint).toContain('add 「さそう」')
+      expect(data.explanation.rule?.exception).toBe(true)
+    })
+
     it('never leaks the literal answer for an irregular closed-class word (来る/kuru) end-to-end', () => {
       const spec: QuestionSpec = { entry: '来る', transformation: negativeTransformation(), id: 'x' }
       const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0, readingConjugations, rules)

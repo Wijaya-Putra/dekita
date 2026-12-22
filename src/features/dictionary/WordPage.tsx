@@ -87,9 +87,9 @@ export function WordPage({ wordKey, word, meanings, sentences, forms }: WordPage
   )
 }
 
-/** The part of a Form before a fixed ending: the verb stem from 〜ながら, the adjective stem from 〜そう. */
+/** The part of a Form before a fixed ending: the verb stem from 〜ながら, the adjective stem from the dictionary form. */
 function stemOf(forms: FormRow[], group: string): FormRow | undefined {
-  const [form, ending] = forms.some((r) => r.form === 'nagara') ? ['nagara', 'ながら'] : group === 'i-adjective' || group === 'na-adjective' ? ['sou', 'そう'] : []
+  const [form, ending] = forms.some((r) => r.form === 'nagara') ? ['nagara', 'ながら'] : group === 'i-adjective' ? ['dictionary', 'い'] : group === 'na-adjective' ? ['dictionary', 'だ'] : []
   const row = forms.find((r) => r.form === form)
   if (!row || !ending || !row.kanji[0].endsWith(ending)) return undefined
   return { ...row, kanji: [row.kanji[0].slice(0, -ending.length)], kana: [row.kana[0].slice(0, -ending.length)] }

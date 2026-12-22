@@ -8,6 +8,7 @@ import { getLevelLabels } from './options'
 import { explainRule, GROUP_LABELS, type RuleExplanation } from './ruleExplanation'
 import { commaList, MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Transformation, Word, WordConjugations, WordsMap } from './types'
+import { wordRules } from './wordRules'
 
 const KATAKANA_PATTERN = /[゠-ヿ]/
 
@@ -186,6 +187,7 @@ export function buildQuestionData(
     : null
   const meaningAnswer = meaningChoices ? [meaningChoices.find((c) => c.accepted)!.text] : null
   const givenKana = fromCandidatesKana[candidateIndex] ?? fromCandidatesKana[0]
+  const ownRules = rules && wordRules(entry, word, rules)
 
   return {
     spec,
@@ -214,8 +216,8 @@ export function buildQuestionData(
       givenTags: transformation.from_tags,
       answerTags: transformation.to_tags,
       transformPhrase: transformation.phrase,
-      conversionHint: rules ? getConversionHint(word.group, transformation.to, dictionaryFormRaw, rules) : '',
-      rule: rules ? explainRule(word.group, transformation.to, dictionaryFormRaw, rules) : null,
+      conversionHint: ownRules ? getConversionHint(word.group, transformation.to, dictionaryFormRaw, ownRules) : '',
+      rule: ownRules ? explainRule(word.group, transformation.to, dictionaryFormRaw, ownRules) : null,
       reading: word.reading,
     },
   }

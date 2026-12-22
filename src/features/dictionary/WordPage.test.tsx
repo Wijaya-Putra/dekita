@@ -39,6 +39,13 @@ describe('/dictionary/[word]', () => {
     expect(table.getAllByRole('rowheader', { name: /^Te-form/ })[0].closest('tr')).toHaveTextContent('食べて')
   })
 
+  it('takes the stem of an adjective from its dictionary form, not from 無さそう (issue #178)', async () => {
+    render(await DictionaryWordPage(params('無い')))
+    const stem = within(screen.getByRole('region', { name: 'Summary' })).getByText('Stem').nextElementSibling
+    expect(stem).toHaveTextContent('無')
+    expect(stem).not.toHaveTextContent('さ')
+  })
+
   it('still shows every Form of the Word (issue #75)', async () => {
     const props = wordPageProps('来る')!
     render(await DictionaryWordPage(params('来る')))

@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
+import * as engine from '../src/engine/index.ts'
 import { QUESTIONS_MIN, readDir, readMatches, readUseMatches } from './build-grammar-sentences.mjs'
+import { curatedAnswers, findAnswers, judge, MISREAD } from './build-sentences.mjs'
 import { markBlank } from './particle-questions.mjs'
 import { makeTokenizer } from './reading.mjs'
 
@@ -44,6 +46,39 @@ describe('the shipped Example Sentences (issue #119)', () => {
   it('fail the check when one has no translation or does not contain its answer', () => {
     const entries = [['書く', [{ jp: '手紙を書く。', en: '', blank: '書く' }, { jp: '手紙を読む。', en: 'x', blank: '書く' }, { jp: '手紙を書く。', en: 'x', blank: '書く' }], (s, ja) => ja.includes(s.blank)]]
     expect(problems('Word', entries)).toEqual(['Word 書く: 手紙を書く。 (no Japanese or no translation)', 'Word 書く: 手紙を読む。 (the answer is not in the sentence)'])
+  })
+})
+
+/** "Word: sentence (label)" for each Example Sentence that the rules of build-sentences.mjs do not keep with this Form and Blank. */
+function labelProblems(sentences, tokenize) {
+  const { words, answerIndex } = curatedAnswers(engine)
+  const found = []
+  for (const [word, list] of Object.entries(sentences)) {
+    for (const s of list) {
+      const matches = findAnswers(s, answerIndex, tokenize).get(word)
+      const verdict = matches ? judge(matches, s.jp) : { ok: false }
+      if (!verdict.ok || verdict.form !== s.form || verdict.blank !== s.blank || MISREAD[words[word].dictionary]?.includes(s.id)) found.push(`${word}: ${s.jp} (${s.form})`)
+    }
+  }
+  return found
+}
+
+describe('the Form labels of the shipped Example Sentences (issue #178)', () => {
+  let tokenize
+  beforeAll(async () => {
+    tokenize = await makeTokenizer()
+  }, 60_000)
+
+  it('are the Form in which the sentence holds the Word', () => {
+    expect(labelProblems(json('sentences.json'), tokenize)).toEqual([])
+  }, 60_000)
+
+  it('fail the check when the sentence holds another Form or another Word', () => {
+    const sentences = {
+      読む: [{ jp: '僕らは読めた。', en: 'We could read.', form: 'imperative', blank: '読め' }],
+      いる: [{ jp: '門の前に犬がいる。', en: 'There is a dog in front of the gate.', form: 'dictionary', blank: 'いる' }, { jp: '本を読んでいる。', en: 'I am reading a book.', form: 'dictionary', blank: 'いる' }],
+    }
+    expect(labelProblems(sentences, tokenize)).toEqual(['読む: 僕らは読めた。 (imperative)', 'いる: 本を読んでいる。 (dictionary)'])
   })
 })
 

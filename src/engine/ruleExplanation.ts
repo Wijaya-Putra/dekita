@@ -11,6 +11,7 @@ export const GROUP_LABELS: Record<string, string> = {
   honorific: 'honorific godan verb',
   zuru: '〜ずる verb',
   suru: 'suru verb',
+  aisuru: '愛する-type suru verb',
   kuru: 'special verb',
   aru: 'aru verb',
   iru: 'iru verb',
@@ -35,7 +36,7 @@ export const GROUP_HIGHLIGHTS: Record<string, string> = Object.fromEntries(
 /** The Verb Groups that follow a suffix rule. The other groups are the exceptions; する is irregular (content/guide/verb-groups.mdx). */
 export const REGULAR_GROUPS = ['godan', 'ichidan', 'i-adjective', 'na-adjective']
 
-/** The regular Verb Group whose rules an exception group follows for most Forms. する, 来る and 〜ずる have none. */
+/** The regular Verb Group whose rules an exception group follows for most Forms. する, 愛する, 来る and 〜ずる have none. */
 const REGULAR_PARENT: Record<string, string> = {
   iku: 'godan',
   tou: 'godan',
@@ -79,7 +80,8 @@ export function explainRule(group: string, form: string, dictionaryFormRaw: stri
   return {
     text: `${label}: ${steps.join(', or ') || 'no suffix rule, learn this form by heart'}`,
     exception:
-      !REGULAR_GROUPS.includes(group) && (!parent || readings(dictionaryFormRaw, group, form, rules) !== readings(dictionaryFormRaw, parent, form, rules)),
+      forms.some((r) => r.exception) ||
+      (!REGULAR_GROUPS.includes(group) && (!parent || readings(dictionaryFormRaw, group, form, rules) !== readings(dictionaryFormRaw, parent, form, rules))),
     guideHref,
   }
 }

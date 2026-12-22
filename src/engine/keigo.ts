@@ -14,6 +14,14 @@ const EAT_DRINK: KeigoAnswers = {
 
 const NO_SONKEIGO: KeigoAnswers = { sonkeigo: [], 'polite sonkeigo': [] }
 
+/** Words that JMdict marks as humble, or as honorific already: お申しになる and 拝見なさる are wrong (敬語の指針, 2007). 召し上がる and 召す are not here: お召し上がりになる and お召しになる are in use. */
+const HUMBLE_OR_HONORIFIC = [
+  '申す', '申し上げる', '申し伝える', '申し述べる', '申し添える', '申し付ける', '申し聞かせる', '申し遅れる', '申しかねる', '致す', '仕る', '参る', '取って参る', 'まかり越す',
+  '伺う', 'うかがう', '承る', '存じる', '存じ上げる', 'いただく', '頂ける', 'させて頂く', '賜る', '奉る', '差し上げる', '進ぜる', '居る(おる)', '見える(まみえる)', '末席を汚す', '馬齢を重ねる', '駑馬に鞭打つ',
+  '参上', '拝見', '拝借', '拝聴', '拝読', '拝受', '拝命', '拝承', '拝察', '拝顔', '拝謁', '拝趨', '拝送', 'ちょうだい', '啓上', '恐察', '推参', '笑納', 'ご笑納', '笑覧',
+  '給う', '仰せられる', '仰せ付ける', '聞こし召す', '思し召す', '腹を召す', '召される', '宣う', '在す', '在らせられる', '為される', 'せられる', '出でる', 'はる',
+]
+
 /**
  * The godan and ichidan Words that take the humble お〜する: an action that you do for a respected person.
  * Other Words get no humble Form from the rule (お分かりする, お座りする are wrong); the table below can still give one.
@@ -28,6 +36,7 @@ export const HUMBLE_WORDS = new Set([
 
 /** Keyed by Word key. An empty list means that the Word has no such Form (お得になる is wrong). */
 export const KEIGO_IRREGULARS: Record<string, KeigoAnswers> = {
+  ...Object.fromEntries(HUMBLE_OR_HONORIFIC.map((key) => [key, NO_SONKEIGO])),
   食べる: EAT_DRINK,
   飲む: EAT_DRINK,
   言う: {

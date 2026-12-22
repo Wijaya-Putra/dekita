@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildWords } from './build-words.mjs'
+import { buildWords, takesSa } from './build-words.mjs'
 
 let nextId = 1
 const sense = (pos, gloss = 'to gloss', misc = []) => ({ partOfSpeech: pos, misc, gloss: [{ text: gloss }] })
@@ -24,6 +24,31 @@ const curated = {
 }
 
 const run = (previous = {}) => buildWords({ entries, curated, previous, suruMeanings: { 勉強: 'to study' } })
+
+describe('takesSa: an い-adjective that needs さ before そう (issue #178)', () => {
+  const adjective = (...kanji) => entry(kanji, ['x'], [sense(['adj-i'])])
+
+  it('is true when ない is the word 無い, or よい the word 良い', () => {
+    expect(takesSa(adjective('仕方がない', '仕方が無い'), '仕方がない')).toBe(true)
+    expect(takesSa(adjective('程良い', '程よい'), '程よい')).toBe(true)
+    // JMdict has no spelling with 無い here, but ない stands after a particle.
+    expect(takesSa(adjective('意気地のない'), '意気地のない')).toBe(true)
+  })
+
+  it('is false when ない is only the ending of the adjective', () => {
+    expect(takesSa(adjective('少ない'), '少ない')).toBe(false)
+    expect(takesSa(adjective('危ない'), '危ない')).toBe(false)
+    expect(takesSa(adjective('高い'), '高い')).toBe(false)
+  })
+
+  it('sets sasou on the new Words and on the curated Words', () => {
+    const list = [adjective('仕方ない', '仕方無い'), adjective('少ない'), entry(['申し訳ない', '申し訳無い'], ['もうしわけない'], [sense(['adj-i'])])]
+    const own = { 申し訳ない: { group: 'i-adjective', dictionary: '申し訳ない', reading: 'もうしわけない', meaning: 'inexcusable', word: '申し訳ない', tags: [] } }
+    const { words, curatedSasou } = buildWords({ entries: list, curated: own, previous: {}, suruMeanings: {} })
+    expect([words['仕方ない'].sasou, words['少ない'].sasou]).toEqual([true, undefined])
+    expect([...curatedSasou]).toEqual(['申し訳ない'])
+  })
+})
 
 describe('buildWords', () => {
   it('gives the same output for the same input', () => {

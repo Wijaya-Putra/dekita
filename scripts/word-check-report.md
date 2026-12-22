@@ -2,7 +2,7 @@
 
 Made by `node scripts/check-words.mjs` from JMdict 2026-11-23 (jmdict-simplified 3.6.2+20261123231529). Do not edit by hand.
 
-2923 Words checked: 0 corrected, 5 unverified, 55 key mismatches, 0 suru meanings changed.
+2923 Words checked: 0 corrected, 4 unverified, 55 key mismatches, 0 suru meanings changed.
 
 ## Corrected Verb Groups (0)
 
@@ -11,7 +11,7 @@ Corrected only in this run. A later run shows them as correct.
 | Key | Dictionary form | Reading | Verb Group | JMdict glosses |
 |---|---|---|---|---|
 
-## Unverified Words (5)
+## Unverified Words (4)
 
 These Words stay in words.json but never appear in a quiz. Fix the dictionary form, reading or Verb Group, then run the script again.
 
@@ -21,7 +21,6 @@ These Words stay in words.json but never appear in a quiz. Fix the dictionary fo
 | 在る; 有る | 有る | ある | godan | to be | to be; to exist; to live; to have  JMdict gives [v5r-i, vi, aux-v] |
 | 在る | 有る | ある | godan | to be | to be; to exist; to live; to have  JMdict gives [v5r-i, vi, aux-v] |
 | 有る | 有る | ある | godan | to be | to be; to exist; to live; to have  JMdict gives [v5r-i, vi, aux-v] |
-| する | 為るする | する | suru | to do |   no JMdict entry has this dictionary form and reading |
 
 ## Key mismatches (55)
 

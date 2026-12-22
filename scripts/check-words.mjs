@@ -33,6 +33,7 @@ export const ACCEPT = {
   honorific: ['v5aru'],
   kuru: ['vk'],
   suru: ['vs', 'vs-i', 'vs-s'],
+  aisuru: ['vs-s'],
   zuru: ['vz'],
   'i-adjective': ['adj-i'],
   ii: ['adj-ix'],

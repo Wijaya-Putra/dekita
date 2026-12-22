@@ -2221,36 +2221,72 @@
                     "after": "りたくないです"
                 },
                 {
+                    "before": "る",
+                    "after": "りたくありません"
+                },
+                {
                     "before": "つ",
                     "after": "ちたくないです"
+                },
+                {
+                    "before": "つ",
+                    "after": "ちたくありません"
                 },
                 {
                     "before": "う",
                     "after": "いたくないです"
                 },
                 {
+                    "before": "う",
+                    "after": "いたくありません"
+                },
+                {
                     "before": "く",
                     "after": "きたくないです"
+                },
+                {
+                    "before": "く",
+                    "after": "きたくありません"
                 },
                 {
                     "before": "ぐ",
                     "after": "ぎたくないです"
                 },
                 {
+                    "before": "ぐ",
+                    "after": "ぎたくありません"
+                },
+                {
                     "before": "す",
                     "after": "したくないです"
+                },
+                {
+                    "before": "す",
+                    "after": "したくありません"
                 },
                 {
                     "before": "ぬ",
                     "after": "にたくないです"
                 },
                 {
+                    "before": "ぬ",
+                    "after": "にたくありません"
+                },
+                {
                     "before": "ぶ",
                     "after": "びたくないです"
                 },
                 {
+                    "before": "ぶ",
+                    "after": "びたくありません"
+                },
+                {
                     "before": "む",
                     "after": "みたくないです"
+                },
+                {
+                    "before": "む",
+                    "after": "みたくありません"
                 }
             ]
         },
@@ -2301,36 +2337,72 @@
                     "after": "りたくなかったです"
                 },
                 {
+                    "before": "る",
+                    "after": "りたくありませんでした"
+                },
+                {
                     "before": "つ",
                     "after": "ちたくなかったです"
+                },
+                {
+                    "before": "つ",
+                    "after": "ちたくありませんでした"
                 },
                 {
                     "before": "う",
                     "after": "いたくなかったです"
                 },
                 {
+                    "before": "う",
+                    "after": "いたくありませんでした"
+                },
+                {
                     "before": "く",
                     "after": "きたくなかったです"
+                },
+                {
+                    "before": "く",
+                    "after": "きたくありませんでした"
                 },
                 {
                     "before": "ぐ",
                     "after": "ぎたくなかったです"
                 },
                 {
+                    "before": "ぐ",
+                    "after": "ぎたくありませんでした"
+                },
+                {
                     "before": "す",
                     "after": "したくなかったです"
+                },
+                {
+                    "before": "す",
+                    "after": "したくありませんでした"
                 },
                 {
                     "before": "ぬ",
                     "after": "にたくなかったです"
                 },
                 {
+                    "before": "ぬ",
+                    "after": "にたくありませんでした"
+                },
+                {
                     "before": "ぶ",
                     "after": "びたくなかったです"
                 },
                 {
+                    "before": "ぶ",
+                    "after": "びたくありませんでした"
+                },
+                {
                     "before": "む",
                     "after": "みたくなかったです"
+                },
+                {
+                    "before": "む",
+                    "after": "みたくありませんでした"
                 }
             ]
         },
@@ -4170,6 +4242,10 @@
                 {
                     "before": "る",
                     "after": "たくないです"
+                },
+                {
+                    "before": "る",
+                    "after": "たくありません"
                 }
             ]
         },
@@ -4186,6 +4262,10 @@
                 {
                     "before": "る",
                     "after": "たくなかったです"
+                },
+                {
+                    "before": "る",
+                    "after": "たくありませんでした"
                 }
             ]
         },
@@ -4795,6 +4875,9 @@
             "forms": [
                 {
                     "result": "行[い]きたくないです"
+                },
+                {
+                    "result": "行[い]きたくありません"
                 }
             ]
         },
@@ -4809,6 +4892,9 @@
             "forms": [
                 {
                     "result": "行[い]きたくなかったです"
+                },
+                {
+                    "result": "行[い]きたくありませんでした"
                 }
             ]
         },
@@ -5366,6 +5452,9 @@
             "forms": [
                 {
                     "result": "来[き]たくないです"
+                },
+                {
+                    "result": "来[き]たくありません"
                 }
             ]
         },
@@ -5422,6 +5511,9 @@
             "forms": [
                 {
                     "result": "来[き]たくなかったです"
+                },
+                {
+                    "result": "来[き]たくありませんでした"
                 }
             ]
         },
@@ -6028,6 +6120,10 @@
                 {
                     "before": "する",
                     "after": "したくないです"
+                },
+                {
+                    "before": "する",
+                    "after": "したくありません"
                 }
             ]
         },
@@ -6044,6 +6140,10 @@
                 {
                     "before": "する",
                     "after": "したくなかったです"
+                },
+                {
+                    "before": "する",
+                    "after": "したくありませんでした"
                 }
             ]
         },
@@ -6268,6 +6368,664 @@
                 {
                     "before": "する",
                     "after": "いたします"
+                }
+            ]
+        }
+    },
+    "aisuru": {
+        "negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さない"
+                }
+            ]
+        },
+        "polite": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "します"
+                }
+            ]
+        },
+        "polite negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しません"
+                }
+            ]
+        },
+        "past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "した"
+                }
+            ]
+        },
+        "past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなかった"
+                }
+            ]
+        },
+        "polite past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しました"
+                }
+            ]
+        },
+        "polite past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しませんでした"
+                }
+            ]
+        },
+        "te-form": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "して"
+                }
+            ]
+        },
+        "te-form negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなくて"
+                },
+                {
+                    "before": "する",
+                    "after": "さないで"
+                }
+            ]
+        },
+        "conditional": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したら"
+                }
+            ]
+        },
+        "conditional negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなかったら"
+                }
+            ]
+        },
+        "provisional": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "すれば"
+                },
+                {
+                    "before": "する",
+                    "after": "せば"
+                }
+            ]
+        },
+        "provisional negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなければ"
+                }
+            ]
+        },
+        "potential": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "せる"
+                }
+            ]
+        },
+        "potential negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "せない"
+                }
+            ]
+        },
+        "polite potential": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "せます"
+                }
+            ]
+        },
+        "polite potential negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "せません"
+                }
+            ]
+        },
+        "imperative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "せ"
+                },
+                {
+                    "before": "する",
+                    "after": "せよ"
+                },
+                {
+                    "before": "する",
+                    "after": "しろ"
+                }
+            ]
+        },
+        "imperative negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "するな"
+                }
+            ]
+        },
+        "passive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "される"
+                }
+            ]
+        },
+        "passive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されない"
+                }
+            ]
+        },
+        "passive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "された"
+                }
+            ]
+        },
+        "passive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されなかった"
+                }
+            ]
+        },
+        "passive te-form": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されて"
+                }
+            ]
+        },
+        "polite passive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されます"
+                }
+            ]
+        },
+        "polite passive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されません"
+                }
+            ]
+        },
+        "polite passive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されました"
+                }
+            ]
+        },
+        "polite passive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "されませんでした"
+                }
+            ]
+        },
+        "causative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させる"
+                }
+            ]
+        },
+        "causative negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させない"
+                }
+            ]
+        },
+        "causative past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させた"
+                }
+            ]
+        },
+        "causative past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させなかった"
+                }
+            ]
+        },
+        "causative passive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられる"
+                }
+            ]
+        },
+        "causative passive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられない"
+                }
+            ]
+        },
+        "causative passive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられた"
+                }
+            ]
+        },
+        "causative passive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられなかった"
+                }
+            ]
+        },
+        "progressive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "している"
+                }
+            ]
+        },
+        "progressive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していない"
+                }
+            ]
+        },
+        "polite progressive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しています"
+                }
+            ]
+        },
+        "polite progressive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していません"
+                }
+            ]
+        },
+        "progressive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していた"
+                }
+            ]
+        },
+        "progressive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していなかった"
+                }
+            ]
+        },
+        "polite progressive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していました"
+                }
+            ]
+        },
+        "polite progressive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "していませんでした"
+                }
+            ]
+        },
+        "desire": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したい"
+                }
+            ]
+        },
+        "desire negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくない"
+                }
+            ]
+        },
+        "desire past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したかった"
+                }
+            ]
+        },
+        "desire past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくなかった"
+                }
+            ]
+        },
+        "desire te-form": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくて"
+                }
+            ]
+        },
+        "desire te-form negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくなくて"
+                }
+            ]
+        },
+        "desire polite": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したいです"
+                }
+            ]
+        },
+        "desire polite negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくないです"
+                },
+                {
+                    "before": "する",
+                    "after": "したくありません"
+                }
+            ]
+        },
+        "desire polite past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したかったです"
+                }
+            ]
+        },
+        "desire polite past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したくなかったです"
+                },
+                {
+                    "before": "する",
+                    "after": "したくありませんでした"
+                }
+            ]
+        },
+        "volitional": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "そう"
+                },
+                {
+                    "before": "する",
+                    "after": "しよう"
+                }
+            ]
+        },
+        "polite volitional": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しましょう"
+                }
+            ]
+        },
+        "tari": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "したり"
+                }
+            ]
+        },
+        "tari negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなかったり"
+                }
+            ]
+        },
+        "zu": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さず"
+                },
+                {
+                    "before": "する",
+                    "after": "せず"
+                }
+            ]
+        },
+        "nagara": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しながら"
+                }
+            ]
+        },
+        "sou": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しそう"
+                }
+            ]
+        },
+        "polite sou": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "しそうです"
+                }
+            ]
+        },
+        "obligation": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなければならない"
+                },
+                {
+                    "before": "する",
+                    "after": "さなければいけない"
+                },
+                {
+                    "before": "する",
+                    "after": "さなくてはならない"
+                },
+                {
+                    "before": "する",
+                    "after": "さなくてはいけない"
+                }
+            ]
+        },
+        "polite obligation": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "さなければなりません"
+                },
+                {
+                    "before": "する",
+                    "after": "さなければいけません"
+                },
+                {
+                    "before": "する",
+                    "after": "さなくてはなりません"
+                },
+                {
+                    "before": "する",
+                    "after": "さなくてはいけません"
+                }
+            ]
+        },
+        "prohibition": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "してはいけない"
+                },
+                {
+                    "before": "する",
+                    "after": "してはならない"
+                }
+            ]
+        },
+        "polite prohibition": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "してはいけません"
+                },
+                {
+                    "before": "する",
+                    "after": "してはなりません"
+                }
+            ]
+        },
+        "polite causative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させます"
+                }
+            ]
+        },
+        "polite causative negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させません"
+                }
+            ]
+        },
+        "polite causative past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させました"
+                }
+            ]
+        },
+        "polite causative past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させませんでした"
+                }
+            ]
+        },
+        "polite causative passive": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられます"
+                }
+            ]
+        },
+        "polite causative passive negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられません"
+                }
+            ]
+        },
+        "polite causative passive past": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられました"
+                }
+            ]
+        },
+        "polite causative passive past negative": {
+            "forms": [
+                {
+                    "before": "する",
+                    "after": "させられませんでした"
                 }
             ]
         }
@@ -6584,10 +7342,10 @@
         "imperative": {
             "forms": [
                 {
-                    "result": "いよ"
+                    "result": "いろ"
                 },
                 {
-                    "result": "いろ"
+                    "result": "いよ"
                 }
             ]
         },
@@ -7699,6 +8457,10 @@
                 {
                     "before": "ずる",
                     "after": "じたくないです"
+                },
+                {
+                    "before": "ずる",
+                    "after": "じたくありません"
                 }
             ]
         },
@@ -7715,6 +8477,10 @@
                 {
                     "before": "ずる",
                     "after": "じたくなかったです"
+                },
+                {
+                    "before": "ずる",
+                    "after": "じたくありませんでした"
                 }
             ]
         },
@@ -8359,6 +9125,10 @@
                 {
                     "before": "る",
                     "after": "りたくないです"
+                },
+                {
+                    "before": "る",
+                    "after": "りたくありません"
                 }
             ]
         },
@@ -8375,6 +9145,10 @@
                 {
                     "before": "る",
                     "after": "りたくなかったです"
+                },
+                {
+                    "before": "る",
+                    "after": "りたくありませんでした"
                 }
             ]
         },
@@ -9032,6 +9806,10 @@
                 {
                     "before": "う",
                     "after": "いたくないです"
+                },
+                {
+                    "before": "う",
+                    "after": "いたくありません"
                 }
             ]
         },
@@ -9048,6 +9826,10 @@
                 {
                     "before": "う",
                     "after": "いたくなかったです"
+                },
+                {
+                    "before": "う",
+                    "after": "いたくありませんでした"
                 }
             ]
         },

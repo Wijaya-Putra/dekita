@@ -1,6 +1,7 @@
 import { kanaForms, kanjiForm, kanjiForms } from './furigana'
 import { HUMBLE_WORDS, KEIGO_IRREGULARS } from './keigo'
 import type { ConjugationForms, Rules, VerbFormSet, WordConjugations, WordsMap } from './types'
+import { wordRules } from './wordRules'
 
 export function calculateConjugation(base: string, group: string, conjugation: string, rules: Rules): ConjugationForms | undefined {
   if (conjugation === 'dictionary') {
@@ -57,7 +58,7 @@ export function calculateAllConjugations(words: WordsMap, rules: Rules): Record<
 
   Object.keys(words).forEach((word) => {
     const { dictionary, group } = words[word]
-    allConjugations[word] = calculateConjugationsFor(dictionary, group, rules, word)
+    allConjugations[word] = calculateConjugationsFor(dictionary, group, wordRules(word, words[word], rules), word)
   })
 
   return allConjugations
@@ -74,7 +75,7 @@ export function calculateAllReadingConjugations(words: WordsMap, rules: Rules): 
 
   Object.keys(words).forEach((word) => {
     const { reading, group } = words[word]
-    if (reading) allConjugations[word] = calculateConjugationsFor(reading, group, rules, word)
+    if (reading) allConjugations[word] = calculateConjugationsFor(reading, group, wordRules(word, words[word], rules), word)
   })
 
   return allConjugations

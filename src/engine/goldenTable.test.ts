@@ -1,15 +1,21 @@
 // Golden Table: hand-written Accepted Answers from standard textbook conjugation tables.
 // Never generate these rows from rules.json - then the test would only compare the rules with themselves.
 import { describe, expect, it } from 'vitest'
+import commonData from '@/data/jmdict-common.json'
+import uncommonData from '@/data/jmdict-uncommon.json'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateAllConjugations, calculateAllReadingConjugations, getVerbForms } from './conjugate'
+import { HUMBLE_WORDS, KEIGO_IRREGULARS } from './keigo'
 import { DEFAULT_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS } from './options'
 import { calculateTransformations } from './transformations'
 import { validQuestion } from './validQuestion'
 import type { Rules, VerbFormSet, WordsMap } from './types'
+import { BOTH_NEGATIVES, ONE_KANJI_SURU, POTENTIAL_WORDS, wordRules } from './wordRules'
 
 const words = wordsData as unknown as WordsMap
+/** The curated Words and the Words from JMdict. */
+const allWords = { ...uncommonData, ...commonData, ...wordsData } as unknown as WordsMap
 const rules = rulesData as unknown as Rules
 
 /** "form = answer, answer" per line. Every Form that a Verb Group has must be listed. */
@@ -26,7 +32,7 @@ function table(text: string): Record<string, string[]> {
 }
 
 function formsOf(key: string): VerbFormSet {
-  const one = { [key]: words[key] }
+  const one = { [key]: allWords[key] }
   return getVerbForms(calculateAllConjugations(one, rules)[key], calculateAllReadingConjugations(one, rules)[key])
 }
 
@@ -93,9 +99,9 @@ desire past negative = 書きたくなかった
 desire te-form = 書きたくて
 desire te-form negative = 書きたくなくて
 desire polite = 書きたいです
-desire polite negative = 書きたくないです
+desire polite negative = 書きたくないです, 書きたくありません
 desire polite past = 書きたかったです
-desire polite past negative = 書きたくなかったです
+desire polite past negative = 書きたくなかったです, 書きたくありませんでした
 volitional = 書こう
 polite volitional = 書きましょう
 tari = 書いたり
@@ -177,9 +183,9 @@ desire past negative = 食べたくなかった
 desire te-form = 食べたくて
 desire te-form negative = 食べたくなくて
 desire polite = 食べたいです
-desire polite negative = 食べたくないです
+desire polite negative = 食べたくないです, 食べたくありません
 desire polite past = 食べたかったです
-desire polite past negative = 食べたくなかったです
+desire polite past negative = 食べたくなかったです, 食べたくありませんでした
 volitional = 食べよう
 polite volitional = 食べましょう
 tari = 食べたり
@@ -261,9 +267,9 @@ desire past negative = 勉強したくなかった
 desire te-form = 勉強したくて
 desire te-form negative = 勉強したくなくて
 desire polite = 勉強したいです
-desire polite negative = 勉強したくないです
+desire polite negative = 勉強したくないです, 勉強したくありません
 desire polite past = 勉強したかったです
-desire polite past negative = 勉強したくなかったです
+desire polite past negative = 勉強したくなかったです, 勉強したくありませんでした
 volitional = 勉強しよう
 polite volitional = 勉強しましょう
 tari = 勉強したり
@@ -284,6 +290,86 @@ polite causative passive = 勉強させられます
 polite causative passive negative = 勉強させられません
 polite causative passive past = 勉強させられました
 polite causative passive past negative = 勉強させられませんでした
+`),
+  },
+  愛する: {
+    group: 'aisuru',
+    answers: table(`
+dictionary = 愛する
+negative = 愛さない
+polite = 愛します
+polite negative = 愛しません
+past = 愛した
+past negative = 愛さなかった
+polite past = 愛しました
+polite past negative = 愛しませんでした
+te-form = 愛して
+te-form negative = 愛さなくて, 愛さないで
+conditional = 愛したら
+conditional negative = 愛さなかったら
+provisional = 愛すれば, 愛せば
+provisional negative = 愛さなければ
+potential = 愛せる
+potential negative = 愛せない
+polite potential = 愛せます
+polite potential negative = 愛せません
+passive = 愛される
+passive negative = 愛されない
+passive past = 愛された
+passive past negative = 愛されなかった
+passive te-form = 愛されて
+polite passive = 愛されます
+polite passive negative = 愛されません
+polite passive past = 愛されました
+polite passive past negative = 愛されませんでした
+causative = 愛させる
+causative negative = 愛させない
+causative past = 愛させた
+causative past negative = 愛させなかった
+causative passive = 愛させられる
+causative passive negative = 愛させられない
+causative passive past = 愛させられた
+causative passive past negative = 愛させられなかった
+imperative = 愛せ, 愛せよ, 愛しろ
+imperative negative = 愛するな
+progressive = 愛している
+progressive negative = 愛していない
+polite progressive = 愛しています
+polite progressive negative = 愛していません
+progressive past = 愛していた
+progressive past negative = 愛していなかった
+polite progressive past = 愛していました
+polite progressive past negative = 愛していませんでした
+desire = 愛したい
+desire negative = 愛したくない
+desire past = 愛したかった
+desire past negative = 愛したくなかった
+desire te-form = 愛したくて
+desire te-form negative = 愛したくなくて
+desire polite = 愛したいです
+desire polite negative = 愛したくないです, 愛したくありません
+desire polite past = 愛したかったです
+desire polite past negative = 愛したくなかったです, 愛したくありませんでした
+volitional = 愛そう, 愛しよう
+polite volitional = 愛しましょう
+tari = 愛したり
+tari negative = 愛さなかったり
+zu = 愛さず, 愛せず
+nagara = 愛しながら
+sou = 愛しそう
+polite sou = 愛しそうです
+obligation = 愛さなければならない, 愛さなければいけない, 愛さなくてはならない, 愛さなくてはいけない
+polite obligation = 愛さなければなりません, 愛さなければいけません, 愛さなくてはなりません, 愛さなくてはいけません
+prohibition = 愛してはいけない, 愛してはならない
+polite prohibition = 愛してはいけません, 愛してはなりません
+polite causative = 愛させます
+polite causative negative = 愛させません
+polite causative past = 愛させました
+polite causative past negative = 愛させませんでした
+polite causative passive = 愛させられます
+polite causative passive negative = 愛させられません
+polite causative passive past = 愛させられました
+polite causative passive past negative = 愛させられませんでした
 `),
   },
   来る: {
@@ -345,9 +431,9 @@ desire past negative = 来たくなかった
 desire te-form = 来たくて
 desire te-form negative = 来たくなくて
 desire polite = 来たいです
-desire polite negative = 来たくないです
+desire polite negative = 来たくないです, 来たくありません
 desire polite past = 来たかったです
-desire polite past negative = 来たくなかったです
+desire polite past negative = 来たくなかったです, 来たくありませんでした
 volitional = 来よう
 polite volitional = 来ましょう
 tari = 来たり
@@ -429,9 +515,9 @@ desire past negative = 行きたくなかった
 desire te-form = 行きたくて
 desire te-form negative = 行きたくなくて
 desire polite = 行きたいです
-desire polite negative = 行きたくないです
+desire polite negative = 行きたくないです, 行きたくありません
 desire polite past = 行きたかったです
-desire polite past negative = 行きたくなかったです
+desire polite past negative = 行きたくなかったです, 行きたくありませんでした
 volitional = 行こう
 polite volitional = 行きましょう
 tari = 行ったり
@@ -684,9 +770,9 @@ desire past negative = 信じたくなかった
 desire te-form = 信じたくて
 desire te-form negative = 信じたくなくて
 desire polite = 信じたいです
-desire polite negative = 信じたくないです
+desire polite negative = 信じたくないです, 信じたくありません
 desire polite past = 信じたかったです
-desire polite past negative = 信じたくなかったです
+desire polite past negative = 信じたくなかったです, 信じたくありませんでした
 volitional = 信じよう
 polite volitional = 信じましょう
 tari = 信じたり
@@ -764,9 +850,9 @@ desire past negative = いらっしゃりたくなかった
 desire te-form = いらっしゃりたくて
 desire te-form negative = いらっしゃりたくなくて
 desire polite = いらっしゃりたいです
-desire polite negative = いらっしゃりたくないです
+desire polite negative = いらっしゃりたくないです, いらっしゃりたくありません
 desire polite past = いらっしゃりたかったです
-desire polite past negative = いらっしゃりたくなかったです
+desire polite past negative = いらっしゃりたくなかったです, いらっしゃりたくありませんでした
 volitional = いらっしゃろう
 polite volitional = いらっしゃいましょう
 tari = いらっしゃったり
@@ -844,9 +930,9 @@ desire past negative = 問いたくなかった
 desire te-form = 問いたくて
 desire te-form negative = 問いたくなくて
 desire polite = 問いたいです
-desire polite negative = 問いたくないです
+desire polite negative = 問いたくないです, 問いたくありません
 desire polite past = 問いたかったです
-desire polite past negative = 問いたくなかったです
+desire polite past negative = 問いたくなかったです, 問いたくありませんでした
 volitional = 問おう
 polite volitional = 問いましょう
 tari = 問うたり
@@ -1004,6 +1090,19 @@ const KEIGO: Record<string, string> = Object.fromEntries(
 座る = お座りになる | お座りになります | - | -
 願う = お願いになる | お願いになります | お願いする | お願いします
 届ける = お届けになる | お届けになります | お届けする | お届けします
+申す = - | - | - | -
+申し上げる = - | - | - | -
+伺う = - | - | - | -
+参る = - | - | - | -
+いただく = - | - | - | -
+差し上げる = - | - | - | -
+拝見 = - | - | 拝見いたす | 拝見いたします
+お目に掛かる = - | - | - | -
+お世話になる = - | - | - | -
+おいでになる = - | - | - | -
+召し上がる = お召し上がりになる | お召し上がりになります | - | -
+召す = お召しになる | お召しになります | - | -
+お手伝い = お手伝いなさる | お手伝いなさいます | お手伝いいたす | お手伝いいたします
 `
     .trim()
     .split('\n')
@@ -1011,7 +1110,7 @@ const KEIGO: Record<string, string> = Object.fromEntries(
 )
 const KEIGO_FORMS = ['sonkeigo', 'polite sonkeigo', 'kenjougo', 'polite kenjougo']
 
-describe('Keigo Golden Table (issue #30)', () => {
+describe('Keigo Golden Table (issues #30 and #178)', () => {
   for (const [key, cells] of Object.entries(KEIGO)) {
     it(`${key}: ${cells}`, () => {
       const forms = formsOf(key)
@@ -1035,6 +1134,149 @@ describe('Keigo Golden Table (issue #30)', () => {
     for (const key of ['高い', 'いい', '静かだ', '学生だ', 'ある', 'いらっしゃる']) {
       expect(Object.keys(formsOf(key).kanji).filter((form) => /sonkeigo|kenjougo/.test(form)), key).toEqual([])
     }
+  })
+})
+
+/** Words that do not follow every rule of their Verb Group, by Word key. "-" means no such Form. */
+const OWN_FORMS: Record<string, Record<string, string[]>> = {
+  // The pattern of 愛さない, but 属しない is in use too.
+  属する: table(`
+negative = 属さない, 属しない
+past negative = 属さなかった, 属しなかった
+te-form negative = 属さなくて, 属しなくて, 属さないで, 属しないで
+obligation = 属さなければならない, 属しなければならない, 属さなければいけない, 属しなければいけない, 属さなくてはならない, 属しなくてはならない, 属さなくてはいけない, 属しなくてはいけない
+passive = 属される
+potential = -
+`),
+  適する: table(`
+negative = 適さない
+past negative = 適さなかった
+potential = -
+`),
+  害する: table(`
+negative = 害さない, 害しない
+`),
+  // A word with っ or ん keeps しない, and is one word: no 達できる, no 達なさる.
+  達する: table(`
+negative = 達しない
+imperative = 達しろ
+passive = 達される
+potential = -
+polite potential negative = -
+sonkeigo = -
+polite kenjougo = -
+`),
+  関する: table(`
+negative = 関しない
+potential = -
+kenjougo = -
+`),
+  // 値する and 恋する are not in that group.
+  恋する: table(`
+negative = 恋しない
+potential = 恋できる
+`),
+  する: table(`
+dictionary = する
+negative = しない
+polite = します
+past = した
+te-form = して
+provisional = すれば
+potential = できる
+passive = される
+causative = させる
+causative passive = させられる
+imperative = しろ
+volitional = しよう
+zu = せず
+sonkeigo = なさる
+kenjougo = いたす
+`),
+  分かる: table(`
+negative = 分からない
+passive = 分かられる
+potential = -
+potential negative = -
+polite potential = -
+`),
+  ...Object.fromEntries(['できる', '見える', '聞こえる', '要る', 'かかる', '知る', '読める', '食べられる', '見れる', '話がわかる', '時間がかかる'].map((key) => [key, { potential: ['-'], 'polite potential negative': ['-'] }])),
+  開く: table(`
+potential = 開ける
+`),
+  通り掛かる: table(`
+potential = 通りかかれる
+`),
+  計り知る: table(`
+potential negative = 計り知れない
+`),
+  居る: table(`
+progressive = -
+polite progressive past = -
+te-form = 居て
+`),
+  無い: table(`
+sou = 無さそう
+polite sou = 無さそうです
+negative = 無くない
+`),
+  良い: table(`
+sou = 良さそう
+`),
+  申し訳ない: table(`
+sou = 申し訳なさそう
+`),
+  仕方がない: table(`
+sou = 仕方がなさそう
+`),
+  意気地のない: table(`
+sou = 意気地のなさそう
+`),
+  // ない is only the ending of these.
+  少ない: table(`
+sou = 少なそう
+`),
+  危ない: table(`
+sou = 危なそう
+`),
+  つまらない: table(`
+sou = つまらなそう
+`),
+}
+
+describe('Words that do not follow every rule of their Verb Group (issue #178)', () => {
+  for (const [key, answers] of Object.entries(OWN_FORMS)) {
+    it(`${key}: ${Object.entries(answers).map(([form, expected]) => `${form} ${expected.join(', ')}`).join(' | ')}`, () => {
+      const forms = formsOf(key)
+      for (const [form, expected] of Object.entries(answers)) {
+        const actual = forms.kanji[form]
+        expect(actual && sorted(actual), form).toEqual(expected[0] === '-' ? undefined : sorted(expected))
+        expect(forms.hiragana[form]?.length, `${form}, kana`).toBe(actual?.length)
+      }
+    })
+  }
+
+  it('shows the common answer first', () => {
+    expect(formsOf('いる').kanji.imperative[0]).toBe('いろ')
+    expect(formsOf('食べる').kanji['desire polite negative'][0]).toBe('食べたくないです')
+    expect(formsOf('属する').kanji.negative[0]).toBe('属さない')
+  })
+
+  it('gives the kana answer too', () => {
+    expect(formsOf('愛する').hiragana.negative).toEqual(['あいさない'])
+    expect(formsOf('愛する').hiragana.potential).toEqual(['あいせる'])
+    expect(formsOf('申し訳ない').hiragana.sou).toEqual(['もうしわけなさそう'])
+  })
+
+  it('names only Words that exist', () => {
+    const keys = [...ONE_KANJI_SURU, ...POTENTIAL_WORDS, ...BOTH_NEGATIVES, ...HUMBLE_WORDS, ...Object.keys(KEIGO_IRREGULARS)]
+    expect(keys.filter((key) => !allWords[key])).toEqual([])
+  })
+
+  it('leaves no Form with an empty list of answers', () => {
+    const changed = Object.keys(allWords).filter((key) => wordRules(key, allWords[key], rules) !== rules)
+    expect(changed.length).toBeGreaterThan(400)
+    expect(changed.filter((key) => Object.values(formsOf(key).kanji).some((answers) => !answers.length))).toEqual([])
   })
 })
 
