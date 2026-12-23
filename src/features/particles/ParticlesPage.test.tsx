@@ -1,59 +1,142 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 import ParticleSlugPage, { generateMetadata, generateStaticParams } from '../../../app/particles/[slug]/page'
 import ParticlesPage from '../../../app/particles/page'
 import GrammarSlugPage from '../../../app/grammar/[slug]/page'
-import { PARTICLES } from './particleData'
+import tatoeba from '@/data/particle-sentences.json'
+import { furigana } from '@/test/furigana'
+import { PARTICLES, patternsUsingParticle } from './particleData'
 
 afterEach(cleanup)
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) })
+const open = async (slug: string) => render(await ParticleSlugPage(params(slug)))
+const uses = () => screen.getAllByRole('region', { name: /^\d+\. / })
+/** The text of an element as a learner reads it: no furigana, and one space between words. */
+function textOf(element: Element) {
+  const copy = element.cloneNode(true) as Element
+  copy.querySelectorAll('rt, rp').forEach((e) => e.remove())
+  return copy.textContent!.replace(/\s+/g, ' ')
+}
 
-describe('/particles (issue #97)', () => {
-  it('shows one tile for each Particle with its gloss, sorted by JLPT Level', () => {
+describe('/particles (issues #97 and #199)', () => {
+  it('groups all 25 Particles by JLPT Level, each a link with its romaji and meaning', () => {
     render(<ParticlesPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Particles' })).toBeInTheDocument()
-    const tiles = within(screen.getByRole('list', { name: 'Particles' })).getAllByRole('link')
-    expect(tiles.map((a) => a.getAttribute('href'))).toEqual(PARTICLES.map((p) => `/particles/${p.slug}`))
-    expect(tiles[0]).toHaveAccessibleName('は: marks the topic, what the sentence is about')
+    const groups = screen.getAllByRole('region').map((group) => [within(group).getByRole('heading', { level: 2 }).textContent, within(group).getAllByRole('link').length])
+    expect(groups).toEqual([['N5 19 Particles', 19], ['N4 4 Particles', 4], ['N3 2 Particles', 2]])
+    const links = screen.getAllByRole('region').flatMap((group) => within(group).getAllByRole('link'))
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(PARTICLES.map((p) => `/particles/${p.slug}`))
+    expect(links[0]).toHaveAccessibleName('は wa marks the topic, what the sentence is about')
   })
 })
 
-describe('/particles/[slug] (issue #97)', () => {
-  it('shows the Particle, then each use with its structure blocks and Example Sentences, the Particle marked', async () => {
-    render(await ParticleSlugPage(params('ni')))
-    expect(screen.getByRole('heading', { level: 1, name: 'The particle に' })).toBeInTheDocument()
-    const ni = PARTICLES.find((p) => p.slug === 'ni')!
-    const uses = screen.getAllByRole('region', { name: /^\d+ · / })
-    expect(uses).toHaveLength(ni.uses.length)
-    const first = within(uses[0])
-    expect(first.getByRole('heading', { name: `1 · ${ni.uses[0].title}` })).toBeInTheDocument()
+describe('/particles/[slug] (issues #97 and #199)', () => {
+  it('starts with a list of the uses, and each jumps to its use', async () => {
+    const { container } = await open('ga')
+    expect(screen.getByRole('heading', { level: 1, name: 'The particle が' })).toBeInTheDocument()
+    const list = within(screen.getByRole('region', { name: '5 uses' })).getAllByRole('link')
+    expect(list.map((a) => a.getAttribute('href'))).toEqual(['#use-1', '#use-2', '#use-3', '#use-4', '#use-5'])
+    expect(list[2]).toHaveAccessibleName('3 Something that exists Noun + が + ある / いる')
+    expect(container.querySelector('#use-3')).toHaveTextContent('3. Something that exists')
+    // The list comes before the first use.
+    expect(list[4].compareDocumentPosition(uses()[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows each use with its structure blocks and Example Sentences, the Particle marked', async () => {
+    await open('ni')
+    const first = within(uses()[0])
     expect(first.getByRole('group', { name: 'Structure' })).toHaveTextContent('Particle に')
     // The に block does not link to the page it is on.
     expect(within(first.getByRole('group', { name: 'Structure' })).queryByRole('link', { name: 'に' })).toBeNull()
-    expect(first.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
-    expect(first.getAllByText('に', { selector: 'mark' }).length).toBeGreaterThanOrEqual(3)
+    const sentences = first.getAllByRole('listitem')
+    expect(sentences).toHaveLength(3)
+    for (const sentence of sentences) expect(within(sentence).getByText('に', { selector: 'mark' })).toBeInTheDocument()
   })
 
-  it('shows the reading of each Example Sentence in kana and romaji', async () => {
-    render(await ParticleSlugPage(params('wa')))
-    const first = within(screen.getAllByRole('region', { name: /^\d+ · / })[0])
-    const sentence = PARTICLES[0].uses[0].examples[0]
-    expect(first.getByText(sentence.kana!)).toHaveAttribute('lang', 'ja')
-    expect(first.getByText(sentence.romaji!)).toBeInTheDocument()
+  it('gives the sources of the Example Sentences of a use in one line, by number', async () => {
+    await open('nado')
+    const [list, sayExample] = uses()
+    expect(list).toHaveTextContent(/Sentence sources: 1 Tatoeba #\d+ · 2 Tatoeba #\d+ · 3 Tatoeba #\d+$/)
+    expect(sayExample).toHaveTextContent(/Sentence sources: 1–2 written for this site · 3 Tatoeba #\d+$/)
+    const link = within(sayExample).getByRole('link', { name: /^Tatoeba #/ })
+    expect(link).toHaveAttribute('href', `https://tatoeba.org/sentences/show/${link.textContent!.replace(/\D/g, '')}`)
+  })
+
+  it('shows furigana from the start, and hides it with the Furigana button', async () => {
+    await open('ga')
+    const sentence = within(uses()[0]).getAllByRole('listitem')[0]
+    const button = within(screen.getByRole('group', { name: 'Reading help' })).getByRole('button', { name: 'Furigana', pressed: true })
+    expect(furigana(sentence)).toEqual(['雨=あめ', '降=ふ'])
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(document.querySelectorAll('rt')).toHaveLength(0)
+    expect(sentence).toHaveTextContent('雨が降っている。')
+    fireEvent.click(button)
+    expect(furigana(sentence)).toEqual(['雨=あめ', '降=ふ'])
+  })
+
+  it('shows the romaji only after the Romaji button', async () => {
+    await open('ga')
+    const romaji = screen.getByText('Ame ga futte iru.')
+    expect(romaji).not.toBeVisible()
+    const button = screen.getByRole('button', { name: 'Romaji', pressed: false })
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(romaji).toBeVisible()
+    fireEvent.click(button)
+    expect(romaji).not.toBeVisible()
+  })
+
+  it('does not save the two choices', async () => {
+    await open('ga')
+    fireEvent.click(screen.getByRole('button', { name: 'Furigana' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Romaji' }))
+    expect(window.localStorage).toHaveLength(0)
+    expect(window.sessionStorage).toHaveLength(0)
+    cleanup()
+    await open('ni')
+    expect(screen.getByRole('button', { name: 'Furigana', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Romaji', pressed: false })).toBeInTheDocument()
   })
 
   it('shows a choice of Particles as one particle block, each Particle linked', async () => {
-    render(await ParticleSlugPage(params('wa')))
-    const structure = within(screen.getAllByRole('region', { name: /^\d+ · / })[2]).getByRole('group', { name: 'Structure' })
+    await open('wa')
+    const structure = within(uses()[2]).getByRole('group', { name: 'Structure' })
     expect(structure).toHaveTextContent('Particle に / で / と / から')
     expect(within(structure).getByRole('link', { name: 'に' })).toHaveAttribute('href', '/particles/ni')
+    cleanup()
+    // Each Particle can be left out.
+    await open('mo')
+    expect(within(uses()[2]).getByRole('group', { name: 'Structure' })).toHaveTextContent('Particle (に) / (で) / (と)')
   })
 
-  it('links to the Grammar Patterns that use the Particle', async () => {
-    render(await ParticleSlugPage(params('o')))
-    const patterns = within(screen.getByRole('region', { name: 'Grammar Patterns with を' }))
-    expect(patterns.getAllByRole('link').length).toBeGreaterThan(0)
+  it.each(PARTICLES.map((p) => p.slug))('%s keeps the full text of its file, its links and its places', async (slug) => {
+    const { container } = await open(slug)
+    const [, frontmatter, body] = readFileSync(`content/particles/${slug}.mdx`, 'utf8').split(/^---\r?\n/m)
+    const file = parse(frontmatter)
+    const page = textOf(container)
+    const has = (part: Element | string, text: string) => expect(typeof part === 'string' ? part : textOf(part)).toContain(text.replace(/\s+/g, ' ').trim())
+
+    has(page, file.gloss.slice(1))
+    has(page, `${file.level} (est.)`)
+    for (const paragraph of body.trim().split(/\r?\n\s*\n/)) has(page, paragraph)
+    expect(uses()).toHaveLength(file.uses.length)
+    file.uses.forEach((use: { title: string; examples?: Array<{ ja: string; en: string }> }, i: number) => {
+      has(uses()[i], `${i + 1}. ${use.title}`)
+      expect(uses()[i].querySelector(`#use-${i + 1}`)).not.toBeNull()
+      const stored = (tatoeba as Record<string, Array<Array<{ ja: string; en: string; id: number }>>>)[slug][i]
+      for (const { ja, en } of [...(use.examples ?? []), ...stored]) {
+        has(uses()[i], ja)
+        has(uses()[i], en)
+      }
+      for (const { id } of stored) expect(uses()[i].querySelector(`a[href="https://tatoeba.org/sentences/show/${id}"]`)).toHaveTextContent(`Tatoeba #${id}`)
+    })
+    const patterns = within(screen.getByRole('region', { name: `Grammar Patterns with ${file.particle}` })).getAllByRole('link')
+    expect(patterns.map((a) => a.getAttribute('href'))).toEqual(patternsUsingParticle(file.particle).map((p) => `/grammar/${p.slug}`))
+    expect(container.querySelector('#patterns')).not.toBeNull()
   })
 
   it('knows every page at build time, and gives each its own title', async () => {
