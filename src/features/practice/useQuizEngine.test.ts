@@ -306,7 +306,7 @@ describe('useQuizEngine', () => {
       })
     })
 
-    it('startQuiz sets a startError instead of starting when the filters allow no valid questions', () => {
+    it('Start does nothing when the filters allow no valid questions', () => {
       const hook = renderHook(() => useQuizEngine())
       // Separate act() calls: startQuiz reads the memoized questionPool from its own render's
       // closure, so it must run in a render *after* setFlags has actually taken effect.
@@ -316,7 +316,7 @@ describe('useQuizEngine', () => {
       })
       act(() => hook.result.current.startQuiz())
 
-      expect(hook.result.current.startError).toBe('Not enough available questions for the current filters.')
+      expect(hook.result.current.session).toBeNull()
       expect(hook.result.current.screen).toBe('options')
     })
   })
@@ -469,6 +469,8 @@ describe('useQuizEngine', () => {
 
       act(() => reloaded.result.current.endSession())
       reloaded.unmount()
+      // Another tab, or a later visit.
+      sessionStorage.clear()
       expect(renderHook(() => useQuizEngine()).result.current.screen).toBe('options')
     })
 

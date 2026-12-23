@@ -82,8 +82,8 @@ describe('OptionsScreen', () => {
   })
 
   it('shows the start error beside Start (issues #73, #115)', () => {
-    renderScreen({ startError: 'Not enough available questions for the current filters.' })
-    expect(session().getByRole('alert')).toHaveTextContent('Not enough available questions')
+    renderScreen({ startError: 'The Dictionary has no Word "xyz".' })
+    expect(session().getByRole('alert')).toHaveTextContent('has no Word')
     expect(within(screen.getByRole('group', { name: 'Mode' })).queryByRole('alert')).not.toBeInTheDocument()
   })
 

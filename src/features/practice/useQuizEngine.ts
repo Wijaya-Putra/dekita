@@ -42,60 +42,32 @@ import {
   type SentencesMap,
   type SessionState,
   type VerbFormSet,
-  type WordConjugations,
   type WordsMap,
 } from '@/engine'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
+import { isWordSpec, loadScore, loadStoredOptions, loadUnfinishedQuiz, quizToSave, saveScore, saveUnfinishedQuiz } from './savedQuiz'
 import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
 
 const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
-/** The unfinished quiz, saved after every answer so that a closed tab does not lose it. */
-const SESSION_STORAGE_KEY = 'conjugationDrillSession'
-
-// Old saved options used kana/furigana_always switches; keep that choice as a displayMode.
-function migrateOptions(stored: Partial<QuizOptions> & { flags?: Record<string, boolean> }): QuizOptions {
-  const displayMode = stored.displayMode ?? (stored.flags?.kana ? 'kana' : stored.flags?.furigana_always ? 'kanji-paren' : DEFAULT_OPTIONS.displayMode)
-
-  return {
-    questionFocus: stored.questionFocus ?? DEFAULT_OPTIONS.questionFocus,
-    numQuestions: stored.numQuestions ?? DEFAULT_OPTIONS.numQuestions,
-    flags: { ...DEFAULT_OPTIONS.flags, ...stored.flags },
-    displayMode,
-    answerStyle: stored.answerStyle ?? DEFAULT_OPTIONS.answerStyle,
-    jlpt: { ...DEFAULT_OPTIONS.jlpt, ...stored.jlpt },
-  }
-}
-
-function loadStoredOptions(): QuizOptions {
-  try {
-    const raw = localStorage.getItem(OPTIONS_STORAGE_KEY)
-    if (!raw) return DEFAULT_OPTIONS
-    return migrateOptions(JSON.parse(raw))
-  } catch {
-    return DEFAULT_OPTIONS
-  }
-}
-
-/** The saved unfinished quiz, or null when there is none or it no longer fits the data (e.g. a Form was removed). */
-function loadSavedSession(conjugations: Record<string, WordConjugations>): SessionState | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY)
-    if (!raw) return null
-    const saved = JSON.parse(raw) as SessionState
-    // A Meaning Quiz question saved before issue #118 (id "<Word>::meaning") asks no Form: it no longer fits.
-    const fits = (spec: QuestionSpec) =>
-      !!spec?.particle ||
-      !!spec?.jlpt ||
-      !!conjugations[spec?.entry]?.[spec.transformation?.from]?.forms.length && !!conjugations[spec.entry][spec.transformation.to]?.forms.length && !spec.id.endsWith('::meaning')
-    if (!Array.isArray(saved.queue) || saved.queue.length === 0 || !Array.isArray(saved.log) || !saved.queue.every(fits)) return null
-    return saved
-  } catch {
-    return null
-  }
-}
-
 export type Screen = 'options' | 'quiz' | 'score'
+
+/** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode or a Word always opens the setup or its own quiz, and ends the score. */
+function openPractice(search: string) {
+  const params = new URLSearchParams(search)
+  const stored = loadStoredOptions()
+  const unfinished = loadUnfinishedQuiz(stored)
+  if (params.has('mode') || params.has('word')) {
+    // A link such as /practice?mode=meaning selects its mode as a click does.
+    const mode = modeInUrl(search)
+    const options = mode ? { ...stored, flags: { ...stored.flags, ...modeFlags(mode) } } : stored
+    return { screen: 'options' as const, session: null, options, unfinishedQuiz: unfinished, words: unfinished?.words }
+  }
+  const score = loadScore(stored)
+  if (score) return { ...score, screen: 'score' as const, unfinishedQuiz: unfinished, words: { ...unfinished?.words, ...score.words } }
+  if (unfinished) return { ...unfinished, screen: 'quiz' as const, unfinishedQuiz: null }
+  return { screen: 'options' as const, session: null, options: stored, unfinishedQuiz: null, words: {} }
+}
 
 /** The Particle Question on screen: its sentence, the Particle's slug for the link to its page, and the 4 choices in Choice style. */
 function particleOnScreen(spec: QuestionSpec, options: QuizOptions) {
@@ -119,8 +91,6 @@ const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
 /** The sentence of a JLPT Drill question for the score screen, with the target underlined. */
 const jlptStemHtml = (q: JlptQuestion) => q.stem.map((p) => (p.target ? `<u>${escapeHtml(p.text)}</u>` : escapeHtml(p.text))).join('')
 
-const isWordSpec = (spec: QuestionSpec) => !spec.particle && !spec.jlpt
-
 export interface Feedback {
   correct: boolean
   response: string
@@ -128,19 +98,15 @@ export interface Feedback {
 
 /** search: the URL query. During a client-side navigation window.location still holds the old URL, so /practice passes useSearchParams(). */
 export function useQuizEngine(search: string = window.location.search) {
-  // A link such as /practice?mode=meaning selects its mode as a click does.
-  const [linkedMode] = useState(() => modeInUrl(search))
-  const [options, setOptions] = useState<QuizOptions>(() => {
-    const stored = loadStoredOptions()
-    return linkedMode ? { ...stored, flags: { ...stored.flags, ...modeFlags(linkedMode) } } : stored
-  })
-  // Then the mode leaves the URL, so that a reload keeps the learner's next choice.
+  const [opened] = useState(() => openPractice(search))
+  const [options, setOptions] = useState(opened.options)
+  // The mode leaves the URL, so that a reload keeps the learner's next choice.
   useEffect(() => {
-    if (!linkedMode) return
     const params = new URLSearchParams(window.location.search)
+    if (!params.has('mode')) return
     params.delete('mode')
     window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
-  }, [linkedMode])
+  }, [])
 
   // The JMdict Words have no JLPT Level, so they load only when the Learner turns "No level" on; the uncommon ones only when the Learner also widens the Quiz Pool.
   const wantCommon = options.flags.nolevel === true
@@ -179,22 +145,23 @@ export function useQuizEngine(search: string = window.location.search) {
   }, [wantCommon, wantUncommon, jmdict])
   const wordsLoading = (wantCommon && !jmdict.common) || (wantUncommon && !jmdict.uncommon)
   // shortcut: with the uncommon Words (~34k Words) the conjugation takes seconds and each filter change recounts the pool for seconds; cache the count per Word when the learner notices.
-  // shortcut: a saved quiz with a JMdict Word is dropped on reload, because the JMdict Words are not loaded yet at start; restore it after the load when that matters.
-  const words = useMemo<WordsMap>(() => ({ ...curatedWords, ...jmdict.common, ...jmdict.uncommon, ...drillWords }), [jmdict, drillWords])
+  const words = useMemo<WordsMap>(() => ({ ...curatedWords, ...jmdict.common, ...jmdict.uncommon, ...opened.words, ...drillWords }), [jmdict, opened, drillWords])
 
   const conjugations = useMemo(() => calculateAllConjugations(words, rules), [words])
   const readingConjugations = useMemo(() => calculateAllReadingConjugations(words, rules), [words])
   const transformations = useMemo(() => calculateTransformations(conjugations), [conjugations])
 
-  const [restored] = useState(() => loadSavedSession(conjugations))
-  const [screen, setScreen] = useState<Screen>(restored ? 'quiz' : 'options')
-  const [session, setSession] = useState<SessionState | null>(restored)
+  const [screen, setScreen] = useState<Screen>(opened.screen)
+  const [session, setSession] = useState<SessionState | null>(opened.session)
+  /** The unfinished quiz while the learner is not in it: the setup offers to continue it, and a new quiz replaces it. */
+  const [unfinishedQuiz, setUnfinishedQuiz] = useState(opened.unfinishedQuiz)
+  const [firstSpec] = useState(() => (opened.screen === 'quiz' ? currentSpec(opened.session!)! : null))
   const [questionData, setQuestionData] = useState<QuestionData | null>(() =>
-    restored && isWordSpec(currentSpec(restored)!) ? buildQuestionData(currentSpec(restored)!, words, conjugations, options, Math.random, readingConjugations, rules) : null,
+    firstSpec && isWordSpec(firstSpec) ? buildQuestionData(firstSpec, words, conjugations, options, Math.random, readingConjugations, rules) : null,
   )
   // The question on screen: it stays until Next, though a correct answer already takes it off the queue.
-  const [particleQuestion, setParticleQuestion] = useState(() => restored && particleOnScreen(currentSpec(restored)!, options))
-  const [jlptQuestion, setJlptQuestion] = useState<JlptQuestion | null>(() => (restored && currentSpec(restored)!.jlpt) || null)
+  const [particleQuestion, setParticleQuestion] = useState(() => firstSpec && particleOnScreen(firstSpec, options))
+  const [jlptQuestion, setJlptQuestion] = useState<JlptQuestion | null>(firstSpec?.jlpt ?? null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
@@ -203,10 +170,20 @@ export function useQuizEngine(search: string = window.location.search) {
     localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(options))
   }, [options])
 
+  // An unfinished quiz from before issue #190 has no options of its own yet, and the learner can now change the stored ones.
   useEffect(() => {
-    if (screen === 'quiz' && session) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
-    else localStorage.removeItem(SESSION_STORAGE_KEY)
-  }, [screen, session])
+    if (opened.unfinishedQuiz) saveUnfinishedQuiz(opened.unfinishedQuiz)
+  }, [opened])
+  // The setup and a score that comes back leave the unfinished quiz alone: another tab can be busy with it.
+  useEffect(() => {
+    if (!session) return saveScore(null)
+    const quiz = quizToSave(session, options, words)
+    // After the last right answer the session is over, though its question is still on screen.
+    const over = screen === 'score' || isSessionComplete(session)
+    saveScore(over ? quiz : null)
+    if (!over) saveUnfinishedQuiz(quiz)
+    else if (opened.screen !== 'score' || session !== opened.session) saveUnfinishedQuiz(null)
+  }, [screen, session, options, words, opened])
 
   // options.flags is a stable reference unless a checkbox actually changes
   // (setNumQuestions/setQuestionFocus don't touch it), so depending on it
@@ -384,33 +361,31 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A Meaning Quiz: random Word and Form pairs of the Quiz Pool, each asked for its English meaning. */
   function startMeaningQuiz() {
-    beginRandomSession(meaningQuizSpecs(words, questionPool, formsByWord, options), 'No Words for the current filters.')
+    beginRandomSession(meaningQuizSpecs(words, questionPool, formsByWord, options))
   }
 
   /** A Particles quiz: random sentences of the checked Particles. */
   function startParticleQuiz() {
     if (!particleData) return
-    beginRandomSession(particleQuizSpecs(particleData, options), 'No Particle Questions: check at least one Particle.')
+    beginRandomSession(particleQuizSpecs(particleData, options))
   }
 
   /** A JLPT Drill: random questions of the checked types of the level and section. */
   function startJlptDrill() {
     // The number counts units: questions, or in Reading passages, so that a passage is never cut off.
-    beginSession(randomPart(jlptPool).flat().map(jlptSpec), options, 'No JLPT questions: turn on at least one question type.')
+    beginSession(randomPart(jlptPool).flat().map(jlptSpec))
   }
 
   /** As many random items as the learner asks for, or all when there are fewer. */
   const randomPart = <T,>(items: T[]) => shuffled(items, Math.random).slice(0, questionCount(options))
 
   /** A quiz of the requested length, picked at random from the specs. */
-  function beginRandomSession(specs: QuestionSpec[], emptyError: string) {
-    beginSession(randomPart(specs), options, emptyError)
-  }
+  const beginRandomSession = (specs: QuestionSpec[]) => beginSession(randomPart(specs))
 
   /** A quiz of Fill-in-the-Blank Questions: random Word × Form pairs that have an Example Sentence, each with a fresh random sentence. */
   function startFillInBlank() {
     if (!sentences) return
-    beginRandomSession(fillInBlankSpecs(words, sentences, questionPool, formsByWord, options), 'No Fill-in-the-Blank Questions for the current filters.')
+    beginRandomSession(fillInBlankSpecs(words, sentences, questionPool, formsByWord, options))
   }
 
   /** A quiz with only one Word: random Forms of that Word, whatever the filters say. */
@@ -422,7 +397,8 @@ export function useQuizEngine(search: string = window.location.search) {
     }
     const candidates = transformations.filter((t) => !t.tags.includes('trick') && forms.furigana[t.from]?.length && forms.furigana[t.to]?.length)
     const specs = randomPart(candidates).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
-    beginSession(specs, options, `No questions for "${entry}".`)
+    if (specs.length > 0) beginSession(specs)
+    else setStartError(`No questions for "${entry}".`)
   }
 
   // Starts the drill once its Word is found. The key leaves the URL, so that a reload does not start it again.
@@ -436,20 +412,28 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A Conjugation quiz. A pool smaller than the requested length gives a shorter quiz, never a repeated question. */
   function startConjugationQuiz() {
-    beginSession(pickQuestionSpecs({ words, conjugations, formsByWord, transformations, questionPool, options }, questionCount(options)), options, 'Not enough available questions for the current filters.')
+    beginSession(pickQuestionSpecs({ words, conjugations, formsByWord, transformations, questionPool, options }, questionCount(options)))
   }
 
-  function beginSession(specs: QuestionSpec[], opts: QuizOptions, emptyError: string) {
-    if (specs.length === 0) {
-      setStartError(emptyError)
-      return
-    }
+  /** Without questions nothing starts: the setup then says what to select. */
+  function beginSession(specs: QuestionSpec[]) {
+    if (specs.length > 0) showSession(startSession(specs), options)
+  }
 
+  function showSession(next: SessionState, opts: QuizOptions) {
     setStartError(null)
-    const newSession = startSession(specs)
-    setSession(newSession)
+    setDrillWord(null)
+    setUnfinishedQuiz(null)
+    setSession(next)
     setScreen('quiz')
-    renderCurrent(currentSpec(newSession)!, opts)
+    renderCurrent(currentSpec(next)!, opts)
+  }
+
+  /** Back to the unfinished quiz, at the same question and with its own options. */
+  function continueQuiz() {
+    if (!unfinishedQuiz) return
+    setOptions(unfinishedQuiz.options)
+    showSession(unfinishedQuiz.session, unfinishedQuiz.options)
   }
 
   function submitAnswer(response: string) {
@@ -543,8 +527,7 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A new session with each question that was not completed. The options cannot change during a session, so the display and the Answer Style stay. */
   function practiseAgain() {
-    const missed = session ? missedSpecs(session) : []
-    if (missed.length > 0) beginSession(missed, options, '')
+    if (session) beginSession(missedSpecs(session))
   }
 
   function toggleHint() {
@@ -596,6 +579,8 @@ export function useQuizEngine(search: string = window.location.search) {
     proceed,
     endSession,
     practiseAgain,
+    unfinishedQuiz,
+    continueQuiz,
     toggleHint,
     backToStart,
   }

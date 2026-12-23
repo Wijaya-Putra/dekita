@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Button } from '@/components/ui/button'
 import { CheckChip, ChipNote, Chips, RadioChip, RadioChips } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -8,6 +9,7 @@ import { Switch } from '@/components/ui/switch'
 import { DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
+import { MODES, modeOf } from './modes'
 import { FORM_EXAMPLES, FORM_GROUPS, LABELS } from './optionLabels'
 import { SessionSummary } from './SessionSummary'
 import { SetupFrame } from './SetupFrame'
@@ -25,6 +27,7 @@ export function OptionsScreen(engine: Engine) {
 
   return (
     <SetupFrame mode={mode} onMode={engine.setMode}>
+      {engine.unfinishedQuiz && <UnfinishedQuiz quiz={engine.unfinishedQuiz} onContinue={engine.continueQuiz} />}
       {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
       <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
         <div className="flex-1 max-md:pb-6">
@@ -56,6 +59,21 @@ export function OptionsScreen(engine: Engine) {
         />
       </div>
     </SetupFrame>
+  )
+}
+
+/** The way back to the quiz that the learner left. Outlined, because Start stays the main action. */
+function UnfinishedQuiz({ quiz: { session, options }, onContinue }: { quiz: NonNullable<Engine['unfinishedQuiz']>; onContinue: () => void }) {
+  const id = useId()
+  return (
+    <div className="bg-panel mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg p-4">
+      <Button variant="outline" size="lg" aria-describedby={id} onClick={onContinue}>
+        Continue your quiz
+      </Button>
+      <p id={id}>
+        {MODES.find((m) => m.id === modeOf(options.flags))!.label}, {session.masteredCount} of {session.totalQuestions} done
+      </p>
+    </div>
   )
 }
 

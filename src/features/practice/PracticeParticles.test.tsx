@@ -138,7 +138,9 @@ describe('the Particles mode in Choice style (issue #122)', () => {
     pick('は')
     expect(result()).toHaveTextContent(/^Correct$/)
 
+    // Another tab: in this one, the score of the finished quiz comes back.
     cleanup()
+    sessionStorage.clear()
     openQuiz([spec('wa', WA)], 'choice')
     const distractor = choiceButtons().map((b) => b.textContent!.slice(1)).find((t) => t !== 'は')!
     pick(distractor)
