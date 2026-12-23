@@ -126,7 +126,10 @@ function QuestionFocusOption({ engine }: { engine: Engine }) {
           <SelectItem value="none">None</SelectItem>
           {FORM_OPTION_KEYS.filter((k) => k !== 'plain' && k !== 'polite').map((k) => (
             <SelectItem key={k} value={k}>
-              <MixedText text={formOptionName(k)} />
+              {/* One flex item: without the span, the list puts a gap on both sides of the Japanese. */}
+              <span>
+                <MixedText text={formOptionName(k)} />
+              </span>
             </SelectItem>
           ))}
           <SelectItem value="tetakei">Godan て / た form</SelectItem>
