@@ -1,0 +1,39 @@
+# The highlights that are set by hand (issue #201). Most highlights are found by src/features/grammar/highlight.ts:
+# add a sentence here only where that is wrong.
+#
+# slug of the Grammar Pattern:
+#   - the whole Example Sentence, with 【 】 around each part to mark
+#
+# npm run check fails when a sentence here is not an Example Sentence of its pattern, or when it is not needed.
+
+# はやめろ is also a form of 早める.
+e-ro:
+  - 猿まねは【やめろ】。
+
+# です follows the Noun 町 here, not the な-adjective.
+na-na-adjective:
+  - 京都は有名【な】町です。
+
+# The に of 夜10時に is the に of time.
+ni-destination:
+  - 夜10時に家【に】帰りました。
+
+# で is です here ("it was nobody's fault"), so せいで is not in the sentence.
+sei-de:
+  - 誰の【せい】でもなかった。
+
+# 冷たい is one word.
+tai:
+  - 冷たい水が飲み【たい】です。
+
+# 決心がつかず has つく, not the つ of the pattern.
+tsu-tsu:
+  - 彼は決心がつかず、店の前を行き【つ】戻り【つ】していた。
+
+# 行って is the te-form.
+tte:
+  - 駅前に新しいカフェができたんだ【って】。行ってみない？
+
+# し is する here, and a part of the pattern after a Noun + の. In 直しようがない it is a part of the verb.
+you-ga-nai:
+  - これだけ証拠がそろっていては、言い訳の【しようがない】。

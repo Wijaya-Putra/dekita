@@ -205,33 +205,6 @@ export function grammarMetadata(slug: string): Metadata {
   })
 }
 
-/** The Japanese parts of a pattern or formation that every use of it contains: "〜てもいい" → ["てもいい"]. */
-function fixedParts(text: string): string[] {
-  return text
-    .split(/[/／・,、+＋()（）〜~…\s]/)
-    .map((part) => part.replace(/[A-Za-z-]/g, ''))
-    .filter((part) => /[぀-ヿ一-鿿]/.test(part))
-}
-
-/**
- * Where an Example Sentence uses its pattern, as [start, end], or null. The longest fixed part wins; a part
- * may match by a prefix of at least two characters, because its ending conjugates (なければならない → なければなりません).
- * shortcut: a kanji/kana spelling difference (欲しい for ほしい) finds nothing; add the spellings to the data if learners miss the mark.
- */
-export function exampleTarget(pattern: Pick<GrammarPattern, 'pattern' | 'formation'>, ja: string): [number, number] | null {
-  let best: string | null = null
-  for (const part of new Set([...fixedParts(pattern.pattern), ...fixedParts(pattern.formation)])) {
-    for (let n = part.length; n >= Math.min(2, part.length); n--) {
-      if (!ja.includes(part.slice(0, n))) continue
-      if (!best || n > best.length) best = part.slice(0, n)
-      break
-    }
-  }
-  if (!best) return null
-  const start = ja.indexOf(best)
-  return [start, start + best.length]
-}
-
 export const MIN_SENTENCES = 3
 const SOURCES = ['tatoeba', 'openjlpt', 'site']
 
