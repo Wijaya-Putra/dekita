@@ -40,6 +40,9 @@ const IS_KANA = new RegExp(`[${KANA}]`, 'u')
 const READING = new RegExp(`^[${KANA}・]*`, 'u')
 const WITH_READING = new RegExp(String.raw`(${KANJI}+)\(([${KANA}・]+)\)`, 'gu')
 
+/** False for an English answer of the Meaning Quiz. */
+export const isJapanese = (text: string) => /[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}]/u.test(text)
+
 const toHiragana = (text: string) => text.replace(/[ァ-ヴ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
 
 interface Run {

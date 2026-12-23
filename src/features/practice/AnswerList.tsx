@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { RubyText } from '@/components/ui/ruby-text'
+import { isJapanese } from '@/engine'
 
 /**
  * Renders the accepted answer(s) for a question. A single answer stays as
@@ -8,7 +9,7 @@ import { RubyText } from '@/components/ui/ruby-text'
  */
 export function AnswerList({ answers }: { answers: string[] }) {
   // The Accepted Answers of a Meaning Quiz question are English.
-  const lang = answers.some((answer) => /[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}]/u.test(answer)) ? 'ja' : undefined
+  const lang = answers.some(isJapanese) ? 'ja' : undefined
   if (answers.length <= 1) {
     return (
       <span lang={lang} className="inline-block">

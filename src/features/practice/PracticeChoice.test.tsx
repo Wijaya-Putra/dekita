@@ -91,7 +91,7 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
 
     const completed = screen.getByRole('heading', { name: /^Completed/ }).closest('section')!
     expect(completed).toHaveTextContent('食べなかった')
-    const missed = screen.getByRole('heading', { name: /^Not completed/ }).closest('section')!
+    const missed = screen.getByRole('heading', { name: /^To review/ }).closest('section')!
     expect(missed).toHaveTextContent(wrong)
     expect(missed).toHaveTextContent('飲んだ')
   })
@@ -178,9 +178,9 @@ describe('the Meaning Quiz (issue #118)', () => {
     expect(screen.getByRole('status')).not.toHaveTextContent(/^Correct/)
     expect(screen.getByRole('button', { name: /did not drink/ })).toHaveTextContent('Accepted Answer')
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
-    const missed = screen.getByRole('heading', { name: /^Not completed/ }).closest('section')!
+    const missed = screen.getByRole('heading', { name: /^To review/ }).closest('section')!
     expect(missed).toHaveTextContent(wrong)
     expect(missed).toHaveTextContent('did not drink')
-    expect(missed).toHaveTextContent('飲まなかった')
+    expect(missed).toHaveTextContent('飲(の)まなかった')
   })
 })

@@ -1,7 +1,8 @@
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formDetails, formSlug, ALL_FORMS, GUIDES, parentForm } from './guideData'
+import { formPageName } from '@/engine'
+import { formDetails, formLabel, formSlug, ALL_FORMS, GUIDES, parentForm } from './guideData'
 
 const FORMS_DIR = path.resolve(import.meta.dirname, '../../../content/guide/forms')
 
@@ -16,6 +17,12 @@ describe('Form page and Guide data', () => {
 
   it('has an MDX file for every Guide', () => {
     for (const { slug } of GUIDES) expect(existsSync(path.resolve(FORMS_DIR, `../${slug}.mdx`))).toBe(true)
+  })
+
+  it('formPageName names every page below /forms as the page names itself (issue #195)', () => {
+    for (const form of ALL_FORMS.filter((f) => f !== 'dictionary')) expect(formPageName(`/forms/${formSlug(form)}`)).toBe(formLabel(form))
+    // The two Guides that a rule links to.
+    for (const { slug, title } of GUIDES.filter((g) => ['verb-groups', 'adjectives'].includes(g.slug))) expect(formPageName(`/forms/${slug}`)).toBe(title)
   })
 
   it('knows the Forms that every Verb Group has, and the ones only some have', () => {

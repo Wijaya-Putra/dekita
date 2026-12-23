@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateAllConjugations } from './conjugate'
-import { changeWording, fillInWording, formName } from './questionWording'
-import { calculateTransformations } from './transformations'
+import { changeWording, fillInWording, formName, shortWording } from './questionWording'
+import { calculateTransformations, fillInBlankTransformation, meaningTransformation } from './transformations'
 import type { Rules, WordsMap } from './types'
 
 const transformations = calculateTransformations(calculateAllConjugations(wordsData as unknown as WordsMap, rulesData as unknown as Rules))
@@ -104,5 +104,23 @@ describe('formName (issue #192)', () => {
 describe('fillInWording (issue #192)', () => {
   it('names the Form that the sentence needs', () => {
     expect(fillInWording('past negative')).toEqual({ text: 'Fill in the blank. Use the plain past negative.', highlight: 'plain past negative' })
+  })
+})
+
+describe('shortWording, for the lists of the score screen (issue #195)', () => {
+  it.each([
+    ['dictionary', 'past', 'to the past'],
+    ['negative', 'past negative', 'to the past, still negative'],
+    ['past negative', 'polite past negative', 'to the polite form, still past and negative'],
+    ['desire', 'desire negative', 'to the negative, still in the 〜たい form'],
+    ['desire polite', 'desire polite past', 'to the past, still polite, in the 〜たい form'],
+    ['te-form', 'dictionary', 'to the dictionary form'],
+  ])('%s → %s: %s', (from, to, text) => {
+    expect(shortWording(change(from, to), 'godan')).toBe(text)
+  })
+
+  it('names the Form of a Fill-in-the-Blank Question, and asks a Meaning Quiz question as it is', () => {
+    expect(shortWording(fillInBlankTransformation('past negative'), 'ichidan')).toBe('to the plain past negative')
+    expect(shortWording(meaningTransformation('past negative'), 'ichidan')).toBe('What does this mean?')
   })
 })

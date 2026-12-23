@@ -57,6 +57,14 @@ const SAME_VERB: Record<string, string> = { 居る: 'いる', '～きる': '着�
 
 export const formSlug = (form: string) => form.replaceAll(' ', '-')
 
+/** The name of a page below /forms, for a link that stands alone: "Past negative", "Verb Groups". */
+export function formPageName(href: string): string {
+  const slug = href.slice(href.lastIndexOf('/') + 1)
+  if (slug === 'verb-groups') return 'Verb Groups'
+  const name = slug.replaceAll('-', ' ').replace('te form', 'te-form')
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 export interface RuleExplanation {
   /** For example "godan verb: 〜く → 〜いて". */
   text: string
