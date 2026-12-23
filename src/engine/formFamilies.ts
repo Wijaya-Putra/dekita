@@ -87,7 +87,7 @@ const ADJECTIVE_GLOSSES: Record<string, string> = {
   'tari negative': 'is sometimes not ~',
   sou: 'looks ~',
 }
-const ADJECTIVE_GROUPS = ['i-adjective', 'ii', 'na-adjective', 'copula']
+export const ADJECTIVE_GROUPS = ['i-adjective', 'ii', 'na-adjective', 'copula']
 
 /** The Form Gloss: what a Form means for any Word of a Verb Group (for a verb when the group is not given). */
 export function formGloss(form: string, group?: string): string {
