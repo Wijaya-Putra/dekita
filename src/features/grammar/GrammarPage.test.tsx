@@ -54,27 +54,27 @@ describe('/grammar/[slug]', () => {
   it('shows the structure, meaning, level, Forms, notes, Example Sentences and related patterns', async () => {
     render(await GrammarSlugPage(params('te-mo-ii')))
     expect(screen.getByRole('heading', { level: 1, name: '〜てもいい' })).toBeInTheDocument()
-    expect(screen.getByText('JLPT N5 (est.)')).toBeInTheDocument()
-    expect(screen.getByText("may; it's okay to")).toBeInTheDocument()
+    expect(screen.getByText('N5 (est.)')).toBeInTheDocument()
+    const meaning = screen.getByText('may').closest('p')!
+    expect(meaning).toHaveTextContent("may; it's okay to")
     const structure = screen.getByRole('list', { name: 'Structure' })
     expect(within(structure).getAllByRole('listitem').map((row) => row.textContent)).toEqual(['Fill in Verb te-form + Pattern もいい'])
     expect(within(structure).getByRole('link', { name: 'Verb te-form' })).toHaveAttribute('href', '/forms/te-form')
-    // The meaning comes right after the blocks.
-    expect(structure.compareDocumentPosition(screen.getByText("may; it's okay to")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Te-form' })).toHaveAttribute('href', '/forms/te-form')
-    expect(screen.getByRole('heading', { name: 'Notes' })).toBeInTheDocument()
-    const examples = within(screen.getByRole('heading', { name: 'Example Sentences' }).parentElement!)
+    // The meaning comes right before the blocks.
+    expect(structure.compareDocumentPosition(meaning) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Good to know' })).toBeInTheDocument()
+    const examples = within(screen.getByRole('region', { name: 'Example Sentences' }))
     expect(examples.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
     expect(examples.getAllByRole('link', { name: /^Tatoeba #\d+$/ })[0]).toHaveAttribute('href', expect.stringMatching(/^https:\/\/tatoeba\.org\/sentences\/show\/\d+$/))
-    expect(screen.getByRole('link', { name: '〜ても構わない' })).toHaveAttribute('href', '/grammar/te-mo-kamawanai')
+    expect(screen.getByRole('link', { name: /^〜ても構わない/ })).toHaveAttribute('href', '/grammar/te-mo-kamawanai')
   })
 
-  it('marks the pattern in each Example Sentence, and shows the notes as a margin note (issue #78)', async () => {
+  it('marks the pattern in each Example Sentence, and shows the notes under Good to know (issues #78 and #202)', async () => {
     render(await GrammarSlugPage(params('te-mo-ii')))
-    const examples = within(screen.getByRole('heading', { name: 'Example Sentences' }).parentElement!)
+    const examples = within(screen.getByRole('region', { name: 'Example Sentences' }))
     const marks = examples.getAllByText('てもいい', { selector: 'mark' })
     expect(marks.length).toBeGreaterThanOrEqual(3)
-    expect(screen.getByRole('complementary', { name: 'Notes' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Good to know' })).getByText(/./, { selector: 'p' })).toBeInTheDocument()
   })
 
   it('marks each piece of a pattern in two parts (issue #201)', async () => {
@@ -86,7 +86,8 @@ describe('/grammar/[slug]', () => {
   it('marks a sentence written for the site', async () => {
     render(await GrammarSlugPage(params('katawara')))
     const written = screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === '兄は高校で数学を教えるかたわら、小説を書いている。').closest('li')!
-    expect(within(written).getByText('Written for this site')).toBeInTheDocument()
+    const number = [...written.parentElement!.children].indexOf(written) + 1
+    expect(screen.getByText(/^Sentence sources:/)).toHaveTextContent(new RegExp(`${number} written for this site`))
   })
 
   it('knows every page at build time, and gives each its own title', async () => {

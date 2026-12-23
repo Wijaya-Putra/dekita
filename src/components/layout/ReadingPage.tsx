@@ -3,6 +3,7 @@ import { ChangedPart } from '@/components/ui/changed-part'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { MixedText } from '@/components/ui/mixed-text'
 import type { Crumb } from '@/lib/site'
+import { cn } from '@/lib/utils'
 
 /** The frame of every page of the Resources: the width, the space at the top and the breadcrumb. Resources itself is the top, so it has no trail. */
 export function ReadingPage({ trail, children }: { trail?: Crumb[]; children: ReactNode }) {
@@ -19,9 +20,9 @@ export function ReadingTitle({ children }: { children: ReactNode }) {
 }
 
 /** One section with its heading. The note, or an action such as a link, stands beside the heading; `sample` is a marked part in front of the note, for the key of the amber mark. */
-export function ReadingSection({ id, title, note, sample, action, children }: { id: string; title: string; note?: string; sample?: string; action?: ReactNode; children: ReactNode }) {
+export function ReadingSection({ id, title, note, sample, action, className, children }: { id: string; title: string; note?: string; sample?: string; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="mt-11 [p+&]:mt-7">
+    <section aria-labelledby={id} className={cn('mt-11 [p+&]:mt-7', className)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2 id={id} className="text-xl leading-[1.4] font-extrabold">
           <MixedText text={title} />

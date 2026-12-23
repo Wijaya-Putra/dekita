@@ -9,6 +9,7 @@ import { MixedText } from '@/components/ui/mixed-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
 import { formGloss, type MarkedPart } from '@/engine'
 import { LEVELS, type GrammarPattern } from '@/features/grammar/grammarData'
+import { PatternName } from '@/features/grammar/PatternName'
 import { RESOURCES_CRUMB, wordPath } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { formLabel, formSlug, taberuForm, type FormDetails, type RegularWord, type RuleGroup } from './guideData'
@@ -189,17 +190,6 @@ function FormChain({ details: { form, parent, children } }: { details: FormDetai
   )
 }
 
-/** The name of a Grammar Pattern; an English note such as （conditional） is small. */
-function PatternName({ pattern }: { pattern: string }) {
-  const [, name, note] = /^(.*?)（([a-z][a-z -]*)）$/i.exec(pattern) ?? [null, pattern]
-  return (
-    <>
-      <MixedText text={name} />
-      {note && <small className="text-13"> {note}</small>}
-    </>
-  )
-}
-
 function PatternLevels({ patterns }: { patterns: GrammarPattern[] }) {
   return LEVELS.map((level) => ({ level, items: patterns.filter((pattern) => pattern.level === level) }))
     .filter(({ items }) => items.length)
@@ -210,7 +200,7 @@ function PatternLevels({ patterns }: { patterns: GrammarPattern[] }) {
           {items.map(({ slug, pattern }) => (
             <li key={slug} className="break-inside-avoid">
               <Link href={`/grammar/${slug}`} className="text-17 text-blue-ink block py-1.5 leading-normal font-medium underline-offset-4 hover:underline">
-                <PatternName pattern={pattern} />
+                <PatternName pattern={pattern} labelClassName="text-13" />
               </Link>
             </li>
           ))}
