@@ -7,35 +7,15 @@ import { ChangedForm, MarkedText } from '@/components/ui/changed-part'
 import { GroupLabel } from '@/components/ui/group-label'
 import { MixedText } from '@/components/ui/mixed-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
-import { formGloss, type MarkedPart } from '@/engine'
+import { formGloss } from '@/engine'
 import { LEVELS, type GrammarPattern } from '@/features/grammar/grammarData'
 import { PatternName } from '@/features/grammar/PatternName'
 import { RESOURCES_CRUMB, wordPath } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { formLabel, formSlug, taberuForm, type FormDetails, type RegularWord, type RuleGroup } from './guideData'
-import { Arrow, GuideProse } from './GuideProse'
+import { GuideProse, Step } from './GuideProse'
 
 const LINK = 'underline decoration-1 underline-offset-4'
-
-/** A link to the page of a Form; the dictionary form has no page, so it stays text. */
-export function FormLink({ form, children }: { form: string; children?: ReactNode }) {
-  if (form === 'dictionary') return <span>{children ?? 'Dictionary form'}</span>
-  return (
-    <Link href={`/forms/${formSlug(form)}`} className="underline underline-offset-4">
-      {children ?? formLabel(form)}
-    </Link>
-  )
-}
-
-/** One step from the dictionary form. Each side stays on one line where there is room. */
-const Step = ({ from, to }: { from: ReactNode; to: MarkedPart[] }) => (
-  <>
-    <span className="inline-block">{from}</span> <Arrow />{' '}
-    <span className="inline-block">
-      <MarkedText parts={to} />
-    </span>
-  </>
-)
 
 /** The rules of some Verb Groups: a table that shows the ending beside its example on a phone too, except when an ending is long. */
 function RuleTable({ name, groups, long, colored = false }: { name: string; groups: RuleGroup[]; long: boolean; colored?: boolean }) {
@@ -63,12 +43,12 @@ function RuleTable({ name, groups, long, colored = false }: { name: string; grou
               </StackedCell>
               <StackedCell className={cn(!long && 'row-span-2', cell)}>
                 <span lang="ja" className={jp}>
-                  <Step from={from} to={to} />
+                  <Step from={from} to={<MarkedText parts={to} />} />
                 </span>
               </StackedCell>
               <StackedCell className={cell}>
                 <span lang="ja" className={jp}>
-                  <Step from={<Link href={wordPath(example.key)} className={LINK}>{example.dictionary}</Link>} to={example.result} />
+                  <Step from={<Link href={wordPath(example.key)} className={LINK}>{example.dictionary}</Link>} to={<MarkedText parts={example.result} />} />
                 </span>
               </StackedCell>
               <StackedCell className={cn(!long && 'col-start-2', cell)}>
@@ -105,7 +85,7 @@ function RegularWords({ words }: { words: RegularWord[] }) {
 
 /** The part of a Form page that comes from the engine. The text inside it is about the exceptions, so it stands below their table. */
 function Rules({ details: { rules, exceptions, regularWords }, children }: { details: FormDetails; children?: ReactNode }) {
-  const sample = rules[0].rows[0].to.findLast((part) => part.changed)!.text
+  const sample = rules[0].rows[0].to.findLast((part) => part.marked)!.text
   // A long ending such as 〜りませんでした needs the whole width of a phone, and more of the table. Both tables of a page look the same.
   const long = [...rules, ...exceptions].flatMap(({ rows }) => rows).some(({ to }) => to.reduce((sum, { text }) => sum + text.length, 0) > 6)
   return (

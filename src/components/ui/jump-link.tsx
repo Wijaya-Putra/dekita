@@ -11,10 +11,7 @@ function focusHeading(id: string) {
   heading.focus({ preventScroll: true })
 }
 
-/**
- * A link to a part of the same page, by its id. A plain <a href="#…"> would leave the Next.js router without a state for
- * its history entry: Back from the next page then changes the URL, but not the page.
- */
+/** A link to a part of the same page, by its id. A plain <a href="#…"> leaves the Next.js router without a state, and Back from the next page then changes only the URL. */
 export function JumpLink({ to, ...props }: Omit<ComponentProps<typeof Link>, 'href' | 'prefetch' | 'onClick'> & { to: string }) {
   return <Link {...props} href={`#${to}`} prefetch={false} onClick={() => focusHeading(to)} />
 }

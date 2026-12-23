@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { changedPart, type MarkedPart } from '@/engine/changedPart'
 
-/** The amber mark: the part of a Word that changes. */
+/** The amber mark: the part of a Word that changes, or a Grammar Pattern in its Example Sentence. */
 export function ChangedPart({ children }: { children: ReactNode }) {
   return <mark className="bg-pattern-words text-pattern-words-foreground rounded-2xs box-decoration-clone px-0.5 py-px font-bold">{children}</mark>
 }
@@ -17,11 +17,11 @@ export function ChangedForm({ from, to }: { from: string; to: string }) {
   )
 }
 
-/** Japanese text in parts, each changed one marked. */
+/** Japanese text in parts, some of them marked. */
 export function MarkedText({ parts }: { parts: MarkedPart[] }) {
   return (
     <span lang="ja">
-      {parts.map(({ text, changed }, i) => (changed ? <ChangedPart key={i}>{text}</ChangedPart> : <Fragment key={i}>{text}</Fragment>))}
+      {parts.map(({ text, marked }, i) => (marked ? <ChangedPart key={i}>{text}</ChangedPart> : <Fragment key={i}>{text}</Fragment>))}
     </span>
   )
 }

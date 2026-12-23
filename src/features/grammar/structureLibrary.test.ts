@@ -11,10 +11,7 @@ const SLOT_ENDINGS: Record<string, string> = {
   'i-adjective ku-form': 'く',
 }
 
-/**
- * Rows that show their pattern in another shape than its name, checked by hand: the shape before a Noun (〜に基づく),
- * a polite or a second ending, or the shape that one word type or Verb Group takes. "~" stands for the slot between two words.
- */
+/** Rows that show another shape than the name of their pattern, checked by hand: before a Noun (〜に基づく), or for one Verb Group. "~" stands for the slot between two words. */
 const OTHER_SHAPES: Record<string, string[]> = {
   'mada-te-inai': ['まだ~ていません'],
   'na-na-adjective': ['です', 'ではありません', 'でした'],

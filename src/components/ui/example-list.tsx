@@ -14,10 +14,7 @@ export interface ExampleItem extends SentenceSource {
   en: string
 }
 
-/**
- * Example Sentences with a number each, the translation beside the sentence, or below it on a phone, and one line with all sources under them.
- * `furigana` keeps room for furigana on every line, so that the text does not move when the learner turns it off.
- */
+/** Example Sentences with their translations, and one line with all sources. `furigana` keeps room for it on every line, so that the text does not move when the learner turns it off. */
 export function ExampleList({ items, furigana = false }: { items: ExampleItem[]; furigana?: boolean }) {
   return (
     <>

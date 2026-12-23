@@ -158,6 +158,14 @@ describe('/particles/[slug] (issues #97 and #199)', () => {
     expect(container.querySelector('#patterns')).not.toBeNull()
   })
 
+  it('shows the English label of a Grammar Pattern as English (issue #199)', async () => {
+    await open('ga')
+    const link = screen.getByRole('link', { name: '〜が but' })
+    expect(within(link).getByText('〜が')).toHaveAttribute('lang', 'ja')
+    expect(within(link).getByText('but')).toHaveAttribute('lang', 'en')
+    expect(link).not.toHaveAttribute('lang')
+  })
+
   it('knows every page at build time, and gives each its own title', async () => {
     expect(generateStaticParams()).toEqual(PARTICLES.map(({ slug }) => ({ slug })))
     expect((await generateMetadata(params('ni'))).title).toContain('に')

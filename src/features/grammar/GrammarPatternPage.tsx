@@ -2,10 +2,12 @@ import Link from 'next/link'
 import { ReadingPage, ReadingSection } from '@/components/layout/ReadingPage'
 import { MarkedText } from '@/components/ui/changed-part'
 import { ExampleList } from '@/components/ui/example-list'
+import { LevelBadge } from '@/components/ui/level-badge'
 import { MixedText } from '@/components/ui/mixed-text'
+import { Paragraphs } from '@/components/ui/paragraphs'
 import type { MarkedPart } from '@/engine'
 import { isJapanese } from '@/engine/furigana'
-import { FormLink } from '@/features/guide/FormPage'
+import { FormLink } from '@/features/guide/FormLink'
 import { RESOURCES_CRUMB } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { BLOCK_STYLES } from './blockStyles'
@@ -21,10 +23,10 @@ function sentenceParts(pattern: GrammarPattern, ja: string): MarkedPart[] {
   const highlight = highlightOf(pattern, ja)
   return [
     ...highlight.flatMap(([start, end], i) => [
-      { text: ja.slice(highlight[i - 1]?.[1] ?? 0, start), changed: false },
-      { text: ja.slice(start, end), changed: true },
+      { text: ja.slice(highlight[i - 1]?.[1] ?? 0, start), marked: false },
+      { text: ja.slice(start, end), marked: true },
     ]),
-    { text: ja.slice(highlight.at(-1)?.[1] ?? 0), changed: false },
+    { text: ja.slice(highlight.at(-1)?.[1] ?? 0), marked: false },
   ]
 }
 
@@ -144,7 +146,7 @@ export function GrammarPatternPage({ pattern, related }: { pattern: GrammarPatte
           <h1 id="pattern" className={cn(isLong ? 'text-26 md:text-34' : 'text-4xl md:text-44', 'leading-[1.35] font-extrabold tracking-[-0.01em] break-keep wrap-anywhere')}>
             <PatternName pattern={pattern.pattern} labelClassName="text-muted-foreground text-lg font-medium tracking-normal" />
           </h1>{' '}
-          <span className="bg-slot text-blue-ink rounded-xs px-2.5 py-0.75 text-sm font-bold">{pattern.level} (est.)</span>{' '}
+          <LevelBadge level={pattern.level} />{' '}
           <span className="text-muted-foreground text-17">{romajiWithoutNote(pattern)}</span>
         </div>{' '}
         <p className="mt-2 text-xl leading-[1.4] font-bold text-pretty **:leading-[inherit] md:text-2xl">
@@ -162,13 +164,7 @@ export function GrammarPatternPage({ pattern, related }: { pattern: GrammarPatte
       <div className="mt-7 grid items-start gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_300px]">
         <Build pattern={pattern} />
         <ReadingSection id="note" title="Good to know" className="mt-0">
-          <div className="space-y-3">
-            {pattern.body.split(/\n\s*\n/).map((paragraph) => (
-              <p key={paragraph} className="leading-[1.7] text-pretty">
-                <MixedText text={paragraph} />
-              </p>
-            ))}
-          </div>
+          <Paragraphs text={pattern.body} className="leading-[1.7]" />
         </ReadingSection>
       </div>
 

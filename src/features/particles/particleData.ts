@@ -85,10 +85,7 @@ export const patternsUsingParticle = (particle: string) =>
       .some((b) => b.kind === 'particle' && bareParticle(b.text) === particle),
   )
 
-/**
- * Where the Particle of a use is in an Example Sentence, as [start, end]: its first copy inside the match of the use.
- * A structure that has the Particle twice (Noun + も + Noun + も) gives its last copy too. Empty when the match finds nothing.
- */
+/** Where the Particle of a use is in an Example Sentence: its first copy inside the match, and its last one too when the structure has it twice (Noun + も + Noun + も). */
 export function particleMarks(particle: string, { match, structure }: Pick<ParticleUse, 'match' | 'structure'>, ja: string): Array<[number, number]> {
   const found = new RegExp(match).exec(ja)
   if (!found) return []

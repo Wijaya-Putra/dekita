@@ -44,25 +44,30 @@ const Conjugated = ({ word, form }: { word: string; form: string }) => (
   </span>
 )
 
-export const Arrow = () => <span className="text-muted-foreground font-normal">→</span>
+const Arrow = () => <span className="text-muted-foreground font-normal">→</span>
+
+/** One step from a Form to another one. Each side stays on one line where there is room. */
+export const Step = ({ from, to }: { from: ReactNode; to: ReactNode }) => (
+  <>
+    <span className="inline-block">{from}</span> <Arrow /> <span className="inline-block">{to}</span>
+  </>
+)
 
 /** One step of 食べる from a Form to the next one. With `drop`, the part that goes away is struck out. */
-function Step({ from = 'dictionary', to, drop = false }: { from?: string; to: string; drop?: boolean }) {
+function TaberuStep({ from = 'dictionary', to, drop = false }: { from?: string; to: string; drop?: boolean }) {
   const [before, after] = [wordForm('食べる', from), wordForm('食べる', to)]
   const [kept] = changedPart(before, after)
   return (
     <span className={JP}>
-      <span lang="ja" className="inline-block">
-        {drop ? (
-          <>
-            {kept}
-            <s className="text-muted-foreground">{before.slice(kept.length)}</s>
-          </>
-        ) : (
-          before
-        )}
-      </span>{' '}
-      <Arrow /> <ChangedForm from={before} to={after} />
+      <Step
+        from={
+          <span lang="ja">
+            {drop ? kept : before}
+            {drop && <s className="text-muted-foreground">{before.slice(kept.length)}</s>}
+          </span>
+        }
+        to={<ChangedForm from={before} to={after} />}
+      />
     </span>
   )
 }
@@ -131,7 +136,7 @@ const GUIDE_PARTS: MDXComponents = {
   Jp,
   Forms,
   Conjugated,
-  Step,
+  Step: TaberuStep,
   Arrow,
   ChangedPart,
   GroupLabel,

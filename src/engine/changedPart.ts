@@ -9,16 +9,16 @@ export function changedPart(from: string, to: string): [kept: string, changed: s
 
 export interface MarkedPart {
   text: string
-  changed: boolean
+  marked: boolean
 }
 
 /** A Form in parts, with what changed from the Form that it comes from. The prefix is what the rule puts in front: お取りになる from 取る is お, 取 and りになる. */
 export function markedParts(from: string, to: string, prefix = ''): MarkedPart[] {
   const [kept, changed] = changedPart(from, to.slice(prefix.length))
   return [
-    { text: prefix, changed: true },
-    { text: kept, changed: false },
-    { text: changed, changed: true },
+    { text: prefix, marked: true },
+    { text: kept, marked: false },
+    { text: changed, marked: true },
   ].filter(({ text }) => text)
 }
 
@@ -27,6 +27,6 @@ export function markedReading(from: { text: string; reading: string }, to: { tex
   const parts = ({ text, reading }: { text: string; reading: string }) => rubyParts(wordWithParenReading(text, reading))
   const before = new Map(parts(from).map(({ text, ruby }) => [text, ruby]))
   const isChanged = ({ text, ruby }: { text: string; ruby?: string }) => Boolean(ruby && before.get(text) && before.get(text) !== ruby)
-  const marked = parts(to).map((part) => ({ text: part.ruby ?? part.text, changed: isChanged(part) }))
-  return marked.some(({ changed }) => changed) ? marked : [{ text: to.reading, changed: false }]
+  const reading = parts(to).map((part) => ({ text: part.ruby ?? part.text, marked: isChanged(part) }))
+  return reading.some(({ marked }) => marked) ? reading : [{ text: to.reading, marked: false }]
 }

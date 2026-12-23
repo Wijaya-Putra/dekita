@@ -2,9 +2,12 @@ import { ReadingPage, ReadingSection } from '@/components/layout/ReadingPage'
 import { CardLinkShort } from '@/components/ui/card'
 import { ExampleList } from '@/components/ui/example-list'
 import { JumpLink } from '@/components/ui/jump-link'
+import { LevelBadge } from '@/components/ui/level-badge'
 import { MixedText } from '@/components/ui/mixed-text'
+import { Paragraphs } from '@/components/ui/paragraphs'
 import { sentenceFurigana } from '@/engine/particles'
 import { structureBlocks, type GrammarPattern, type GrammarSentence } from '@/features/grammar/grammarData'
+import { PatternName } from '@/features/grammar/PatternName'
 import { StructureBlocks } from '@/features/grammar/StructureBlocks'
 import { RESOURCES_CRUMB } from '@/lib/site'
 import { particleMarks, type Particle, type ParticleUse } from './particleData'
@@ -42,28 +45,16 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
               The particle <span lang="ja">{particle.particle}</span>
             </h1>{' '}
             <span className="text-muted-foreground text-17">{particle.romaji}</span>{' '}
-            <span className="bg-slot text-blue-ink rounded-xs px-2.5 py-0.75 text-sm font-bold">{particle.level} (est.)</span>
+            <LevelBadge level={particle.level} />
           </div>{' '}
           <p className="text-17 mt-0.5 leading-[1.4] font-bold text-pretty md:text-xl">{particle.gloss[0].toUpperCase() + particle.gloss.slice(1)}</p>
         </div>
       </header>
 
-      <div className="mt-5 space-y-3">
-        {particle.body.split(/\n\s*\n/).map((paragraph) => (
-          <p key={paragraph} className="text-17 max-w-[68ch] leading-[1.65] text-pretty">
-            <MixedText text={paragraph} />
-          </p>
-        ))}
-      </div>
+      <Paragraphs text={particle.body} className="text-17 mt-5 max-w-[68ch] leading-[1.65]" />
 
       <ReadingHelp>
-        <section aria-labelledby="uses" className="mt-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <h2 id="uses" className="text-xl leading-[1.4] font-extrabold">
-              {uses.length} uses
-            </h2>
-            <ReadingHelpButtons />
-          </div>
+        <ReadingSection id="uses" title={`${uses.length} uses`} action={<ReadingHelpButtons />} className="mt-8">
           <ol className="border-t">
             {uses.map((use, i) => (
               <li key={use.title} className="border-b">
@@ -83,7 +74,7 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
               </li>
             ))}
           </ol>
-        </section>
+        </ReadingSection>
 
         {uses.map((use, i) => (
           <section key={use.title} aria-labelledby={`use-${i + 1}`} className="mt-10">
@@ -110,8 +101,10 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
           <ul className="flex flex-wrap gap-3">
             {patterns.map((p) => (
               <li key={p.slug}>
-                <CardLinkShort href={`/grammar/${p.slug}`} lang="ja">
-                  {p.pattern}
+                <CardLinkShort href={`/grammar/${p.slug}`}>
+                  <span>
+                    <PatternName pattern={p.pattern} labelClassName="text-muted-foreground text-13 font-medium" />
+                  </span>
                 </CardLinkShort>
               </li>
             ))}

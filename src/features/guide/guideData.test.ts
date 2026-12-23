@@ -65,7 +65,7 @@ describe('Form page and Guide data', () => {
     const godan = formDetails('kenjougo')!.rules.find((g) => g.group === 'godan')!
     const row = godan.rows.find((r) => ruleOf(r) === '〜く → お〜きする')!
     expect(resultOf(row)).toMatch(/^お.きする$/)
-    expect(row.example.result.filter((part) => part.changed).map((part) => part.text)).toEqual(['お', 'きする'])
+    expect(row.example.result.filter((part) => part.marked).map((part) => part.text)).toEqual(['お', 'きする'])
   })
 
   it('shows the exact spelling that each rule makes, also when two rules end the same way', () => {
@@ -161,7 +161,7 @@ describe('Form page and Guide data', () => {
 
     it('marks a verb of its own as a whole, also when it starts with the same kana', () => {
       const [iru] = formDetails('sonkeigo')!.exceptions.find((g) => g.group === 'iru')!.rows
-      expect(iru.to).toEqual([{ text: 'いらっしゃる', changed: true }])
+      expect(iru.to).toEqual([{ text: 'いらっしゃる', marked: true }])
     })
   })
 })

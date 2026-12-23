@@ -187,7 +187,7 @@ describe('All Form pages (issue #198)', () => {
   it('marks a changed reading only in the Forms of 来る', async () => {
     const marked = new Set(ALL_FORMS.flatMap((form) => {
       const { rules, exceptions } = formDetails(form)!
-      return [...rules, ...exceptions].flatMap((group) => group.rows).filter((row) => row.example.reading.some((part) => part.changed)).map((row) => row.example.key)
+      return [...rules, ...exceptions].flatMap((group) => group.rows).filter((row) => row.example.reading.some((part) => part.marked)).map((row) => row.example.key)
     }))
     expect([...marked]).toEqual(['来る'])
   })

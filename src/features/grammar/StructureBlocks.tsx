@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
 import { MixedText } from '@/components/ui/mixed-text'
-import { FormLink } from '@/features/guide/FormPage'
+import { FormLink } from '@/features/guide/FormLink'
 import { particleByText } from '@/features/particles/particleData'
 import { cn } from '@/lib/utils'
 import { BLOCK_STYLES } from './blockStyles'
@@ -71,10 +71,7 @@ const Plus = () => (
   </span>
 )
 
-/**
- * One row of structure blocks, joined by "+", for a flex row that wraps. A Verb slot links to its Form page, a particle block to its Particle page
- * (except `current`, the slug of the page that shows it). `small` is the size under the heading of a use, and `joined` is for a row that breaks inside its blocks.
- */
+/** One row of blocks. `current` is the Particle page that shows it, `small` is the size under the heading of a use, and a `joined` row breaks inside its blocks. */
 export function StructureBlocks({ blocks, ...look }: { blocks: StructureBlock[]; current?: string; small?: boolean; joined?: boolean }) {
   return blocks.map((block, i) => (
     <span key={i} className="contents">

@@ -19,7 +19,7 @@ describe('changedPart (issue #197)', () => {
 })
 
 /** The parts as one text, with each changed part in 【】. */
-const show = (parts: { text: string; changed: boolean }[]) => parts.map(({ text, changed }) => (changed ? `【${text}】` : text)).join('')
+const show = (parts: { text: string; marked: boolean }[]) => parts.map(({ text, marked }) => (marked ? `【${text}】` : text)).join('')
 
 describe('markedParts (issue #198)', () => {
   it.each([

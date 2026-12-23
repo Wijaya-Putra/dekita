@@ -1,19 +1,18 @@
 'use client'
 import Link from 'next/link'
-import { Fragment, memo, useDeferredValue, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { memo, useDeferredValue, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { JumpLink } from '@/components/ui/jump-link'
 import { MixedText } from '@/components/ui/mixed-text'
 import type { Level } from './grammarData'
 import type { GrammarRow, LevelRows } from './listRows'
+import { PatternName } from './PatternName'
+import { splitMeaning } from './patternText'
 import { searchRows } from './searchRows'
 
 const PATH = '/grammar'
 
-/**
- * What the list shows is in the URL: /grammar?q=te searches, /grammar#n3 shows N3, and /grammar#n3-ka goes to a kana row
- * of it. The JLPT Level is in the hash, so that every link opens the same static page.
- */
+/** The JLPT Level is in the hash (/grammar#n3, or #n3-ka for a kana row), so that every link opens the same static page. The search is in ?q=. */
 const LEVEL_IN_HASH = /^#(n[1-5])(-|$)/
 const readUrl = (url: string) => {
   const { searchParams, hash } = new URL(url, 'https://list')
@@ -45,10 +44,7 @@ function show(query: string, hash = window.location.hash) {
   listeners.forEach((listener) => listener())
 }
 
-/**
- * Runs while the browser reads the HTML: the JLPT Level of the URL shows from the first paint, and the browser can scroll
- * to its kana row. See "Preventing flash before hydration" in the Next.js docs.
- */
+/** Runs while the browser reads the HTML, so that the JLPT Level of the URL shows from the first paint: "Preventing flash before hydration" in the Next.js docs. */
 const SHOW_LEVEL_OF_URL = `{const l=${LEVEL_IN_HASH}.exec(location.hash)?.[1],q=new URLSearchParams(location.search).get('q')?.trim();if(l||q){for(const s of document.querySelectorAll('[data-level]'))s.style.display=!q&&s.dataset.level===l?'':'none';for(const b of document.querySelectorAll('button[data-choose]'))b.ariaPressed=!q&&b.dataset.choose===l}}`
 
 /** The /grammar list: one JLPT Level at a time in kana order, and a search over every JLPT Level. */
@@ -115,10 +111,7 @@ export function GrammarList({ levels }: { levels: LevelRows[] }) {
   )
 }
 
-/**
- * Every JLPT Level is in the HTML, so that search engines find a link to each Grammar Pattern. `display: none` keeps the
- * hidden ones from the keyboard and from screen readers. With scripts off, all of them show, each with its heading.
- */
+/** Every JLPT Level is in the HTML, for search engines and for a browser with scripts off. `display: none` keeps the hidden ones from the keyboard and from screen readers. */
 const LevelSection = memo(function LevelSection({ level, kanaRows, shown }: LevelRows & { shown: boolean }) {
   const idOf = (key: string) => `${level.toLowerCase()}-${key}`
   return (
@@ -178,32 +171,17 @@ function RowGroup({ id, title, rows }: { id: string; title: ReactNode; rows: Gra
   )
 }
 
-/** "〜か（question）" → 〜か, with "question" as its note. */
-const NOTE = /（([a-z].*)）$/
-/** The meaning up to the first ";" outside brackets, and the rest of it. */
-const MEANING = /^((?:\([^)]*\)|[^;(])*)(.*)$/
-
 function PatternRow({ slug, pattern, meaning, structure, more }: GrammarRow) {
-  const note = NOTE.exec(pattern)?.[1]
-  const alternatives = pattern.replace(NOTE, '').split(' / ')
-  const [, first, rest] = MEANING.exec(meaning)!
+  const [first, rest] = splitMeaning(meaning)
   return (
     <li>
       <Link
         href={`/grammar/${slug}`}
         className="hover:bg-row-hover grid items-baseline gap-x-6 rounded-sm px-2 py-2.75 leading-normal md:grid-cols-[minmax(0,230px)_minmax(0,1fr)_minmax(0,236px)]"
       >
-        <span>
-          <b lang="ja" className="text-19 leading-normal">
-            {alternatives.map((alternative, i) => (
-              <Fragment key={alternative}>
-                {i > 0 && ' / '}
-                <span className="whitespace-nowrap">{alternative}</span>
-              </Fragment>
-            ))}
-          </b>
-          {note && <small className="text-muted-foreground text-13 font-medium whitespace-nowrap"> {note}</small>}
-        </span>{' '}
+        <b className="text-19 leading-normal">
+          <PatternName pattern={pattern} labelClassName="text-muted-foreground text-13 font-medium whitespace-nowrap" />
+        </b>{' '}
         <span>
           <MixedText text={first} />
           {rest && (

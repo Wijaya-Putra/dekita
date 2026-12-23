@@ -60,10 +60,7 @@ export interface WordSet {
   words: Array<{ word: string; use: string }>
 }
 
-/**
- * The words of a Grammar Pattern that has nothing to build. Each word has the plain verbs that it stands for in brackets
- * (いらっしゃる（行く・来る・いる）), or the Grammar Pattern has one meaning for each word (これ / それ / …).
- */
+/** The words of a Grammar Pattern that has nothing to build: each with the plain verbs in its brackets (おっしゃる（言う）), or with its own meaning (これ / それ / …). */
 export function wordSet({ formation, meaning }: GrammarPattern): WordSet | null {
   const rows = structureRows(formation)
   if (rows.length !== 1 || rows[0].length !== 1 || rows[0][0].kind !== 'fixed') return null

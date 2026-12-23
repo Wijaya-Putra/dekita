@@ -1,11 +1,6 @@
 // Server only: reads content/grammar-highlights.yaml with node:fs. A client component must never import this module.
-//
-// Finds the highlight of an Example Sentence on a Grammar Pattern page (issue #201).
-// The rule: the highlight is the fixed words of the pattern (についての, not only について) as they stand in this sentence, in
-// their own spelling (欲しい) and conjugated to the end of the word (なければなりません), in one part for each piece of the
-// pattern (ば … ほど) and for each use. What the learner fills in stays outside, and so do the の, な or だ that joins it to the
-// pattern, and です, か or よ after the pattern. A pattern that changes the
-// word itself (the potential) has the changed word as its highlight.
+
+// The rule of issue #201: mark the fixed words of the pattern, conjugated to the end of the word, in one part for each piece. Not what the learner fills in, the の, な or だ that joins it, or です, か and よ after the pattern.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parse } from 'yaml'
@@ -13,6 +8,7 @@ import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateConjugation, kanjiForm, type Rules, type WordsMap } from '@/engine'
 import { AFTER, CHANGES, CONJUGATED, NAMES, NEGATIVES, SPELLINGS, VERB_ENDINGS } from './highlightWords'
+import { nameParts } from './patternText'
 
 /** The start and the end of a marked part, in characters of the sentence. */
 export type Range = [number, number]
@@ -101,9 +97,8 @@ function pieceSource(piece: string): string {
 
 /** The ways to say a pattern, each as the pieces that the learner fills in between: "〜ば〜ほど" → [["ば", "ほど"]]. */
 function piecesOf(name: string): string[][] {
-  return (NAMES[name] ?? name)
-    .replace(/（[^）]*[a-z][^）]*）/g, '')
-    .split('/')
+  return nameParts(NAMES[name] ?? name)
+    .names.flatMap((names) => names.split('/'))
     .map((way) => way.split(/[〜\s]/).filter(Boolean))
 }
 

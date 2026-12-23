@@ -1,10 +1,7 @@
 /** A word that the learner fills in: "Verb-te", "i-Adj stem", "Noun". */
 export const TOKEN = /\b(Verb-[a-z]+(?: stem)?|i-Adj(?: stem|-ku)?|na-Adj|Noun|Sentence|Question)\b/g
 
-/**
- * The words that join one word type to the shared ending: the な of "na-Adj + な + うちに", the いる of "Verb-te + いる +
- * うちに". They stay in their own alternative, and the other word types never take them.
- */
+/** The words that join one word type to the shared ending, and never go to another word type: the な of "na-Adj + な + うちに", the いる of "Verb-te + いる + うちに". */
 const CONNECTORS: Record<string, string[]> = {
   Noun: ['の', 'な', 'だ', 'だった', 'である', 'で', 'でない', 'という'],
   'na-Adj': ['な', 'だ', 'である', 'で', 'でない'],
@@ -28,8 +25,7 @@ interface Alternative {
 /** Null for an alternative that is complete and shares nothing. */
 function cut(alternative: string): Alternative | null {
   const parts = alternative.split(' + ')
-  // After other words, only a plain Verb or an i-adjective leaves the ending out: "… + Noun" is the Noun that the pattern
-  // modifies (〜に基づく + Noun), and "あまり + Verb-nai" is complete.
+  // After other words, only a plain Verb or an i-adjective leaves the ending out: 〜に基づく + Noun and あまり + Verb-nai are complete.
   if (parts.length > 1 && /^(Verb-plain|i-Adj)$/.test(parts.at(-1)!)) return { prefix: parts.slice(0, -1), slot: parts.slice(-1), ending: [] }
   // The ば-form alone is the pattern itself (〜ば). A slot with a note says all of its own change: "Verb-dict (Group 1: final u → e)".
   if (alternative === 'Verb-ba' || !BARE_TOKEN.test(parts[0])) return null
@@ -37,11 +33,7 @@ function cut(alternative: string): Alternative | null {
   return { prefix: [], slot: parts.slice(0, slotEnd), ending: parts.slice(slotEnd) }
 }
 
-/**
- * The alternatives as OpenJLPT writes them. A part with no token belongs to the next part with a token ("この / その +
- * Noun"), or to the last one when none follows ("Noun + に + 行く / 来る / 帰る"). With its own " + " it is an alternative:
- * "Verb-dict + 始末だ / この + 始末だ".
- */
+/** The alternatives as OpenJLPT writes them. A part with no token belongs to the next part with one ("この / その + Noun"), or to the last ("Noun + に + 行く / 来る"); with its own " + " it stands alone ("この + 始末だ"). */
 function writtenAlternatives(formation: string): string[] {
   const parts: string[] = []
   let pending: string[] = []
@@ -59,11 +51,7 @@ function writtenAlternatives(formation: string): string[] {
   return parts
 }
 
-/**
- * The alternatives of a formation, each complete. OpenJLPT writes a shared ending once, in the last alternative that has
- * it: "Verb-dict / na-Adj + な / Noun + の + うちに" → "Verb-dict + うちに", "na-Adj + な + うちに", "Noun + の +
- * うちに".
- */
+/** The alternatives of a formation, each complete. OpenJLPT writes a shared ending once, in the last alternative that has it: "Verb-dict / na-Adj + な / Noun + の + うちに". */
 export function formationAlternatives(formation: string): string[] {
   const written = writtenAlternatives(formation)
   const alternatives = written.map(cut)
