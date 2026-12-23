@@ -12,7 +12,7 @@ vi.mock('next/navigation', async () => {
     listeners.add(listener)
     return () => listeners.delete(listener)
   }
-  return { useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)) }
+  return { useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search, () => '')) }
 })
 
 const INDEX: SearchEntry[] = [
