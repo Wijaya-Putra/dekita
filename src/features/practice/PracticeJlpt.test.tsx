@@ -33,6 +33,11 @@ function openDrill(questions: JlptQuestion[]) {
 const choiceButtons = () => within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')
 const pick = (text: string) => fireEvent.click(choiceButtons().find((b) => b.textContent!.slice(1) === text)!)
 
+const result = () => screen.getAllByRole('status').at(-1)!
+const why = () => screen.getByRole('region', { name: 'Why' })
+/** The furigana and the text under it, such as 読=よ. */
+const furigana = (element: Element) => [...element.querySelectorAll('ruby')].map((r) => `${r.firstChild!.textContent}=${r.querySelector('rt')!.textContent}`)
+
 /** Waits until the level is loaded and "To draw from" shows this count. */
 const drawFrom = (count: RegExp) => screen.findByText(count, { selector: '[aria-live]' }, { timeout: 10_000 })
 
@@ -161,21 +166,34 @@ describe('a JLPT Drill question (issue #123)', () => {
     const stem = screen.getByTestId('jlpt-stem')
     expect(stem.querySelector('u')).toHaveTextContent('勉強した')
     expect(stem.querySelector('u rt')).toBeNull()
-    expect(stem.querySelector('rt')).toHaveTextContent('にほんご')
+    expect(furigana(stem)).toEqual(['日本語=にほんご'])
+  })
+
+  it('is Japanese in the page, and a screen reader hears where the underlined target starts and ends (issue #194)', () => {
+    openDrill([QUESTION])
+    const instruction = screen.getByRole('heading', { level: 1 })
+    expect(instruction).toHaveAttribute('lang', 'ja')
+    expect(instruction).toHaveFocus()
+    expect(instruction).toHaveAccessibleDescription(/を underlined: 勉強した end of underline 。$/)
+    expect(screen.getByTestId('jlpt-stem')).toHaveAttribute('lang', 'ja')
   })
 
   it('marks the answer as correct and explains it and each Distractor, with Next at the bottom', () => {
     openDrill([QUESTION, QUESTION])
     pick('べんきょうした')
-    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Correct')
-    expect(screen.getByRole('complementary', { name: 'Explanation' })).toHaveTextContent('drops the long vowel')
-    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
+    expect(result()).toHaveTextContent(/^Correct$/)
+    expect(why()).toHaveTextContent(QUESTION.explanation)
+    // The Japanese words of the English explanation.
+    expect([...why().querySelectorAll('[lang=ja]')].map((e) => e.textContent)).toEqual(['勉強した', 'べんきょうした', 'べんきょした', 'きょう', 'きょ'])
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus()
   })
 
   it('marks a Distractor as wrong and shows the answer; the keys 1–4 pick a choice', () => {
     openDrill([QUESTION])
     fireEvent.keyDown(window, { key: '1' })
-    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Answer: べんきょうした')
+    expect(result()).toHaveTextContent('Accepted Answer: べんきょうした')
+    expect(choiceButtons()[0]).toHaveTextContent(/Your answer$/)
+    expect(choiceButtons()[1]).toHaveTextContent(/Accepted Answer$/)
   })
 
   it('ends on the score screen after the last question', () => {
@@ -206,7 +224,60 @@ describe('a 文の組み立て question (issue #126)', () => {
     expect([...buttons[2].querySelectorAll('rt')].map((rt) => rt.textContent)).toEqual(['よ', 'はじ'])
     expect(buttons[1].querySelector('rt')).toBeNull()
     fireEvent.keyDown(window, { key: '3' })
-    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Correct')
+    expect(result()).toHaveTextContent(/^Correct$/)
+  })
+
+  it('names its slots for a screen reader, before and after the answer, and shows the Accepted Answer with its furigana (issue #194)', () => {
+    openDrill([BUILDING])
+    const slots = () => within(screen.getByTestId('jlpt-stem')).getAllByRole('img').map((e) => e.getAttribute('aria-label'))
+    expect(slots()).toEqual(['blank', 'blank', '★ blank', 'blank'])
+    fireEvent.keyDown(window, { key: '1' })
+    expect(slots()).toEqual(['blank', 'blank', '★ blank', 'blank'])
+    expect(furigana(result())).toEqual(['読=よ', '始=はじ'])
+  })
+})
+
+describe('a 文脈規定 question (issue #194)', () => {
+  it('names its blank for a screen reader, in the instruction and in the sentence', () => {
+    openDrill([{ ...QUESTION, type: 'word-in-context', instruction: '（　）に なにを いれますか。', stem: [{ text: 'まいあさ シャワーを（　　）。' }], choices: ['あびます', 'はいります', 'いれます', 'あらいます'], answer: 0 }])
+    expect(within(screen.getByTestId('jlpt-instruction')).getByRole('img', { name: 'blank' })).toBeInTheDocument()
+    expect(within(screen.getByTestId('jlpt-stem')).getByRole('img', { name: 'blank' })).toBeInTheDocument()
+    expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('まいあさ シャワーを（ ）。')
+  })
+})
+
+describe('the notes of a 表記 question (issue #194)', () => {
+  const WRITING: JlptQuestion = {
+    ...QUESTION,
+    id: 'n3-kanji-writing-1-重なる',
+    type: 'kanji-writing',
+    instruction: '＿＿＿のことばを漢字で書くとき、最もよいものを、1・2・3・4から一つえらびなさい。',
+    stem: [{ text: '予定が' }, { text: 'かさなる', target: true }, { text: '。' }],
+    choices: ['重なる', '垂なる', '重る', '垂る'],
+    answer: 0,
+    explanation:
+      'かさなる is written 重なる. 垂なる: 垂 (droop) looks like 重. 重る: the okurigana is wrong: 重なる, not 重る. 垂る: 垂 (droop) looks like 重; the okurigana is wrong: 重なる, not 重る.',
+  }
+  const notes = () => choiceButtons().map((b) => b.textContent!.replace(/^\d|(Your answer, correct|Accepted Answer|Your answer)$/g, ''))
+
+  it('shows after the answer what the Word and each wrong kanji mean, and keeps the full explanation', () => {
+    openDrill([WRITING])
+    expect(notes()).toEqual(['重なる', '垂なる', '重る', '垂る'])
+    pick('重る')
+    expect(notes()).toEqual(['重なる重なる means to be piled up', '垂なる垂 means droop', '重るwrong okurigana', '垂る垂 means droop; wrong okurigana'])
+    expect(why()).toHaveTextContent(WRITING.explanation)
+  })
+
+  it('takes the meaning of the Word that the sentence reads, when 2 Words share a spelling', () => {
+    openDrill([{ ...WRITING, id: 'n2-kanji-writing-1-辛い', choices: ['辛い', '宰い', '幸い', '章い'], explanation: 'つらい is written 辛い. 宰い: 宰 (supervise) looks like 辛. 幸い: 幸 (happiness) looks like 辛. 章い: 章 (badge) looks like 辛.' }])
+    pick('辛い')
+    expect(notes()[0]).toBe('辛い辛い means painful')
+  })
+
+  it('the other types show no notes', () => {
+    openDrill([QUESTION])
+    pick('べんきょした')
+    expect(notes()).toEqual(QUESTION.choices)
   })
 })
 
@@ -250,7 +321,7 @@ describe('the Reading short passages (issue #130)', () => {
     expect(screen.getByTestId('jlpt-instruction')).toHaveTextContent('つぎの文章を読んで')
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('①「このメモ」はだれが読みますか。')
     pick('私')
-    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Correct')
+    expect(result()).toHaveTextContent(/^Correct$/)
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByTestId('jlpt-passage')).toHaveTextContent('図書館に返してください')
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('本をどこに返しますか。')
@@ -283,7 +354,7 @@ describe('the Reading mid passages (issue #131)', () => {
     expect(screen.getByTestId('jlpt-passage')).toHaveTextContent('川の掃除をする')
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('掃除はいつか。')
-    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Answer: 面倒だ'])
+    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Accepted Answer: 面倒だ'])
     expect(answered()[0]).not.toContain('楽しい')
 
     // A wrong answer still collapses, with the right answer.
@@ -291,15 +362,40 @@ describe('the Reading mid passages (issue #131)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('どこを掃除するか。')
-    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Answer: 面倒だ', '掃除はいつか。Answer: 秋'])
+    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Accepted Answer: 面倒だ', '掃除はいつか。Accepted Answer: 秋'])
 
     pick('川')
-    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Correct')
+    expect(result()).toHaveTextContent(/^Correct$/)
 
     // The wrong answer of question 2 brings it back at the end, still labelled as question 2.
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('掃除はいつか。')
     expect(answered()).toHaveLength(2)
+  })
+  it('names the passage, keeps it for the next question, and moves to the question, not back to the start of the passage (issue #194)', () => {
+    const shown: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      shown.push(this)
+    }
+    try {
+      openDrill(MID)
+      const passage = screen.getByRole('region', { name: 'Passage' })
+      const ask = () => screen.getByRole('heading', { level: 1 })
+      expect(ask()).toHaveTextContent('どう思ったか。')
+      expect(ask()).toHaveFocus()
+      expect(ask()).toHaveAccessibleDescription('Question 1 of 3')
+      expect(shown.at(-1)).toContainElement(passage)
+
+      pick('面倒だ')
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      expect(screen.getByRole('region', { name: 'Passage' })).toBe(passage)
+      expect(ask()).toHaveTextContent('掃除はいつか。')
+      expect(ask()).toHaveFocus()
+      expect(shown.at(-1)).toContainElement(ask())
+      expect(shown.at(-1)).not.toContainElement(passage)
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView
+    }
   })
 })

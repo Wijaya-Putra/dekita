@@ -73,7 +73,11 @@ function alignReadings(runs: Run[], kana: string): string[] | null {
   const found = new Map<string, Alignment | null>()
   /** Where the run that starts at `at` can end in the kana. A reading can leave out a mark: 安心・安全 is あんしんあんぜん. */
   function endsOf({ kind, text, reading }: Run, at: number): number[] {
-    if (kind === 'kanji' && reading === undefined) return Array.from({ length: READING.exec(kana.slice(at))![0].length }, (_, i) => at + i + 1)
+    if (kind === 'kanji' && reading === undefined) {
+      const ends = Array.from({ length: READING.exec(kana.slice(at))![0].length }, (_, i) => at + i + 1)
+      // The reading can keep a text as it is: CDです is CDです.
+      return kana.startsWith(text, at) ? [...ends, at + text.length] : ends
+    }
     if (plain.startsWith(toHiragana(reading ?? text), at)) return [at + (reading ?? text).length]
     return kind === 'mark' ? [at] : []
   }

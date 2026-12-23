@@ -1,17 +1,17 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { AnswerList } from '@/features/practice/AnswerList'
-import { ChoiceButtons, OVERLAYS } from '@/features/practice/ChoiceButtons'
+import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { answerDiff, convertRomajiAtCursor, MEANING } from '@/engine'
+import { answerDiff, MEANING } from '@/engine'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { ResultBar } from '@/features/practice/ResultBar'
+import { TypedAnswer } from '@/features/practice/TypedAnswer'
+import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import { FormWhy } from '@/features/practice/Why'
-import { playCorrectSfx, playTypingSfx, playWrongSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
@@ -19,105 +19,19 @@ type QuestionData = NonNullable<Engine['questionData']>
 
 export const REPORT_URL = 'https://github.com/Wijaya-Putra/jp-verb-quiz/issues/new'
 
-export const JAPANESE_TEXT_PATTERN =
-  /^[\u{3040}-\u{309f}\u{30a0}-\u{30ff}\u{3190}-\u{319f}\u{31f0}-\u{31ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9ffc}\u{f900}-\u{faff}\u{ff00}-\u{ffef}]*$/u
-
 export function QuizScreen(engine: Engine) {
   const { session, questionData, feedback, showHint } = engine
-  const inputRef = useRef<HTMLInputElement>(null)
-  const nextRef = useRef<HTMLButtonElement>(null)
-  const topRef = useRef<HTMLElement>(null)
-  const askRef = useRef<HTMLHeadingElement>(null)
-  const resultRef = useRef<HTMLDivElement>(null)
   const choices = questionData?.choices ?? null
-  const [inputError, setInputError] = useState(false)
-
-  // The input stays mounted during feedback, so that a phone keeps its keyboard open. Clear it for each new question.
-  useEffect(() => {
-    if (inputRef.current) inputRef.current.value = ''
-  }, [questionData])
-
-  useEffect(() => {
-    // A Choice question has no text box. Its heading gets the focus: a screen reader reads the question, and Tab goes to the first choice.
-    // After the answer, Enter or Space on the focused Next goes on.
-    if (choices) (feedback ? nextRef : askRef).current?.focus({ preventScroll: true })
-    else inputRef.current?.focus()
-  }, [choices, feedback, questionData, showHint])
-
-  // The phone keyboard leaves room for half of the page: show the start of each question, and then its result.
-  useEffect(() => {
-    topRef.current?.scrollIntoView?.({ block: 'start' })
-  }, [questionData])
-  useEffect(() => {
-    if (feedback) resultRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [feedback])
-
-  useEffect(() => {
-    if (!feedback) return
-    if (feedback.correct) playCorrectSfx()
-    else playWrongSfx()
-  }, [feedback])
-
-  // Accessibility: once feedback is showing, Enter advances straight to the next
-  // question without a mouse click. Tab keeps its normal job (reaching the audio
-  // and End-session buttons), and Enter on a focused button keeps its own action.
-  useEffect(() => {
-    if (!feedback) return
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key !== 'Enter') return
-      // A key that is still down from the answer must not press Next.
-      if (e.repeat) return e.preventDefault()
-      if (e.target instanceof Element && e.target.closest(`button, a, ${OVERLAYS}`)) return
-      e.preventDefault()
-      engine.proceed()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [feedback, engine])
+  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question: questionData, feedback, choice: !!choices, showHint, proceed: engine.proceed })
 
   if (!session || !questionData) return null
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (feedback) {
-      engine.proceed()
-      return
-    }
-    // romaji-assist only turns "n" into ん once the next letter arrives, so a final "n" is still raw
-    const value = (inputRef.current?.value.trim() ?? '').replace(/n$/, questionData!.isKatakana ? 'ン' : 'ん')
-    if (!value) return
-    if (!JAPANESE_TEXT_PATTERN.test(value)) {
-      setInputError(true)
-      inputRef.current?.focus()
-      return
-    }
-    engine.submitAnswer(value)
-  }
-
-  function handleInput(e: React.FormEvent<HTMLInputElement>) {
-    if (feedback) return
-    playTypingSfx()
-    setInputError(false)
-    const el = e.currentTarget
-    const pos = el.selectionStart ?? el.value.length
-    const result = convertRomajiAtCursor(el.value, pos, questionData!.isKatakana)
-    if (result) {
-      el.value = result.value
-      el.setSelectionRange(result.cursorPos, result.cursorPos)
-    }
-  }
 
   const acceptedChoice = choices?.find((c) => c.accepted)
 
   return (
     <main ref={topRef} className="max-w-quiz mx-auto w-full px-4 pt-3 md:px-6 md:pt-6">
       <QuizHeader session={session} onEnd={engine.endSession} />
-      {/* With automatic next, a right answer shows no result bar, so this says it to a screen reader. The count makes each text new. */}
-      {engine.options.flags.go_to_next_question && (
-        <p role="status" aria-label="Last answer" className="sr-only">
-          {!feedback && session.log.at(-1)?.correct && `Correct. ${session.masteredCount} of ${session.totalQuestions} done.`}
-        </p>
-      )}
+      <LastAnswer engine={engine} />
 
       <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
         {/* No focus ring: the heading is not a control. */}
@@ -137,9 +51,7 @@ export function QuizScreen(engine: Engine) {
           <div className="mt-5" data-testid="example-sentence">
             <p lang="ja" className="text-22 leading-[1.9] font-semibold text-balance md:text-26 md:leading-[1.9]">
               {questionData.sentence.before}
-              <span className="text-blue-ink border-blue-ink mx-1 inline-block min-w-[1.7em] border-b-3 leading-[1.3] font-extrabold" aria-label="blank">
-                {feedback ? questionData.sentence.blank : ' '}
-              </span>
+              <Gap>{feedback && questionData.sentence.blank}</Gap>
               {questionData.sentence.after}
             </p>
             <p className="text-muted-foreground text-17 mt-0.5">{questionData.sentence.en}</p>
@@ -164,55 +76,21 @@ export function QuizScreen(engine: Engine) {
           />
         ) : (
           <>
-            {/* The text field stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on. */}
-            <form onSubmit={handleSubmit} className={cn(feedback && 'sr-only')}>
-              {!feedback && showHint && <Hint questionData={questionData} />}
-              <Input
-                ref={inputRef}
-                lang="ja"
-                placeholder="Type in romaji or kana"
-                aria-label="Your answer"
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint={feedback ? 'next' : 'done'}
-                onInput={handleInput}
-                aria-invalid={inputError}
-                aria-describedby={cn(inputError && 'answer-error', showHint && !feedback && 'answer-hint') || undefined}
-                className="text-26 md:text-26 h-16 rounded-md border-2 text-center placeholder:text-lg"
-              />
-              {inputError && (
-                <p id="answer-error" role="alert" className="text-destructive text-15 mt-2">
-                  Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.
-                </p>
-              )}
-              {!feedback && (
-                <div className="mt-4 flex gap-3">
-                  <Button type="button" variant="outline" size="lg" className="h-13" onClick={engine.toggleHint}>
-                    {showHint ? 'Hide hint' : 'Hint'}
-                  </Button>
-                  <Button type="submit" size="lg" className="h-13 flex-1 text-lg">
-                    Check
-                  </Button>
-                </div>
-              )}
-            </form>
+            <TypedAnswer
+              inputRef={inputRef}
+              answered={!!feedback}
+              katakana={questionData.isKatakana}
+              error="Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type."
+              hint={{ open: showHint, onToggle: engine.toggleHint, children: <Hint questionData={questionData} /> }}
+              onAnswer={engine.submitAnswer}
+              onNext={engine.proceed}
+            />
             {feedback && !feedback.correct && <YourAnswer response={feedback.response} questionData={questionData} />}
           </>
         )}
         <div ref={resultRef} className={cn(choices && feedback && 'mt-4.5')}>
           <ResultBar correct={feedback?.correct ?? null} accepted={<AnswerList answers={acceptedChoice ? [acceptedChoice.html] : questionData.answerReadingHtml} />}>
-            {/* While the hidden text field has the focus, Enter means Next, so Next shows the focus ring. */}
-            <Button
-              ref={nextRef}
-              type="button"
-              size="lg"
-              className="outline-ring w-full min-w-30 text-lg outline-offset-2 group-has-[input:focus]/answer:outline-3 md:w-auto"
-              onClick={engine.proceed}
-            >
-              Next
-            </Button>
+            <NextButton ref={nextRef} onClick={engine.proceed} />
           </ResultBar>
         </div>
       </div>
@@ -240,6 +118,40 @@ export function QuizHeader({ session, onEnd }: { session: NonNullable<Engine['se
       <Progress value={(session.masteredCount / session.totalQuestions) * 100} className="flex-1" aria-label="Progress" aria-valuetext={done} />
       <span className="text-muted-foreground text-15 shrink-0 tabular-nums">{done}</span>
     </div>
+  )
+}
+
+/** With automatic next, a right answer shows no result bar, so this says it to a screen reader. The count makes each text new. */
+export function LastAnswer({ engine: { options, session, feedback } }: { engine: Engine }) {
+  if (!options.flags.go_to_next_question) return null
+  return (
+    <p role="status" aria-label="Last answer" className="sr-only">
+      {!feedback && session?.log.at(-1)?.correct && `Correct. ${session.masteredCount} of ${session.totalQuestions} done.`}
+    </p>
+  )
+}
+
+/** The blank in a sentence; after the answer it holds the missing part. */
+export function Gap({ children }: { children: ReactNode }) {
+  return (
+    <span className="text-blue-ink border-blue-ink mx-1 inline-block min-w-[1.7em] border-b-3 text-center leading-[1.3] font-extrabold" {...(!children && { role: 'img', 'aria-label': 'blank', lang: 'en' })}>
+      {children || '\u00a0'}
+    </span>
+  )
+}
+
+/** Next, in the result bar. While the hidden text field of a Typed question has the focus, Enter means Next, so Next shows the focus ring. */
+export function NextButton({ ref, onClick }: { ref: Ref<HTMLButtonElement>; onClick: () => void }) {
+  return (
+    <Button
+      ref={ref}
+      type="button"
+      size="lg"
+      className="outline-ring w-full min-w-30 text-lg outline-offset-2 group-has-[input:focus]/answer:outline-3 md:w-auto"
+      onClick={onClick}
+    >
+      Next
+    </Button>
   )
 }
 
@@ -275,12 +187,12 @@ function HighlightedPhrase({ phrase, highlight }: { phrase: string; highlight: s
 function Hint({ questionData }: { questionData: QuestionData }) {
   const { explanation } = questionData
   return (
-    <aside id="answer-hint" aria-label="Hint" className="bg-panel mb-4 space-y-1 rounded-lg px-4 py-3">
+    <>
       <p>
         This word is a <strong>{explanation.groupLabel}</strong>.
       </p>
       <p>{explanation.conversionHint}</p>
-    </aside>
+    </>
   )
 }
 

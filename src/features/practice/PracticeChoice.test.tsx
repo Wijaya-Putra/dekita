@@ -47,7 +47,7 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
     expect(choiceButtons()).toHaveLength(4)
     pick('食べなかった')
     expect(screen.getByRole('status')).toHaveTextContent(/^Correct/)
-    expect(screen.getByLabelText('blank')).toHaveTextContent('食べなかった')
+    expect(screen.getByTestId('example-sentence')).toHaveTextContent('昨日は何も食べなかった。')
   })
 
   it.each([

@@ -99,10 +99,11 @@ describe('Typed questions (issue #192)', () => {
     const sentence = { jp: '昨日は何も食べなかった。', en: 'I ate nothing yesterday.', form: 'past negative', blank: '食べなかった' }
     openQuiz([{ entry: '食べる', transformation: fillInBlankTransformation('past negative'), id: '食べる::fill::past negative', sentence }])
     expect(ask()).toHaveTextContent('Fill in the blank. Use the plain past negative.')
-    expect(screen.getByLabelText('blank')).toHaveTextContent('')
+    expect(screen.getByRole('img', { name: 'blank' })).toHaveTextContent(/^$/)
     type('たべない')
     pressEnter()
-    expect(screen.getByLabelText('blank')).toHaveTextContent('食べなかった')
+    expect(screen.getByTestId('example-sentence')).toHaveTextContent('昨日は何も食べなかった。')
+    expect(screen.queryByRole('img', { name: 'blank' })).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Why' })).toHaveTextContent('Dictionary form, ichidan verb')
   })
 

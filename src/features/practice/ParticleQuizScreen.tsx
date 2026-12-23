@@ -1,141 +1,96 @@
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { convertRomajiAtCursor } from '@/engine'
+import { RubyText } from '@/components/ui/ruby-text'
+import { particleFurigana } from '@/engine'
+import { AnswerList } from '@/features/practice/AnswerList'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
-import { FeedbackBar } from '@/features/practice/FeedbackBar'
-import { JAPANESE_TEXT_PATTERN, QuizHeader, REPORT_URL } from '@/features/practice/QuizScreen'
+import { Gap, LastAnswer, NextButton, QuizHeader, REPORT_URL } from '@/features/practice/QuizScreen'
+import { ResultBar } from '@/features/practice/ResultBar'
+import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { playCorrectSfx, playTypingSfx, playWrongSfx } from '@/lib/sfx'
+import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
+import { Why } from '@/features/practice/Why'
+import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
 type Question = NonNullable<Engine['particleQuestion']>
 
-/** A Particle Question: a real sentence with one Particle blanked out, its reading and its translation; Typed (issue #121) or Choice (issue #122). */
+/** A Particle Question: a real sentence with furigana, one Particle blanked out, and its translation; Typed (issue #121) or Choice (issue #122). */
 export function ParticleQuizScreen(engine: Engine) {
   const { session, particleQuestion: question, feedback } = engine
   const choices = question?.choices ?? null
-  const inputRef = useRef<HTMLInputElement>(null)
-  const nextRef = useRef<HTMLButtonElement>(null)
-  const [inputError, setInputError] = useState(false)
-
-  // The input stays mounted during feedback, so that a phone keeps its keyboard open. Clear it for each new question.
-  useEffect(() => {
-    if (inputRef.current) inputRef.current.value = ''
-    inputRef.current?.focus()
-  }, [question])
-
-  // A Choice question has no text field: after the answer, Enter or Space on the focused Next goes on.
-  useEffect(() => {
-    if (choices && feedback) nextRef.current?.focus()
-  }, [choices, feedback])
-
-  useEffect(() => {
-    if (!feedback) return
-    if (feedback.correct) playCorrectSfx()
-    else playWrongSfx()
-  }, [feedback])
+  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: !!choices, proceed: engine.proceed })
 
   if (!session || !question) return null
-  const blank = feedback ? question.particle : '＿'
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (feedback) return engine.proceed()
-    const value = inputRef.current?.value.trim()
-    if (!value) return
-    if (!JAPANESE_TEXT_PATTERN.test(value)) return setInputError(true)
-    engine.submitAnswer(value)
-  }
-
-  function handleInput(e: React.FormEvent<HTMLInputElement>) {
-    if (feedback) return
-    playTypingSfx()
-    setInputError(false)
-    const el = e.currentTarget
-    const result = convertRomajiAtCursor(el.value, el.selectionStart ?? el.value.length)
-    if (result) {
-      el.value = result.value
-      el.setSelectionRange(result.cursorPos, result.cursorPos)
-    }
-  }
+  const [before, after] = particleFurigana(question)
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 md:px-6 md:pt-6">
+    <main ref={topRef} className="max-w-quiz mx-auto w-full px-4 pt-3 md:px-6 md:pt-6">
       <QuizHeader session={session} onEnd={engine.endSession} />
+      <LastAnswer engine={engine} />
 
-      <div className="space-y-2 rounded-lg border p-4 text-center md:p-6">
-        <p className="text-muted-foreground text-sm">Fill in the missing particle</p>
-        <p lang="ja" data-testid="particle-sentence" className="jp-text text-2xl break-words sm:text-3xl">
-          {question.ja.slice(0, question.blank[0])}
-          <span className="text-blue-ink mx-1 font-semibold">{blank}</span>
-          {question.ja.slice(question.blank[1])}
-        </p>
-        <p lang="ja" data-testid="particle-reading" className="jp-text text-muted-foreground">
-          {question.kana.slice(0, question.kanaBlank[0])}
-          {blank}
-          {question.kana.slice(question.kanaBlank[1])}
-        </p>
-        <p className="text-muted-foreground text-sm">{question.en}</p>
+      <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
+        {/* No focus ring: the heading is not a control. */}
+        <h1 ref={askRef} tabIndex={choices ? -1 : undefined} aria-describedby="particle-sentence" className="text-lg focus-visible:outline-none md:text-xl md:leading-normal">
+          Fill in the missing <strong className="text-blue-ink font-extrabold">particle</strong>
+        </h1>
+        <div id="particle-sentence">
+          <p lang="ja" data-testid="particle-sentence" className="text-25 leading-[1.9] font-semibold text-balance md:text-32 md:leading-[1.9]">
+            <RubyText text={before} />
+            <Gap>{feedback && question.particle}</Gap>
+            <RubyText text={after} />
+          </p>
+          <p className="text-muted-foreground text-17 mt-0.5">{question.en}</p>
+        </div>
       </div>
 
-      {feedback && (
-        <aside aria-label="Explanation" className="border-border space-y-1 border-l-2 pl-4 text-sm">
-          <p>
-            <span lang="ja" className="jp-text font-semibold">
-              {question.particle}
-            </span>
-            {question.use ? `: ${question.use}.` : ' is the particle of this sentence.'}
-          </p>
-          <Link href={`/particles/${question.slug}`} className="underline underline-offset-4">
-            See the Particle {question.particle}
-          </Link>
-        </aside>
-      )}
-
-      {/* Sticky above the phone tab bar, as on the other question screen. */}
-      <div className="bg-background sticky bottom-(--tab-bar-height) mt-auto space-y-3 border-t py-3 md:bottom-0">
-        {feedback && <FeedbackBar correct={feedback.correct}>{!feedback.correct && <>Accepted Answer: {question.particle}</>}</FeedbackBar>}
+      <div className="group/answer relative">
         {choices ? (
           <ChoiceButtons choices={choices} accepted={question.particle} feedback={feedback} onPick={engine.submitAnswer} />
         ) : (
-          // After the answer only the text field is left, so Enter submits the form and goes on.
-          <form onSubmit={handleSubmit} className="flex gap-3">
-            <Input
-              ref={inputRef}
-              lang="ja"
-              aria-label="Your answer"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint={feedback ? 'next' : 'done'}
-              onInput={handleInput}
-              aria-invalid={inputError}
-              aria-describedby={inputError ? 'answer-error' : undefined}
-              className="jp-text text-blue-ink h-12 flex-1 text-xl md:text-xl"
+          <>
+            <TypedAnswer
+              inputRef={inputRef}
+              answered={!!feedback}
+              error="Type the particle in Japanese. Romaji turns into kana as you type."
+              onAnswer={engine.submitAnswer}
+              onNext={engine.proceed}
             />
-            {!feedback && (
-              <Button type="submit" size="lg" className="h-12">
-                Check
-              </Button>
+            {/* The whole Particle is wrong, so no part of it is marked. */}
+            {feedback && !feedback.correct && (
+              <p className="text-ink-soft text-17 mb-3 wrap-anywhere">
+                Your answer:{' '}
+                <span lang="ja" className="text-foreground text-2xl font-semibold">
+                  {feedback.response}
+                </span>
+              </p>
             )}
-          </form>
+          </>
         )}
-        {inputError && (
-          <p id="answer-error" role="alert" className="text-destructive text-sm">
-            Type the particle in Japanese. Romaji turns into kana as you type.
-          </p>
-        )}
-        <div className="flex items-center justify-between gap-4">
-          <a href={reportHref(question)} target="_blank" rel="noreferrer" className="text-muted-foreground text-sm underline underline-offset-4">
-            Report a problem
-          </a>
-          <Button ref={nextRef} type="button" size="lg" disabled={!feedback} onClick={engine.proceed}>
-            Next
-          </Button>
+        <div ref={resultRef} className={cn(choices && feedback && 'mt-4.5')}>
+          <ResultBar correct={feedback?.correct ?? null} accepted={<AnswerList answers={[question.particle]} />}>
+            <NextButton ref={nextRef} onClick={engine.proceed} />
+          </ResultBar>
         </div>
+      </div>
+
+      {feedback && (
+        <Why>
+          <p className="text-17 max-w-[64ch] leading-[1.7] text-pretty">
+            <span lang="ja" className="font-semibold">
+              {question.particle}
+            </span>
+            {question.use ? `: ${question.use}.` : ' is the particle of this sentence.'}{' '}
+            <Link href={`/particles/${question.slug}`} className="underline underline-offset-4">
+              See the Particle <span lang="ja">{question.particle}</span>
+            </Link>
+          </p>
+        </Why>
+      )}
+
+      <div className="text-muted-foreground text-15 mt-6.5">
+        <a href={reportHref(question)} target="_blank" rel="noreferrer" className="inline-block py-2 underline underline-offset-4">
+          Report a problem
+        </a>
       </div>
     </main>
   )

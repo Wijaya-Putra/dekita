@@ -1,4 +1,5 @@
 import { shuffled } from './choices'
+import { wordWithParenReading } from './furigana'
 import type { JlptLevel } from './jlpt'
 import type { QuestionSpec, QuizOptions, Transformation } from './types'
 
@@ -41,6 +42,27 @@ const SPOKEN: Record<string, string> = { は: 'わ', を: 'お', へ: 'え' }
 
 /** True when a typed answer is the Particle, or the spoken spelling of は, を or へ. */
 export const particleAnswerAccepted = (response: string, particle: string) => response === particle || response === SPOKEN[particle]
+
+/**
+ * Readings that the stored kana does not give: it still has the kanji (試き, 酬われ, 閑さ), or it fits in two ways (ほんも|の|のしんし).
+ * shortcut: 4 of 750 sentences; remove a line when data/particle-questions.json gets the right kana.
+ */
+const FIXED_READINGS: Array<[string, string]> = [
+  ['試着', '試[し]着[ちゃく]'],
+  ['酬われ', '酬[むく]われ'],
+  ['閑さ', '閑[しずか]さ'],
+  ['本物', '本[ほん]物[もの]'],
+]
+const withFixedReadings = (ja: string) => FIXED_READINGS.reduce((text, [word, reading]) => text.replace(word, reading), ja)
+
+/**
+ * The sentence before and after the blank, with furigana in the "kanji(reading)" notation.
+ * Each side alone, because the Particle shows where the reading divides: 母は早起き as one text also fits 母(は)は早起(ははやお)き.
+ */
+export const particleFurigana = ({ ja, kana, blank, kanaBlank }: ParticleSentence): [string, string] => [
+  wordWithParenReading(withFixedReadings(ja.slice(0, blank[0])), kana.slice(0, kanaBlank[0])),
+  wordWithParenReading(withFixedReadings(ja.slice(blank[1])), kana.slice(kanaBlank[1])),
+]
 
 /** One Particle Question for each sentence of each checked, offered Particle. Choice style drops a sentence with fewer than 4 safe choices. */
 export function particleQuizSpecs(data: ParticleQuestionsMap, options: QuizOptions): QuestionSpec[] {

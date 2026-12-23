@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import particleQuestions from '@/data/particle-questions.json'
+import { rubyParts } from './furigana'
 import { DEFAULT_OPTIONS } from './options'
-import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleQuizSpecs, PARTICLES_BY_LEVEL, type ParticleQuestionsMap } from './particles'
+import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleFurigana, particleQuizSpecs, PARTICLES_BY_LEVEL, type ParticleQuestionsMap, type ParticleSentence } from './particles'
 
 describe('particleAnswerAccepted (issue #121)', () => {
   it('accepts the Particle, and the spoken spelling of は, を and へ', () => {
@@ -95,5 +97,46 @@ describe('PARTICLES_BY_LEVEL (issue #190)', () => {
   it('has the JLPT Level and the order of the Particle pages', async () => {
     const { PARTICLES } = await import('@/features/particles/particleData')
     expect(PARTICLES_BY_LEVEL.flatMap(({ level, slugs }) => slugs.map((slug) => [level, slug]))).toEqual(PARTICLES.map((p) => [p.level, p.slug]))
+  })
+})
+
+describe('particleFurigana (issue #194)', () => {
+  const sentences = Object.values(particleQuestions as unknown as ParticleQuestionsMap).flatMap((set) => set.sentences)
+  const ruby = (s: ParticleSentence) => particleFurigana(s).map(rubyParts)
+  /** Hiragana letters only: a reading can leave out a mark, and has hiragana for katakana. */
+  const letters = (text: string) => text.replace(/[ァ-ヴ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[^\p{L}\p{N}ー]/gu, '')
+
+  it('puts each reading over its own kanji, on both sides of the blank', () => {
+    // As one text, 母は早起き also fits 母(は)は早起(ははやお)き.
+    const early: ParticleSentence = { id: 1, ja: '母は早起きです。', en: '', kana: 'ははははやおきです。', blank: [1, 2], kanaBlank: [2, 3] }
+    expect(particleFurigana(early)).toEqual(['母(はは)', '早起(はやお)きです。'])
+    // A reading that keeps Latin letters does not take the furigana of the other words away.
+    const cd: ParticleSentence = { id: 2, ja: '私が探していたCDです。', en: '', kana: 'わたしがさがしていたCDです。', blank: [1, 2], kanaBlank: [3, 4] }
+    expect(particleFurigana(cd)).toEqual(['私(わたし)', '探(さが)していたCDです。'])
+  })
+
+  it('keeps the text of every sentence, and stands on kanji only', () => {
+    for (const s of sentences) {
+      const [before, after] = ruby(s)
+      expect([before, after].map((parts) => parts.map((p) => p.text).join(''))).toEqual([s.ja.slice(0, s.blank[0]), s.ja.slice(s.blank[1])])
+      expect([...before, ...after].filter((p) => p.ruby && /[ぁ-ゖァ-ヴ]/.test(p.text))).toEqual([])
+    }
+  })
+
+  it('gives every kanji of every sentence its furigana, which gives back the kana reading', () => {
+    const wrong = sentences.flatMap((s) => {
+      const sides = ruby(s)
+      const kana = sides.map((parts) => letters(parts.map((p) => p.ruby ?? p.text).join('')))
+      const stored = [s.kana.slice(0, s.kanaBlank[0]), s.kana.slice(s.kanaBlank[1])].map(letters)
+      const bare = sides.flat().some((p) => !p.ruby && /\p{sc=Han}/u.test(p.text))
+      return bare || kana.join() !== stored.join() ? [`${s.ja} ${kana.join(s.kana.slice(...s.kanaBlank))}`] : []
+    })
+    // The stored readings of these sentences still have a kanji; the furigana does not.
+    expect(wrong).toEqual(['試着できますか。 しちゃくできますか', '静かにして。明日こそ酬われます。 しずかにしてあしたこそむくわれます', '閑さや岩に染み入る蝉の声 しずかさやいわにしみいるせみのこえ'])
+  })
+
+  it('does not guess wrong where a reading fits in two ways', () => {
+    const real = sentences.find((s) => s.ja === '彼こそ本物の紳士だ。')!
+    expect(particleFurigana(real)).toEqual(['彼(かれ)', '本(ほん)物(もの)の紳士(しんし)だ。'])
   })
 })
