@@ -2,8 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
-import { formGloss, formPlace, groupByFamily, toHiragana, wordWithParenReading, type FormFamily, type FormRow } from '@/engine'
-import { FamilyLinks, familyId } from '@/features/guide/FamilyLinks'
+import { familyId, formGloss, formPlace, groupByFamily, toHiragana, wordWithParenReading, type FormFamily, type FormRow } from '@/engine'
+import { FamilyLinks } from '@/features/guide/FamilyLinks'
 import { FormLink } from '@/features/guide/FormLink'
 import { cn } from '@/lib/utils'
 import { howItWorks } from './keyForms'
@@ -36,7 +36,7 @@ const TABLES = cn(
   '[&_thead_th]:text-muted-foreground [&_thead_th]:text-sm [&_thead_th]:font-semibold',
   '[&_tbody_th]:text-base [&_tbody_th]:leading-normal [&_tbody_th]:font-bold [&_tbody_th]:text-pretty',
   '[&_small]:text-muted-foreground [&_small]:text-sm [&_small]:font-normal',
-  '[&_td]:text-17 [&_td]:font-medium [&_td]:leading-[1.9] [&_td]:wrap-anywhere md:[&_td]:text-19 [&_td_p]:leading-[1.9]',
+  '[&_td]:text-17 [&_td]:font-medium [&_td]:leading-[1.9] [&_td]:text-balance [&_td]:wrap-anywhere md:[&_td]:text-19 [&_td_p]:leading-[1.9] [&_td_p+p]:mt-2 md:[&_td_p+p]:mt-0.5',
 )
 const GRID = '[&_tr]:grid-cols-2 md:[&_tr]:grid-cols-[6fr_7fr_7fr] [&_thead_th:first-child]:sr-only md:[&_thead_th:first-child]:not-sr-only [&_tbody_th]:col-span-2 md:[&_tbody_th]:col-span-1 md:[&_small]:block'
 const LIST = '[&_tbody]:gap-x-10 md:[&_tbody]:grid md:[&_tbody]:grid-cols-2 [&_tr]:grid-cols-[minmax(0,150px)_minmax(0,1fr)] [&_small]:block'

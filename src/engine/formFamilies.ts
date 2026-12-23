@@ -20,6 +20,11 @@ export const FORM_FAMILIES: FormFamily[] = [
   { key: 'other', label: 'Connective and other', grid: null },
 ]
 
+/** The id of a Form Family in a page. The plain family has the empty key. */
+export const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
+/** The name of a Form Family, and the note that its label has in brackets: "Desire (〜たい)". */
+export const familyName = ({ label }: FormFamily) => label.replace(/\)$/, '').split(' (')
+
 const GRID_KEYS = FORM_FAMILIES.filter((f) => f.grid).map((f) => f.key)
 
 /** Glosses for the Forms that are not a cell of a family grid. */

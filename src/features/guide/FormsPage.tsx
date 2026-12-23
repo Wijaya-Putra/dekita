@@ -2,9 +2,9 @@ import { ReadingPage, ReadingTitle } from '@/components/layout/ReadingPage'
 import { CardLinkShort } from '@/components/ui/card'
 import { ListGroup, ListGroupLink } from '@/components/ui/list-group'
 import { MixedText } from '@/components/ui/mixed-text'
-import { FORM_FAMILIES, formGloss, groupByFamily } from '@/engine'
+import { familyId, familyName, FORM_FAMILIES, formGloss, groupByFamily } from '@/engine'
 import { RESOURCES_CRUMB } from '@/lib/site'
-import { FamilyLinks, familyId, nameAndNote } from './FamilyLinks'
+import { FamilyLinks } from './FamilyLinks'
 import { ALL_FORMS, formLabel, formSlug, GUIDES, taberuForm } from './guideData'
 
 export function FormsPage() {
@@ -25,7 +25,7 @@ export function FormsPage() {
         <FamilyLinks families={FORM_FAMILIES} />
       </div>
       {groupByFamily(ALL_FORMS, (form) => form).map(({ family, items }) => {
-        const [name, note] = nameAndNote(family)
+        const [name, note] = familyName(family)
         return (
           <ListGroup key={family.key} id={familyId(family.key)} title={name} note={note && <MixedText text={note} />}>
             {items.map((form) => (

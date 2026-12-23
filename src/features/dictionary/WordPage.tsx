@@ -30,7 +30,7 @@ export interface WordPageProps {
 
 function MoreMeanings({ meanings, className }: { meanings: string[]; className: string }) {
   return (
-    <ol start={2} aria-label="More meanings" className={cn('text-ink-soft text-17 list-decimal space-y-0.5 pl-6 leading-[1.6] text-pretty', className)}>
+    <ol start={2} aria-label="More meanings" className={cn('text-ink-soft text-17 list-decimal space-y-0.5 pl-5.5 leading-[1.6] text-pretty', className)}>
       {meanings.map((meaning) => (
         <li key={meaning}>{meaning}</li>
       ))}
@@ -45,14 +45,14 @@ function KeyForms({ group, forms, note }: Pick<WordPageProps, 'forms' | 'note'> 
       <dl className="flex flex-wrap gap-x-10 gap-y-3">
         <div>
           <dt className="text-muted-foreground text-sm">Verb Group</dt>
-          <dd className="leading-[2.3]">
+          <dd className="mt-1.5">
             <GroupLabel group={group} />
           </dd>
         </div>
         {keyForms(group, forms).map((row) => (
           <div key={row.form}>
             <dt className="text-muted-foreground text-sm">{row.label}</dt>
-            <dd lang="ja" className="text-19 leading-[2.1] font-bold [&>p]:leading-[2.1]">
+            <dd lang="ja" className="text-19 leading-[2.3] font-bold text-balance [&>p]:leading-[2.3]">
               <Spellings row={row} />
             </dd>
           </div>
@@ -95,7 +95,7 @@ export function WordPage({ wordKey, word, meanings: [meaning, ...others], senten
           <Link href={`/practice?word=${encodeURIComponent(wordKey)}`}>Practise this Word</Link>
         </Button>
       </header>
-      {!othersOnTop && <MoreMeanings meanings={others} className="mt-6 gap-x-10 md:mt-3 md:columns-2 [&>li]:break-inside-avoid" />}
+      {!othersOnTop && <MoreMeanings meanings={others} className="mt-6 gap-x-10 pl-8 md:mt-3 md:columns-2 [&>li]:break-inside-avoid" />}
       <KeyForms group={word.group} forms={forms} note={note} />
       {sentences.length > 0 && (
         <ReadingSection id="sentences" title="Example Sentences">
