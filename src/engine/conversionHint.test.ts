@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import rulesData from '@/data/rules.json'
-import type { Rules } from './types'
+import wordsData from '@/data/words.json'
+import type { Rules, WordsMap } from './types'
 import { getConversionHint } from './conversionHint'
+import { wordRules } from './wordRules'
 
 const rules = rulesData as unknown as Rules
+const hintFor = (group: string, toForm: string, dictionary: string, key = dictionary) => getConversionHint({ key, group, dictionary, reading: dictionary }, toForm, rules)
+const hintBack = (group: string, form: string, spelling: string, dictionary: string) => getConversionHint({ key: dictionary, group, dictionary, reading: dictionary }, 'dictionary', rules, { form, spelling })
 
 describe('getConversionHint', () => {
   it('describes the before/after suffix rule for a regular godan verb', () => {
-    const hint = getConversionHint('godan', 'negative', '成る', rules)
+    const hint = hintFor('godan', 'negative', '成る')
     expect(hint).toContain('drop 「る」')
     expect(hint).toContain('add 「らない」')
     expect(hint).not.toContain('成らない') // never the conjugated answer itself
@@ -16,7 +20,7 @@ describe('getConversionHint', () => {
   it('picks the one matching ending out of the group’s several alternatives', () => {
     // godan.negative has 9 alternative endings (る/つ/う/く/ぐ/す/ぬ/ぶ/む) - only the one
     // matching this word's actual dictionary ending should be selected.
-    const hint = getConversionHint('godan', 'negative', '書く', rules)
+    const hint = hintFor('godan', 'negative', '書く')
     expect(hint).toContain('drop 「く」')
     expect(hint).toContain('add 「かない」')
     expect(hint).not.toContain('「る」')
@@ -24,35 +28,66 @@ describe('getConversionHint', () => {
   })
 
   it('joins multiple applicable alternatives (e.g. na-adjective negative has two valid endings)', () => {
-    const hint = getConversionHint('na-adjective', 'negative', '静かだ', rules)
+    const hint = hintFor('na-adjective', 'negative', '静かだ')
     expect(hint).toContain('ではない')
     expect(hint).toContain('じゃない')
     expect(hint).toContain(', or ')
   })
 
   it('never leaks the literal answer for irregular closed-class groups (kuru)', () => {
-    const hint = getConversionHint('kuru', 'negative', '来る', rules)
+    const hint = hintFor('kuru', 'negative', '来る')
     expect(hint.toLowerCase()).toContain('irregular')
     expect(hint).not.toContain('来ない')
     expect(hint).not.toContain('こない')
   })
 
   it('never leaks the literal answer for irregular closed-class groups (aru)', () => {
-    const hint = getConversionHint('aru', 'negative', 'ある', rules)
+    const hint = hintFor('aru', 'negative', 'ある')
     expect(hint.toLowerCase()).toContain('irregular')
     expect(hint).not.toContain('ない')
   })
 
   it('never leaks the literal answer for irregular closed-class groups (ii)', () => {
-    const hint = getConversionHint('ii', 'negative', 'いい', rules)
+    const hint = hintFor('ii', 'negative', 'いい')
     expect(hint.toLowerCase()).toContain('irregular')
     expect(hint).not.toContain('良くない')
     expect(hint).not.toContain('よくない')
   })
 
   it('falls back gracefully when the group/form combination has no rule at all', () => {
-    const hint = getConversionHint('nonexistent-group', 'negative', 'x', rules)
+    const hint = hintFor('nonexistent-group', 'negative', 'x')
     expect(hint).toContain("doesn't follow")
+  })
+
+  it('finds the irregular keigo answers by Word key: もらう has the spelling 貰う (issue #191)', () => {
+    expect(hintFor('godan', 'kenjougo', '貰う', 'もらう')).toContain('has its own keigo verb')
+  })
+
+  describe('back to the dictionary form (issue #191)', () => {
+    it('reads the rule of the given Form in reverse when one ending is possible', () => {
+      expect(hintBack('godan', 'past', '書いた', '書く')).toBe('To go back to the plain dictionary form, drop 「いた」 and add 「く」.')
+      expect(hintBack('godan', 'sonkeigo', 'お書きになる', '書く')).toBe('To go back to the plain dictionary form, take 「お」 off the front, then drop 「きになる」 and add 「く」.')
+    })
+
+    it('names every possible ending, and does not say which one is right', () => {
+      expect(hintBack('godan', 'past', '上った', '上る')).toBe('In this Verb Group, 「った」 can come from 「う」, 「つ」 or 「る」. Which of these endings does this Word have?')
+    })
+
+    it('never leaks the literal answer of an irregular or keigo Word', () => {
+      expect(hintBack('kuru', 'past', '来[き]た', '来る')).toMatch(/irregular/)
+      expect(hintBack('ichidan', 'sonkeigo', 'ご覧[らん]になる', '見る')).toMatch(/special keigo expression/)
+      expect(hintBack('ichidan', 'sonkeigo', 'ご覧[らん]になる', '見る')).not.toContain('見る')
+      expect(hintBack('ichidan', 'sonkeigo', '召[め]し上[あ]がる', '食べる')).not.toContain('食べる')
+    })
+
+    it('does not give away a trick question', () => {
+      expect(hintBack('godan', 'dictionary', '書く', '書く')).toBe(
+        'The dictionary form is the form that a dictionary lists. In this Verb Group it ends in 「う」, 「く」, 「ぐ」, 「す」, 「つ」, 「ぬ」, 「ぶ」, 「む」 or 「る」.',
+      )
+      expect(hintBack('kuru', 'dictionary', '来る', '来る')).toBe('The dictionary form is the form that a dictionary lists.')
+      const kureru = { key: 'くれる', ...(wordsData as unknown as WordsMap)['くれる'] }
+      expect(getConversionHint(kureru, 'dictionary', wordRules('くれる', kureru, rules))).toMatch(/it ends in 「る」\.$/)
+    })
   })
 
   describe('compound (3+ tag) targets', () => {
@@ -62,7 +97,7 @@ describe('getConversionHint', () => {
     // one atomic ending), a 3-tag compound like "desire past negative" is *composed* from three
     // separate rules, so revealing the one fully-composed suffix skips the actual challenge.
     it('never leaks the fully-composed suffix for a suru compound target (the exact reported case)', () => {
-      const hint = getConversionHint('suru', 'desire past negative', '省略する', rules)
+      const hint = hintFor('suru', 'desire past negative', '省略する')
       expect(hint).not.toContain('したくなかった')
       expect(hint).toContain('desire')
       expect(hint).toContain('past')
@@ -70,13 +105,13 @@ describe('getConversionHint', () => {
     })
 
     it('applies the same suppression to godan, not just suru (the composed suffix is just as revealing there)', () => {
-      const hint = getConversionHint('godan', 'desire past negative', '成る', rules)
+      const hint = hintFor('godan', 'desire past negative', '成る')
       expect(hint).not.toContain('りたくなかった')
       expect(hint).toContain('desire')
     })
 
     it('still reveals the suffix for a simple 2-tag target - only 3+ tag compounds are suppressed', () => {
-      const hint = getConversionHint('godan', 'past negative', '成る', rules)
+      const hint = hintFor('godan', 'past negative', '成る')
       expect(hint).toContain('drop 「る」')
       expect(hint).toContain('add 「らなかった」')
     })

@@ -5,7 +5,7 @@ import { splitSentence } from './fillInBlank'
 import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
 import { buildMeaningChoices } from './meaningQuiz'
 import { getLevelLabels } from './options'
-import { explainRule, GROUP_LABELS, type RuleExplanation } from './ruleExplanation'
+import { explainRule, GROUP_LABELS, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
 import { commaList, MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Transformation, Word, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
@@ -120,7 +120,7 @@ export interface QuestionData {
     givenTags: string[]
     answerTags: string[]
     transformPhrase: string
-    /** Explains the suffix rule for reaching the answer's form, without revealing the answer itself. */
+    /** Explains the suffix rule for reaching the answer's form (for the dictionary form: the given Form's rule in reverse), without revealing the answer itself. */
     conversionHint: string
     /** The rule that makes the Accepted Answer, shown after the answer; null when no rules were given. */
     rule: RuleExplanation | null
@@ -188,6 +188,8 @@ export function buildQuestionData(
   const meaningAnswer = meaningChoices ? [meaningChoices.find((c) => c.accepted)!.text] : null
   const givenKana = fromCandidatesKana[candidateIndex] ?? fromCandidatesKana[0]
   const ownRules = rules && wordRules(entry, word, rules)
+  const ruleWord: RuleWord = { ...word, key: entry }
+  const given: GivenForm = { form: transformation.from, spelling: fromCandidatesFurigana[candidateIndex] }
 
   return {
     spec,
@@ -216,8 +218,8 @@ export function buildQuestionData(
       givenTags: transformation.from_tags,
       answerTags: transformation.to_tags,
       transformPhrase: transformation.phrase,
-      conversionHint: ownRules ? getConversionHint(word.group, transformation.to, dictionaryFormRaw, ownRules) : '',
-      rule: ownRules ? explainRule(word.group, transformation.to, dictionaryFormRaw, ownRules) : null,
+      conversionHint: ownRules ? getConversionHint(ruleWord, transformation.to, ownRules, given) : '',
+      rule: ownRules ? explainRule(ruleWord, transformation.to, ownRules, given) : null,
       reading: word.reading,
     },
   }

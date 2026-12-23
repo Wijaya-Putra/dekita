@@ -148,6 +148,16 @@ describe('buildQuestionData', () => {
     })
   })
 
+  it('explains a question that goes back to the dictionary form from the spelling that it shows (issue #191)', () => {
+    const affirmative: Transformation = { from: 'negative', to: 'dictionary', phrase: 'affirmative', type: 'negative', from_tags: ['plain', 'negative'], to_tags: ['plain'], tags: ['plain', 'negative'] }
+    const build = (rng: number) => buildQuestionData({ entry: '静かだ', transformation: affirmative, id: 'x' }, words, conjugations, DEFAULT_OPTIONS, () => rng, readingConjugations, rules)
+    expect(build(0).givenWordHtml).toContain('ではない')
+    expect(build(0).explanation.rule).toEqual({ text: 'な-adjective: 〜ではない → 〜だ', exception: false, formHref: '/forms/negative', linkText: 'See this Form' })
+    expect(build(0.9).givenWordHtml).toContain('じゃない')
+    expect(build(0.9).explanation.rule?.text).toBe('な-adjective: 〜じゃない → 〜だ')
+    expect(build(0).explanation.conversionHint).toContain('drop 「ではない」 and add 「だ」')
+  })
+
   describe('explanation.conversionHint', () => {
     it('is empty when no rules are supplied (callers that do not need it, e.g. most existing tests)', () => {
       const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
