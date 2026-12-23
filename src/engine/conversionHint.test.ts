@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import uncommonData from '@/data/jmdict-uncommon.json'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import type { Rules, WordsMap } from './types'
-import { getConversionHint } from './conversionHint'
+import { calculateAllConjugations } from './conjugate'
+import { getConversionHint, hintGroup } from './conversionHint'
 import { kanaForm, kanjiForm } from './furigana'
 import { KEIGO_IRREGULARS } from './keigo'
+import { explainRule, REGULAR_GROUPS } from './ruleExplanation'
 import { wordRules } from './wordRules'
 
 const rules = rulesData as unknown as Rules
@@ -34,6 +37,18 @@ describe('getConversionHint', () => {
     expect(hint).toContain('ではない')
     expect(hint).toContain('じゃない')
     expect(hint).toContain(', or ')
+  })
+
+  it('gives the rule where 行く, いる and ある follow the rule of their regular Verb Group (issue #192)', () => {
+    expect(hintFor('iku', 'negative', '行く')).toBe('From the plain dictionary form, drop 「く」 and add 「かない」.')
+    expect(hintFor('iru', 'past', 'いる')).toBe('From the plain dictionary form, drop 「る」 and add 「た」.')
+    expect(hintFor('aru', 'past', 'ある')).toBe('From the plain dictionary form, drop 「る」 and add 「った」.')
+    expect(hintFor('iku', 'progressive', '行く')).toMatch(/irregular/)
+  })
+
+  it('shows an ending without the notation of its reading (issue #192)', () => {
+    const ii = { ...(wordsData as unknown as WordsMap)['いい'], dictionary: '食いつきがいい', reading: 'くいつきがいい' }
+    expect(getConversionHint({ ...ii, key: ii.dictionary }, 'negative', wordRules(ii.dictionary, ii, rules))).toBe('From the plain dictionary form, drop 「いい」 and add 「良くない」.')
   })
 
   it('never leaks the literal answer for irregular closed-class groups (kuru)', () => {
@@ -97,6 +112,21 @@ describe('getConversionHint', () => {
       expect(hintBack('godan', 'past', '上った', '上る')).toBe('In this Verb Group, 「った」 can come from 「う」, 「つ」 or 「る」. Which of these endings does this Word have?')
     })
 
+    it('gives the rule in reverse where 行く, いる and ある follow the rule of their regular Verb Group (issue #192)', () => {
+      expect(hintBack('iku', 'negative', '行[い]かない', '行く')).toBe('To go back to the plain dictionary form, drop 「かない」 and add 「く」.')
+      expect(hintBack('iru', 'conditional', 'いたら', 'いる')).toBe('To go back to the plain dictionary form, drop 「たら」 and add 「る」.')
+      expect(hintBack('aru', 'conditional', 'あったら', 'ある')).toBe('In this Verb Group, 「ったら」 can come from 「う」, 「つ」 or 「る」. Which of these endings does this Word have?')
+      for (const [group, form, spelling, dictionary] of [['iku', 'past', '行[い]った', '行く'], ['iku', 'te-form', '行[い]って', '行く'], ['aru', 'negative', 'ない', 'ある']]) {
+        expect(hintBack(group, form, spelling, dictionary)).toMatch(/irregular/)
+      }
+    })
+
+    it('does not name the Word that the question asks for (issue #192)', () => {
+      const label = (key: string, form = 'dictionary') => hintGroup({ ...(wordsData as unknown as WordsMap)[key], key }, form)
+      expect(['いる', 'ある', 'する', '愛する', '行く', '勉強'].map((key) => label(key))).toEqual(['ichidan verb', 'godan verb', 'irregular verb', 'irregular verb', 'godan verb', 'suru verb'])
+      expect(label('いる', 'past')).toBe('iru verb')
+    })
+
     it('never leaks the literal answer of an irregular or keigo Word', () => {
       expect(hintBack('kuru', 'past', '来[き]た', '来る')).toMatch(/irregular/)
       expect(hintBack('ichidan', 'sonkeigo', 'ご覧[らん]になる', '見る')).toMatch(/special keigo expression/)
@@ -139,5 +169,55 @@ describe('getConversionHint', () => {
       expect(hint).toContain('drop 「る」')
       expect(hint).toContain('add 「らなかった」')
     })
+  })
+})
+
+describe('the hint and "Why" agree, in both directions (issue #192)', () => {
+  const curated = wordsData as unknown as WordsMap
+  const all = { ...(uncommonData as unknown as WordsMap), ...curated }
+  // Every Word of an irregular Verb Group, and one Word for each ending of the regular ones.
+  const samples = Object.entries(all).filter(([, w]) => !REGULAR_GROUPS.includes(w.group) && (w.group !== 'suru' || curated[w.dictionary]) && !w.unverified).map(([key]) => key)
+  const keys = [...samples, 'する', '勉強', '買う', '書く', '泳ぐ', '話す', '待つ', '死ぬ', '遊ぶ', '飲む', '取る', '食べる', 'くれる', '高い', '静かだ']
+  const conjugations = calculateAllConjugations(Object.fromEntries(keys.map((key) => [key, all[key]])), rules)
+
+  const questions = keys.flatMap((key) => {
+    const word = { ...all[key], key }
+    const own = wordRules(key, all[key], rules)
+    return Object.entries(conjugations[key])
+      .filter(([form, { forms }]) => form !== 'dictionary' && forms.length > 0)
+      .flatMap(([form, { forms }]) => [
+        { key, form, back: false, answers: forms, hint: getConversionHint(word, form, own), group: hintGroup(word, form), why: explainRule(word, form, own) },
+        ...forms.map((spelling) => {
+          const given = { form, spelling }
+          return { key, form, back: true, answers: [word.dictionary], hint: getConversionHint(word, 'dictionary', own, given), group: hintGroup(word, 'dictionary'), why: explainRule(word, 'dictionary', own, given) }
+        }),
+      ])
+  })
+  const byHeart = (hint: string) => /memorized/.test(hint)
+  const name = ({ key, form, back }: (typeof questions)[number]) => `${key} ${back ? '<-' : '->'} ${form}`
+
+  it('the hint says "memorize" only when "Why" has no rule', () => {
+    expect(new Set(questions.map((q) => all[q.key].group)).size).toBe(15)
+    // The rule of する is 〜した → 〜する: its ending is the whole Word, so the hint cannot give it.
+    const wrong = questions.filter((q) => all[q.key].dictionary !== 'する' && byHeart(q.hint) !== !/〜/.test(q.why.text))
+    expect(wrong.map(name)).toEqual([])
+    expect(questions.filter((q) => byHeart(q.hint) && !q.why.exception).map(name)).toEqual([])
+  })
+
+  it('a hint never holds the answer', () => {
+    const leaks = questions.filter((q) => q.answers.some((a) => `${q.group} ${q.hint}`.includes(kanjiForm(a)) || q.hint.includes(kanaForm(a))))
+    expect(leaks.map(name)).toEqual([])
+  })
+
+  it.each([
+    ['行く', /^(past|te-form|conditional|tari)$|^(polite )?prohibition$|progressive|sonkeigo|kenjougo/],
+    ['いる', /sonkeigo|kenjougo/],
+    ['ある', /^(past|te-form|conditional|provisional|tari) negative$|^negative$/],
+    ['いい', /^(?!polite$)/],
+    ['来る', /^/],
+  ])('%s has irregular Forms only where Japanese has them', (key, irregular) => {
+    const own = questions.filter((q) => q.key === key)
+    expect(own.length).toBeGreaterThan(20)
+    expect(own.filter((q) => byHeart(q.hint) !== irregular.test(q.form) || q.why.exception !== irregular.test(q.form)).map(name)).toEqual([])
   })
 })

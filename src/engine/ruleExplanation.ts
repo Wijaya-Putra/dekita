@@ -1,9 +1,8 @@
-import { calculateConjugation } from './conjugate'
 import { ADJECTIVE_GROUPS } from './formFamilies'
-import { kanaForm, kanjiForm, kanjiForms, wordWithParenReading } from './furigana'
+import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
 import { KEIGO_IRREGULARS, keigoIrregular } from './keigo'
 import { arrayUnique, commaList } from './transformations'
-import type { Rules, Word } from './types'
+import type { RuleForm, Rules, Word } from './types'
 
 export const GROUP_LABELS: Record<string, string> = {
   godan: 'godan verb',
@@ -23,6 +22,11 @@ export const GROUP_LABELS: Record<string, string> = {
   copula: 'copula (だ)',
 }
 
+export const groupLabel = (group: string) => GROUP_LABELS[group] ?? group
+
+/** "a" or "an" in front of a Verb Group: "a godan verb", "an い-adjective". The h of "honorific" is silent. */
+export const articleOf = (label: string) => (/^([aeiouい愛]|hono)/.test(label) ? 'an' : 'a')
+
 const REGULAR_HIGHLIGHTS: Record<string, string> = {
   godan: '#CFE3F2',
   ichidan: '#D6E8D3',
@@ -39,7 +43,7 @@ export const GROUP_HIGHLIGHTS: Record<string, string> = Object.fromEntries(
 export const REGULAR_GROUPS = ['godan', 'ichidan', 'i-adjective', 'na-adjective']
 
 /** The regular Verb Group whose rules an exception group follows for most Forms. する, 愛する, 来る and 〜ずる have none. */
-const REGULAR_PARENT: Record<string, string> = {
+export const REGULAR_PARENT: Record<string, string> = {
   iku: 'godan',
   tou: 'godan',
   honorific: 'godan',
@@ -87,15 +91,41 @@ export interface GivenForm {
 const withReading = (raw: string, reading = kanaForm(raw)) => wordWithParenReading(raw, reading)
 const dictionaryText = ({ dictionary, reading }: RuleWord) => withReading(dictionary, reading)
 const formLink = (form: string) => ({ formHref: `/forms/${formSlug(form)}`, linkText: 'See this Form' })
-const readings = (raw: string, group: string, form: string, rules: Rules) =>
-  (calculateConjugation(raw, group, form, rules)?.forms ?? []).map(kanaForm).sort().join()
+
+/** The answer that a suffix rule makes, in kanji; null when the rule does not fit the Word. */
+const applyRule = (dictionary: string, { before, after, prefix = '' }: RuleForm) =>
+  before && after && dictionary.endsWith(before) ? kanjiForm(prefix + dictionary.slice(0, -before.length) + after) : null
+
+/** The suffix rules of the regular Verb Group that a group is or follows. */
+function regularRules(group: string, form: string, rules: Rules): RuleForm[] {
+  const regular = REGULAR_GROUPS.includes(group) ? group : REGULAR_PARENT[group]
+  const forms = rules[regular]?.[form]?.forms.filter((r) => !r.exception) ?? []
+  // いよ is as regular as 食べよ, the written imperative, but the ichidan rules give only 〜ろ.
+  return group === 'iru' && form === 'imperative' ? [...forms, { before: 'る', after: 'よ' }] : forms
+}
+
+const isRegular = ({ group, dictionary }: RuleWord, form: string, answer: string, rules: Rules) =>
+  regularRules(group, form, rules).some((r) => applyRule(kanjiForm(dictionary), r) === kanjiForm(answer))
+
+/**
+ * The rules that make a Form of a Word. 行く, いる, ある and いい have fixed answers in rules.json: an answer that the regular
+ * Verb Group also gives becomes its suffix rule (行かない: 〜く → 〜かない), and only an irregular one stays (行った).
+ */
+export function formRules({ group, dictionary }: RuleWord, form: string, rules: Rules): RuleForm[] {
+  const regular = regularRules(group, form, rules)
+  return (rules[group]?.[form]?.forms ?? [])
+    .map((r) => (r.result && regular.find((rule) => applyRule(kanjiForm(dictionary), rule) === kanjiForm(r.result!))) || r)
+    .filter((r) => r.result || (r.before && dictionary.endsWith(r.before)))
+}
 
 /** The suffix rule of a given Form, read in reverse; null for a Word with its own fixed answer (来た, 召し上がる). */
-export function readInReverse({ group, dictionary }: RuleWord, { form, spelling }: GivenForm, rules: Rules) {
-  const forms = rules[group]?.[form]?.forms ?? []
-  const own = forms.find(
-    ({ before, after, prefix = '' }) => before && after && dictionary.endsWith(before) && kanjiForm(prefix + dictionary.slice(0, -before.length) + after) === kanjiForm(spelling),
-  )
+export function readInReverse(word: RuleWord, { form, spelling }: GivenForm, rules: Rules) {
+  const dictionary = kanjiForm(word.dictionary)
+  const makesGiven = (r: RuleForm) => applyRule(dictionary, r) === kanjiForm(spelling)
+  const ownForms = rules[word.group]?.[form]?.forms ?? []
+  const fromParent = !ownForms.some(makesGiven)
+  const forms = fromParent ? regularRules(word.group, form, rules) : ownForms
+  const own = forms.find(makesGiven)
   if (!own) return null
   const sameEnding = forms.filter((r) => r.before && r.after === own.after && r.prefix === own.prefix)
   return {
@@ -104,8 +134,15 @@ export function readInReverse({ group, dictionary }: RuleWord, { form, spelling 
     before: own.before!,
     /** Every dictionary ending that gives the same ending: う, つ and る for った. */
     allBefore: arrayUnique(sameEnding.map((r) => r.before!)).sort(),
-    exception: !!own.exception,
+    /** The rule is the one of the regular Verb Group that the Word's own group follows. */
+    fromParent,
   }
+}
+
+/** The Verb Group in front of a rule. いる and ある have a group of their own, so their label says whose rule it is. */
+function ruleLabel(group: string, fromParent: boolean): string {
+  const [own, parent] = [groupLabel(group), groupLabel(REGULAR_PARENT[group] ?? group)]
+  return fromParent && parent !== own ? `${own}, like ${articleOf(parent)} ${parent}` : own
 }
 
 /** Every Word that has this irregular keigo spelling, because one keigo verb can stand for several: 召し上がる is the honorific of 食べる and of 飲む. */
@@ -117,12 +154,12 @@ function keigoSources(word: RuleWord, { form, spelling }: GivenForm, rules: Rule
 }
 
 function reverseText(word: RuleWord, given: GivenForm, rules: Rules): string {
-  const label = GROUP_LABELS[word.group] ?? word.group
   const reverse = readInReverse(word, given, rules)
   if (reverse) {
     const ending = `${reverse.prefix}〜${reverse.ending}`
-    if (reverse.allBefore.length === 1) return `${label}: ${ending} → 〜${withReading(reverse.before)}`
+    if (reverse.allBefore.length === 1) return `${ruleLabel(word.group, reverse.fromParent)}: ${ending} → 〜${withReading(reverse.before)}`
     const endings = commaList(reverse.allBefore.map((before) => `〜${before}`), 'or')
+    const label = groupLabel(reverse.fromParent ? REGULAR_PARENT[word.group] : word.group)
     return `In ${label}s, ${ending} can come from ${endings}. This verb is ${dictionaryText(word)}, so ${ending} goes back to 〜${reverse.before}.`
   }
   const sources = keigoSources(word, given, rules)
@@ -130,21 +167,18 @@ function reverseText(word: RuleWord, given: GivenForm, rules: Rules): string {
     const kind = given.form.includes('sonkeigo') ? 'honorific' : 'humble'
     return `The ${kind} ${withReading(given.spelling)} can come from ${commaList(sources, 'or')}. This verb is ${dictionaryText(word)}.`
   }
-  return `${label}: ${withReading(given.spelling)} → ${dictionaryText(word)}`
+  return `${groupLabel(word.group)}: ${withReading(given.spelling)} → ${dictionaryText(word)}`
 }
 
 /** The rule of the given Form, read in reverse, for a question that asks for the dictionary form. */
 function explainDictionaryForm(word: RuleWord, given: GivenForm, rules: Rules): RuleExplanation {
-  const { group, dictionary } = word
+  const { group } = word
   if (given.form === 'dictionary') {
     const guide = ADJECTIVE_GROUPS.includes(group) ? 'adjectives' : 'verb-groups'
-    const text = `${GROUP_LABELS[group] ?? group}: ${dictionaryText(word)} is already in the dictionary form, so nothing changes.`
+    const text = `${groupLabel(group)}: ${dictionaryText(word)} is already in the dictionary form, so nothing changes.`
     return { text, exception: false, formHref: `/forms/${guide}`, linkText: 'See the Guide' }
   }
-  const parent = REGULAR_GROUPS.includes(group) ? group : REGULAR_PARENT[group]
-  const regular = parent ? kanjiForms(calculateConjugation(dictionary, parent, given.form, rules)?.forms ?? []) : []
-  const exception = !!readInReverse(word, given, rules)?.exception || !regular.includes(kanjiForm(given.spelling))
-  return { text: reverseText(word, given, rules), exception, ...formLink(given.form) }
+  return { text: reverseText(word, given, rules), exception: !isRegular(word, given.form, given.spelling, rules), ...formLink(given.form) }
 }
 
 /** The rule that makes the Accepted Answer, shown after the answer. Unlike the hint, it can show the answer. The given Form matters only when the question asks for the dictionary form. */
@@ -152,22 +186,17 @@ export function explainRule(word: RuleWord, form: string, rules: Rules, given: G
   if (form === 'dictionary') return explainDictionaryForm(word, given, rules)
 
   const { key, group, dictionary } = word
-  const label = GROUP_LABELS[group] ?? group
   const irregular = keigoIrregular(key, form)
   if (irregular) {
-    return { text: `${label}: ${dictionaryText(word)} → ${irregular.map((answer) => withReading(answer)).join(', or ')}`, exception: true, ...formLink(form) }
+    return { text: `${groupLabel(group)}: ${dictionaryText(word)} → ${irregular.map((answer) => withReading(answer)).join(', or ')}`, exception: true, ...formLink(form) }
   }
 
-  const forms = rules[group]?.[form]?.forms ?? []
-  const steps = forms
-    .filter((r) => r.result || (r.before && dictionary.endsWith(r.before)))
-    .map((r) => (r.result ? `${dictionaryText(word)} → ${withReading(r.result)}` : `〜${kanjiForm(r.before ?? '')} → ${r.prefix ?? ''}〜${kanjiForm(r.after ?? '')}`))
-  const parent = REGULAR_PARENT[group]
+  const forms = formRules(word, form, rules)
+  const steps = forms.map((r) => (r.result ? `${dictionaryText(word)} → ${withReading(r.result)}` : `〜${kanjiForm(r.before!)} → ${r.prefix ?? ''}〜${kanjiForm(r.after!)}`))
+  const fromParent = forms.some((r) => !rules[group][form].forms.includes(r))
   return {
-    text: `${label}: ${steps.join(', or ')}`,
-    exception:
-      forms.some((r) => r.exception) ||
-      (!REGULAR_GROUPS.includes(group) && (!parent || readings(dictionary, group, form, rules) !== readings(dictionary, parent, form, rules))),
+    text: `${ruleLabel(group, fromParent)}: ${steps.join(', or ')}`,
+    exception: forms.some((r) => !isRegular(word, form, r.result ?? applyRule(kanjiForm(dictionary), r)!, rules)),
     ...formLink(form),
   }
 }

@@ -42,6 +42,7 @@ function makeQuestionData(overrides: Partial<QuestionData> = {}): QuestionData {
       sentenceEn: '',
       notes: '',
       groupLabel: 'godan verb',
+      hintGroup: 'godan verb',
       steps: [
         { words: ['成(な)る'], caption: 'Dictionary form, godan verb' },
         { words: ['成(な)らない'], caption: 'Plain negative' },
@@ -76,6 +77,27 @@ const why = () => screen.queryByRole('region', { name: 'Why' })
 const furigana = (element: Element | null) => [...element!.querySelectorAll('ruby')].map((r) => `${r.firstChild!.textContent}=${r.querySelector('rt')!.textContent}`)
 
 describe('QuizScreen — before answering', () => {
+  it.each([
+    ['godan verb', 'This Word is a godan verb.'],
+    ['ichidan verb', 'This Word is an ichidan verb.'],
+    ['honorific godan verb', 'This Word is an honorific godan verb.'],
+    ['〜ずる verb', 'This Word is a 〜ずる verb.'],
+    ['suru verb', 'This Word is a suru verb.'],
+    ['愛する-type suru verb', 'This Word is an 愛する-type suru verb.'],
+    ['special verb', 'This Word is a special verb.'],
+    ['aru verb', 'This Word is an aru verb.'],
+    ['iru verb', 'This Word is an iru verb.'],
+    ['irregular verb', 'This Word is an irregular verb.'],
+    ['い-adjective', 'This Word is an い-adjective.'],
+    ['な-adjective', 'This Word is a な-adjective.'],
+    ['copula (だ)', 'This Word is a copula (だ).'],
+  ])('the hint names the Verb Group in correct English: %s (issue #192)', (hintGroup, text) => {
+    const questionData = makeQuestionData()
+    questionData.explanation = { ...questionData.explanation, groupLabel: 'not in the hint', hintGroup }
+    render(<QuizScreen {...makeEngine({ questionData, showHint: true })} />)
+    expect(screen.getByRole('complementary', { name: 'Hint' }).firstChild).toHaveTextContent(text)
+  })
+
   it('asks the question as the heading, with the Word in furigana: the reading stands over the kanji only (issue #192)', () => {
     const questionData = makeQuestionData({ givenWordHtml: '取(と)り扱(あつか)う' })
     const { container } = render(<QuizScreen {...makeEngine({ questionData })} />)

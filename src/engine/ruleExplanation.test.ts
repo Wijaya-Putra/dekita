@@ -72,6 +72,16 @@ describe('explainRule', () => {
     expect(explain('i-adjective', 'sou', '高い', wordRules('高い', words['高い'], rules))).toMatchObject({ text: expect.stringMatching(/: 〜い → 〜そう$/), exception: false })
   })
 
+  it('shows the rule of the regular Verb Group where an irregular Word follows it (issue #192)', () => {
+    expect(explain('iku', 'negative', '行[い]く')).toMatchObject({ text: 'godan verb: 〜く → 〜かない', exception: false })
+    expect(explain('iru', 'past', 'いる')).toMatchObject({ text: 'iru verb, like an ichidan verb: 〜る → 〜た', exception: false })
+    expect(explain('iru', 'imperative', 'いる')).toMatchObject({ text: 'iru verb, like an ichidan verb: 〜る → 〜ろ, or 〜る → 〜よ', exception: false })
+    expect(explain('iru', 'potential', 'いる')).toMatchObject({ text: 'iru verb, like an ichidan verb: 〜る → 〜られる', exception: false })
+    expect(explain('aru', 'past', 'ある')).toMatchObject({ text: 'aru verb, like a godan verb: 〜る → 〜った', exception: false })
+    expect(explain('ii', 'polite', 'いい')).toMatchObject({ text: 'い-adjective: 〜い → 〜いです', exception: false })
+    expect(explain('aru', 'negative', 'ある')).toMatchObject({ text: 'aru verb: ある → ない', exception: true })
+  })
+
   it('names the Verb Group of 愛する and shows its own rule (issue #178)', () => {
     expect(explain('aisuru', 'negative', '愛する')).toEqual({ text: '愛する-type suru verb: 〜する → 〜さない', exception: true, formHref: '/forms/negative', linkText: 'See this Form' })
   })
@@ -123,10 +133,15 @@ describe('explainRule, back to the dictionary form (issue #191)', () => {
 
   it.each([
     ['行く', 'past', '行[い]った', 'godan verb: 行(い)った → 行(い)く', true],
-    ['行く', 'negative', '行[い]かない', 'godan verb: 行(い)かない → 行(い)く', false],
+    ['行く', 'negative', '行[い]かない', 'godan verb: 〜かない → 〜く', false],
     ['来る', 'past', '来[き]た', 'special verb: 来(き)た → 来(く)る', true],
     ['ある', 'negative', 'ない', 'aru verb: ない → ある', true],
-    ['いる', 'past', 'いた', 'iru verb: いた → いる', false],
+    ['ある', 'polite past', 'ありました', 'aru verb, like a godan verb: 〜りました → 〜る', false],
+    ['ある', 'conditional', 'あったら', 'In godan verbs, 〜ったら can come from 〜う, 〜つ or 〜る. This verb is ある, so 〜ったら goes back to 〜る.', false],
+    ['いる', 'imperative', 'いよ', 'iru verb, like an ichidan verb: 〜よ → 〜る', false],
+    ['いる', 'sonkeigo', 'おいでになる', 'The honorific おいでになる can come from 行く, 来る or いる. This verb is いる.', true],
+    ['いい', 'polite', 'いいです', 'い-adjective: 〜いです → 〜い', false],
+    ['いる', 'past', 'いた', 'iru verb, like an ichidan verb: 〜た → 〜る', false],
     ['いい', 'negative', '良[よ]くない', 'い-adjective: 良(よ)くない → いい', true],
     ['見る', 'sonkeigo', 'ご覧[らん]になる', 'ichidan verb: ご覧(らん)になる → 見(み)る', true],
     ['くださる', 'polite', '下さいます', 'honorific godan verb: 〜います → 〜る', true],

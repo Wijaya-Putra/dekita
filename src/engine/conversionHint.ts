@@ -1,5 +1,6 @@
+import { kanjiForm } from './furigana'
 import { KEIGO_FORMS, keigoIrregular } from './keigo'
-import { readInReverse, type GivenForm, type RuleWord } from './ruleExplanation'
+import { formRules, groupLabel, readInReverse, REGULAR_PARENT, type GivenForm, type RuleWord } from './ruleExplanation'
 import { arrayUnique, commaList } from './transformations'
 import type { Rules } from './types'
 
@@ -25,6 +26,13 @@ function reverseHint(word: RuleWord, given: GivenForm, rules: Rules): string {
   return `To go back to the plain dictionary form, ${prefix && `take 「${prefix}」 off the front, then `}drop 「${ending}」 and add 「${before}」.`
 }
 
+/** The Verb Group as the hint names it. "iru verb" and "suru verb" would give away いる and する when the question asks for the dictionary form. */
+export function hintGroup({ group, dictionary }: RuleWord, toForm: string): string {
+  if (toForm !== 'dictionary') return groupLabel(group)
+  if (['する', '愛する'].includes(kanjiForm(dictionary))) return 'irregular verb'
+  return groupLabel(group === 'iru' || group === 'aru' ? REGULAR_PARENT[group] : group)
+}
+
 /**
  * Describes the suffix rule that produces `toForm` from the word's plain
  * dictionary form, without ever revealing the conjugated word itself.
@@ -34,9 +42,10 @@ function reverseHint(word: RuleWord, given: GivenForm, rules: Rules): string {
  * question actually displays as "given". Only a question that asks for the
  * dictionary form itself needs the given Form (see reverseHint). For regular groups (godan,
  * ichidan, suru, adjectives) the rule is a before/after suffix swap, safe to
- * show directly. For small closed-class irregular groups (kuru, aru, iru,
- * ii) rules.json stores a fixed literal `result` instead — that IS the
- * answer, so those are called out as irregular rather than ever displayed.
+ * show directly. For the irregular Words (来る, ある, いる, 行く, いい)
+ * rules.json stores a fixed literal `result` instead — that IS the answer. Where
+ * it follows the rule of a regular group the hint gives that rule (see formRules);
+ * the others are called out as irregular rather than ever displayed.
  *
  * A compound target like "desire past negative" stacks 3+ grammatical tags on
  * top of each other (たい, then negate it, then make it past). Unlike a single
@@ -49,14 +58,13 @@ function reverseHint(word: RuleWord, given: GivenForm, rules: Rules): string {
 export function getConversionHint(word: RuleWord, toForm: string, rules: Rules, given: GivenForm = { form: 'dictionary', spelling: word.dictionary }): string {
   if (toForm === 'dictionary') return reverseHint(word, given, rules)
 
-  const groupRules = rules[word.group]?.[toForm]
-  if (!groupRules) return "This form doesn't follow a simple suffix rule for this word type."
+  if (!rules[word.group]?.[toForm]) return "This form doesn't follow a simple suffix rule for this word type."
 
   if (keigoIrregular(word.key, toForm)) {
     return 'This Word has its own keigo verb instead of the お〜 pattern, so it needs to be memorized.'
   }
 
-  const matches = groupRules.forms.filter((rule) => rule.before && rule.after && word.dictionary.endsWith(rule.before) && rule.before !== word.dictionary)
+  const matches = formRules(word, toForm, rules).filter((rule) => rule.before && rule.after && rule.before !== word.dictionary)
   if (matches.length === 0) {
     return IRREGULAR
   }
@@ -67,7 +75,7 @@ export function getConversionHint(word: RuleWord, toForm: string, rules: Rules, 
   }
 
   const rulesText = matches
-    .map((rule) => `drop 「${rule.before}」 and add 「${rule.after}」${rule.prefix ? `, then put 「${rule.prefix}」 in front` : ''}`)
+    .map((rule) => `drop 「${rule.before}」 and add 「${kanjiForm(rule.after!)}」${rule.prefix ? `, then put 「${rule.prefix}」 in front` : ''}`)
     .join(', or ')
   return `From the plain dictionary form, ${rulesText}.`
 }

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { answerDiff, MEANING } from '@/engine'
+import { answerDiff, articleOf, MEANING } from '@/engine'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { ResultBar } from '@/features/practice/ResultBar'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
@@ -189,7 +189,7 @@ function Hint({ questionData }: { questionData: QuestionData }) {
   return (
     <>
       <p>
-        This word is a <strong>{explanation.groupLabel}</strong>.
+        This Word is {articleOf(explanation.hintGroup)} <strong>{explanation.hintGroup}</strong>.
       </p>
       <p>{explanation.conversionHint}</p>
     </>

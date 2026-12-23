@@ -1,12 +1,12 @@
 import { buildChoices, type Choice } from './choices'
-import { getConversionHint } from './conversionHint'
+import { getConversionHint, hintGroup } from './conversionHint'
 import { getVerbForms } from './conjugate'
 import { splitSentence } from './fillInBlank'
 import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
 import { buildMeaningChoices } from './meaningQuiz'
 import { getLevelLabels } from './options'
 import { changeWording, fillInWording, formName, MEANING_QUESTION } from './questionWording'
-import { explainRule, GROUP_LABELS, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
+import { explainRule, groupLabel as labelOf, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
 import { MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Word, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
@@ -58,6 +58,8 @@ export interface QuestionData {
     sentenceEn: string
     notes: string
     groupLabel: string
+    /** The Verb Group for the hint, in words that do not name the answer. */
+    hintGroup: string
     /** Explains the suffix rule for reaching the answer's form (for the dictionary form: the given Form's rule in reverse), without revealing the answer itself. */
     conversionHint: string
     /** The rule that makes the Accepted Answer, shown after the answer; null when no rules were given. */
@@ -112,7 +114,7 @@ export function buildQuestionData(
 
   const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: MEANING_QUESTION, highlight: 'mean' } : changeWording(transformation, word.group)
 
-  const groupLabel = GROUP_LABELS[word.group] ?? word.group
+  const groupLabel = labelOf(word.group)
   // A Meaning Quiz question gives and asks the same Form, so its explanation starts at the dictionary form.
   const [firstForm, firstIndex] = isMeaning ? ['dictionary', 0] : [transformation.from, candidateIndex]
   const firstWord = wordWithParenReading(forms.furigana[firstForm][firstIndex], forms.hiragana[firstForm][firstIndex] ?? forms.hiragana[firstForm][0] ?? '')
@@ -164,6 +166,7 @@ export function buildQuestionData(
       sentenceEn: word.sentences[1],
       notes: noteRepeatsGroup ? '' : note,
       groupLabel,
+      hintGroup: hintGroup(ruleWord, transformation.to),
       conversionHint: ownRules ? getConversionHint(ruleWord, transformation.to, ownRules, given) : '',
       rule: ownRules ? explainRule(ruleWord, transformation.to, ownRules, given) : null,
       reading: word.reading,
