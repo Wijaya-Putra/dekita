@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { FORM_FAMILIES, wordWithParenReading } from '@/engine'
-import { RULES } from './data'
-import { howItWorks, keyForms } from './keyForms'
+import { wordWithParenReading } from '@/engine'
+import { keyForms } from './keyForms'
 import { wordPageProps } from './wordPageData'
 
 const factsOf = (key: string) => {
@@ -28,36 +25,14 @@ describe('the key Forms of a Word (issue #205)', () => {
 
   it.each([
     ['大きい', ['Stem: 大(おお)き', 'Negative: 大(おお)きくない', 'Te-form: 大(おお)きくて']],
-    // The stem comes from the dictionary form, not from 無さそう (issue #178).
-    ['無い', ['Stem: 無(な)', 'Negative: 無(な)くない', 'Te-form: 無(な)くて']],
     ['いい', ['Stem: 良(よ)', 'Negative: 良(よ)くない', 'Te-form: 良(よ)くて']],
     ['静かだ', ['Stem: 静(しず)か', 'Negative: 静(しず)かではない / 静(しず)かじゃない', 'Te-form: 静(しず)かで']],
     ['学生だ', ['Negative: 学生(がくせい)ではない / 学生(がくせい)じゃない', 'Te-form: 学生(がくせい)で']],
   ])('%s, an adjective or だ, shows no verb parts', (key, facts) => expect(factsOf(key)).toEqual(facts))
 
-  it.each(['禁ず', 'ウザイ'])('%s, which has only its dictionary form, shows none', (key) => expect(factsOf(key)).toEqual([]))
-})
-
-describe('"How it works" (issue #205)', () => {
-  it.each([
-    ['godan', '', '/forms/verb-groups#godan'],
-    ['iru', '', '/forms/verb-groups#ichidan'],
-    ['kuru', '', '/forms/verb-groups#irregular'],
-    ['zuru', '', '/forms/verb-groups#special'],
-    ['na-adjective', '', '/forms/adjectives#na-adjectives'],
-    ['ii', '', '/forms/adjectives#look-alikes'],
-    ['i-adjective', 'other', '/forms/adjectives#endings'],
-    ['godan', 'other', '/forms/form-map'],
-    ['godan', 'causative passive', '/forms/causative-passive'],
-    ['godan', 'keigo', '/forms/sonkeigo'],
-  ])('%s, family "%s" → %s', (group, family, href) => expect(howItWorks(group, family)).toBe(href))
-
-  it('always opens a part that is in the Guide', () => {
-    for (const group of Object.keys(RULES)) {
-      for (const { key } of FORM_FAMILIES) {
-        const [path, id] = howItWorks(group, key).split('#')
-        if (id) expect(readFileSync(join('content/guide', `${path.replace('/forms/', '')}.mdx`), 'utf8'), `${group} ${key}`).toContain(`id="${id}"`)
-      }
-    }
+  it('takes the stem of 無い from the dictionary form, not from 無さそう (issue #178)', () => {
+    expect(factsOf('無い')).toEqual(['Stem: 無(な)', 'Negative: 無(な)くない', 'Te-form: 無(な)くて'])
   })
+
+  it.each(['禁ず', 'ウザイ'])('%s, which has only its dictionary form, shows none', (key) => expect(factsOf(key)).toEqual([]))
 })

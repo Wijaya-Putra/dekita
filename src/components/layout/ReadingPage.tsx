@@ -5,7 +5,7 @@ import { MixedText } from '@/components/ui/mixed-text'
 import type { Crumb } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-/** The frame of every page of the Resources: the width, the space at the top and the breadcrumb. Resources itself is the top, so it has no trail. */
+/** The frame of every page to read: the width, the space at the top and the breadcrumb. A page without a trail is the top of its own part, such as Resources and the Dictionary. */
 export function ReadingPage({ trail, children }: { trail?: Crumb[]; children: ReactNode }) {
   return (
     <main className="mx-auto max-w-page px-4 pt-5 md:px-6 md:pt-8">

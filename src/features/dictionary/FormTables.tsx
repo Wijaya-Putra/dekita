@@ -5,8 +5,8 @@ import { RubyText } from '@/components/ui/ruby-text'
 import { familyId, formGloss, formPlace, groupByFamily, toHiragana, wordWithParenReading, type FormFamily, type FormRow } from '@/engine'
 import { FamilyLinks } from '@/features/guide/FamilyLinks'
 import { FormLink } from '@/features/guide/FormLink'
+import { howItWorks } from '@/features/guide/howItWorks'
 import { cn } from '@/lib/utils'
-import { howItWorks } from './keyForms'
 
 /** One spelling with its furigana. A reading that does not fit the kanji (ネ申だ is かみだ) stands above all that comes before the shared ending. */
 function Spelling({ kanji, kana }: { kanji: string; kana: string }) {
@@ -18,7 +18,6 @@ function Spelling({ kanji, kana }: { kanji: string; kana: string }) {
   return <RubyText text={[{ text: kanji.slice(0, kanji.length - end), ruby: kana.slice(0, kana.length - end) }, { text: kanji.slice(kanji.length - end) }]} />
 }
 
-/** Every spelling of a Form, each on its own line. */
 export function Spellings({ row: { kanji, kana } }: { row: FormRow }) {
   if (kanji.length === 1) return <Spelling kanji={kanji[0]} kana={kana[0]} />
   return kanji.map((spelling, i) => (
@@ -45,7 +44,6 @@ const TABLES = cn(
 const GRID = '[&_tr]:grid-cols-2 md:[&_tr]:grid-cols-[6fr_7fr_7fr] [&_thead_th:first-child]:sr-only md:[&_thead_th:first-child]:not-sr-only [&_tbody_th]:col-span-2 md:[&_tbody_th]:col-span-1 md:[&_small]:block'
 const LIST = '[&_tbody]:gap-x-10 md:[&_tbody]:grid md:[&_tbody]:grid-cols-2 [&_tr]:grid-cols-[minmax(0,150px)_minmax(0,1fr)] [&_small]:block'
 
-/** The name and the Form Gloss of a Form. The name opens its page. */
 function NameCell({ row, group, label }: { row: FormRow; group: string; label: string }) {
   return (
     <th role="rowheader" scope="row">
@@ -137,7 +135,6 @@ function Family({ family, rows, group }: { family: FormFamily; rows: FormRow[]; 
   )
 }
 
-/** Every Form of a Word by Form Family. */
 export function FormTables({ forms, group }: { forms: FormRow[]; group: string }) {
   const families = groupByFamily(forms, (row) => row.form)
   return (

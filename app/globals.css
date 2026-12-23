@@ -187,7 +187,6 @@
     --text-sm: 0.8203125rem;
   }
   /* Japanese text: the same Noto Sans JP, with more line height for kanji. In a layer, so a text-size utility still sets its own line height. */
-  .jp-text,
   :lang(ja) {
     line-height: 1.7;
   }

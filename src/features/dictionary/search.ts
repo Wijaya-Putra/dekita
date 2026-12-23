@@ -1,4 +1,5 @@
 import { kanjiForm, romajiToKana, toHiragana, type WordsMap } from '@/engine'
+import { keyNotes } from './keyNotes'
 
 /** One Word in the search index: short keys, because the index holds every Word. */
 export interface SearchEntry {
@@ -19,19 +20,10 @@ export interface SearchEntry {
 }
 
 export function buildSearchIndex(words: WordsMap): SearchEntry[] {
-  const index: SearchEntry[] = Object.entries(words)
-    .filter(([, word]) => !word.unverified)
-    .map(([k, word]) => ({ k, w: kanjiForm(word.dictionary), r: word.reading, m: word.meaning, c: word.common !== false, g: word.group }))
-  const sameName = new Map<string, SearchEntry[]>()
-  for (const entry of index) sameName.set(`${entry.w} ${entry.r}`, [...(sameName.get(`${entry.w} ${entry.r}`) ?? []), entry])
-  for (const entries of sameName.values()) {
-    if (entries.length === 1) continue
-    // The Word whose key is its spelling (絶える, or 保証 for 保証する) needs no note.
-    const { w, r } = entries[0]
-    const main = [w, w.replace(/する$/, ''), r].find((key) => entries.some(({ k }) => k === key))
-    for (const entry of entries) if (entry.k !== main) entry.n = `listed as ${entry.k}`
-  }
-  return index
+  const verified = Object.fromEntries(Object.entries(words).filter(([, word]) => !word.unverified))
+  const notes = keyNotes(verified)
+  // JSON leaves out an n that is undefined.
+  return Object.entries(verified).map(([k, word]) => ({ k, w: kanjiForm(word.dictionary), r: word.reading, m: word.meaning, c: word.common !== false, g: word.group, n: notes.get(k) }))
 }
 
 export const MAX_RESULTS = 50

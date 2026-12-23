@@ -18,15 +18,15 @@ export const pageTitle = (title: string) => `${title} | ${SITE_NAME}`
 /** What the preview of every shared link has. Next.js replaces openGraph as a whole and does not merge it with the layout, so each page takes this. */
 export const OPEN_GRAPH = { type: 'website', siteName: SITE_NAME, locale: 'en', images: [SHARE_IMAGE] } as const satisfies Metadata['openGraph']
 
-/** The metadata of one page. The title gets the site name. The path is percent-encoded and has no query text. */
-export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
-  const url = pageUrl(path)
+/** The metadata of one page. The title gets the site name. The path is percent-encoded and has no query text. Without a path there is no canonical URL. */
+export function pageMetadata({ title, description, path }: { title: string; description: string; path?: string }): Metadata {
+  const url = path && pageUrl(path)
   const fullTitle = pageTitle(title)
   return {
     title: fullTitle,
     description,
-    alternates: { canonical: url },
-    openGraph: { ...OPEN_GRAPH, title: fullTitle, description, url },
+    ...(url && { alternates: { canonical: url } }),
+    openGraph: { ...OPEN_GRAPH, title: fullTitle, description, ...(url && { url }) },
   }
 }
 

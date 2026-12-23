@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { OPEN_GRAPH } from '@/lib/site'
 import NotFound, { metadata } from './not-found'
 
 describe('Not found page (issue #204)', () => {
@@ -17,8 +16,15 @@ describe('Not found page (issue #204)', () => {
 
   it('has a title of its own, and no canonical URL, because every wrong URL shows it', () => {
     expect(metadata.title).toBe('Page not found | Dekita')
-    expect(metadata.description).toBeTruthy()
+    expect(metadata.description).toBe('This page does not exist, or it has moved.')
     expect(metadata.alternates).toBeUndefined()
-    expect(metadata.openGraph).toEqual({ ...OPEN_GRAPH, title: metadata.title, description: metadata.description })
+    expect(metadata.openGraph).toEqual({
+      type: 'website',
+      siteName: 'Dekita',
+      locale: 'en',
+      images: [{ url: 'https://dekita-verb-conjugation.vercel.app/share-image.png', width: 1200, height: 630, alt: 'Dekita: conjugate every Form until it feels natural.' }],
+      title: 'Page not found | Dekita',
+      description: 'This page does not exist, or it has moved.',
+    })
   })
 })

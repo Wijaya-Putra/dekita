@@ -179,7 +179,6 @@ const WAYS: Array<{ by: string; example: string; ja?: boolean }> = [
   { by: 'English', example: 'eat' },
 ]
 
-/** What the learner can type, each with an example to try. */
 function WaysToSearch({ onExample }: { onExample: (e: MouseEvent) => void }) {
   return (
     <section data-needs-scripts data-ways suppressHydrationWarning aria-labelledby="ways" className="mt-8 max-w-160">

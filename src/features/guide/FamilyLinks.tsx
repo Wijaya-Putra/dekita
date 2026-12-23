@@ -1,7 +1,6 @@
 import { JumpLink } from '@/components/ui/jump-link'
 import { familyId, familyName, type FormFamily } from '@/engine'
 
-/** Links to the Form Families of the same page. */
 export function FamilyLinks({ families }: { families: FormFamily[] }) {
   return (
     <nav aria-label="Form Families" className="flex flex-wrap gap-x-2 gap-y-1">
