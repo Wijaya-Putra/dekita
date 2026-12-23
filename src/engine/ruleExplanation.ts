@@ -99,7 +99,8 @@ function regularRules(group: string, form: string, rules: Rules): RuleForm[] {
   return group === 'iru' && form === 'imperative' ? [...forms, { before: 'る', after: 'よ' }] : forms
 }
 
-const isRegular = ({ group, dictionary }: RuleWord, form: string, answer: string, rules: Rules) =>
+/** True for a Form of a Word that the regular Verb Group gives too: 行かない, but not 行った. */
+export const isRegular = ({ group, dictionary }: RuleWord, form: string, answer: string, rules: Rules) =>
   regularRules(group, form, rules).some((r) => applyRule(kanjiForm(dictionary), r) === kanjiForm(answer))
 
 /**

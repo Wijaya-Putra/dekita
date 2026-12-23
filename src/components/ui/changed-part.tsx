@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { changedPart } from '@/engine/changedPart'
+import { Fragment, type ReactNode } from 'react'
+import { changedPart, type MarkedPart } from '@/engine/changedPart'
 
 /** The amber mark: the part of a Word that changes. */
 export function ChangedPart({ children }: { children: ReactNode }) {
@@ -13,6 +13,15 @@ export function ChangedForm({ from, to }: { from: string; to: string }) {
     <span lang="ja" className="inline-block">
       {kept}
       {changed && <ChangedPart>{changed}</ChangedPart>}
+    </span>
+  )
+}
+
+/** Japanese text in parts, each changed one marked. */
+export function MarkedText({ parts }: { parts: MarkedPart[] }) {
+  return (
+    <span lang="ja">
+      {parts.map(({ text, changed }, i) => (changed ? <ChangedPart key={i}>{text}</ChangedPart> : <Fragment key={i}>{text}</Fragment>))}
     </span>
   )
 }

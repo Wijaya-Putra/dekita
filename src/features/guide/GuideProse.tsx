@@ -44,7 +44,7 @@ const Conjugated = ({ word, form }: { word: string; form: string }) => (
   </span>
 )
 
-const Arrow = () => <span className="text-muted-foreground font-normal">→</span>
+export const Arrow = () => <span className="text-muted-foreground font-normal">→</span>
 
 /** One step of 食べる from a Form to the next one. With `drop`, the part that goes away is struck out. */
 function Step({ from = 'dictionary', to, drop = false }: { from?: string; to: string; drop?: boolean }) {
@@ -96,7 +96,7 @@ function Panel({ id, group, title, children }: { id: string; group: string; titl
   )
 }
 
-/** What the MDX of a Guide can use: the look of its Markdown, and the parts below. */
+/** What the MDX of a Guide or a Form page can use: the look of its Markdown, and the parts below. */
 const GUIDE_PARTS: MDXComponents = {
   p: ({ children }) => <p className="text-17 mt-3 max-w-[68ch] leading-[1.7] text-pretty first:mt-0">{mixed(children)}</p>,
   strong: ({ children }) => <strong className="font-bold">{mixed(children)}</strong>,
@@ -138,7 +138,7 @@ const GUIDE_PARTS: MDXComponents = {
   FormMap,
 }
 
-/** The text of one Guide, from its MDX file. */
-export function GuideProse({ Prose }: { Prose: MDXContent }) {
-  return <Prose components={GUIDE_PARTS} />
+/** The text of one Guide or Form page, from its MDX file. `parts` adds or replaces what the MDX can use. */
+export function GuideProse({ Prose, parts }: { Prose: MDXContent; parts?: MDXComponents }) {
+  return <Prose components={{ ...GUIDE_PARTS, ...parts }} />
 }
