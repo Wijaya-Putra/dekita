@@ -55,8 +55,10 @@ export const JLPT_CONTENT: Record<JlptLevel, Partial<Record<JlptType, Load>>> = 
   },
 }
 
+const questionsOf = (records: (JlptQuestion | JlptPassage)[]) => records.flatMap((record) => ('questions' in record ? recordQuestions(record).map((q) => ({ ...q, passageSize: record.questions.length })) : [record]))
+
 /** All questions of one level, by type. */
 export async function loadJlptLevel(level: JlptLevel): Promise<Partial<Record<JlptType, JlptQuestion[]>>> {
-  const entries = await Promise.all(Object.entries(JLPT_CONTENT[level]).map(async ([type, load]) => [type, ((await load()).default as (JlptQuestion | JlptPassage)[]).flatMap(recordQuestions)] as const))
+  const entries = await Promise.all(Object.entries(JLPT_CONTENT[level]).map(async ([type, load]) => [type, questionsOf((await load()).default as (JlptQuestion | JlptPassage)[])] as const))
   return Object.fromEntries(entries)
 }

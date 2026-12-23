@@ -61,7 +61,7 @@ export function ChoiceButtons({ choices, labels, notes, long, english, accepted,
             {/* The mark wraps below a long choice, so that a sentence keeps the full width on a phone. */}
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
               <span className="min-w-0 wrap-anywhere">
-                <span lang={english ? undefined : 'ja'} className={cn('block leading-[1.6] font-medium', english || long ? 'text-lg' : 'text-19 md:text-22')}>
+                <span lang={english ? undefined : 'ja'} className={cn('block leading-[1.6] font-medium', english || long ? 'text-lg' : 'text-19 md:text-22', long && '[word-break:auto-phrase]')}>
                   {labels?.[i] ?? choice}
                 </span>
                 {/* The note of an English choice is Japanese, and its furigana need room. */}

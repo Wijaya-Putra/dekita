@@ -34,7 +34,7 @@ export function ParticleQuizScreen(engine: Engine) {
           Fill in the missing <strong className="text-blue-ink font-extrabold">particle</strong>
         </h1>
         <div id="particle-sentence">
-          <p lang="ja" data-testid="particle-sentence" className="text-25 leading-[1.9] font-semibold text-balance md:text-32 md:leading-[1.9]">
+          <p lang="ja" data-testid="particle-sentence" className="text-25 leading-[1.9] font-semibold text-balance [word-break:auto-phrase] md:text-32 md:leading-[1.9]">
             <RubyText text={before} />
             <Gap>{feedback && question.particle}</Gap>
             <RubyText text={after} />

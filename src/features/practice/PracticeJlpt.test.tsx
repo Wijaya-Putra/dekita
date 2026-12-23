@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_OPTIONS, flattenPassage, startSession, type JlptQuestion, type QuestionSpec } from '@/engine'
+import { loadJlptLevel } from './jlptContent'
 import { PracticeScreen } from './PracticeApp'
 import { useQuizEngine } from './useQuizEngine'
 
@@ -174,7 +175,7 @@ describe('a JLPT Drill question (issue #123)', () => {
     const instruction = screen.getByRole('heading', { level: 1 })
     expect(instruction).toHaveAttribute('lang', 'ja')
     expect(instruction).toHaveFocus()
-    expect(instruction).toHaveAccessibleDescription(/を underlined: 勉強した end of underline 。$/)
+    expect(instruction).toHaveAccessibleDescription(/を\s*underlined:\s*勉強した\s*end of underline\s*。$/)
     expect(screen.getByTestId('jlpt-stem')).toHaveAttribute('lang', 'ja')
   })
 
@@ -354,7 +355,7 @@ describe('the Reading mid passages (issue #131)', () => {
     expect(screen.getByTestId('jlpt-passage')).toHaveTextContent('川の掃除をする')
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('掃除はいつか。')
-    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Accepted Answer: 面倒だ'])
+    expect(answered()).toEqual(['① underlined: 初めて参加したとき end of underline 、どう思ったか。Accepted Answer: 面倒だ'])
     expect(answered()[0]).not.toContain('楽しい')
 
     // A wrong answer still collapses, with the right answer.
@@ -362,7 +363,7 @@ describe('the Reading mid passages (issue #131)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
     expect(screen.getByTestId('jlpt-stem')).toHaveTextContent('どこを掃除するか。')
-    expect(answered()).toEqual(['①初めて参加したとき、どう思ったか。Accepted Answer: 面倒だ', '掃除はいつか。Accepted Answer: 秋'])
+    expect(answered()).toEqual(['① underlined: 初めて参加したとき end of underline 、どう思ったか。Accepted Answer: 面倒だ', '掃除はいつか。Accepted Answer: 秋'])
 
     pick('川')
     expect(result()).toHaveTextContent(/^Correct$/)
@@ -397,5 +398,14 @@ describe('the Reading mid passages (issue #131)', () => {
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView
     }
+  })
+  it('counts the questions of the passage, also in a session with only a part of them (issue #194)', async () => {
+    const [n5] = (await loadJlptLevel('N5'))['mid-passage']!
+    expect(n5.passageSize).toBe(2)
+    openDrill([MID[0], MID[2]].map((q) => ({ ...q, passageSize: 3 })))
+    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
+    pick('面倒だ')
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
   })
 })

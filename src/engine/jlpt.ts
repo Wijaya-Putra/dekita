@@ -61,6 +61,8 @@ export interface JlptQuestion {
   /** A Reading question: the passage it asks about, and the ID of the passage record. */
   passage?: JlptStemPart[]
   passageId?: string
+  /** How many questions the passage has. The site adds it: it is not a part of the content that the AI check hashes. */
+  passageSize?: number
 }
 
 /** A Reading content record (issue #130): one passage with its questions; each question has its own stored AI check. */
@@ -112,7 +114,11 @@ export const kanjiNotes = ({ choices, explanation }: Pick<JlptQuestion, 'choices
 /** The Word that a 表記 question asks for: its ID ends with the dictionary form, and its explanation starts with the reading in the sentence (つらい is written 辛い). */
 export function kanjiWritingWord({ id, explanation }: Pick<JlptQuestion, 'id' | 'explanation'>, words: WordsMap): Word | undefined {
   const dictionary = id.replace(/^.*?-\d+-/, '')
-  const shared = ({ reading }: Word) => [...reading].findIndex((c, i) => c !== explanation[i]) >>> 0
+  const shared = ({ reading }: Word) => {
+    let n = 0
+    while (n < reading.length && reading[n] === explanation[n]) n++
+    return n
+  }
   // Words with one spelling: the longest shared start wins, then the shorter reading (つんで is 摘む as つむ, not つまむ).
   return Object.values(words)
     .filter((word) => word.dictionary === dictionary)

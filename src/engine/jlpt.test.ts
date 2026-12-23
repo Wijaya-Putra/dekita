@@ -36,8 +36,8 @@ describe('the notes of the 表記 questions (issue #194)', () => {
   it('every question finds its Word with its meaning, and the reading fits the sentence', () => {
     const wrong = questions.filter((q) => {
       const word = kanjiWritingWord(q, words)
-      // Without the ending that changes: ながす → なが, りかいする → りかい.
-      return !word?.meaning || !q.explanation.startsWith(word.reading.slice(0, word.group === 'suru' ? -2 : -1))
+      // Without the ending that changes: ながす → なが, りかいする → りかい, しんずる → しん.
+      return !word?.meaning || !q.explanation.startsWith(word.reading.replace(/([すず]る|.)$/, ''))
     })
     expect(wrong.map((q) => q.id)).toEqual([])
   })

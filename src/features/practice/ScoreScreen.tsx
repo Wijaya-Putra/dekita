@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
 import { answerDiff, isJapanese, type AnswerDiff, type LogEntry } from '@/engine'
+import { JlptText } from '@/features/practice/JlptText'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
@@ -233,17 +234,7 @@ function Question({ entry: { id, givenWordHtml, question, stem } }: { entry: Log
     <>
       {stem ? (
         <span lang="ja" className="text-17 block font-medium">
-          {stem.map((part, i) =>
-            part.slot ? (
-              <span key={i} className="mx-0.5 inline-block w-8 border-b border-current text-center">
-                {part.slot === 'star' ? '★' : '\u00a0'}
-              </span>
-            ) : part.target ? (
-              <u key={i}>{part.text}</u>
-            ) : (
-              <RubyText key={i} text={[part]} />
-            ),
-          )}
+          <JlptText parts={stem} />
         </span>
       ) : (
         <span lang="ja" className="text-17 block font-medium" dangerouslySetInnerHTML={{ __html: givenWordHtml }} />
