@@ -576,7 +576,7 @@ describe('QuizScreen — Next and the report link (issue #116)', () => {
     const link = screen.getByRole('link', { name: 'Report a problem' })
     expect(link).toHaveAttribute('target', '_blank')
     const url = new URL(link.getAttribute('href')!)
-    expect(url.origin + url.pathname).toBe('https://github.com/Wijaya-Putra/jp-verb-quiz/issues/new')
+    expect(url.origin + url.pathname).toBe('https://github.com/Wijaya-Putra/dekita/issues/new')
     const body = url.searchParams.get('body')!
     for (const text of ['なる::dictionary::negative', 'Conjugation, Choice', 'Change to the negative.', '成(な)る', '食(た)べなかった']) expect(body).toContain(text)
   })

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
 
-const REPORT_URL = 'https://github.com/Wijaya-Putra/jp-verb-quiz/issues/new'
+const REPORT_URL = 'https://github.com/Wijaya-Putra/dekita/issues/new'
 
 interface QuestionScreenProps {
   engine: Engine
