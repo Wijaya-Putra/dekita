@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_OPTIONS } from './options'
-import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleQuizSpecs, type ParticleQuestionsMap } from './particles'
+import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleQuizSpecs, PARTICLES_BY_LEVEL, type ParticleQuestionsMap } from './particles'
 
 describe('particleAnswerAccepted (issue #121)', () => {
   it('accepts the Particle, and the spoken spelling of は, を and へ', () => {
@@ -88,5 +88,12 @@ describe('particleQuizSpecs in Choice style (issue #122)', () => {
     const flags = { [particleFlag('sae')]: true }
     expect(particleQuizSpecs(data, { ...DEFAULT_OPTIONS, flags })).toHaveLength(1)
     expect(particleQuizSpecs(data, { ...DEFAULT_OPTIONS, answerStyle: 'choice', flags })).toHaveLength(0)
+  })
+})
+
+describe('PARTICLES_BY_LEVEL (issue #190)', () => {
+  it('has the JLPT Level and the order of the Particle pages', async () => {
+    const { PARTICLES } = await import('@/features/particles/particleData')
+    expect(PARTICLES_BY_LEVEL.flatMap(({ level, slugs }) => slugs.map((slug) => [level, slug]))).toEqual(PARTICLES.map((p) => [p.level, p.slug]))
   })
 })

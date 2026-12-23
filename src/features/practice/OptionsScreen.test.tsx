@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { DEFAULT_OPTIONS } from '@/engine'
+import { DEFAULT_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, type QuizOptions } from '@/engine'
 import { OptionsScreen } from './OptionsScreen'
 
 type Engine = ReturnType<typeof useQuizEngine>
@@ -35,33 +35,56 @@ function renderScreen(overrides: Partial<Engine> = {}) {
   return engine
 }
 
+const withFlags = (flags: Record<string, boolean>): QuizOptions => ({ ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, ...flags } })
+const allOff = (keys: readonly string[]) => Object.fromEntries(keys.map((key) => [key, false]))
+
 function openSection(name: string) {
   fireEvent.click(screen.getByRole('button', { name }))
 }
+
+const session = () => within(screen.getByRole('region', { name: 'Your session' }))
+/** The rows of "Your session", such as { Mode: 'Conjugation' }. */
+const summary = () => Object.fromEntries(session().getAllByRole('term').map((dt) => [dt.textContent, dt.nextElementSibling!.textContent]))
 
 describe('OptionsScreen', () => {
   it('starts with the mode and the options, with no Preset step (issue #114)', () => {
     renderScreen()
     expect(screen.getByRole('group', { name: 'Mode' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Number of Questions')).toBeInTheDocument()
-    for (const name of ['Forms', 'Word filters', 'Display']) expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    expect(screen.getByLabelText('Questions')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Forms' })).toBeInTheDocument()
+    for (const name of ['Word filters', 'Display']) expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('radiogroup', { name: 'Preset' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Customise' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Preset name')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save Preset' })).not.toBeInTheDocument()
   })
 
-  it('shows the pool size, and Start starts the quiz (issue #114)', () => {
-    const engine = renderScreen({ poolSize: 42 })
-    expect(screen.getByText('Quiz Pool size: 42')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+  it('"Your session" shows the mode, the questions, the Answer Style, the Forms and how many questions there are to draw from (issues #114, #190)', () => {
+    const engine = renderScreen({ poolSize: 18672 })
+    expect(summary()).toEqual({ Mode: 'Conjugation', Questions: '10', 'Answer Style': 'Typed', Forms: '3', 'To draw from': '18,672' })
+    fireEvent.click(session().getByRole('button', { name: 'Start' }))
     expect(engine.startQuiz).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the start error under the options (issues #73, #115)', () => {
+  it.each([
+    ['25', 100, '25'],
+    ['25', 7, '7'],
+    ['', 100, '1'],
+  ])('"Your session" shows the real length of a session: %s asked, %i to draw from (issue #190)', (numQuestions, poolSize, shown) => {
+    renderScreen({ poolSize, options: { ...DEFAULT_OPTIONS, numQuestions } })
+    expect(summary().Questions).toBe(shown)
+  })
+
+  it('shows "Loading…" and no count while the questions load (issue #190)', () => {
+    renderScreen({ poolSize: 0, loading: true })
+    expect(summary()).toMatchObject({ Questions: '10', 'To draw from': 'Loading…' })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows the start error beside Start (issues #73, #115)', () => {
     renderScreen({ startError: 'Not enough available questions for the current filters.' })
-    expect(within(screen.getByRole('region', { name: 'Options' })).getByRole('alert')).toHaveTextContent('Not enough available questions')
-    expect(within(screen.getByRole('region', { name: 'Mode' })).queryByRole('alert')).not.toBeInTheDocument()
+    expect(session().getByRole('alert')).toHaveTextContent('Not enough available questions')
+    expect(within(screen.getByRole('group', { name: 'Mode' })).queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('has no Scenes or Review mode (issue #115)', () => {
@@ -72,7 +95,7 @@ describe('OptionsScreen', () => {
 
   it('changing the number of questions calls setNumQuestions', () => {
     const engine = renderScreen()
-    fireEvent.change(screen.getByLabelText('Number of Questions'), { target: { value: '25' } })
+    fireEvent.change(screen.getByLabelText('Questions'), { target: { value: '25' } })
     expect(engine.setNumQuestions).toHaveBeenCalledWith('25')
   })
 
@@ -85,27 +108,77 @@ describe('OptionsScreen', () => {
 
   it('Reset calls resetToDefaults', () => {
     const engine = renderScreen()
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(session().getByRole('button', { name: 'Reset' }))
     expect(engine.resetToDefaults).toHaveBeenCalledTimes(1)
   })
 
-  it("warns when neither Plain nor Polite is selected", () => {
-    renderScreen({ options: { ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, plain: false, polite: false } } })
-    expect(screen.getByText("You must select at least one of 'Plain' and 'Polite'.")).toBeInTheDocument()
+  it.each([
+    ['no Form', withFlags(allOff(FORM_OPTION_KEYS)), 'Select at least one Form'],
+    ['neither Plain nor Polite', withFlags({ plain: false, polite: false }), 'Select Plain or Polite'],
+    ['only one Form', withFlags({ negative: false, past: false }), 'Select one more Form'],
+    ['no Verb Group', withFlags(allOff(GROUP_OPTION_KEYS)), 'Select at least one Verb Group in Word filters'],
+    ['a Question Focus that is not selected', { ...DEFAULT_OPTIONS, questionFocus: 'potential' }, 'Potential is not selected'],
+    ['filters that no question passes', DEFAULT_OPTIONS, 'No questions fit'],
+  ])('tells the learner why a session cannot start: %s (issue #190)', (_, options, message) => {
+    renderScreen({ options, poolSize: 0 })
+    expect(session().getByRole('alert')).toHaveTextContent(message)
+  })
+})
+
+describe('OptionsScreen: Forms (issue #190)', () => {
+  it('groups every Form by family, each with 食べる as its example', () => {
+    renderScreen()
+    const families = ['Plain and polite', 'Progressive, desire and potential', 'Passive and causative', 'Keigo', 'Connective and other']
+    const shown = families.map((name) => within(screen.getByRole('group', { name })).getAllByRole('checkbox').map((box) => box.textContent))
+    expect(shown[0]).toEqual(['Plain 食べる', 'Polite 食べます', 'Negative 食べない', 'Past 食べた'])
+    expect(shown[3]).toEqual(['Honorific 召し上がる', 'Humble いただく'])
+    expect(shown.flat()).toHaveLength(FORM_OPTION_KEYS.length)
   })
 
   it('a Form checkbox reflects its flag, and toggling it calls setFlag', () => {
     const engine = renderScreen()
-    const negative = screen.getByRole('checkbox', { name: 'Negative' })
+    const negative = screen.getByRole('checkbox', { name: 'Negative 食べない' })
     expect(negative).toBeChecked()
     fireEvent.click(negative)
     expect(engine.setFlag).toHaveBeenCalledWith('negative', false)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Te-form 食べて' }))
+    expect(engine.setFlag).toHaveBeenLastCalledWith('te-form', true)
   })
 
-  it('"Select all adjectives" calls setFlags with every key of that group', () => {
+  it('selects or clears all Forms', () => {
+    const engine = renderScreen()
+    fireEvent.click(screen.getByRole('button', { name: 'Select all Forms' }))
+    expect(engine.setFlags).toHaveBeenLastCalledWith(FORM_OPTION_KEYS, true)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all Forms' }))
+    expect(engine.setFlags).toHaveBeenLastCalledWith(FORM_OPTION_KEYS, false)
+  })
+
+  it('selects one group, and clears it when all of it is selected', () => {
+    const engine = renderScreen({ options: withFlags({ passive: true, causative: true }) })
+    fireEvent.click(screen.getByRole('button', { name: 'Select these: Plain and polite' }))
+    expect(engine.setFlags).toHaveBeenLastCalledWith(['plain', 'polite', 'negative', 'past'], true)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear these: Passive and causative' }))
+    expect(engine.setFlags).toHaveBeenLastCalledWith(['passive', 'causative'], false)
+  })
+})
+
+describe('OptionsScreen: Word filters and Display', () => {
+  it('Word filters hold every Verb Group, every JLPT Level and the uncommon Words (issue #190)', () => {
     const engine = renderScreen()
     openSection('Word filters')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all: Adjectives' }))
+    const boxes = (name: string) => within(screen.getByRole('group', { name })).getAllByRole('checkbox')
+    expect(boxes('Verbs').length + boxes('Adjectives').length).toBe(GROUP_OPTION_KEYS.length)
+    expect(boxes('JLPT Level (estimated)')).toHaveLength(LEVEL_OPTION_KEYS.length)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'N2' }))
+    expect(engine.setFlag).toHaveBeenLastCalledWith('n2', true)
+    fireEvent.click(screen.getByRole('switch', { name: /uncommon Words/ }))
+    expect(engine.setFlag).toHaveBeenLastCalledWith('uncommon', true)
+  })
+
+  it('"Select these" on Adjectives calls setFlags with every key of that group', () => {
+    const engine = renderScreen()
+    openSection('Word filters')
+    fireEvent.click(screen.getByRole('button', { name: 'Select these: Adjectives' }))
     expect(engine.setFlags).toHaveBeenCalledWith(['i-adjective', 'na-adjective', 'ii'], true)
   })
 
@@ -113,7 +186,7 @@ describe('OptionsScreen', () => {
     renderScreen()
     openSection('Word filters')
     expect(screen.queryByText(/Top 100/)).not.toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'JLPT N5 (est.)' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'N5' })).toBeInTheDocument()
   })
 
   it('the display mode and the switches call their setters', () => {
@@ -123,38 +196,48 @@ describe('OptionsScreen', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Hiragana only' }))
     expect(engine.setDisplayMode).toHaveBeenCalledWith('kana')
 
-    const trick = screen.getByRole('switch', { name: /Trick questions/ })
-    expect(trick).toBeChecked()
-    fireEvent.click(trick)
-    expect(engine.setFlag).toHaveBeenCalledWith('trick', false)
+    for (const [name, key, on] of [[/Trick questions/, 'trick', false], [/Automatically go to the next question/, 'go_to_next_question', true], [/Fill-in-the-Blank/, 'fill_in_blank', true]] as const) {
+      fireEvent.click(screen.getByRole('switch', { name }))
+      expect(engine.setFlag).toHaveBeenLastCalledWith(key, on)
+    }
+  })
+
+  it('calls the third display mode "Kanji with furigana"; its saved value stays "kanji-paren" (issue #190)', () => {
+    const engine = renderScreen({ options: { ...DEFAULT_OPTIONS, displayMode: 'kanji' } })
+    openSection('Display')
+    fireEvent.click(screen.getByLabelText('Word display'))
+    fireEvent.click(screen.getByRole('option', { name: 'Kanji with furigana' }))
+    expect(engine.setDisplayMode).toHaveBeenCalledWith('kanji-paren')
   })
 })
 
-describe('OptionsScreen — Answer Style (issue #116)', () => {
-  it('shows Typed and Choice at the top of the options, with the saved style pressed', () => {
+describe('OptionsScreen: Answer Style (issue #116)', () => {
+  it('shows Typed and 4 choices at the top of the options, with the saved style selected', () => {
     renderScreen({ options: { ...DEFAULT_OPTIONS, answerStyle: 'choice' } })
-    const options = within(screen.getByRole('region', { name: 'Options' }))
-    const group = within(options.getByRole('group', { name: 'Answer Style' }))
-    expect(group.getByRole('button', { name: 'Typed' })).toHaveAttribute('aria-pressed', 'false')
-    expect(group.getByRole('button', { name: 'Choice (4 choices)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(options.getByText('The site remembers your last choice.')).toBeInTheDocument()
+    const group = within(screen.getByRole('radiogroup', { name: 'Answer Style' }))
+    expect(group.getByRole('radio', { name: 'Typed' })).not.toBeChecked()
+    expect(group.getByRole('radio', { name: '4 choices' })).toBeChecked()
+    expect(screen.getByText('The site remembers your last choice.')).toBeInTheDocument()
+    expect(summary()['Answer Style']).toBe('4 choices')
     // At the top: before the number of questions.
-    expect(options.getByRole('group', { name: 'Answer Style' }).compareDocumentPosition(options.getByLabelText('Number of Questions'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(screen.getByRole('radiogroup', { name: 'Answer Style' }).compareDocumentPosition(screen.getByLabelText('Questions'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('a click on a style calls setAnswerStyle', () => {
     const engine = renderScreen()
-    fireEvent.click(screen.getByRole('button', { name: 'Choice (4 choices)' }))
+    fireEvent.click(screen.getByRole('radio', { name: '4 choices' }))
     expect(engine.setAnswerStyle).toHaveBeenCalledWith('choice')
-    fireEvent.click(screen.getByRole('button', { name: 'Typed' }))
-    expect(engine.setAnswerStyle).toHaveBeenLastCalledWith('typed')
+    cleanup()
+    const other = renderScreen({ options: { ...DEFAULT_OPTIONS, answerStyle: 'choice' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Typed' }))
+    expect(other.setAnswerStyle).toHaveBeenLastCalledWith('typed')
   })
 
-  it('turns Typed off in the Meaning Quiz, with the note "This mode is Choice only." (issue #118)', () => {
+  it('offers no Typed style in the Meaning Quiz, with a note that it always has 4 choices (issues #118, #190)', () => {
     renderScreen({ mode: 'meaning', options: { ...DEFAULT_OPTIONS, answerStyle: 'typed', flags: { ...DEFAULT_OPTIONS.flags, meaning_quiz: true } } })
-    expect(screen.getByRole('button', { name: 'Typed' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Choice (4 choices)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('This mode is Choice only.')).toBeInTheDocument()
+    expect(screen.queryByText('Typed')).not.toBeInTheDocument()
+    expect(screen.getByText('This mode always gives you 4 choices.')).toBeInTheDocument()
     expect(screen.queryByText('The site remembers your last choice.')).not.toBeInTheDocument()
+    expect(summary()).toMatchObject({ Mode: 'Meaning Quiz', 'Answer Style': '4 choices' })
   })
 })

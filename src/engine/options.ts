@@ -19,7 +19,7 @@ export const MISC_OPTION_KEYS = ['trick', 'go_to_next_question', 'fill_in_blank'
 export const DISPLAY_MODE_OPTIONS: Array<{ value: DisplayMode; label: string }> = [
   { value: 'kanji', label: 'Kanji only' },
   { value: 'kana', label: 'Hiragana only' },
-  { value: 'kanji-paren', label: 'Kanji(hiragana)' },
+  { value: 'kanji-paren', label: 'Kanji with furigana' },
 ]
 
 export const DEFAULT_OPTIONS: QuizOptions = {

@@ -1,313 +1,319 @@
+import { useId, type ReactNode } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckChip, ChipNote, Chips, RadioChip, RadioChips } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { DEFAULT_PARTICLES, DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, JLPT_LEVELS, LEVEL_OPTION_KEYS, particleFlag, type AnswerStyle, type ParticleQuestionsMap } from '@/engine'
+import { DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
-import { ModePicker } from './ModePicker'
-import { LABELS } from './optionLabels'
+import { FORM_EXAMPLES, FORM_GROUPS, LABELS } from './optionLabels'
+import { SessionSummary } from './SessionSummary'
+import { SetupFrame } from './SetupFrame'
 
 const ADJECTIVE_KEYS = ['i-adjective', 'na-adjective', 'ii']
 const VERB_KEYS = GROUP_OPTION_KEYS.filter((k) => !ADJECTIVE_KEYS.includes(k))
-const ANSWER_STYLES: Array<[AnswerStyle, string]> = [
-  ['typed', 'Typed'],
-  ['choice', 'Choice (4 choices)'],
-]
 
 type Engine = ReturnType<typeof useQuizEngine>
 
+/** The Practice setup: a mode, its options, and "Your session" with Start. */
 export function OptionsScreen(engine: Engine) {
-  const { startError } = engine
+  const { mode, options } = engine
+  const unit = mode === 'jlpt' && engine.jlptSection === 'reading' ? 'Passages' : 'Questions'
+  const particles = mode === 'particles' && engine.particleData ? offeredParticles(engine.particleData) : []
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Practice</h1>
+    <SetupFrame mode={mode} onMode={engine.setMode}>
+      {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
+      <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
+        <div className="flex-1 max-md:pb-6">
+          {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : <AnswerStyleOption engine={engine} />}
+          <OptionRow label={unit} htmlFor="numQuestions">
+            <Input id="numQuestions" type="number" inputMode="numeric" min={1} className="text-17 md:text-17 w-24" value={options.numQuestions} onChange={(e) => engine.setNumQuestions(e.target.value)} />
+          </OptionRow>
+          {mode === 'conjugation' && <QuestionFocusOption engine={engine} />}
 
-      <section aria-label="Mode" className="space-y-3">
-        <h2 className="text-lg font-semibold">1. Choose a mode</h2>
-        <ModePicker mode={engine.mode} onMode={engine.setMode} />
-      </section>
-
-      <section aria-label="Options" className="space-y-3 rounded-lg border p-4 md:p-6">
-        <h2 className="text-lg font-semibold">2. Set the options</h2>
-        <OptionsForm
+          {mode === 'jlpt' && <JlptTypes engine={engine} />}
+          {mode === 'particles' && <Particles levels={particles} engine={engine} />}
+          {(mode === 'conjugation' || mode === 'meaning') && (
+            <>
+              <Forms engine={engine} />
+              <MoreOptions engine={engine} meaning={mode === 'meaning'} />
+            </>
+          )}
+        </div>
+        <SessionSummary
           engine={engine}
-          error={
-            startError && (
-              <p role="alert" className="text-destructive text-sm">
-                {startError}
-              </p>
-            )
+          unit={unit}
+          selected={
+            mode === 'jlpt'
+              ? ['Question types', engine.jlptTypes.filter((t) => !options.jlpt.off.includes(t.id)).length]
+              : mode === 'particles'
+                ? ['Particles', particles.flatMap((l) => l.keys).filter((key) => options.flags[key]).length]
+                : ['Forms', FORM_OPTION_KEYS.filter((key) => options.flags[key]).length]
           }
-          onStart={engine.startQuiz}
         />
-      </section>
-    </main>
+      </div>
+    </SetupFrame>
   )
 }
 
-function OptionsForm({ engine, error, onStart }: { engine: Engine; error: React.ReactNode; onStart: () => void }) {
-  const { options, poolSize, sentencesLoading, wordsLoading, particlesLoading, particleData } = engine
-  // The Meaning Quiz is Choice only and asks no Form change: no Question Focus, Word display, trick questions or Fill-in-the-Blank.
+/** One option: its label, and beside it (on a phone below it) its control. Without htmlFor, the label gets the id for aria-labelledby. */
+function OptionRow({ label, htmlFor, id, children }: { label: string; htmlFor?: string; id?: string; children: ReactNode }) {
+  const className = 'text-base leading-normal font-bold md:pt-[9px]'
+  return (
+    <div className="grid gap-1.5 border-b py-4 md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-6 md:py-5">
+      {htmlFor ? (
+        <Label htmlFor={htmlFor} className={cn(className, 'md:self-start')}>
+          {label}
+        </Label>
+      ) : (
+        <span id={id} className={className}>
+          {label}
+        </span>
+      )}
+      <div>{children}</div>
+    </div>
+  )
+}
+
+function AnswerStyleOption({ engine }: { engine: Engine }) {
+  const id = useId()
   const meaning = engine.mode === 'meaning'
-  const particles = engine.mode === 'particles'
-  const jlpt = engine.mode === 'jlpt'
-  const answerStyle = meaning ? 'choice' : options.answerStyle
-  const onlyStyle = meaning ? 'Choice' : null
-
   return (
-    <div className="space-y-4">
-      {jlpt ? (
-        <JlptOptions engine={engine} />
+    <OptionRow label="Answer Style" id={id}>
+      {meaning ? (
+        <span className="text-15 inline-flex min-h-11 items-center rounded-sm border-2 px-3 font-semibold">4 choices</span>
       ) : (
-        <div className="space-y-2">
-          <span id="answer-style" className="text-sm font-semibold">
-            Answer Style
-          </span>
-          <div role="group" aria-labelledby="answer-style" className="flex gap-2">
-            {ANSWER_STYLES.map(([style, label]) => (
-              <button
-                key={style}
-                type="button"
-                aria-pressed={answerStyle === style}
-                disabled={!!onlyStyle && style !== answerStyle}
-                onClick={() => engine.setAnswerStyle(style)}
-                className={cn(
-                  'min-h-11 rounded-sm border-2 px-4 text-sm font-semibold',
-                  answerStyle === style ? 'border-blue-ink text-blue-ink bg-slot' : 'bg-background enabled:shadow-raised-sm enabled:hover:border-blue-ink disabled:text-muted-foreground disabled:cursor-not-allowed',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="text-muted-foreground text-sm">
-            {onlyStyle ? `This mode is ${onlyStyle} only.` : 'The site remembers your last choice.'}
-          </p>
-        </div>
+        <RadioChips aria-labelledby={id} value={engine.options.answerStyle} onValueChange={(style) => engine.setAnswerStyle(style as AnswerStyle)}>
+          <RadioChip value="typed">Typed</RadioChip>
+          <RadioChip value="choice">4 choices</RadioChip>
+        </RadioChips>
       )}
-
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="numQuestions">{jlpt && engine.jlptSection === 'reading' ? 'Number of Passages' : 'Number of Questions'}</Label>
-          <Input id="numQuestions" type="number" inputMode="numeric" min={1} className="w-28" value={options.numQuestions} onChange={(e) => engine.setNumQuestions(e.target.value)} />
-        </div>
-        {engine.mode === 'conjugation' && (
-          <div className="space-y-1.5">
-            <Label htmlFor="questionFocus">Question Focus</Label>
-            <Select value={options.questionFocus} onValueChange={engine.setQuestionFocus}>
-              <SelectTrigger id="questionFocus" className="w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">None</SelectItem>
-                {FORM_OPTION_KEYS.filter((k) => k !== 'plain' && k !== 'polite').map((k) => (
-                  <SelectItem key={k} value={k}>
-                    {LABELS[k]}
-                  </SelectItem>
-                ))}
-                <SelectItem value="tetakei">Godan て / た form</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <div className="flex gap-2">
-          <Button size="lg" onClick={onStart}>
-            Start
-          </Button>
-          <Button size="lg" variant="secondary" onClick={engine.resetToDefaults}>
-            Reset
-          </Button>
-        </div>
-      </div>
-      {error}
-      <Badge variant="secondary" className="text-sm" aria-live="polite">
-        {jlpt
-          ? engine.jlptLoading
-            ? 'Loading JLPT questions…'
-            : `JLPT ${engine.jlptSection === 'reading' ? 'passages' : 'questions'}: ${poolSize}`
-          : particles
-            ? particlesLoading
-              ? 'Loading Particle sentences…'
-              : `Particle Questions: ${poolSize}`
-            : wordsLoading
-              ? 'Loading Words…'
-              : sentencesLoading ? 'Loading example sentences…' : `${!meaning && options.flags.fill_in_blank ? 'Fill-in-the-Blank Questions' : 'Quiz Pool size'}: ${poolSize}`}
-      </Badge>
-
-      {particles ? (
-        particleData && <OptionGroup title="Particles" keys={particleKeys(particleData)} labels={particleLabels(particleData)} engine={engine} />
-      ) : (
-        !jlpt && <WordOptions engine={engine} meaning={meaning} />
-      )}
-    </div>
+      <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{meaning ? 'This mode always gives you 4 choices.' : 'The site remembers your last choice.'}</p>
+    </OptionRow>
   )
 }
 
-const segmentClass = (pressed: boolean) =>
-  cn(
-    'min-h-11 rounded-sm border-2 px-4 text-left text-sm font-semibold',
-    pressed ? 'border-blue-ink text-blue-ink bg-slot' : 'bg-background shadow-raised-sm hover:border-blue-ink',
-  )
-
-/** The JLPT Drill setup (issue #123): one level, one section, and its question types that have content, all on by default. */
-function JlptOptions({ engine }: { engine: Engine }) {
-  const { level, off } = engine.options.jlpt
+function QuestionFocusOption({ engine }: { engine: Engine }) {
   return (
-    <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">Original questions in the style of the real test. Untimed. Choice only.</p>
-      <div className="space-y-2">
-        <span id="jlpt-level" className="text-sm font-semibold">
-          Level
-        </span>
-        <div role="group" aria-labelledby="jlpt-level" className="flex flex-wrap gap-2">
-          {JLPT_LEVELS.map((l) => (
-            <button key={l} type="button" aria-pressed={l === level} onClick={() => engine.setJlpt({ level: l })} className={segmentClass(l === level)}>
-              {l}
-            </button>
+    <OptionRow label="Question Focus" htmlFor="questionFocus">
+      <Select value={engine.options.questionFocus} onValueChange={engine.setQuestionFocus}>
+        <SelectTrigger id="questionFocus" className="text-17 w-55 max-w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">None</SelectItem>
+          {FORM_OPTION_KEYS.filter((k) => k !== 'plain' && k !== 'polite').map((k) => (
+            <SelectItem key={k} value={k}>
+              {LABELS[k]}
+            </SelectItem>
           ))}
-        </div>
-      </div>
-      <div className="space-y-2">
-        <span id="jlpt-section" className="text-sm font-semibold">
-          Section
-        </span>
-        <div role="group" aria-labelledby="jlpt-section" className="grid gap-2 sm:grid-cols-3">
-          {engine.jlptSections.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === engine.jlptSection} onClick={() => engine.setJlpt({ section: s.id })} className={cn(segmentClass(s.id === engine.jlptSection), 'py-2')}>
-              <span className="block">{s.en}</span>
-              <span lang="ja" className="text-muted-foreground block font-normal">
-                {s.ja}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-semibold">Question types</legend>
-        {engine.jlptTypes.map((t) => (
-          <div key={t.id} className="flex items-center gap-2">
-            <Checkbox id={`jlpt-${t.id}`} checked={!off.includes(t.id)} onCheckedChange={(checked) => engine.setJlptType(t.id, checked === true)} />
-            <Label htmlFor={`jlpt-${t.id}`} className="font-normal">
-              {t.en} (<span lang="ja">{t.ja}</span>)
-            </Label>
-          </div>
-        ))}
-      </fieldset>
-    </div>
+          <SelectItem value="tetakei">Godan て / た form</SelectItem>
+        </SelectContent>
+      </Select>
+    </OptionRow>
   )
 }
 
-/** The checkbox flags of the offered Particles: the default ones first. */
-function particleKeys(data: ParticleQuestionsMap): string[] {
-  const offered = Object.keys(data).filter((slug) => data[slug].offered)
-  return [...DEFAULT_PARTICLES.filter((slug) => offered.includes(slug)), ...offered.filter((slug) => !DEFAULT_PARTICLES.includes(slug))].map(particleFlag)
-}
-
-const particleLabels = (data: ParticleQuestionsMap) => Object.fromEntries(Object.entries(data).map(([slug, { particle }]) => [particleFlag(slug), particle]))
-
-/** The options of the Conjugation and Meaning Quiz modes: Forms, Word filters and display. */
-function WordOptions({ engine, meaning }: { engine: Engine; meaning: boolean }) {
-  const { options } = engine
+/** The JLPT Drill (issue #123): one level and one section that have content. */
+function JlptTestOptions({ engine }: { engine: Engine }) {
+  const id = useId()
   return (
     <>
-      {!options.flags.plain && !options.flags.polite && <p className="text-destructive text-sm">You must select at least one of 'Plain' and 'Polite'.</p>}
-
-      <Accordion type="multiple" defaultValue={['forms']}>
-        <AccordionItem value="forms">
-          <AccordionTrigger>Forms</AccordionTrigger>
-          <AccordionContent>
-            <OptionGroup title="Forms" keys={FORM_OPTION_KEYS} engine={engine} />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="filters">
-          <AccordionTrigger>Word filters</AccordionTrigger>
-          <AccordionContent className="grid gap-6 sm:grid-cols-3">
-            <OptionGroup title="Verbs" keys={VERB_KEYS} engine={engine} />
-            <OptionGroup title="Adjectives" keys={ADJECTIVE_KEYS} engine={engine} />
-            <div className="space-y-4">
-              <OptionGroup title="JLPT (estimated)" keys={LEVEL_OPTION_KEYS} engine={engine} />
-              <SwitchRow id="uncommon" label="Include uncommon Words (JMdict gives them no common-priority tag)" engine={engine} />
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="display">
-          <AccordionTrigger>Display</AccordionTrigger>
-          <AccordionContent className="space-y-4">
-            {!meaning && (
-              <>
-                <div className="flex items-center justify-between gap-4">
-                  <Label htmlFor="displayMode" className="font-normal">
-                    Word display
-                  </Label>
-                  <Select value={options.displayMode} onValueChange={engine.setDisplayMode}>
-                    <SelectTrigger id="displayMode" className="w-44">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DISPLAY_MODE_OPTIONS.map(({ value, label }) => (
-                        <SelectItem key={value} value={value}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <SwitchRow id="trick" label="Trick questions (answer may match the given form)" engine={engine} />
-              </>
-            )}
-            <SwitchRow id="go_to_next_question" label="Automatically go to the next question on success" engine={engine} />
-            {!meaning && (
-              <SwitchRow
-                id="fill_in_blank"
-                label="Fill-in-the-Blank: type the word in the form that a real example sentence uses (only words and forms with a sentence)"
-                engine={engine}
-              />
-            )}
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <OptionRow label="Level" id={`${id}-level`}>
+        <RadioChips aria-labelledby={`${id}-level`} value={engine.options.jlpt.level} onValueChange={(level) => engine.setJlpt({ level: level as JlptLevel })}>
+          {engine.jlptLevels.map((level) => (
+            <RadioChip key={level} value={level}>
+              {level}
+            </RadioChip>
+          ))}
+        </RadioChips>
+      </OptionRow>
+      <OptionRow label="Section" id={`${id}-section`}>
+        <RadioChips aria-labelledby={`${id}-section`} value={engine.jlptSection} onValueChange={(section) => engine.setJlpt({ section: section as JlptSection })}>
+          {engine.jlptSections.map((s) => (
+            <RadioChip key={s.id} value={s.id}>
+              {s.en} <ChipNote lang="ja">{s.ja}</ChipNote>
+            </RadioChip>
+          ))}
+        </RadioChips>
+      </OptionRow>
     </>
   )
 }
 
-function OptionGroup({ title, keys, labels = LABELS, engine }: { title: string; keys: readonly string[]; labels?: Record<string, string>; engine: Engine }) {
-  const { options } = engine
-  const allChecked = keys.every((key) => options.flags[key] ?? false)
-  const allId = `${title}-select-all`.replace(/\W+/g, '-')
-
+/** The question types of the section that have content, all on by default. */
+function JlptTypes({ engine }: { engine: Engine }) {
+  const { off } = engine.options.jlpt
+  const ids = engine.jlptTypes.map((t) => t.id)
+  const setTypes = (types: readonly JlptType[], on: boolean) => engine.setJlpt({ off: [...off.filter((t) => !types.includes(t)), ...(on ? [] : types)] })
   return (
-    <fieldset className="space-y-2">
-      <legend className="mb-2 font-medium">{title}</legend>
-      <div className="flex items-center gap-2">
-        <Checkbox id={allId} aria-label={`Select all: ${title}`} checked={allChecked} onCheckedChange={(checked) => engine.setFlags(keys, checked === true)} />
-        <Label htmlFor={allId} className="text-muted-foreground text-xs font-normal">
-          Select all
-        </Label>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
-        {keys.map((key) => (
-          <div key={key} className="flex items-center gap-2">
-            <Checkbox id={key} checked={options.flags[key] ?? false} onCheckedChange={(checked) => engine.setFlag(key, checked === true)} />
-            <Label htmlFor={key} className="font-normal">
-              {labels[key] ?? key}
-            </Label>
-          </div>
+    <Choices title="Question types" onAll={(on) => setTypes(ids, on)}>
+      <ChipGroup title={engine.jlptSections.find((s) => s.id === engine.jlptSection)!.en} full={ids.every((id) => !off.includes(id))} onAll={(on) => setTypes(ids, on)}>
+        {engine.jlptTypes.map((t) => (
+          <CheckChip key={t.id} checked={!off.includes(t.id)} onCheckedChange={(checked) => setTypes([t.id], checked === true)}>
+            {t.en} <ChipNote lang="ja">{t.ja}</ChipNote>
+          </CheckChip>
         ))}
+      </ChipGroup>
+    </Choices>
+  )
+}
+
+/** The offered Particles by JLPT Level, with the flag of each. */
+const offeredParticles = (data: NonNullable<Engine['particleData']>) =>
+  PARTICLES_BY_LEVEL.map(({ level, slugs }) => {
+    const offered = slugs.filter((slug) => data[slug]?.offered)
+    return { level, keys: offered.map(particleFlag), labels: Object.fromEntries(offered.map((slug) => [particleFlag(slug), data[slug].particle])) }
+  }).filter((l) => l.keys.length)
+
+function Particles({ levels, engine }: { levels: ReturnType<typeof offeredParticles>; engine: Engine }) {
+  return (
+    <Choices title="Particles" onAll={(on) => engine.setFlags(levels.flatMap((l) => l.keys), on)}>
+      {levels.map(({ level, keys, labels }) => (
+        <FlagGroup key={level} title={level} keys={keys} engine={engine} className="min-w-13 justify-center text-19">
+          {(key) => <span lang="ja">{labels[key]}</span>}
+        </FlagGroup>
+      ))}
+    </Choices>
+  )
+}
+
+function Forms({ engine }: { engine: Engine }) {
+  return (
+    <Choices title="Forms" onAll={(on) => engine.setFlags(FORM_OPTION_KEYS, on)}>
+      {FORM_GROUPS.map(({ title, keys }) => (
+        <FlagGroup key={title} title={title} keys={keys} engine={engine}>
+          {(key) => (
+            <>
+              {LABELS[key]} <ChipNote lang="ja">{FORM_EXAMPLES[key]}</ChipNote>
+            </>
+          )}
+        </FlagGroup>
+      ))}
+    </Choices>
+  )
+}
+
+/** Word filters and Display, folded. The Meaning Quiz asks no Form change: no Word display, trick questions or Fill-in-the-Blank. */
+function MoreOptions({ engine, meaning }: { engine: Engine; meaning: boolean }) {
+  const trigger = 'min-h-14 items-center py-3 text-base font-bold'
+  const label = (key: string) => LABELS[key]
+  return (
+    <Accordion type="multiple">
+      <AccordionItem value="filters" className="last:border-b">
+        <AccordionTrigger className={trigger}>Word filters</AccordionTrigger>
+        <AccordionContent>
+          <FlagGroup title="Verbs" keys={VERB_KEYS} engine={engine}>
+            {label}
+          </FlagGroup>
+          <FlagGroup title="Adjectives" keys={ADJECTIVE_KEYS} engine={engine}>
+            {label}
+          </FlagGroup>
+          <FlagGroup title="JLPT Level (estimated)" keys={LEVEL_OPTION_KEYS} engine={engine}>
+            {label}
+          </FlagGroup>
+          <SwitchRow id="uncommon" label="Include uncommon Words (JMdict gives them no common-priority tag)" engine={engine} />
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="display" className="last:border-b">
+        <AccordionTrigger className={trigger}>Display</AccordionTrigger>
+        <AccordionContent>
+          {!meaning && (
+            <>
+              <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <Label htmlFor="displayMode" className="text-15 font-normal">
+                  Word display
+                </Label>
+                <Select value={engine.options.displayMode} onValueChange={engine.setDisplayMode}>
+                  <SelectTrigger id="displayMode" className="text-15 w-55 max-w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DISPLAY_MODE_OPTIONS.map(({ value, label }) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <SwitchRow id="trick" label="Trick questions (the answer may match the given Form)" engine={engine} />
+            </>
+          )}
+          <SwitchRow id="go_to_next_question" label="Automatically go to the next question on success" engine={engine} />
+          {!meaning && (
+            <SwitchRow id="fill_in_blank" label="Fill-in-the-Blank: give the Word in the Form that a real Example Sentence uses (only Words and Forms with a sentence)" engine={engine} />
+          )}
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+
+function TextButton(props: React.ComponentProps<'button'>) {
+  return <button type="button" className="text-blue-ink min-h-9 shrink-0 px-1 text-sm font-semibold underline underline-offset-4" {...props} />
+}
+
+/** A heading with groups of chips, and buttons that select or clear all of them. */
+function Choices({ title, onAll, children }: { title: string; onAll: (on: boolean) => void; children: ReactNode }) {
+  return (
+    <div className="pt-5.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        <h2 className="text-xl font-extrabold">{title}</h2>
+        <div className="flex gap-1">
+          <TextButton aria-label={`Select all ${title}`} onClick={() => onAll(true)}>
+            Select all
+          </TextButton>
+          <TextButton aria-label={`Clear all ${title}`} onClick={() => onAll(false)}>
+            Clear all
+          </TextButton>
+        </div>
       </div>
-    </fieldset>
+      {children}
+    </div>
+  )
+}
+
+/** One named group of chips. Its button selects the group, or clears it when all of it is selected. */
+function ChipGroup({ title, full, onAll, children }: { title: string; full: boolean; onAll: (on: boolean) => void; children: ReactNode }) {
+  const id = useId()
+  const action = full ? 'Clear these' : 'Select these'
+  return (
+    <div role="group" aria-labelledby={id} className="border-b pt-4 pb-4.5">
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <h3 id={id} className="text-15 font-bold">
+          {title}
+        </h3>
+        <TextButton aria-label={`${action}: ${title}`} onClick={() => onAll(!full)}>
+          {action}
+        </TextButton>
+      </div>
+      <Chips>{children}</Chips>
+    </div>
+  )
+}
+
+/** A group of chips that each turn one option flag on or off. */
+function FlagGroup<K extends string>({ title, keys, engine, className, children }: { title: string; keys: readonly K[]; engine: Engine; className?: string; children: (key: K) => ReactNode }) {
+  const { flags } = engine.options
+  return (
+    <ChipGroup title={title} full={keys.every((key) => flags[key])} onAll={(on) => engine.setFlags(keys, on)}>
+      {keys.map((key) => (
+        <CheckChip key={key} checked={flags[key] ?? false} onCheckedChange={(checked) => engine.setFlag(key, checked === true)} className={className}>
+          {children(key)}
+        </CheckChip>
+      ))}
+    </ChipGroup>
   )
 }
 
 function SwitchRow({ id, label, engine }: { id: string; label: string; engine: Engine }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <Label htmlFor={id} className="font-normal">
+    <div className="flex min-h-13 items-center justify-between gap-4 py-2">
+      <Label htmlFor={id} className="text-15 leading-normal font-normal">
         {label}
       </Label>
       <Switch id={id} checked={engine.options.flags[id] ?? false} onCheckedChange={(checked) => engine.setFlag(id, checked)} />

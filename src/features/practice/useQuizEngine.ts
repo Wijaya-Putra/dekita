@@ -13,6 +13,7 @@ import {
   getVerbForms,
   groupLogByQuestion,
   isSessionComplete,
+  JLPT_LEVELS,
   JLPT_SECTIONS,
   JLPT_TYPES,
   meaningQuizSpecs,
@@ -42,10 +43,10 @@ import {
   type WordsMap,
 } from '@/engine'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
+import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
 
 const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
-const OPTIONS_STORAGE_KEY = 'conjugationDrillOptions'
 /** The unfinished quiz, saved after every answer so that a closed tab does not lose it. */
 const SESSION_STORAGE_KEY = 'conjugationDrillSession'
 
@@ -126,15 +127,14 @@ function shuffle<T>(items: T[]): void {
 
 export type Screen = 'options' | 'quiz' | 'score'
 
-/** The Practice modes; the options store the mode as the flags meaning_quiz, particle_quiz and jlpt_drill. */
-export type Mode = 'conjugation' | 'meaning' | 'particles' | 'jlpt'
-
 /** The Particle Question on screen: its sentence, the Particle's slug for the link to its page, and the 4 choices in Choice style. */
 function particleOnScreen(spec: QuestionSpec, options: QuizOptions) {
   const p = spec.particle
   if (!p) return null
   return { ...p, slug: spec.entry, choices: options.answerStyle === 'choice' ? particleChoices(p.particle, p.ja, p.blank) : null }
 }
+
+const LOADING_ERROR = 'The questions are still loading. Try again in a moment.'
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
@@ -158,12 +158,19 @@ export interface Feedback {
 
 /** search: the URL query. During a client-side navigation window.location still holds the old URL, so /practice passes useSearchParams(). */
 export function useQuizEngine(search: string = window.location.search) {
-  // The home page links to /practice?mode=meaning. Old links with ?mode=scenes or ?mode=review open the options (issue #115).
-  const [startMode] = useState(() => new URLSearchParams(search).get('mode'))
+  // A link such as /practice?mode=meaning selects its mode as a click does.
+  const [linkedMode] = useState(() => modeInUrl(search))
   const [options, setOptions] = useState<QuizOptions>(() => {
     const stored = loadStoredOptions()
-    return startMode === 'meaning' ? { ...stored, flags: { ...stored.flags, meaning_quiz: true } } : stored
+    return linkedMode ? { ...stored, flags: { ...stored.flags, ...modeFlags(linkedMode) } } : stored
   })
+  // Then the mode leaves the URL, so that a reload keeps the learner's next choice.
+  useEffect(() => {
+    if (!linkedMode) return
+    const params = new URLSearchParams(window.location.search)
+    params.delete('mode')
+    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
+  }, [linkedMode])
 
   // The JMdict Words have no JLPT Level, so they load only when the Learner turns "No level" on; the uncommon ones only when the Learner also widens the Quiz Pool.
   const wantCommon = options.flags.nolevel === true
@@ -252,10 +259,10 @@ export function useQuizEngine(search: string = window.location.search) {
 
   // The Example Sentences are large (~700 KB gzipped), so they load only when the Learner turns Fill-in-the-Blank on.
   // The Meaning Quiz and the Particles mode win over Fill-in-the-Blank, a Conjugation setting.
-  const jlptMode = options.flags.jlpt_drill === true
-  const particleMode = !jlptMode && options.flags.particle_quiz === true
-  const meaningMode = !jlptMode && !particleMode && options.flags.meaning_quiz === true
-  const mode: Mode = jlptMode ? 'jlpt' : particleMode ? 'particles' : meaningMode ? 'meaning' : 'conjugation'
+  const mode = modeOf(options.flags)
+  const jlptMode = mode === 'jlpt'
+  const particleMode = mode === 'particles'
+  const meaningMode = mode === 'meaning'
   const fillMode = mode === 'conjugation' && options.flags.fill_in_blank === true
   const [sentences, setSentences] = useState<SentencesMap | null>(null)
   useEffect(() => {
@@ -298,7 +305,9 @@ export function useQuizEngine(search: string = window.location.search) {
     }
   }, [jlptMode, jlptLevel, jlptData])
   const jlptLoading = jlptMode && jlptData?.level !== jlptLevel
-  // Only the types and sections that have content at the level are offered.
+  const loading = jlptMode ? jlptLoading : particleMode ? particlesLoading : wordsLoading || sentencesLoading
+  // Only the levels that have content are offered, and only the types and sections that have content at the level.
+  const jlptLevels = JLPT_LEVELS.filter((level) => Object.keys(JLPT_CONTENT[level]).length > 0)
   const jlptSections = JLPT_SECTIONS.filter((s) => JLPT_TYPES.some((t) => t.section === s.id && JLPT_CONTENT[jlptLevel][t.id]))
   const jlptSection = jlptSections.find((s) => s.id === options.jlpt.section)?.id ?? jlptSections[0]?.id
   const jlptTypes = JLPT_TYPES.filter((t) => t.section === jlptSection && JLPT_CONTENT[jlptLevel][t.id])
@@ -336,12 +345,18 @@ export function useQuizEngine(search: string = window.location.search) {
     [words, jlptMode, jlptPool, particleMode, particleData, meaningMode, fillMode, sentences, questionPool, transformations, formsByWord, conjugations, options.flags, options.questionFocus, options.answerStyle],
   )
 
+  /** Changes the options. The last start error was about the old ones. */
+  function changeOptions(change: (prev: QuizOptions) => QuizOptions) {
+    setStartError(null)
+    setOptions(change)
+  }
+
   function setFlag(key: string, value: boolean) {
-    setOptions((prev) => ({ ...prev, flags: { ...prev.flags, [key]: value } }))
+    changeOptions((prev) => ({ ...prev, flags: { ...prev.flags, [key]: value } }))
   }
 
   function setFlags(keys: readonly string[], value: boolean) {
-    setOptions((prev) => {
+    changeOptions((prev) => {
       const flags = { ...prev.flags }
       keys.forEach((key) => {
         flags[key] = value
@@ -351,36 +366,32 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function setMode(next: Mode) {
-    setOptions((prev) => ({ ...prev, flags: { ...prev.flags, meaning_quiz: next === 'meaning', particle_quiz: next === 'particles', jlpt_drill: next === 'jlpt' } }))
+    changeOptions((prev) => ({ ...prev, flags: { ...prev.flags, ...modeFlags(next) } }))
   }
 
   function setJlpt(change: Partial<JlptOptions>) {
-    setOptions((prev) => ({ ...prev, jlpt: { ...prev.jlpt, ...change } }))
-  }
-
-  /** Turns one JLPT question type on or off. */
-  function setJlptType(type: JlptType, on: boolean) {
-    setOptions((prev) => ({ ...prev, jlpt: { ...prev.jlpt, off: on ? prev.jlpt.off.filter((t) => t !== type) : [...prev.jlpt.off, type] } }))
+    changeOptions((prev) => ({ ...prev, jlpt: { ...prev.jlpt, ...change } }))
   }
 
   function setQuestionFocus(value: string) {
-    setOptions((prev) => ({ ...prev, questionFocus: value }))
+    changeOptions((prev) => ({ ...prev, questionFocus: value }))
   }
 
   function setNumQuestions(value: string) {
-    setOptions((prev) => ({ ...prev, numQuestions: value }))
+    changeOptions((prev) => ({ ...prev, numQuestions: value }))
   }
 
   function setDisplayMode(mode: QuizOptions['displayMode']) {
-    setOptions((prev) => ({ ...prev, displayMode: mode }))
+    changeOptions((prev) => ({ ...prev, displayMode: mode }))
   }
 
   function setAnswerStyle(answerStyle: QuizOptions['answerStyle']) {
-    setOptions((prev) => ({ ...prev, answerStyle }))
+    changeOptions((prev) => ({ ...prev, answerStyle }))
   }
 
+  /** Every option goes back to its default; the mode on screen stays. */
   function resetToDefaults() {
-    setOptions(DEFAULT_OPTIONS)
+    changeOptions((prev) => ({ ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, ...modeFlags(modeOf(prev.flags)) } }))
   }
 
   function renderCurrent(spec: QuestionSpec, opts: QuizOptions = options) {
@@ -393,10 +404,9 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function startQuiz() {
-    // A Particles quiz uses no Words, so it does not wait for them.
-    if (jlptMode) startJlptDrill()
+    if (loading) setStartError(LOADING_ERROR)
+    else if (jlptMode) startJlptDrill()
     else if (particleMode) startParticleQuiz()
-    else if (wordsLoading) setStartError('The Words are still loading. Try again in a moment.')
     else if (meaningMode) startMeaningQuiz()
     else if (fillMode) startFillInBlank()
     else startQuizWith(options, questionPool, poolSize)
@@ -409,19 +419,12 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A Particles quiz: random sentences of the checked Particles. */
   function startParticleQuiz() {
-    if (!particleData) {
-      setStartError('The Particle sentences are still loading. Try again in a moment.')
-      return
-    }
+    if (!particleData) return
     beginRandomSession(particleQuizSpecs(particleData, options), 'No Particle Questions: check at least one Particle.')
   }
 
   /** A JLPT Drill: random questions of the checked types of the level and section. */
   function startJlptDrill() {
-    if (jlptLoading) {
-      setStartError('The JLPT questions are still loading. Try again in a moment.')
-      return
-    }
     // The number counts units: questions, or in Reading passages, so that a passage is never cut off.
     const units = [...jlptPool]
     shuffle(units)
@@ -438,10 +441,7 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A quiz of Fill-in-the-Blank Questions: random Word × Form pairs that have an Example Sentence, each with a fresh random sentence. */
   function startFillInBlank() {
-    if (!sentences) {
-      setStartError('The example sentences are still loading. Try again in a moment.')
-      return
-    }
+    if (!sentences) return
     beginRandomSession(fillInBlankSpecs(words, sentences, questionPool, formsByWord, options), 'No Fill-in-the-Blank Questions for the current filters.')
   }
 
@@ -600,15 +600,14 @@ export function useQuizEngine(search: string = window.location.search) {
     questionData,
     feedback,
     showHint,
-    startError,
+    // The loading message goes away when the questions are there.
+    startError: startError === LOADING_ERROR && !loading ? null : startError,
     poolSize,
-    sentencesLoading,
-    wordsLoading,
+    loading,
     particleData,
-    particlesLoading,
     particleQuestion,
     jlptQuestion,
-    jlptLoading,
+    jlptLevels,
     jlptSections,
     jlptSection,
     jlptTypes,
@@ -617,7 +616,6 @@ export function useQuizEngine(search: string = window.location.search) {
     setFlags,
     setMode,
     setJlpt,
-    setJlptType,
     setQuestionFocus,
     setNumQuestions,
     setDisplayMode,

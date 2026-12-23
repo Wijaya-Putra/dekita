@@ -1,4 +1,5 @@
 import { shuffled } from './choices'
+import type { JlptLevel } from './jlpt'
 import type { QuestionSpec, QuizOptions, Transformation } from './types'
 
 /** One sentence of a Particle Question, as scripts/build-grammar-sentences.mjs writes it to data/particle-questions.json. */
@@ -24,6 +25,13 @@ const PARTICLE_TRANSFORMATION: Transformation = { from: PARTICLE, to: PARTICLE, 
 
 /** The Particles that the Particles mode checks by default. */
 export const DEFAULT_PARTICLES = ['wa', 'ga', 'o', 'ni', 'de', 'e', 'to', 'mo', 'kara', 'made']
+
+/** Every Particle by its JLPT Level, in the order of the Particle pages. */
+export const PARTICLES_BY_LEVEL: ReadonlyArray<{ level: JlptLevel; slugs: readonly string[] }> = [
+  { level: 'N5', slugs: ['wa', 'ga', 'o', 'ni', 'de', 'e', 'to', 'mo', 'no', 'kara', 'made', 'yori', 'ya', 'ka', 'ne', 'yo', 'dake', 'shika', 'kurai'] },
+  { level: 'N4', slugs: ['nado', 'bakari', 'hodo', 'demo'] },
+  { level: 'N3', slugs: ['sae', 'koso'] },
+]
 
 /** The option flag of a Particle checkbox. */
 export const particleFlag = (slug: string) => `particle:${slug}`
