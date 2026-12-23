@@ -13,12 +13,12 @@ const LEVEL_ORDER = ['N5', 'N4', 'N3', 'N2', 'N1']
 /** Every Form that the engine supports, in the order of the rules, each once. */
 export const ALL_FORMS: string[] = [...new Set(Object.values(RULES).flatMap((group) => Object.keys(group)))]
 
-/** The 4 pages that explain what all Forms share. */
+/** The 4 pages that explain what all Forms share. The summary is for a link to the Guide, the description for search engines. */
 export const GUIDES = [
-  { slug: 'how-to-read', title: 'How to read this site', description: 'Kana, kanji and furigana, how to type answers in romaji, and how to read a Form page and its rules.' },
-  { slug: 'verb-groups', title: 'Verb Groups', description: 'Godan, ichidan and irregular Japanese verbs: what each Verb Group is, and how to tell which one a verb belongs to.' },
-  { slug: 'adjectives', title: 'Adjectives', description: 'How い-adjectives and な-adjectives conjugate in Japanese, and the adjectives that look like the other kind.' },
-  { slug: 'form-map', title: 'Form map', description: 'Which Japanese Form builds on which: a map of every Form from the dictionary form, so that you can plan what to learn next.' },
+  { slug: 'how-to-read', title: 'How to read this site', summary: 'Scripts, typing in romaji, and the parts of a Form page', description: 'Kana, kanji and furigana, how to type answers in romaji, and how to read a Form page and its rules.' },
+  { slug: 'verb-groups', title: 'Verb Groups', summary: 'Tell godan and ichidan verbs apart', description: 'Godan, ichidan and irregular Japanese verbs: what each Verb Group is, and how to tell which one a verb belongs to.' },
+  { slug: 'adjectives', title: 'Adjectives', summary: 'い- and な-adjective endings side by side', description: 'How い-adjectives and な-adjectives conjugate in Japanese, and the adjectives that look like the other kind.' },
+  { slug: 'form-map', title: 'Form map', summary: 'Which Form builds on which', description: 'Which Japanese Form builds on which: a map of every Form from the dictionary form, so that you can plan what to learn next.' },
 ]
 
 export const guideFromSlug = (slug: string) => GUIDES.find((guide) => guide.slug === slug) ?? null
@@ -146,6 +146,13 @@ export function formDetails(form: string): FormDetails | null {
 
 /** A Form of 食べる, the example of the Forms list and of the landing page; empty when the engine has none. */
 export const taberuForm = (form: string) => tableOf('食べる').find((r) => r.form === form)?.kanji[0] ?? ''
+
+/** A Form of a curated Word, in kanji or in kana. An unknown Word or Form stops the build, so that a Guide never shows an empty example. */
+export function wordForm(key: string, form: string, kana = false): string {
+  const row = tableOf(key).find((r) => r.form === form)
+  if (!row) throw new Error(`No Form "${form}" of ${key}`)
+  return (kana ? row.kana : row.kanji)[0]
+}
 
 /** The title and the meta description of a page below /forms: a Guide or a Form page. */
 export function formsMetadata(slug: string): Metadata {

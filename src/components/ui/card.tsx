@@ -14,4 +14,9 @@ function CardLink({ className, ...props }: React.ComponentProps<typeof Link>) {
   )
 }
 
-export { CardLink }
+/** A short link that is raised like a card, such as a link to a Guide. */
+function CardLinkShort({ className, ...props }: React.ComponentProps<typeof Link>) {
+  return <CardLink className={cn("shadow-raised-sm text-17 inline-flex min-h-11 items-center rounded-sm px-3.5 py-1 font-bold", className)} {...props} />
+}
+
+export { CardLink, CardLinkShort }

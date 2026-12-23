@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { patternsUsingForm } from '@/features/grammar/grammarData'
 import { FormPage } from '@/features/guide/FormPage'
 import { GuidePage } from '@/features/guide/GuidePage'
+import { GuideProse } from '@/features/guide/GuideProse'
 import { ALL_FORMS, formDetails, formFromSlug, formsMetadata, formSlug, guideFromSlug, GUIDES } from '@/features/guide/guideData'
 
 // Every Guide and every Form page is known at build time.
@@ -25,7 +26,7 @@ export default async function FormsSlugPage({ params }: { params: Params }) {
     const { default: Prose } = await import(`../../../content/guide/${slug}.mdx`)
     return (
       <GuidePage slug={slug} title={guide.title}>
-        <Prose />
+        <GuideProse Prose={Prose} />
       </GuidePage>
     )
   }

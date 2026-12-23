@@ -3,17 +3,17 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { CardLink } from '@/components/ui/card'
+import { ChangedForm } from '@/components/ui/changed-part'
 import { Input } from '@/components/ui/input'
 import { MixedText } from '@/components/ui/mixed-text'
 import kanjiWriting from '@/data/jlpt/n5/kanji-writing.json'
 import particleQuestions from '@/data/particle-questions.json'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
-import { answerDiff, glossedMeaning, type JlptQuestion, type ParticleQuestionsMap, type Rules, type WordsMap } from '@/engine'
+import { glossedMeaning, type JlptQuestion, type ParticleQuestionsMap, type Rules, type WordsMap } from '@/engine'
 import { ALL_WORDS } from '@/features/dictionary/data'
-import { BLOCK_STYLES } from '@/features/grammar/blockStyles'
 import { taberuForm } from '@/features/guide/guideData'
-import { RESOURCE_CARDS } from '@/features/guide/resourceCards'
+import { ResourceCardLinks } from '@/features/guide/ResourceCardLinks'
 import { JlptText } from '@/features/practice/JlptText'
 import { MODES, type Mode } from '@/features/practice/modes'
 import { Gap } from '@/features/practice/QuestionParts'
@@ -30,8 +30,6 @@ const samples = buildSampleQuestions(words, rules)
 const answered = practiceQuestion(words, rules, '飲む', 'negative')
 const WORD_COUNT = Object.keys(ALL_WORDS).length.toLocaleString('en')
 
-// Compared with the dictionary form, the "wrong" part of 食べた is the ending that makes the Form: た.
-const past = answerDiff(taberuForm('past'), ['食べる'], ['食べる'])
 // 「晴れると思うよ。」 and 「わかくない」: real questions, found by their id.
 const particle = (particleQuestions as unknown as ParticleQuestionsMap).to.sentences.find((s) => s.id === 9682682)!
 const kanji = (kanjiWriting as unknown as JlptQuestion[]).find((q) => q.id === 'n5-kanji-writing-196614-若い')!
@@ -48,10 +46,7 @@ const MODE_EXAMPLES: Record<Mode, ReactNode> = {
     <>
       <span lang="ja">食べる</span>
       <Arrow />
-      <span lang="ja">
-        {past.start}
-        <span className="bg-pattern-words text-pattern-words-foreground rounded-2xs px-0.5">{past.wrong}</span>
-      </span>
+      <ChangedForm from="食べる" to={taberuForm('past')} />
     </>
   ),
   meaning: (
@@ -172,27 +167,7 @@ export function LandingPage() {
           </Form>
           <p className="text-muted-foreground text-15 mt-2.5">{WORD_COUNT} Words in the Dictionary, each with every Form.</p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {RESOURCE_CARDS.map(({ href, title, count, levels, chips, chipKind, text }) => (
-              <CardLink key={href} href={href} aria-labelledby={`look${href}`} aria-describedby={`look${href}-text`} className="flex flex-col gap-2.5 p-5">
-                <h3 id={`look${href}`} className="text-xl leading-[1.4] font-extrabold">
-                  {title}{' '}
-                  <span className="text-muted-foreground text-15 font-medium">
-                    {count}
-                    {levels && `, ${levels}`}
-                  </span>
-                </h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {chips.map((chip) => (
-                    <span key={chip} lang={chipKind === 'slot' ? undefined : 'ja'} className={cn('rounded-sm px-2.25 py-0.5 leading-normal font-bold', BLOCK_STYLES[chipKind].className)}>
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <p id={`look${href}-text`} className="leading-[1.6]">
-                  {text}
-                </p>
-              </CardLink>
-            ))}
+            <ResourceCardLinks heading="h3" />
           </div>
         </div>
       </section>
