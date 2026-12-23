@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import particleQuestions from '@/data/particle-questions.json'
 import { rubyParts } from './furigana'
 import { DEFAULT_OPTIONS } from './options'
-import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleFurigana, particleQuizSpecs, PARTICLES_BY_LEVEL, type ParticleQuestionsMap, type ParticleSentence } from './particles'
+import { CONFUSABLE, particleAnswerAccepted, particleChoices, particleFlag, particleFurigana, particleQuizSpecs, PARTICLES_BY_LEVEL, sentenceFurigana, withRightReading, type ParticleQuestionsMap, type ParticleSentence } from './particles'
 
 describe('particleAnswerAccepted (issue #121)', () => {
   it('accepts the Particle, and the spoken spelling of は, を and へ', () => {
@@ -131,12 +131,72 @@ describe('particleFurigana (issue #194)', () => {
       const bare = sides.flat().some((p) => !p.ruby && /\p{sc=Han}/u.test(p.text))
       return bare || kana.join() !== stored.join() ? [`${s.ja} ${kana.join(s.kana.slice(...s.kanaBlank))}`] : []
     })
-    // The stored readings of these sentences still have a kanji; the furigana does not.
-    expect(wrong).toEqual(['試着できますか。 しちゃくできますか', '静かにして。明日こそ酬われます。 しずかにしてあしたこそむくわれます', '閑さや岩に染み入る蝉の声 しずかさやいわにしみいるせみのこえ'])
+    // The stored readings of these sentences are wrong or still have a kanji; the furigana is right. So is なんでも, which the data reads なにでも (issue #199).
+    expect(wrong.filter((text) => !text.includes('なんでも'))).toEqual([
+      '彼女は１日中泣いてばかりいた。 かのじょはいちにちじゅうないてばかりいた',
+      'トムは一日中遊んでばかりいる。 とむはいちにちじゅうあそんでばかりいる',
+      'その子は１日中泣いてばかりいた。 そのこはいちにちじゅうないてばかりいた',
+      '彼は一日中ベッドで寝てばかりいた。 かれはいちにちじゅうべっどでねてばかりいた',
+      '一日中、愚痴をこぼしてばかりいる。 いちにちじゅうぐちをこぼしてばかりいる',
+      '全部で十あります。 ぜんぶでとおあります',
+      '３分ほどちょうだい。 さんぷんほどちょうだい',
+      '３分ほど待ちなさい。 さんぷんほどまちなさい',
+      '二日ほど休みをとります。 ふつかほどやすみをとります',
+      '試着できますか。 しちゃくできますか',
+      '彼女は９時から働く。 かのじょはくじからはたらく',
+      '授業は９時から始まる。 じゅぎょうはくじからはじまる',
+      '静かにして。明日こそ酬われます。 しずかにしてあしたこそむくわれます',
+      '９時までには戻る。 くじまでにはもどる',
+      '９時まであと５分だ。 くじまであとごふんだ',
+      '家にお米や缶詰などストックしてる？ いえにおこめやかんづめなどすとっくしてる',
+      '自分さえよければいいって考え方が一番嫌い。 じぶんさえよければいいってかんがえかたがいちばんきらい',
+      '金は少ししかない。 かねはすこししかない',
+      '我々にはあと三日しかない。 われわれにはあとみっかしかない',
+      '家にお米や缶詰などストックしてる？ いえにおこめやかんづめなどすとっくしてる',
+      '閑さや岩に染み入る蝉の声 しずかさやいわにしみいるせみのこえ',
+      '脅かさないでよ。 おどかさないでよ',
+    ])
   })
 
   it('does not guess wrong where a reading fits in two ways', () => {
     const real = sentences.find((s) => s.ja === '彼こそ本物の紳士だ。')!
     expect(particleFurigana(real)).toEqual(['彼(かれ)', '本(ほん)物(もの)の紳士(しんし)だ。'])
+  })
+})
+
+describe('sentenceFurigana (issue #199)', () => {
+  it('cuts a sentence at its marked Particles, each part with its own furigana', () => {
+    expect(sentenceFurigana('雨が降っている。', 'あめがふっている。', [[1, 2]])).toEqual(['雨(あめ)', 'が', '降(ふ)っている。'])
+    expect(sentenceFurigana('猫も犬も好き。', 'ねこもいぬもすき。', [[1, 2], [3, 4]])).toEqual(['猫(ねこ)', 'も', '犬(いぬ)', 'も', '好(す)き。'])
+    expect(sentenceFurigana('でも、来ない。', 'でも、こない。', [[0, 2]])).toEqual(['', 'でも', '、来(こ)ない。'])
+  })
+
+  it('finds the Particle in the reading, also where the reading has the same kana before it', () => {
+    expect(sentenceFurigana('音楽が好きなの？', 'おんがくがすきなの？', [[2, 3]])).toEqual(['音楽(おんがく)', 'が', '好(す)きなの？'])
+    expect(sentenceFurigana('日曜日に会おう。', 'にちようびにあおう。', [[3, 4]])).toEqual(['日曜日(にちようび)', 'に', '会(あ)おう。'])
+    expect(sentenceFurigana('姉と弟がいます。', 'あねとおとうとがいます。', [[1, 2]])).toEqual(['姉(あね)', 'と', '弟(おとうと)がいます。'])
+  })
+
+  it('divides two words that stand side by side, and keeps each word in one piece', () => {
+    expect(sentenceFurigana('先日彼に会った。', 'せんじつかれにあった。', [[3, 4]])).toEqual(['先日(せんじつ)彼(かれ)', 'に', '会(あ)った。'])
+  })
+})
+
+describe('withRightReading (issue #199)', () => {
+  it('corrects a wrong reading in the data, in kana and in romaji', () => {
+    expect(withRightReading({ ja: '一人でできるの？', kana: 'いちにんでできるの？', romaji: 'Ichinin de dekiru no?' })).toEqual({ ja: '一人でできるの？', kana: 'ひとりでできるの？', romaji: 'Hitori de dekiru no?' })
+    expect(withRightReading({ ja: '彼女は９時から働く。', kana: 'かのじょはきゅうじからはたらく。', romaji: 'Kanojo wa kyuuji kara hataraku.' })).toMatchObject({ kana: 'かのじょはくじからはたらく。', romaji: 'Kanojo wa kuji kara hataraku.' })
+  })
+
+  it('keeps a sentence that is right', () => {
+    const sentence = { ja: '雨が降っている。', kana: 'あめがふっている。', romaji: 'Ame ga futte iru.' }
+    expect(withRightReading(sentence)).toEqual(sentence)
+  })
+
+  it('moves the blank of a Particle Question with the corrected reading', () => {
+    const nine: ParticleSentence = { id: 1, ja: '９時まであと５分だ。', en: '', kana: 'きゅうじまであとごふんだ。', blank: [2, 4], kanaBlank: [4, 6] }
+    expect(particleFurigana(nine)).toEqual(['９時(くじ)', 'あと５分(ごふん)だ。'])
+    const anything: ParticleSentence = { id: 2, ja: '何でも食べます。', en: '', kana: 'なにでもたべます。', blank: [1, 3], kanaBlank: [2, 4] }
+    expect(particleFurigana(anything)).toEqual(['何(なん)', '食(た)べます。'])
   })
 })

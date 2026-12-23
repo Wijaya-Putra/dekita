@@ -53,10 +53,11 @@ interface Run {
   reading?: string
 }
 
-/** "持って来[こ]ない" → 持, って, 来 (read こ), ない. */
+/** "持って来[こ]ない" → 持, って, 来 (read こ), ない. ⟨⟩ holds a longer word that has one reading: ⟨全部⟩[ぜんぶ]聞く. */
 function runsOf(word: string): Run[] {
   const runs: Run[] = []
-  for (const [, base, reading, char] of word.matchAll(/(.)\[([^\]]*)\]|(.)/gu)) {
+  for (const [, long, one, reading, char] of word.matchAll(/(?:⟨([^⟩]+)⟩|(.))\[([^\]]*)\]|(.)/gu)) {
+    const base = long ?? one
     const kind = base || IS_KANJI.test(char) ? 'kanji' : IS_KANA.test(char) ? 'kana' : 'mark'
     const last = runs.at(-1)
     if (base) runs.push({ kind, text: base, reading })
@@ -108,15 +109,22 @@ function alignReadings(runs: Run[], kana: string): string[] | null {
  * Brackets in the kanji text (来[こ]ない) give the reading of that kanji; the kana text gives the others.
  * rubyParts turns the result into furigana. A word whose kana does not fit gets no reading, never a wrong one.
  */
-export function wordWithParenReading(kanjiText: string, kanaText: string): string {
-  const runs = runsOf(kanjiText)
-  const readings = alignReadings(runs, kanaText)
-  return runs
-    .map(({ kind, text, reading }, i) => {
-      const own = reading ?? readings?.[i]
-      return kind === 'kanji' && own && own !== text ? `${text}(${own})` : text
-    })
-    .join('')
+export const wordWithParenReading = (kanjiText: string, kanaText: string): string => partsWithParenReading([kanjiText], kanaText)[0]
+
+/** The same for a text that is cut into parts, with one reading for all of them. No kanji shares its reading with the next part, so a cut makes the furigana more certain. */
+export function partsWithParenReading(parts: string[], kanaText: string): string[] {
+  const runs = parts.map(runsOf)
+  const readings = alignReadings(runs.flat(), kanaText)
+  let i = 0
+  return runs.map((part) =>
+    part
+      .map(({ kind, text, reading }) => {
+        const own = reading ?? readings?.[i]
+        i++
+        return kind === 'kanji' && own && own !== text ? `${text}(${own})` : text
+      })
+      .join(''),
+  )
 }
 
 export interface RubyPart {

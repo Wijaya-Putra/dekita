@@ -4,7 +4,8 @@ import path from 'node:path'
 import type { Metadata } from 'next'
 import { parse } from 'yaml'
 import tatoeba from '@/data/particle-sentences.json'
-import { bareParticle, CORE_PARTICLES, GRAMMAR_PATTERNS, LEVELS, MIN_SENTENCES, structureRows, type GrammarSentence, type Level } from '@/features/grammar/grammarData'
+import { bareParticle, CORE_PARTICLES, GRAMMAR_PATTERNS, LEVELS, MIN_SENTENCES, structureBlocks, structureRows, type GrammarSentence, type Level } from '@/features/grammar/grammarData'
+import { withRightReading } from '@/engine/particles'
 import { pageMetadata, pageTitle } from '@/lib/site'
 
 const PARTICLE_DIR = path.join(process.cwd(), 'content', 'particles')
@@ -56,7 +57,7 @@ export const PARTICLES: Particle[] = readdirSync(PARTICLE_DIR)
   .filter((file) => file.endsWith('.mdx'))
   .map((file) => {
     const slug = file.replace(/\.mdx$/, '')
-    const sentences = (TATOEBA[slug] ?? []).map((use) => use.map((s) => ({ ...s, source: 'tatoeba' as const })))
+    const sentences = (TATOEBA[slug] ?? []).map((use) => use.map((s) => ({ ...withRightReading(s), source: 'tatoeba' as const })))
     return parseParticleFile(slug, readFileSync(path.join(PARTICLE_DIR, file), 'utf8'), sentences)
   })
   .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || CORE_PARTICLES.indexOf(a.particle) - CORE_PARTICLES.indexOf(b.particle))
@@ -84,12 +85,19 @@ export const patternsUsingParticle = (particle: string) =>
       .some((b) => b.kind === 'particle' && bareParticle(b.text) === particle),
   )
 
-/** Where the Particle of a use is in an Example Sentence, as [start, end]: its first copy inside the match of the use, or null. */
-export function particleMark(particle: string, match: string, ja: string): [number, number] | null {
+/**
+ * Where the Particle of a use is in an Example Sentence, as [start, end]: its first copy inside the match of the use.
+ * A structure that has the Particle twice (Noun + も + Noun + も) gives its last copy too. Empty when the match finds nothing.
+ */
+export function particleMarks(particle: string, { match, structure }: Pick<ParticleUse, 'match' | 'structure'>, ja: string): Array<[number, number]> {
   const found = new RegExp(match).exec(ja)
-  if (!found) return null
-  const start = ja.indexOf(particle, found.index)
-  return start >= 0 && start < found.index + found[0].length ? [start, start + particle.length] : null
+  if (!found) return []
+  const end = found.index + found[0].length
+  const first = ja.indexOf(particle, found.index)
+  if (first < 0 || first >= end) return []
+  const twice = structureBlocks(structure).filter((b) => b.kind === 'particle' && b.text === particle).length > 1
+  const starts = twice ? new Set([first, ja.lastIndexOf(particle, end - particle.length)]) : [first]
+  return [...starts].map((start) => [start, start + particle.length])
 }
 
 const SOURCES = ['tatoeba', 'openjlpt', 'site']
@@ -122,7 +130,7 @@ export function particleProblems(particles: Particle[]): string[] {
       if (use.examples.length < MIN_SENTENCES) sayUse(`${use.examples.length} Example Sentences, fewer than ${MIN_SENTENCES}`)
       for (const s of use.examples) {
         if (!s.ja || !s.en) sayUse(`an Example Sentence with no Japanese or no English: "${s.ja}"`)
-        else if (valid && !particleMark(p.particle, use.match, s.ja)) sayUse(`the match does not find the Example Sentence "${s.ja}"`)
+        else if (valid && !particleMarks(p.particle, use, s.ja).length) sayUse(`the match does not find the Example Sentence "${s.ja}"`)
         if (!SOURCES.includes(s.source) || (s.source === 'tatoeba' && !s.id)) sayUse(`an Example Sentence with no source: "${s.ja}"`)
       }
     }
