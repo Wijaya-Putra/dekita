@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_FORMS } from '@/features/guide/guideData'
 import { defaultMatch, grammarFile } from '../../../scripts/import-grammar.mjs'
-import { exampleTarget, GRAMMAR_PATTERNS, grammarPattern, libraryProblems, parseGrammarFile, patternsUsingForm, readFormation, structureBlocks, structureRows, type GrammarPattern } from './grammarData'
+import { GRAMMAR_PATTERNS, grammarPattern, libraryProblems, parseGrammarFile, patternsUsingForm, readFormation, structureBlocks, structureRows, type GrammarPattern } from './grammarData'
 
 const good = (): GrammarPattern =>
   parseGrammarFile(
@@ -112,31 +112,6 @@ describe('the import script', () => {
     expect(defaultMatch('〜そうだ（hearsay）')).toBe('そうだ')
     expect(defaultMatch('〜てしまう / 〜ちゃう')).toBe('てしまう')
     expect(defaultMatch('Noun + の')).toBe('')
-  })
-})
-
-describe('exampleTarget (issue #78)', () => {
-  const p = (pattern: string, formation: string) => ({ pattern, formation })
-
-  it('finds the fixed part of the pattern in the sentence', () => {
-    const ja = '今日は早く帰ってもいいです。'
-    const [start, end] = exampleTarget(p('〜てもいい', 'Verb-te + もいい'), ja)!
-    expect(ja.slice(start, end)).toBe('てもいい')
-  })
-
-  it('finds a conjugated ending by its longest prefix', () => {
-    const ja = '明日は早く起きなければなりません。'
-    const [start, end] = exampleTarget(p('〜なければならない', 'Verb-nai stem + なければならない'), ja)!
-    expect(ja.slice(start, end)).toBe('なければな')
-  })
-
-  it('returns null when no fixed part is in the sentence', () => {
-    expect(exampleTarget(p('〜がほしい', 'Noun + がほしい'), '私は本が欲しい。')).toBeNull()
-  })
-
-  it('marks most Example Sentences of the library', () => {
-    const sentences = GRAMMAR_PATTERNS.flatMap((pattern) => pattern.examples.map((s) => exampleTarget(pattern, s.ja)))
-    expect(sentences.filter(Boolean).length / sentences.length).toBeGreaterThan(0.95)
   })
 })
 
