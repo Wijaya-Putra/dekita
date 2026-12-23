@@ -2,7 +2,8 @@
 import type { Metadata } from 'next'
 import rulesData from '@/data/rules.json'
 import curated from '@/data/words.json'
-import { formGloss, formLabel, formSlug, formTable, GROUP_LABELS, kanjiForm, REGULAR_GROUPS, type FormRow, type Rules, type Word, type WordsMap } from '@/engine'
+import { arrayUnique, formGloss, formLabel, formSlug, formTable, groupLabel, isRegular, kanjiForm, markedParts, markedReading, REGULAR_GROUPS, type FormRow, type MarkedPart, type RuleForm, type Rules, type Word, type WordsMap } from '@/engine'
+import { KEIGO_FORMS } from '@/engine/keigo'
 import { pageMetadata, pageTitle } from '@/lib/site'
 
 const RULES = rulesData as unknown as Rules
@@ -61,13 +62,15 @@ export const childForms = (form: string) => ALL_FORMS.filter((f) => parentForm(f
 export interface RuleExample {
   key: string
   dictionary: string
-  result: string
-  reading: string
+  result: MarkedPart[]
+  reading: MarkedPart[]
 }
 
+/** One rule, such as 〜く → 〜いて or 行く → 行って, with what it changes marked. */
 export interface RuleRow {
-  rule: string
-  example: RuleExample | null
+  from: string
+  to: MarkedPart[]
+  example: RuleExample
 }
 
 export interface RuleGroup {
@@ -76,13 +79,24 @@ export interface RuleGroup {
   rows: RuleRow[]
 }
 
+/** A Word of an exception group, such as 行く, with its Forms. */
+export interface RegularWord {
+  group: string
+  key: string
+  dictionary: string
+  results: string[]
+}
+
 export interface FormDetails {
   form: string
   label: string
   parent: string
   children: string[]
   rules: RuleGroup[]
+  /** The exception groups that break the regular rule in this Form. */
   exceptions: RuleGroup[]
+  /** The exception groups that follow the regular rule in this Form, each with its example Word. */
+  regularWords: RegularWord[]
 }
 
 const tables = new Map<string, FormRow[]>()
@@ -103,45 +117,59 @@ function wordsOf(group: string): Array<[string, Word]> {
     .sort(([keyA, a], [keyB, b]) => rank(keyA, a) - rank(keyB, b))
 }
 
-function exampleFor(group: string, form: string, before: string | undefined, target: string, prefix = ''): RuleExample | null {
+/** The example Word of one rule and its Forms, or null when the rule fits no Word of the site: お〜にになる, because 死ぬ is お亡くなりになる. */
+function exampleFor(group: string, form: string, { before, prefix = '' }: RuleForm, target: string) {
   for (const [key, word] of wordsOf(group)) {
     const dictionary = kanjiForm(word.dictionary)
     if (before && !dictionary.endsWith(before)) continue
     const row = tableOf(key).find((r) => r.form === form)
     if (!row) continue
-    // The exact spelling this rule makes: 〜れる must not pick 開けられる, which the 〜られる rule makes.
-    const expected = before ? prefix + dictionary.slice(0, -before.length) + target : target
-    // An irregular keigo Word (聞く → 伺う) is no example of the regular rule (お聞きする).
-    if (prefix && !row.kanji.includes(expected)) continue
-    const i = Math.max(0, row.kanji.indexOf(expected))
-    return { key, dictionary, result: row.kanji[i], reading: row.kana[i] }
+    // The exact spelling this rule makes: 〜れる must not pick 開けられる, which the 〜られる rule makes. An irregular keigo Word (聞く → 伺う) is no example of the regular rule (お聞きする).
+    const i = row.kanji.indexOf(before ? prefix + dictionary.slice(0, -before.length) + target : target)
+    if (i >= 0) return { key, dictionary, reading: word.reading, result: row.kanji[i], resultReading: row.kana[i], results: row.kanji }
   }
   return null
+}
+
+/** The rows of a Verb Group for a Form, with the rules of one ending together. The second value is the example Word when it follows the regular rule in every row. */
+function groupRows(group: string, form: string): [rows: RuleRow[], regularWord: RegularWord | null] {
+  let regularWord: RegularWord | null = null
+  let regular = true
+  const rows = RULES[group][form].forms.flatMap((rule): RuleRow[] => {
+    const target = kanjiForm(rule.after ?? rule.result ?? '')
+    const example = exampleFor(group, form, rule, target)
+    if (!example) return []
+    const { key, dictionary, reading, result, resultReading, results } = example
+    regularWord ??= { group, key, dictionary, results }
+    // 来るな and すれば follow the rule that every verb has. The reading decides: 来られる is こられる, not くられる.
+    const likeEveryVerb = ['godan', 'ichidan'].every((verb) => isRegular({ key, group: verb, dictionary: reading, reading }, form, resultReading, RULES))
+    regular &&= likeEveryVerb || isRegular({ key, group, dictionary, reading }, form, result, RULES)
+    // A keigo verb of its own is another Word, so nothing of いる stays in いらっしゃる.
+    const ownVerb = Boolean(rule.result) && (KEIGO_FORMS as readonly string[]).includes(form)
+    const marked = (from: string, to: string) => markedParts(ownVerb ? '' : from, to, rule.prefix)
+    const ending = kanjiForm(rule.before ?? '')
+    return [{
+      from: rule.result ? dictionary : `〜${ending}`,
+      to: rule.result ? marked(dictionary, target) : marked(`〜${ending}`, `${rule.prefix ?? ''}〜${target}`),
+      example: { key, dictionary, result: marked(dictionary, result), reading: markedReading({ text: dictionary, reading }, { text: result, reading: resultReading }) },
+    }]
+  })
+  const endings = arrayUnique(rows.map((row) => row.from))
+  return [endings.flatMap((from) => rows.filter((row) => row.from === from)), regular ? regularWord : null]
 }
 
 /** Everything the Form page shows, or null when the engine has no such Form. */
 export function formDetails(form: string): FormDetails | null {
   if (!ALL_FORMS.includes(form)) return null
-  const groups: RuleGroup[] = Object.entries(RULES)
-    .filter(([, group]) => group[form])
-    .map(([group, rules]) => ({
-      group,
-      label: GROUP_LABELS[group] ?? group,
-      rows: rules[form].forms.map((rule) => {
-        const target = kanjiForm(rule.after ?? rule.result ?? '')
-        const example = exampleFor(group, form, rule.before, target, rule.prefix)
-        const text = rule.result ? `${example?.dictionary ?? group} → ${target}` : `〜${kanjiForm(rule.before ?? '')} → ${rule.prefix ?? ''}〜${target}`
-        return { rule: text, example }
-      }),
-    }))
-  return {
-    form,
-    label: formLabel(form),
-    parent: parentForm(form),
-    children: childForms(form),
-    rules: groups.filter((g) => REGULAR_GROUPS.includes(g.group)),
-    exceptions: groups.filter((g) => !REGULAR_GROUPS.includes(g.group)),
+  const details: FormDetails = { form, label: formLabel(form), parent: parentForm(form), children: childForms(form), rules: [], exceptions: [], regularWords: [] }
+  for (const group of Object.keys(RULES).filter((name) => RULES[name][form])) {
+    const [rows, regularWord] = groupRows(group, form)
+    const ruleGroup = { group, label: groupLabel(group), rows }
+    if (REGULAR_GROUPS.includes(group)) details.rules.push(ruleGroup)
+    else if (regularWord) details.regularWords.push(regularWord)
+    else details.exceptions.push(ruleGroup)
   }
+  return details
 }
 
 /** A Form of 食べる, the example of the Forms list and of the landing page; empty when the engine has none. */

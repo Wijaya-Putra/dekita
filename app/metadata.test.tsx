@@ -142,7 +142,7 @@ describe('Structured data (issue #189)', () => {
       [<FormsPage key="forms" />, [['Resources', '/resources'], ['Forms', '/forms']]],
       [<ParticlesPage key="particles" />, [['Resources', '/resources'], ['Particles', '/particles']]],
       [<GrammarPage key="grammar" />, [['Resources', '/resources'], ['Grammar', '/grammar']]],
-      [<FormPage key="form" details={formDetails('te-form')!}>{null}</FormPage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
+      [<FormPage key="form" details={formDetails('te-form')!} patterns={[]} Prose={() => null} />, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
       [<GuidePage key="guide" slug="verb-groups" title="Verb Groups">{null}</GuidePage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Verb Groups', '/forms/verb-groups']]],
       [await ParticleSlugPage(slug('wa')), [['Resources', '/resources'], ['Particles', '/particles'], ['は', '/particles/wa']]],
       [await GrammarSlugPage(slug('uchi-ni')), [['Resources', '/resources'], ['Grammar', '/grammar'], ['〜うちに', '/grammar/uchi-ni']]],

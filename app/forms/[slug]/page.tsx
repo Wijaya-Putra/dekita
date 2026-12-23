@@ -33,9 +33,5 @@ export default async function FormsSlugPage({ params }: { params: Params }) {
   const form = formFromSlug(slug)
   if (!form) notFound()
   const { default: Prose } = await import(`../../../content/guide/forms/${slug}.mdx`)
-  return (
-    <FormPage details={formDetails(form)!} patterns={patternsUsingForm(form)}>
-      <Prose />
-    </FormPage>
-  )
+  return <FormPage details={formDetails(form)!} patterns={patternsUsingForm(form)} Prose={Prose} />
 }

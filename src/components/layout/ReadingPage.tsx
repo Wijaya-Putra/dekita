@@ -18,8 +18,8 @@ export function ReadingTitle({ children }: { children: ReactNode }) {
   return <h1 className="text-34 leading-[1.3] font-black">{children}</h1>
 }
 
-/** One section with its heading. The note stands beside the heading; `sample` is a marked part in front of it, for the key of the amber mark. */
-export function ReadingSection({ id, title, note, sample, children }: { id: string; title: string; note?: string; sample?: string; children: ReactNode }) {
+/** One section with its heading. The note, or an action such as a link, stands beside the heading; `sample` is a marked part in front of the note, for the key of the amber mark. */
+export function ReadingSection({ id, title, note, sample, action, children }: { id: string; title: string; note?: string; sample?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-11 [p+&]:mt-7">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -36,6 +36,7 @@ export function ReadingSection({ id, title, note, sample, children }: { id: stri
             <MixedText text={note} />
           </p>
         )}
+        {action}
       </div>
       {children}
     </section>

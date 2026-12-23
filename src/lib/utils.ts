@@ -5,7 +5,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['13', '15', '17', '19', '22', '25', '26', '32', '34', '38', '44', '50'],
+      text: ['13', '15', '17', '19', '22', '25', '26', '28', '32', '34', '38', '44', '50'],
       shadow: ['raised', 'raised-sm'],
       container: ['page', 'quiz'],
     },
