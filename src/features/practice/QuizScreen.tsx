@@ -362,7 +362,7 @@ function FormSteps({ questionData }: { questionData: NonNullable<Engine['questio
             {explanation.rule.exception && <Badge variant="secondary" className="mr-1.5">Exception</Badge>}
             <span className="jp-text">{explanation.rule.text}</span>{' '}
             <Link href={explanation.rule.formHref} className="underline underline-offset-4">
-              See the Form
+              {explanation.rule.linkText}
             </Link>
           </p>
         )}

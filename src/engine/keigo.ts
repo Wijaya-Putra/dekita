@@ -1,5 +1,4 @@
 // The irregular keigo Words (issue #30), most of them from 敬語の指針 (2007), pages 24 to 26. rules.json gives the regular keigo Forms (お書きになる, お書きする); this table replaces them for the Words below.
-import { kanjiForm } from './furigana'
 
 export const KEIGO_FORMS = ['sonkeigo', 'polite sonkeigo', 'kenjougo', 'polite kenjougo'] as const
 
@@ -101,8 +100,8 @@ export const KEIGO_IRREGULARS: Record<string, KeigoAnswers> = {
   },
 }
 
-/** The irregular answers of a Word in a keigo Form, or undefined when the Word follows the rule. The dictionary form of an irregular keigo Word is its Word key. */
-export function keigoIrregular(dictionaryFormRaw: string, form: string): string[] | undefined {
-  const answers = KEIGO_IRREGULARS[kanjiForm(dictionaryFormRaw)]?.[form as (typeof KEIGO_FORMS)[number]]
+/** The irregular answers of a Word in a keigo Form, or undefined when the Word follows the rule. */
+export function keigoIrregular(key: string, form: string): string[] | undefined {
+  const answers = KEIGO_IRREGULARS[key]?.[form as (typeof KEIGO_FORMS)[number]]
   return answers?.length ? answers : undefined
 }
