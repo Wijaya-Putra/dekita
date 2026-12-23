@@ -31,32 +31,101 @@ export function kanaForms(words: string[]): string[] {
   return words.map(kanaForm)
 }
 
+const KANA = String.raw`\p{sc=Hiragana}\p{sc=Katakana}ー`
+/** Text that needs a reading: kanji, digits, Latin letters and ＆. ヶ and ヵ are read か or が, so they count as kanji. */
+const KANJI = String.raw`(?:[ヶヵ＆]|(?![${KANA}])[\p{L}\p{N}])`
+const IS_KANJI = new RegExp(KANJI, 'u')
+const IS_KANA = new RegExp(`[${KANA}]`, 'u')
+/** The kana from the start of a text up to its first punctuation mark. */
+const READING = new RegExp(`^[${KANA}・]*`, 'u')
+const WITH_READING = new RegExp(String.raw`(${KANJI}+)\(([${KANA}・]+)\)`, 'gu')
+
+const toHiragana = (text: string) => text.replace(/[ァ-ヴ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+
+interface Run {
+  kind: 'kanji' | 'kana' | 'mark'
+  text: string
+  /** The reading that the text itself gives, in brackets. */
+  reading?: string
+}
+
+/** "持って来[こ]ない" → 持, って, 来 (read こ), ない. */
+function runsOf(word: string): Run[] {
+  const runs: Run[] = []
+  for (const [, base, reading, char] of word.matchAll(/(.)\[([^\]]*)\]|(.)/gu)) {
+    const kind = base || IS_KANJI.test(char) ? 'kanji' : IS_KANA.test(char) ? 'kana' : 'mark'
+    const last = runs.at(-1)
+    if (base) runs.push({ kind, text: base, reading })
+    else if (last && last.kind === kind && last.reading === undefined) last.text += char
+    else runs.push({ kind, text: char })
+  }
+  return runs
+}
+
+interface Alignment {
+  cost: number
+  readings: string[]
+}
+
+/** The reading of each run, or null when the kana does not fit the word. */
+function alignReadings(runs: Run[], kana: string): string[] | null {
+  const plain = toHiragana(kana)
+  const found = new Map<string, Alignment | null>()
+  /** Where the run that starts at `at` can end in the kana. A reading can leave out a mark: 安心・安全 is あんしんあんぜん. */
+  function endsOf({ kind, text, reading }: Run, at: number): number[] {
+    if (kind === 'kanji' && reading === undefined) return Array.from({ length: READING.exec(kana.slice(at))![0].length }, (_, i) => at + i + 1)
+    if (plain.startsWith(toHiragana(reading ?? text), at)) return [at + (reading ?? text).length]
+    return kind === 'mark' ? [at] : []
+  }
+  function align(i: number, at: number): Alignment | null {
+    if (i === runs.length) return at === kana.length ? { cost: 0, readings: [] } : null
+    const key = `${i},${at}`
+    if (found.has(key)) return found.get(key)!
+    let best: Alignment | null = null
+    for (const end of endsOf(runs[i], at)) {
+      const rest = align(i + 1, end)
+      if (!rest) continue
+      // shortcut: when the reading fits in more than one way (31 of 33,743 Words), 2 kana for each kanji is the best guess; store the reading of each kanji when a guess is wrong.
+      const cost = rest.cost + (runs[i].kind === 'kanji' ? Math.abs(end - at - 2 * runs[i].text.length) : 0)
+      if (!best || cost < best.cost) best = { cost, readings: [kana.slice(at, end), ...rest.readings] }
+    }
+    found.set(key, best)
+    return best
+  }
+  return align(0, 0)?.readings ?? null
+}
+
 /**
- * Renders "kanji(reading)" inline (e.g. "食(た)べます"), trimming the reading
- * down to just the part that differs from the kanji form's trailing kana
- * (okurigana) so the parenthetical only covers the actual kanji, not text
- * that's already phonetic. Falls back to per-segment bracket data when
- * present (more precise than the whole-word heuristic below).
+ * Renders "kanji(reading)" inline, with each reading right after its own kanji: 取(と)り扱(あつか)う.
+ * Brackets in the kanji text (来[こ]ない) give the reading of that kanji; the kana text gives the others.
+ * rubyParts turns the result into furigana. A word whose kana does not fit gets no reading, never a wrong one.
  */
 export function wordWithParenReading(kanjiText: string, kanaText: string): string {
-  if (kanjiText.includes('[')) {
-    return walkBrackets(kanjiText, (kanji, reading) => `${kanji}(${reading})`)
+  const runs = runsOf(kanjiText)
+  const readings = alignReadings(runs, kanaText)
+  return runs
+    .map(({ kind, text, reading }, i) => {
+      const own = reading ?? readings?.[i]
+      return kind === 'kanji' && own && own !== text ? `${text}(${own})` : text
+    })
+    .join('')
+}
+
+export interface RubyPart {
+  text: string
+  /** The furigana of the text. */
+  ruby?: string
+}
+
+/** The furigana of a text in the "kanji(reading)" notation: 食(た)べる → 食 with た, then べる. Brackets that are not a reading stay in the text. */
+export function rubyParts(text: string): RubyPart[] {
+  const parts: RubyPart[] = []
+  let end = 0
+  for (const match of text.matchAll(WITH_READING)) {
+    if (match.index > end) parts.push({ text: text.slice(end, match.index) })
+    parts.push({ text: match[1], ruby: match[2] })
+    end = match.index + match[0].length
   }
-
-  if (kanjiText === kanaText) return kanjiText // already pure kana; nothing to annotate
-
-  let commonSuffixLength = 0
-  while (
-    commonSuffixLength < kanjiText.length &&
-    commonSuffixLength < kanaText.length &&
-    kanjiText[kanjiText.length - 1 - commonSuffixLength] === kanaText[kanaText.length - 1 - commonSuffixLength]
-  ) {
-    commonSuffixLength++
-  }
-
-  const suffix = commonSuffixLength > 0 ? kanjiText.slice(kanjiText.length - commonSuffixLength) : ''
-  const kanjiPrefix = kanjiText.slice(0, kanjiText.length - commonSuffixLength)
-  const kanaPrefix = kanaText.slice(0, kanaText.length - commonSuffixLength)
-
-  return `${kanjiPrefix}(${kanaPrefix})${suffix}`
+  if (end < text.length) parts.push({ text: text.slice(end) })
+  return parts
 }

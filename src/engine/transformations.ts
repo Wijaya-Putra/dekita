@@ -66,6 +66,14 @@ const TO_PHRASE: Record<string, string> = {
   kenjougo: 'kenjougo',
 }
 
+/** The part of the Form that a transformation adds or takes away, from its phrase. A trick question has the same Form on both sides, so only the phrase tells. */
+export function changedTag(phrase: string): { tag: string; added: boolean } | null {
+  const tagOf = (phrases: Record<string, string>) => Object.keys(phrases).find((tag) => phrases[tag] === phrase)
+  const added = tagOf(TO_PHRASE)
+  const taken = tagOf(FROM_PHRASE)
+  return added ? { tag: added, added: true } : taken ? { tag: taken, added: false } : null
+}
+
 export const FILL_IN_BLANK = 'fill-in-blank'
 
 /** The transformation type of a Meaning Quiz question: one Word in one Form, asked for its English meaning. */
