@@ -2,12 +2,13 @@ import { AnswerList } from '@/features/practice/AnswerList'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { answerDiff, articleOf, MEANING } from '@/engine'
-import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
-import { AnswerResult, Gap, QuestionScreen } from '@/features/practice/QuestionScreen'
+import { articleOf, MEANING } from '@/engine'
+import { Gap, HighlightedPhrase, YourAnswer } from '@/features/practice/QuestionParts'
+import { QuestionScreen } from '@/features/practice/QuestionScreen'
+import { AnswerResult } from '@/features/practice/ResultBar'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
-import { FormWhy } from '@/features/practice/Why'
+import { FormWhy } from '@/features/practice/FormWhy'
 
 type Engine = ReturnType<typeof useQuizEngine>
 type QuestionData = NonNullable<Engine['questionData']>
@@ -110,19 +111,6 @@ function reportLines(questionData: QuestionData): string[] {
   ]
 }
 
-/** Bolds the `highlight` substring within `phrase`, e.g. "Change to the **past**.". */
-function HighlightedPhrase({ phrase, highlight }: { phrase: string; highlight: string }) {
-  const idx = highlight ? phrase.indexOf(highlight) : -1
-  if (idx === -1) return <>{phrase}</>
-  return (
-    <>
-      {phrase.slice(0, idx)}
-      <strong className="text-blue-ink font-extrabold">{highlight}</strong>
-      {phrase.slice(idx + highlight.length)}
-    </>
-  )
-}
-
 function Hint({ questionData }: { questionData: QuestionData }) {
   const { explanation } = questionData
   return (
@@ -132,14 +120,5 @@ function Hint({ questionData }: { questionData: QuestionData }) {
       </p>
       <p>{explanation.conversionHint}</p>
     </>
-  )
-}
-
-function YourAnswer({ response, questionData }: { response: string; questionData: QuestionData }) {
-  const { start, wrong, end } = answerDiff(response, questionData.answerKanji, questionData.answerKana)
-  return (
-    <p className="text-ink-soft text-17 mb-3 wrap-anywhere [&>[lang=ja]]:text-foreground [&>[lang=ja]]:text-2xl [&>[lang=ja]]:font-semibold">
-      Your answer: <MarkedAnswer start={start} marked={wrong} end={end} tone="wrong" />
-    </p>
   )
 }

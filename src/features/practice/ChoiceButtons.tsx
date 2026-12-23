@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { OVERLAYS } from '@/features/practice/QuestionScreen'
+import { OVERLAYS } from '@/features/practice/useQuestionFlow'
 import type { Feedback } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 

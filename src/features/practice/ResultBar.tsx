@@ -1,5 +1,7 @@
 import { CircleCheck } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
+import { Button } from '@/components/ui/button'
+import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 
 interface ResultBarProps {
@@ -26,6 +28,34 @@ export function ResultBar({ correct, accepted, children }: ResultBarProps) {
         )}
       </div>
       {answered && children}
+    </div>
+  )
+}
+
+interface AnswerResultProps {
+  engine: Pick<ReturnType<typeof useQuizEngine>, 'feedback' | 'proceed'>
+  ref: Ref<HTMLDivElement>
+  nextRef: Ref<HTMLButtonElement>
+  /** The result stands below 4 choices, not in the place of the text field. */
+  belowChoices: boolean
+  accepted: ReactNode
+}
+
+/** The result bar with Next. While the hidden text field of a Typed question has the focus, Enter means Next, so Next shows the focus ring. */
+export function AnswerResult({ engine: { feedback, proceed }, ref, nextRef, belowChoices, accepted }: AnswerResultProps) {
+  return (
+    <div ref={ref} className={cn(belowChoices && feedback && 'mt-4.5')}>
+      <ResultBar correct={feedback?.correct ?? null} accepted={accepted}>
+        <Button
+          ref={nextRef}
+          type="button"
+          size="lg"
+          className="outline-ring w-full min-w-30 text-lg outline-offset-2 group-has-[input:focus]/answer:outline-3 md:w-auto"
+          onClick={proceed}
+        >
+          Next
+        </Button>
+      </ResultBar>
     </div>
   )
 }

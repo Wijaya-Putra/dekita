@@ -2,7 +2,6 @@ import { X } from 'lucide-react'
 import type { ReactNode, Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { ResultBar } from '@/features/practice/ResultBar'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 
@@ -11,9 +10,6 @@ import { cn } from '@/lib/utils'
 type Engine = ReturnType<typeof useQuizEngine>
 
 const REPORT_URL = 'https://github.com/Wijaya-Putra/jp-verb-quiz/issues/new'
-
-/** What opens over the page, such as the sound settings: its keys are its own, not the quiz's. */
-export const OVERLAYS = '[role=dialog], [role=menu], [role=listbox]'
 
 interface QuestionScreenProps {
   engine: Engine
@@ -66,42 +62,5 @@ function LastAnswer({ engine: { options, session, feedback } }: { engine: Engine
     <p role="status" aria-label="Last answer" className="sr-only">
       {!feedback && session?.log.at(-1)?.correct && `Correct. ${session.masteredCount} of ${session.totalQuestions} done.`}
     </p>
-  )
-}
-
-/** The blank in a sentence; after the answer it holds the missing part. */
-export function Gap({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-blue-ink border-blue-ink mx-1 inline-block min-w-[1.7em] border-b-3 text-center leading-[1.3] font-extrabold" {...(!children && { role: 'img', 'aria-label': 'blank', lang: 'en' })}>
-      {children || '\u00a0'}
-    </span>
-  )
-}
-
-interface AnswerResultProps {
-  engine: Engine
-  ref: Ref<HTMLDivElement>
-  nextRef: Ref<HTMLButtonElement>
-  /** The result stands below 4 choices, not in the place of the text field. */
-  belowChoices: boolean
-  accepted: ReactNode
-}
-
-/** The result bar with Next. While the hidden text field of a Typed question has the focus, Enter means Next, so Next shows the focus ring. */
-export function AnswerResult({ engine: { feedback, proceed }, ref, nextRef, belowChoices, accepted }: AnswerResultProps) {
-  return (
-    <div ref={ref} className={cn(belowChoices && feedback && 'mt-4.5')}>
-      <ResultBar correct={feedback?.correct ?? null} accepted={accepted}>
-        <Button
-          ref={nextRef}
-          type="button"
-          size="lg"
-          className="outline-ring w-full min-w-30 text-lg outline-offset-2 group-has-[input:focus]/answer:outline-3 md:w-auto"
-          onClick={proceed}
-        >
-          Next
-        </Button>
-      </ResultBar>
-    </div>
   )
 }

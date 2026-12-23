@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { OVERLAYS } from '@/features/practice/QuestionScreen'
 import type { Feedback } from '@/features/practice/useQuizEngine'
 import { playCorrectSfx, playWrongSfx } from '@/lib/sfx'
+
+/** What opens over the page, such as the sound settings: its keys are its own, not the quiz's. */
+export const OVERLAYS = '[role=dialog], [role=menu], [role=listbox]'
 
 interface QuestionFlow {
   /** The question on screen; a new object is a new question. */
