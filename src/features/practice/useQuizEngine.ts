@@ -7,6 +7,7 @@ import {
   calculateAllConjugations,
   calculateAllReadingConjugations,
   calculateTransformations,
+  countQuestions,
   currentSpec,
   DEFAULT_OPTIONS,
   fillInBlankSpecs,
@@ -22,13 +23,12 @@ import {
   particleAnswerAccepted,
   particleChoices,
   particleQuizSpecs,
-  pickQuestionSpec,
+  pickQuestionSpecs,
+  questionCount,
   recordAnswer,
   shortWording,
+  shuffled,
   startSession,
-  transformationPassesFilters,
-  validQuestion,
-  wordPassesFilters,
   wordWithParenReading,
   type JlptLevel,
   type JlptOptions,
@@ -41,7 +41,6 @@ import {
   type Rules,
   type SentencesMap,
   type SessionState,
-  type Transformation,
   type VerbFormSet,
   type WordConjugations,
   type WordsMap,
@@ -78,31 +77,6 @@ function loadStoredOptions(): QuizOptions {
   }
 }
 
-/** How many valid questions (Word × transformation pairs) the given options allow. */
-function countQuestions(
-  words: WordsMap,
-  opts: QuizOptions,
-  pool: string[],
-  transformations: Transformation[],
-  formsByWord: Record<string, VerbFormSet>,
-  conjugations: Record<string, WordConjugations>,
-): number {
-  // Word/level and transformation/tag filters don't depend on each other,
-  // so narrowing both up front keeps the remaining (forms-existence) check
-  // - the only part that needs per-pair work - down to a much smaller set.
-  const filteredWords = pool.filter((entry) => wordPassesFilters(words[entry], opts))
-  const filteredTransformations = transformations.filter((t) => transformationPassesFilters(t, opts))
-
-  let total = 0
-  for (const entry of filteredWords) {
-    const forms = formsByWord[entry]
-    for (const transformation of filteredTransformations) {
-      if (validQuestion(words[entry], forms, conjugations[entry], transformation, opts)) total++
-    }
-  }
-  return total
-}
-
 /** The saved unfinished quiz, or null when there is none or it no longer fits the data (e.g. a Form was removed). */
 function loadSavedSession(conjugations: Record<string, WordConjugations>): SessionState | null {
   try {
@@ -118,14 +92,6 @@ function loadSavedSession(conjugations: Record<string, WordConjugations>): Sessi
     return saved
   } catch {
     return null
-  }
-}
-
-/** Fisher-Yates, in place. */
-function shuffle<T>(items: T[]): void {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[items[i], items[j]] = [items[j], items[i]]
   }
 }
 
@@ -344,7 +310,7 @@ export function useQuizEngine(search: string = window.location.search) {
           ? sentences
             ? fillInBlankSpecs(words, sentences, questionPool, formsByWord, options).length
             : 0
-          : countQuestions(words, options, questionPool, transformations, formsByWord, conjugations),
+          : countQuestions({ words, conjugations, formsByWord, transformations, questionPool, options }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- options.flags, questionFocus and answerStyle on purpose: typing a question count must not recount the pool
     [words, jlptMode, jlptPool, particleMode, particleData, meaningMode, fillMode, sentences, questionPool, transformations, formsByWord, conjugations, options.flags, options.questionFocus, options.answerStyle],
   )
@@ -413,7 +379,7 @@ export function useQuizEngine(search: string = window.location.search) {
     else if (particleMode) startParticleQuiz()
     else if (meaningMode) startMeaningQuiz()
     else if (fillMode) startFillInBlank()
-    else startQuizWith(options, questionPool, poolSize)
+    else startConjugationQuiz()
   }
 
   /** A Meaning Quiz: random Word and Form pairs of the Quiz Pool, each asked for its English meaning. */
@@ -430,17 +396,15 @@ export function useQuizEngine(search: string = window.location.search) {
   /** A JLPT Drill: random questions of the checked types of the level and section. */
   function startJlptDrill() {
     // The number counts units: questions, or in Reading passages, so that a passage is never cut off.
-    const units = [...jlptPool]
-    shuffle(units)
-    const count = Math.max(1, parseInt(options.numQuestions, 10) || 0)
-    beginSession(units.slice(0, count).flat().map(jlptSpec), options, 'No JLPT questions: turn on at least one question type.')
+    beginSession(randomPart(jlptPool).flat().map(jlptSpec), options, 'No JLPT questions: turn on at least one question type.')
   }
+
+  /** As many random items as the learner asks for, or all when there are fewer. */
+  const randomPart = <T,>(items: T[]) => shuffled(items, Math.random).slice(0, questionCount(options))
 
   /** A quiz of the requested length, picked at random from the specs. */
   function beginRandomSession(specs: QuestionSpec[], emptyError: string) {
-    shuffle(specs)
-    const numQuestions = Math.max(1, parseInt(options.numQuestions, 10) || 0)
-    beginSession(specs.slice(0, numQuestions), options, emptyError)
+    beginSession(randomPart(specs), options, emptyError)
   }
 
   /** A quiz of Fill-in-the-Blank Questions: random Word × Form pairs that have an Example Sentence, each with a fresh random sentence. */
@@ -457,9 +421,7 @@ export function useQuizEngine(search: string = window.location.search) {
       return
     }
     const candidates = transformations.filter((t) => !t.tags.includes('trick') && forms.furigana[t.from]?.length && forms.furigana[t.to]?.length)
-    shuffle(candidates)
-    const numQuestions = Math.max(1, parseInt(options.numQuestions, 10) || 0)
-    const specs = candidates.slice(0, numQuestions).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
+    const specs = randomPart(candidates).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
     beginSession(specs, options, `No questions for "${entry}".`)
   }
 
@@ -472,22 +434,9 @@ export function useQuizEngine(search: string = window.location.search) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- startWordDrill reads the current render's Words
   }, [drillWord, drillWords])
 
-  function startQuizWith(opts: QuizOptions, pool: string[], size: number) {
-    // A pool smaller than the requested length gives a shorter quiz, never a repeated question.
-    const numQuestions = Math.min(Math.max(1, parseInt(opts.numQuestions, 10) || 0), size)
-    const specs: QuestionSpec[] = []
-    const pickedIds = new Set<string>()
-
-    // Picks are random, so allow extra draws for repeats (and rare trick questions) before giving up.
-    for (let draw = 0; specs.length < numQuestions && draw < numQuestions * 20; draw++) {
-      const spec = pickQuestionSpec({ words, conjugations, readingConjugations, transformations, questionPool: pool, options: opts })
-      if (!spec) break
-      if (pickedIds.has(spec.id)) continue
-      pickedIds.add(spec.id)
-      specs.push(spec)
-    }
-
-    beginSession(specs, opts, 'Not enough available questions for the current filters.')
+  /** A Conjugation quiz. A pool smaller than the requested length gives a shorter quiz, never a repeated question. */
+  function startConjugationQuiz() {
+    beginSession(pickQuestionSpecs({ words, conjugations, formsByWord, transformations, questionPool, options }, questionCount(options)), options, 'Not enough available questions for the current filters.')
   }
 
   function beginSession(specs: QuestionSpec[], opts: QuizOptions, emptyError: string) {

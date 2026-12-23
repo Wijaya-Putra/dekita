@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { FORM_OPTION_KEYS, GROUP_OPTION_KEYS } from '@/engine'
+import { FORM_OPTION_KEYS, GROUP_OPTION_KEYS, questionCount } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 import { MODES } from './modes'
@@ -27,7 +27,7 @@ function startProblem({ mode, options, poolSize, loading }: Engine): string | nu
 /** "Your session": what Start will start. A panel beside the options, and on a phone a bar above the tab bar. */
 export function SessionSummary({ engine, unit, selected }: { engine: Engine; unit: string; selected: [label: string, count: number] }) {
   const { mode, options, poolSize, loading } = engine
-  const asked = Math.max(1, parseInt(options.numQuestions, 10) || 0)
+  const asked = questionCount(options)
   const problem = startProblem(engine) ?? engine.startError
   // [label, value, shown on a phone]: a phone shows the mode and the Answer Style right above.
   const rows: Array<[string, string | number, boolean]> = [

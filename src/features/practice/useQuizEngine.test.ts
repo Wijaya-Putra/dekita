@@ -231,6 +231,81 @@ describe('useQuizEngine', () => {
       expect(totalQuestions).toBeLessThanOrEqual(poolSize)
     })
 
+    describe('the session has exactly the number of questions that "Your session" shows (issue #190)', () => {
+      type Hook = { result: { current: ReturnType<typeof useQuizEngine> } }
+      const PARTICLES = Object.keys(DEFAULT_OPTIONS.flags).filter((key) => key.startsWith('particle:'))
+      /** Starts the same session some times, because the questions are random. */
+      function expectPromised(hook: Hook, count: string, times = 4) {
+        act(() => hook.result.current.setNumQuestions(count))
+        const { poolSize } = hook.result.current
+        expect(poolSize).toBeGreaterThan(0)
+        for (let i = 0; i < times; i++) {
+          act(() => hook.result.current.startQuiz())
+          const { queue, totalQuestions } = hook.result.current.session!
+          expect(new Set(queue.map((spec) => spec.id)).size).toBe(queue.length)
+          expect(totalQuestions).toBe(Math.min(Number(count), poolSize))
+          act(() => hook.result.current.endSession())
+          act(() => hook.result.current.backToStart())
+        }
+        return poolSize
+      }
+      const onlyGroup = (hook: Hook, group: string) => act(() => {
+        hook.result.current.setFlags(GROUP_OPTION_KEYS, false)
+        hook.result.current.setFlag(group, true)
+      })
+
+      it.each([true, false])('Conjugation, with trick questions: %s', (trick) => {
+        const hook = renderHook(() => useQuizEngine(''))
+        act(() => hook.result.current.setFlag('trick', trick))
+        onlyGroup(hook, 'kuru')
+        // 来る in 4 Forms: 8 changes, and with trick questions one for each Form.
+        expect(expectPromised(hook, '20')).toBe(trick ? 12 : 8)
+        for (const count of ['1', '7', '11']) expectPromised(hook, count)
+
+        for (const group of ['iku', 'aru', 'tou', 'honorific']) {
+          onlyGroup(hook, group)
+          expectPromised(hook, '20')
+          expectPromised(hook, '999')
+        }
+        onlyGroup(hook, 'iku')
+        act(() => hook.result.current.setQuestionFocus('past'))
+        expectPromised(hook, '20')
+        expectPromised(hook, '3')
+      })
+
+      it('the Meaning Quiz', () => {
+        const hook = renderHook(() => useQuizEngine('mode=meaning'))
+        onlyGroup(hook, 'kuru')
+        expect(expectPromised(hook, '20')).toBe(4)
+        expectPromised(hook, '3')
+      })
+
+      it('Fill-in-the-Blank', async () => {
+        const hook = renderHook(() => useQuizEngine(''))
+        act(() => hook.result.current.setFlag('fill_in_blank', true))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        onlyGroup(hook, 'kuru')
+        expectPromised(hook, '20')
+        expectPromised(hook, '2')
+      })
+
+      it('Particles', async () => {
+        const hook = renderHook(() => useQuizEngine('mode=particles'))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        act(() => hook.result.current.setFlags(PARTICLES.slice(1), false))
+        expectPromised(hook, '999')
+        expectPromised(hook, '5')
+      })
+
+      it('the JLPT Drill', async () => {
+        const hook = renderHook(() => useQuizEngine('mode=jlpt'))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        act(() => hook.result.current.setJlpt({ off: hook.result.current.jlptTypes.slice(1).map((t) => t.id) }))
+        expectPromised(hook, '9999', 1)
+        expectPromised(hook, '5')
+      })
+    })
+
     it('startQuiz sets a startError instead of starting when the filters allow no valid questions', () => {
       const hook = renderHook(() => useQuizEngine())
       // Separate act() calls: startQuiz reads the memoized questionPool from its own render's

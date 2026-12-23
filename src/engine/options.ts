@@ -83,6 +83,9 @@ export const DEFAULT_OPTIONS: QuizOptions = {
   jlpt: DEFAULT_JLPT_OPTIONS,
 }
 
+/** How many questions the learner asks for: at least 1, also while the field is empty. */
+export const questionCount = ({ numQuestions }: QuizOptions) => Math.max(1, parseInt(numQuestions, 10) || 0)
+
 export function buildQuestionPool(words: WordsMap, options: QuizOptions): string[] {
   return Object.keys(words).filter((word) => options.flags[words[word].group] === true && !words[word].unverified)
 }

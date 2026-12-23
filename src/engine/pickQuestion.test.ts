@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { QuizOptions, Transformation, WordConjugations, WordsMap } from './types'
 import { DEFAULT_OPTIONS } from './options'
-import { pickQuestionSpec } from './pickQuestion'
+import commonData from '@/data/jmdict-common.json'
+import rulesData from '@/data/rules.json'
+import wordsData from '@/data/words.json'
+import { calculateAllConjugations, getVerbForms } from './conjugate'
+import { countQuestions, pickQuestionSpec, pickQuestionSpecs } from './pickQuestion'
+import { calculateTransformations } from './transformations'
+import type { Rules } from './types'
 
 // Deterministic RNG so pool-exhaustion / retry logic is reproducible in tests.
 function seededRng(seed: number) {
@@ -188,5 +194,44 @@ describe('pickQuestionSpec', () => {
       expect(spec).toBeDefined()
       expect(spec!.entry).toBe('word0')
     }
+  })
+})
+
+describe('pickQuestionSpecs (issue #190)', () => {
+  const rules = rulesData as unknown as Rules
+  const real = { ...(commonData as unknown as WordsMap), ...(wordsData as unknown as WordsMap) }
+  const realConjugations = calculateAllConjugations(real, rules)
+  const all = {
+    words: real,
+    conjugations: realConjugations,
+    formsByWord: Object.fromEntries(Object.keys(real).map((key) => [key, getVerbForms(realConjugations[key])])),
+    transformations: calculateTransformations(realConjugations),
+    questionPool: Object.keys(real),
+    options: options(),
+  }
+  const isTrick = (spec: { transformation: Transformation }) => spec.transformation.tags.includes('trick')
+
+  it('gives every question of a small pool once, and the trick questions only when there is nothing else', () => {
+    const deps = { ...all, questionPool: ['来る'] }
+    // 4 Forms: 8 changes and 4 trick questions.
+    expect(countQuestions(deps)).toBe(12)
+    for (let seed = 1; seed <= 30; seed++) {
+      const specs = pickQuestionSpecs({ ...deps, rng: seededRng(seed) }, 50)
+      expect(new Set(specs.map((spec) => spec.id)).size).toBe(12)
+      expect(specs.filter(isTrick)).toHaveLength(4)
+    }
+    const tricksAtEight = Array.from({ length: 30 }, (_, seed) => pickQuestionSpecs({ ...deps, rng: seededRng(seed + 1) }, 8).filter(isTrick).length)
+    expect(Math.max(...tricksAtEight)).toBeLessThan(4)
+  })
+
+  it('keeps trick questions rare in a large pool', () => {
+    const specs = pickQuestionSpecs({ ...all, rng: seededRng(3) }, 1000)
+    expect(specs).toHaveLength(1000)
+    expect(specs.filter(isTrick).length).toBeGreaterThan(5)
+    expect(specs.filter(isTrick).length).toBeLessThan(80)
+  })
+
+  it('gives nothing when the options allow nothing', () => {
+    expect(pickQuestionSpecs({ ...all, options: options({ plain: false }) }, 10)).toEqual([])
   })
 })
