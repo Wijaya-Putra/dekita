@@ -28,6 +28,7 @@ export function Footer() {
             <A href="https://www.edrdg.org/">Electronic Dictionary Research and Development Group</A>, used under its{' '}
             <A href="https://www.edrdg.org/edrdg/licence.html">licence</A> (CC BY-SA 4.0).
           </li>
+          <li>Kanji readings and parts in the JLPT Drill: KANJIDIC2 and KRADFILE, the property of the same Group, under the same licence.</li>
           <li>
             Example Sentences: <A href="https://tatoeba.org/">Tatoeba</A>, under <A href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</A>.
           </li>
