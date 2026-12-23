@@ -1,10 +1,10 @@
-import Link from 'next/link'
+import { CardLink } from '@/components/ui/card'
 import { GRAMMAR_PATTERNS, LEVELS } from '@/features/grammar/grammarData'
 import { formLabel, GUIDE_FORMS } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: 'Resources · JP-Verb-Quiz', description: 'Read how Japanese works: every Form, the Particles and every Grammar Pattern.' }
+export const metadata = { title: 'Resources · Dekita', description: 'Read how Japanese works: every Form, the Particles and every Grammar Pattern.' }
 
 const FORM_CHIPS = ['te-form', 'past', 'potential']
 const GRAMMAR_CHIPS = ['te-mo-ii', 'tai', 'node'].map((slug) => GRAMMAR_PATTERNS.find((p) => p.slug === slug)!.pattern)
@@ -33,17 +33,17 @@ const CARDS: Array<{ href: string; count: string; title: string; chips: string[]
 
 export default function ResourcesPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-10 p-4 sm:p-6 sm:pt-12">
+    <main className="mx-auto max-w-page space-y-10 p-4 md:p-6 md:pt-12">
       <header className="max-w-2xl space-y-3">
         <h1 className="text-4xl font-black">Resources</h1>
         <p className="text-muted-foreground leading-relaxed">Read how Japanese works. Start with the Forms, then the Particles, then the Grammar Patterns that build on both.</p>
       </header>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {CARDS.map(({ href, count, title, chips, chipLang, chipClassName = 'bg-muted', text }) => (
-          <Link
+          <CardLink
             key={href}
             href={href}
-            className="hover:border-primary flex flex-col gap-4 rounded-lg border-2 p-5 shadow-[0_4px_0_var(--color-border)] hover:shadow-[0_4px_0_var(--color-primary)]"
+            className="flex flex-col gap-4 p-5"
           >
             <span className="text-primary text-sm font-bold uppercase">{count}</span>
             <h2 className="text-2xl font-black">{title}</h2>
@@ -55,7 +55,7 @@ export default function ResourcesPage() {
               ))}
             </span>
             <span className="text-muted-foreground leading-relaxed">{text}</span>
-          </Link>
+          </CardLink>
         ))}
       </div>
     </main>

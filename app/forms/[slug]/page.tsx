@@ -23,7 +23,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { overview, guide } = lookUp((await params).slug)
-  return { title: `${overview?.title ?? guide?.label ?? 'Not found'} · Forms · JP-Verb-Quiz` }
+  return { title: `${overview?.title ?? guide?.label ?? 'Not found'} · Forms · Dekita` }
 }
 
 export default async function FormsSlugPage({ params }: { params: Params }) {

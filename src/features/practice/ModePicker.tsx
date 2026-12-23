@@ -30,7 +30,7 @@ function ModeItem({ id, pressed, onClick, description, children }: { id: string;
       aria-describedby={`mode-${id}`}
       onClick={onClick}
       className={cn(
-        'focus-visible:ring-ring rounded-md border px-4 py-3 text-left outline-none focus-visible:ring-2',
+        'rounded-md border px-4 py-3 text-left',
         pressed ? 'border-foreground ring-foreground bg-background ring-1' : 'hover:bg-accent border-input bg-background',
       )}
     >

@@ -62,10 +62,10 @@ export function ParticleQuizScreen(engine: Engine) {
   }
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-6">
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 md:px-6 md:pt-6">
       <QuizHeader session={session} onEnd={engine.endSession} />
 
-      <div className="space-y-2 rounded-lg border p-4 text-center sm:p-6">
+      <div className="space-y-2 rounded-lg border p-4 text-center md:p-6">
         <p className="text-muted-foreground text-sm">Fill in the missing particle</p>
         <p lang="ja" data-testid="particle-sentence" className="jp-text text-2xl break-words sm:text-3xl">
           {question.ja.slice(0, question.blank[0])}

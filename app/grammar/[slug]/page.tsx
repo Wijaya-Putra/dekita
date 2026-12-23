@@ -14,8 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const pattern = grammarPattern((await params).slug)
-  if (!pattern) return { title: 'Not found · Grammar · JP-Verb-Quiz' }
-  return { title: `${pattern.pattern} · Grammar · JP-Verb-Quiz`, description: `${pattern.pattern} (JLPT ${pattern.level}): ${pattern.meaning}` }
+  if (!pattern) return { title: 'Not found · Grammar · Dekita' }
+  return { title: `${pattern.pattern} · Grammar · Dekita`, description: `${pattern.pattern} (JLPT ${pattern.level}): ${pattern.meaning}` }
 }
 
 export default async function GrammarSlugPage({ params }: { params: Params }) {

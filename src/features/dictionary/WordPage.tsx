@@ -23,7 +23,7 @@ export function WordPage({ wordKey, word, meanings, sentences, forms }: WordPage
   const allSentences = sentences.slice(0, MAX_SENTENCES)
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/dictionary" className="hover:text-foreground underline underline-offset-4">
           Dictionary
@@ -202,7 +202,7 @@ function FamilyRows({ family, rows, group }: { family: FormFamily; rows: FormRow
             <Link
               href={familyGuideHref(family)}
               aria-label={`${family.label} in Forms`}
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-5 items-center justify-center rounded-full border text-xs outline-none focus-visible:ring-2"
+              className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded-full border text-xs"
             >
               ?
             </Link>

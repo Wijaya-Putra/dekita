@@ -14,10 +14,11 @@ export function Footer() {
   // The credits stay on every other page; /practice gets the whole screen (the quiz answer bar sits at the bottom).
   if (usePathname() === '/practice') return null
   return (
-    <footer className="text-muted-foreground bg-background mt-16 border-t">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 py-8 text-sm sm:px-6">
-        <h2 className="text-foreground font-semibold">Credits</h2>
-        <ul className="space-y-2">
+    <footer className="text-muted-foreground mt-16 border-t text-sm">
+      {/* <details>, not a menu of our own: the credits stay in the HTML and in the page search while they are folded. */}
+      <details className="max-w-page mx-auto px-4 py-2.5 md:px-6">
+        <summary className="cursor-pointer leading-11 font-semibold">Credits and licences</summary>
+        <ul className="space-y-2 pb-5">
           <li>
             Forked from <A href="https://github.com/LandonJPGinn/jp-verb-quiz">LanDon&apos;s extended version</A>, itself a fork of{' '}
             <A href="https://github.com/wkdonc/wkdonc.github.io">Don&apos;s Japanese Conjugation Drill</A>.
@@ -42,7 +43,7 @@ export function Footer() {
             Interface components: <A href="https://ui.shadcn.com/">shadcn/ui</A>.
           </li>
         </ul>
-      </div>
+      </details>
     </footer>
   )
 }

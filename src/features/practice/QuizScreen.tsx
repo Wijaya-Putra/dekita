@@ -91,7 +91,7 @@ export function QuizScreen(engine: Engine) {
   }
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-6">
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 md:px-6 md:pt-6">
       <QuizHeader session={session} onEnd={engine.endSession} />
 
       {questionData.levelLabels.length > 0 && (

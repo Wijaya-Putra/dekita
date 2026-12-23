@@ -14,8 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const particle = particleBySlug((await params).slug)
-  if (!particle) return { title: 'Not found · Particles · JP-Verb-Quiz' }
-  return { title: `${particle.particle} · Particles · JP-Verb-Quiz`, description: `The particle ${particle.particle} (${particle.romaji}): ${particle.gloss}` }
+  if (!particle) return { title: 'Not found · Particles · Dekita' }
+  return { title: `${particle.particle} · Particles · Dekita`, description: `The particle ${particle.particle} (${particle.romaji}): ${particle.gloss}` }
 }
 
 export default async function ParticleSlugPage({ params }: { params: Params }) {

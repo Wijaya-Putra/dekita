@@ -1,15 +1,16 @@
 import Link from 'next/link'
+import { CardLink } from '@/components/ui/card'
 import { FORM_FAMILIES, formGloss, groupByFamily } from '@/engine'
 import { formLabel, formSlug, GUIDE_FORMS, OVERVIEWS, taberuForm } from '@/features/guide/guideData'
 
-export const metadata = { title: 'Forms · JP-Verb-Quiz', description: 'Every Form explained: what it means, when to use it, and the rule for each Verb Group.' }
+export const metadata = { title: 'Forms · Dekita', description: 'Every Form explained: what it means, when to use it, and the rule for each Verb Group.' }
 
 // The plain family has the empty key; its section needs a real id.
 const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
 
 export default function FormsPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto max-w-page space-y-8 p-4 md:p-6">
       <header className="space-y-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-black">Forms</h1>
@@ -41,23 +42,23 @@ export default function FormsPage() {
         </nav>
       </header>
       {groupByFamily(GUIDE_FORMS, (form) => form).map(({ family, items }) => (
-        <section key={family.key} id={familyId(family.key)} aria-labelledby={`h-${familyId(family.key)}`} className="scroll-mt-4 space-y-3">
+        <section key={family.key} id={familyId(family.key)} aria-labelledby={`h-${familyId(family.key)}`} className="space-y-3">
           <h2 id={`h-${familyId(family.key)}`} className="text-xl font-black">
             {family.label}
           </h2>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
             {items.map((form) => (
-              <Link
+              <CardLink
                 key={form}
                 href={`/forms/${formSlug(form)}`}
-                className="hover:border-primary flex flex-col gap-0.5 rounded-lg border-2 px-4 py-3 shadow-[0_3px_0_var(--color-border)] hover:shadow-[0_3px_0_var(--color-primary)]"
+                className="shadow-raised-sm flex flex-col gap-0.5 px-4 py-3"
               >
                 <span lang="ja" className="text-2xl font-bold">
                   {taberuForm(form)}
                 </span>{' '}
                 <span className="text-primary text-sm font-bold">{formLabel(form)}</span>{' '}
                 <span className="text-muted-foreground text-sm">{formGloss(form)}</span>
-              </Link>
+              </CardLink>
             ))}
           </div>
         </section>

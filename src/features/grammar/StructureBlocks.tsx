@@ -21,7 +21,7 @@ function Block({ block, current }: { block: StructureBlock; current?: string }) 
   return (
     <span className={cn('flex flex-col gap-1 rounded-sm px-4 py-2.5', className)}>
       <span className="text-xs font-bold uppercase">{label}</span>{' '}
-      <span lang={block.kind === 'slot' ? undefined : 'ja'} className="text-2xl font-black whitespace-nowrap sm:text-3xl">
+      <span lang={block.kind === 'slot' ? undefined : 'ja'} className="text-2xl font-black break-keep sm:text-3xl">
         {block.form ? (
           <FormLink form={block.form}>{block.text}</FormLink>
         ) : block.kind === 'particle' ? (

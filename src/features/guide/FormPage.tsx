@@ -115,7 +115,7 @@ function ExceptionsNote({ groups }: { groups: GuideGroup[] }) {
 /** One Guide page: the prose from MDX, then the rule tables and the Form map links that the engine generates. */
 export function FormPage({ guide, patterns = [], children }: { guide: FormGuide; patterns?: GrammarPattern[]; children: ReactNode }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6 lg:max-w-5xl">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6 lg:max-w-page">
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/forms" className="hover:text-foreground underline underline-offset-4">
           Forms

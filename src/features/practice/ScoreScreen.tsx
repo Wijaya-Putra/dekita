@@ -21,7 +21,7 @@ export function ScoreScreen(engine: Engine) {
 
   // A returned test paper: the score in red pen at the top, each answer marked below.
   return (
-    <main className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto max-w-2xl space-y-8 p-4 md:p-6">
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-semibold">{title}</h1>
         {attemptedCount > 0 && (

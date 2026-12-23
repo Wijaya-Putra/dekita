@@ -25,7 +25,7 @@ export function OptionsScreen(engine: Engine) {
   const { startError } = engine
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
       <h1 className="text-2xl font-semibold sm:text-3xl">Practice</h1>
 
       <section aria-label="Mode" className="space-y-3">
@@ -33,7 +33,7 @@ export function OptionsScreen(engine: Engine) {
         <ModePicker mode={engine.mode} onMode={engine.setMode} />
       </section>
 
-      <section aria-label="Options" className="space-y-3 rounded-lg border p-4 sm:p-6">
+      <section aria-label="Options" className="space-y-3 rounded-lg border p-4 md:p-6">
         <h2 className="text-lg font-semibold">2. Set the options</h2>
         <OptionsForm
           engine={engine}
@@ -78,8 +78,8 @@ function OptionsForm({ engine, error, onStart }: { engine: Engine; error: React.
                 disabled={!!onlyStyle && style !== answerStyle}
                 onClick={() => engine.setAnswerStyle(style)}
                 className={cn(
-                  'focus-visible:ring-ring min-h-11 rounded-md border-2 border-b-4 px-4 text-sm font-semibold outline-none focus-visible:ring-2',
-                  answerStyle === style ? 'border-blue-ink text-blue-ink bg-blue-ink/10' : 'border-input bg-background enabled:hover:bg-accent disabled:text-muted-foreground disabled:cursor-not-allowed',
+                  'min-h-11 rounded-sm border-2 px-4 text-sm font-semibold',
+                  answerStyle === style ? 'border-blue-ink text-blue-ink bg-slot' : 'bg-background enabled:shadow-raised-sm enabled:hover:border-blue-ink disabled:text-muted-foreground disabled:cursor-not-allowed',
                 )}
               >
                 {label}
@@ -151,8 +151,8 @@ function OptionsForm({ engine, error, onStart }: { engine: Engine; error: React.
 
 const segmentClass = (pressed: boolean) =>
   cn(
-    'focus-visible:ring-ring min-h-11 rounded-md border-2 border-b-4 px-4 text-left text-sm font-semibold outline-none focus-visible:ring-2',
-    pressed ? 'border-blue-ink text-blue-ink bg-blue-ink/10' : 'border-input bg-background hover:bg-accent',
+    'min-h-11 rounded-sm border-2 px-4 text-left text-sm font-semibold',
+    pressed ? 'border-blue-ink text-blue-ink bg-slot' : 'bg-background shadow-raised-sm hover:border-blue-ink',
   )
 
 /** The JLPT Drill setup (issue #123): one level, one section, and its question types that have content, all on by default. */

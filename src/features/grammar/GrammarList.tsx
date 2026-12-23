@@ -1,6 +1,6 @@
 'use client'
-import Link from 'next/link'
 import { useState } from 'react'
+import { CardLink } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { BLOCK_STYLES } from './blockStyles'
@@ -66,11 +66,11 @@ export function GrammarList({ rows, levels }: { rows: GrammarRow[]; levels: read
       <ul aria-label="Grammar Patterns" className="space-y-3">
         {shown.map((row) => (
           <li key={row.slug}>
-            <Link
+            <CardLink
               href={`/grammar/${row.slug}`}
               // The blocks are a visual aid; the name and meaning make a short, clear link name.
               aria-label={`${row.pattern}: ${row.meaning}`}
-              className="hover:border-blue-ink flex flex-wrap items-baseline gap-x-2.5 gap-y-2 rounded-lg border-2 px-4 py-3 shadow-[0_3px_0_var(--color-border)] hover:shadow-[0_3px_0_var(--color-blue-ink)]"
+              className="shadow-raised-sm flex flex-wrap items-baseline gap-x-2.5 gap-y-2 px-4 py-3"
             >
               <span className="flex basis-full flex-wrap items-center gap-1.5">
                 {row.blocks.map((block, i) => (
@@ -88,7 +88,7 @@ export function GrammarList({ rows, levels }: { rows: GrammarRow[]; levels: read
               </span>{' '}
               <span>{row.meaning}</span>
               {q && <span className="text-muted-foreground text-xs"> JLPT {row.level}</span>}
-            </Link>
+            </CardLink>
           </li>
         ))}
       </ul>

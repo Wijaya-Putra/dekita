@@ -39,13 +39,13 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
   )
 
   return (
-    <main className={cn('mx-auto flex flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-6', passage ? 'max-w-5xl' : 'max-w-2xl')}>
+    <main className={cn('mx-auto flex flex-col gap-4 px-4 pt-4 md:px-6 md:pt-6', passage ? 'max-w-page' : 'max-w-2xl')}>
       <QuizHeader session={session} onEnd={engine.endSession} />
 
       {/* A Reading question (issue #130): the passage left and the question right on wide screens, stacked on a phone. */}
       <div className={passage ? 'flex flex-1 flex-col gap-4 md:grid md:grid-cols-2' : 'contents'}>
         {passage && (
-          <article className="space-y-3 rounded-lg border p-4 sm:p-6">
+          <article className="space-y-3 rounded-lg border p-4 md:p-6">
             {instruction}
             <p lang="ja" data-testid="jlpt-passage" className="jp-text text-lg leading-loose break-words whitespace-pre-line">
               <StemParts parts={passage} />
@@ -74,7 +74,7 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
               </p>
             </>
           ) : (
-            <div className="space-y-4 rounded-lg border p-4 sm:p-6">
+            <div className="space-y-4 rounded-lg border p-4 md:p-6">
               {instruction}
               <p lang="ja" data-testid="jlpt-stem" className="jp-text text-2xl leading-loose break-words sm:text-3xl">
                 <StemParts parts={question.stem} />

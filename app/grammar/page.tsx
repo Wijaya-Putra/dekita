@@ -1,7 +1,7 @@
 import { GrammarList, type GrammarRow } from '@/features/grammar/GrammarList'
 import { GRAMMAR_PATTERNS, LEVELS, structureRows } from '@/features/grammar/grammarData'
 
-export const metadata = { title: 'Grammar · JP-Verb-Quiz', description: 'Grammar Patterns for JLPT N5 to N1: structure, meaning, Forms and Example Sentences.' }
+export const metadata = { title: 'Grammar · Dekita', description: 'Grammar Patterns for JLPT N5 to N1: structure, meaning, Forms and Example Sentences.' }
 
 const ROWS: GrammarRow[] = GRAMMAR_PATTERNS.map((p) => {
   const rows = structureRows(p.formation)
@@ -18,7 +18,7 @@ const ROWS: GrammarRow[] = GRAMMAR_PATTERNS.map((p) => {
 
 export default function GrammarPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <main className="mx-auto max-w-page space-y-6 p-4 md:p-6">
       <header className="space-y-1">
         <h1 className="text-3xl font-black">Grammar</h1>
         <p className="text-muted-foreground">

@@ -60,7 +60,7 @@ export function DictionarySearch() {
       <ul aria-label="Search results" className="divide-y border-y empty:hidden">
         {results.map((entry) => (
           <li key={entry.k}>
-            <Link href={`/dictionary/${encodeURIComponent(entry.k)}`} className="hover:bg-accent focus-visible:ring-ring flex items-baseline gap-3 overflow-hidden px-2 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset">
+            <Link href={`/dictionary/${encodeURIComponent(entry.k)}`} className="hover:bg-accent flex items-baseline gap-3 overflow-hidden px-2 py-2 focus-visible:-outline-offset-3">
               <span className="jp-text shrink-0 text-lg font-semibold" lang="ja">
                 {entry.w}
               </span>

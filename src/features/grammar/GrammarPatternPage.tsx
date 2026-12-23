@@ -32,14 +32,14 @@ function MarkedSentence({ pattern, ja }: { pattern: GrammarPattern; ja: string }
 /** One Grammar Pattern page: the structure first as blocks, then the Example Sentences, notes and related patterns. */
 export function GrammarPatternPage({ pattern, related }: { pattern: GrammarPattern; related: GrammarPattern[] }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6 lg:max-w-5xl">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6 lg:max-w-page">
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/grammar" className="hover:text-foreground underline underline-offset-4">
           Grammar
         </Link>
       </nav>
 
-      <section aria-labelledby="pattern" className="space-y-6 rounded-lg border-2 p-5 shadow-[0_4px_0_var(--color-border)]">
+      <section aria-labelledby="pattern" className="space-y-6 rounded-lg border-2 p-5">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="text-muted-foreground text-lg">
             <h1 id="pattern" lang="ja" className="inline font-bold">

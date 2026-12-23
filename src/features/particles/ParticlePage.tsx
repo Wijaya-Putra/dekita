@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CardLink } from '@/components/ui/card'
 import { structureBlocks, type GrammarPattern } from '@/features/grammar/grammarData'
 import { Source } from '@/features/grammar/GrammarPatternPage'
 import { StructureBlocks } from '@/features/grammar/StructureBlocks'
@@ -21,7 +22,7 @@ function MarkedSentence({ particle, match, ja }: { particle: string; match: stri
 /** One Particle page: the Particle large, then each use with its structure and Example Sentences, then the Grammar Patterns that use it. */
 export function ParticlePage({ particle, patterns }: { particle: Particle; patterns: GrammarPattern[] }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/resources" className="hover:text-foreground underline underline-offset-4">
           Resources
@@ -36,7 +37,7 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
         <span
           aria-hidden="true"
           lang="ja"
-          className="bg-primary text-primary-foreground flex h-28 min-w-28 items-center px-4 whitespace-nowrap justify-center rounded-lg text-6xl font-black shadow-[0_4px_0_var(--color-blue-ink-edge)]"
+          className="bg-primary text-primary-foreground flex h-28 min-w-28 items-center px-4 whitespace-nowrap justify-center rounded-lg text-6xl font-black"
         >
           {particle.particle}
         </span>
@@ -57,7 +58,7 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
       </div>
 
       {particle.uses.map((use, i) => (
-        <section key={use.title} aria-labelledby={`use-${i + 1}`} className="space-y-4 rounded-lg border-2 p-5 shadow-[0_4px_0_var(--color-border)]">
+        <section key={use.title} aria-labelledby={`use-${i + 1}`} className="space-y-4 rounded-lg border-2 p-5">
           <h2 id={`use-${i + 1}`} className="text-lg font-black">
             {i + 1} · {use.title}
           </h2>
@@ -94,9 +95,9 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
           <ul className="flex flex-wrap gap-3">
             {patterns.map((p) => (
               <li key={p.slug}>
-                <Link href={`/grammar/${p.slug}`} lang="ja" className="hover:border-blue-ink block rounded-md border-2 px-4 py-2.5 font-bold shadow-[0_4px_0_var(--color-border)]">
+                <CardLink href={`/grammar/${p.slug}`} lang="ja" className="rounded-sm px-4 py-2.5 font-bold">
                   {p.pattern}
-                </Link>
+                </CardLink>
               </li>
             ))}
           </ul>

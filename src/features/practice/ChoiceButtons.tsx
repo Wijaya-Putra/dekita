@@ -47,8 +47,8 @@ export function ChoiceButtons({ choices, labels, long, english, accepted, feedba
             disabled={!!feedback}
             onClick={() => onPick(choice)}
             className={cn(
-              'focus-visible:ring-ring flex min-h-14 items-center gap-3 rounded-md border-2 border-b-4 px-4 py-2 text-left outline-none focus-visible:ring-2',
-              mark === 'accepted' ? 'border-correct bg-correct-tint' : mark === 'picked' ? 'border-destructive bg-wrong-tint' : 'border-input bg-background enabled:hover:bg-accent',
+              'enabled:shadow-raised flex min-h-14 items-center gap-3 rounded-md border-2 px-4 py-2 text-left',
+              mark === 'accepted' ? 'border-correct-edge bg-correct-tint' : mark === 'picked' ? 'border-wrong-edge bg-wrong-tint' : 'bg-background enabled:hover:border-blue-ink',
             )}
           >
             <span className="text-muted-foreground rounded-sm border px-2 text-sm font-semibold">{i + 1}</span>
@@ -58,7 +58,7 @@ export function ChoiceButtons({ choices, labels, long, english, accepted, feedba
                 {labels?.[i] ?? choice}
               </span>
               {mark && (
-                <span className={cn('ml-auto text-sm font-semibold', mark === 'accepted' ? 'text-correct' : 'text-destructive')}>{picked ? 'Your answer' : 'Accepted Answer'}</span>
+                <span className={cn('ml-auto text-sm font-semibold', mark === 'accepted' ? 'text-correct' : 'text-wrong')}>{picked ? 'Your answer' : 'Accepted Answer'}</span>
               )}
             </span>
           </button>

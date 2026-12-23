@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { CardLink } from '@/components/ui/card'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import type { Rules, WordsMap } from '@/engine'
@@ -24,13 +25,13 @@ const COUNTS: Array<[value: string, term: string]> = [
   [`${LEVELS[0]}–${LEVELS.at(-1)}`, 'JLPT Levels'],
 ]
 
-const CARD = 'hover:border-primary bg-background flex flex-col gap-4 rounded-lg border-2 p-5 shadow-[0_4px_0_var(--color-border)] hover:shadow-[0_4px_0_var(--color-primary)]'
+const CARD = 'flex flex-col gap-4 p-5'
 const CHIP = 'rounded-sm px-3 py-1.5 font-bold'
 
 export function LandingPage() {
   return (
     <main>
-      <section aria-labelledby="hero" className="mx-auto flex max-w-5xl flex-wrap items-center gap-10 px-4 py-12 sm:px-6 sm:py-16">
+      <section aria-labelledby="hero" className="mx-auto flex max-w-page flex-wrap items-center gap-10 px-4 py-12 md:px-6 sm:py-16">
         <div className="flex flex-[1_1_22rem] flex-col gap-6">
           <p className="text-blue-ink text-sm font-bold tracking-wide uppercase">Japanese verbs and adjectives</p>
           <h1 id="hero" className="text-4xl leading-tight font-black sm:text-5xl">
@@ -46,13 +47,13 @@ export function LandingPage() {
             </Button>
           </div>
         </div>
-        <div className="flex-[1_1_20rem] rounded-lg border-2 p-5 shadow-[0_4px_0_var(--color-border)]">
+        <div className="flex-[1_1_20rem] rounded-lg border-2 p-5">
           <SampleQuestion samples={samples} />
         </div>
       </section>
 
       <section aria-labelledby="refs" className="bg-muted/50 border-t-2">
-        <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-page space-y-10 px-4 py-12 md:px-6 sm:py-16">
           <div className="max-w-2xl space-y-3">
             <h2 id="refs" className="text-3xl font-black">
               Stuck on a rule? Look it up.
@@ -60,7 +61,7 @@ export function LandingPage() {
             <p className="text-muted-foreground leading-relaxed">Every Form, Grammar Pattern and Particle has its own page. The Dictionary shows every Form of every Word.</p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            <Link href="/resources" aria-labelledby="resources-card" className={CARD}>
+            <CardLink href="/resources" aria-labelledby="resources-card" className={CARD}>
               <span className="text-blue-ink text-sm font-bold uppercase">Resources</span>
               <h3 id="resources-card" className="text-2xl font-black">Forms, Grammar and Particles</h3>
               <span className="flex flex-wrap gap-2">
@@ -73,8 +74,8 @@ export function LandingPage() {
                 <span className={`${CHIP} bg-muted`}>{GRAMMAR_PATTERNS.length} Grammar Patterns</span>
               </span>
               <span className="text-muted-foreground leading-relaxed">Read the structure first, then the meaning and real Example Sentences.</span>
-            </Link>
-            <Link href="/dictionary" aria-labelledby="dictionary-card" className={CARD}>
+            </CardLink>
+            <CardLink href="/dictionary" aria-labelledby="dictionary-card" className={CARD}>
               <span className="text-blue-ink text-sm font-bold uppercase">Dictionary</span>
               <h3 id="dictionary-card" className="text-2xl font-black">Every Form of any Word</h3>
               <span aria-hidden className="text-muted-foreground flex h-12 items-center gap-2 rounded-md border-2 px-4">
@@ -82,13 +83,13 @@ export function LandingPage() {
                 Search 行く, taberu, to read…
               </span>
               <span className="text-muted-foreground leading-relaxed">{WORD_COUNT} Words, with the conjugation of each Form.</span>
-            </Link>
+            </CardLink>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="contains" className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-page space-y-12 px-4 py-12 md:px-6 sm:py-16">
           <h2 id="contains" className="text-3xl font-black">
             What the site contains
           </h2>
@@ -100,7 +101,7 @@ export function LandingPage() {
               </div>
             ))}
           </dl>
-          <Button size="lg" variant="outline" className="text-primary focus-visible:ring-primary-foreground/70 border-0 shadow-[0_4px_0_#9fb0c9]" asChild>
+          <Button size="lg" variant="outline" className="text-primary shadow-on-ink-edge border-0 focus-visible:outline-white" asChild>
             <Link href="/practice">Start practising</Link>
           </Button>
         </div>

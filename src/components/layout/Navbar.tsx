@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ClientOnly } from './ClientOnly'
+import { Logo } from './Logo'
 import { SfxToggle } from './SfxToggle'
 
 const FEEDBACK_URL = 'https://forms.gle/DMr4quLh7ksRVPS16'
@@ -21,9 +22,9 @@ export function Navbar() {
 
   return (
     <header className="bg-background sticky top-0 z-20 border-b">
-      <div className="mx-auto flex h-12 max-w-5xl items-end gap-6 px-4 sm:px-6">
-        <Link href="/" className="focus-visible:ring-ring mb-3 rounded-sm font-semibold outline-none focus-visible:ring-2">
-          JP-Verb-Quiz
+      <div className="mx-auto flex h-12 max-w-page items-end gap-6 px-4 md:px-6">
+        <Link href="/" aria-label="Dekita, home" className="shrink-0 self-center rounded-sm">
+          <Logo />
         </Link>
 
         {/* One landmark: a bottom tab bar below md, index tabs along the top from md. */}
@@ -39,7 +40,7 @@ export function Navbar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'focus-visible:ring-ring flex flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset',
+                  'flex flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:-outline-offset-3',
                   'md:flex-row md:rounded-t-md md:border md:px-4 md:py-1.5 md:text-sm',
                   active
                     ? 'text-foreground border-t-foreground border-t-2 md:bg-background md:border-border md:border-b-background md:border-t'
@@ -57,7 +58,7 @@ export function Navbar() {
           <Button asChild variant="outline" size="sm">
             <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" aria-label="Give feedback (opens in a new tab)">
               <MessageSquare aria-hidden />
-              <span className="hidden sm:inline">Feedback</span>
+              <span className="hidden md:inline">Feedback</span>
             </a>
           </Button>
           <ClientOnly>

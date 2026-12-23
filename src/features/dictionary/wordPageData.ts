@@ -31,7 +31,7 @@ const DESCRIPTION_MEANINGS_LENGTH = 120
 /** Its own title and meta description for each Word page. */
 export function wordMetadata(segment: string): Metadata {
   const props = wordPageProps(segment)
-  if (!props) return { title: 'Word not found · JP-Verb-Quiz' }
+  if (!props) return { title: 'Word not found · Dekita' }
   const { word, meanings } = props
   const spelling = kanjiForm(word.dictionary)
   // Whole meanings only, so that the description never stops in the middle of one.
@@ -41,7 +41,7 @@ export function wordMetadata(segment: string): Metadata {
     meaningText += '; ' + meaning
   }
   return {
-    title: `${spelling} (${word.reading}): ${word.meaning} · JP-Verb-Quiz`,
+    title: `${spelling} (${word.reading}): ${word.meaning} · Dekita`,
     description: `${spelling} (${word.reading}) means "${meaningText}". See every Form of ${spelling}, with Example Sentences, and practise it.`,
   }
 }
