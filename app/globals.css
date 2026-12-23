@@ -158,6 +158,9 @@
   * {
     @apply border-border;
   }
+  body {
+    @apply bg-background text-foreground;
+  }
   /* The sticky header and the phone tab bar must not cover a heading that a link jumps to, or a control that gets the focus. */
   html {
     scroll-padding-block: calc(var(--header-height) + 1rem) calc(var(--tab-bar-height) + 0.5rem);
@@ -174,11 +177,6 @@
     font-weight: 400;
     line-height: 1.2;
   }
-}
-
-/* Not in a layer, and "html body": the framework's own "not found" page paints the body black on a dark system. */
-html body {
-  @apply bg-background text-foreground;
 }
 
 @layer components {
