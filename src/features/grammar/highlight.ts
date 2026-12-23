@@ -3,7 +3,8 @@
 // Finds the highlight of an Example Sentence on a Grammar Pattern page (issue #201).
 // The rule: the highlight is the fixed words of the pattern (についての, not only について) as they stand in this sentence, in
 // their own spelling (欲しい) and conjugated to the end of the word (なければなりません), in one part for each piece of the
-// pattern (ば … ほど) and for each use. What the learner fills in stays outside, and so do です, か or よ after the pattern. A pattern that changes the
+// pattern (ば … ほど) and for each use. What the learner fills in stays outside, and so do the の, な or だ that joins it to the
+// pattern, and です, か or よ after the pattern. A pattern that changes the
 // word itself (the potential) has the changed word as its highlight.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
