@@ -140,7 +140,7 @@ export function useQuizEngine(search: string = window.location.search) {
     }
   }, [wantCommon, wantUncommon, jmdict])
   const wordsLoading = (wantCommon && !jmdict.common) || (wantUncommon && !jmdict.uncommon)
-  // shortcut: with the uncommon Words (~34k Words) the conjugation takes seconds and each filter change recounts the pool for seconds; cache the count per Word when the learner notices.
+  // shortcut: with the uncommon Words (~34k Words) the conjugation takes seconds; cache it per Word when the learner notices.
   const words = useMemo<WordsMap>(() => ({ ...curatedWords, ...jmdict.common, ...jmdict.uncommon, ...opened.words, ...drillWords }), [jmdict, opened, drillWords])
 
   const conjugations = useMemo(() => calculateAllConjugations(words, rules), [words])

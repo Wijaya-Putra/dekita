@@ -1,7 +1,7 @@
 import { shuffled } from './choices'
 import { getVerbForms } from './conjugate'
 import type { QuestionSpec, QuizOptions, Transformation, VerbFormSet, WordConjugations, WordsMap } from './types'
-import { transformationPassesFilters, validQuestion, wordPassesFilters } from './validQuestion'
+import { transformationPassesFilters, wordHasQuestion, wordPassesFilters } from './validQuestion'
 
 export interface PickQuestionDeps {
   words: WordsMap
@@ -46,7 +46,7 @@ function eachQuestion(deps: PickQuestionDeps, { pool, transformations }: ReturnT
     for (const transformation of transformations) {
       const trick = isTrick(transformation)
       if (trick && trickForms.has(transformation.to)) continue
-      if (!validQuestion(deps.words[entry], forms, deps.conjugations[entry], transformation, deps.options)) continue
+      if (!wordHasQuestion(forms, deps.conjugations[entry], transformation, deps.options)) continue
       if (trick) trickForms.add(transformation.to)
       visit(entry, transformation)
     }
@@ -96,7 +96,7 @@ export function pickQuestionSpec(deps: PickQuestionDeps): QuestionSpec | undefin
 }
 
 function drawQuestion(deps: PickQuestionDeps, { pool: filteredPool, transformations: filteredTransformations }: ReturnType<typeof filtered>): QuestionSpec | undefined {
-  const { words, conjugations, options, rng = Math.random, trickKeepChance = 0.033, maxAttempts = 800 } = deps
+  const { conjugations, options, rng = Math.random, trickKeepChance = 0.033, maxAttempts = 800 } = deps
 
   let wordSelection = filteredPool.slice()
 
@@ -111,7 +111,7 @@ function drawQuestion(deps: PickQuestionDeps, { pool: filteredPool, transformati
     const transformation = randomElement(filteredTransformations, rng)
     if (transformation === undefined) return undefined
 
-    let valid = validQuestion(words[entry], formsOf(deps, entry), conjugations[entry], transformation, options)
+    let valid = wordHasQuestion(formsOf(deps, entry), conjugations[entry], transformation, options)
 
     if (!valid) {
       const index = wordSelection.indexOf(entry)
