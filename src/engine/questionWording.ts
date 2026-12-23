@@ -1,4 +1,4 @@
-import { changedTag, commaList } from './transformations'
+import { changedTag, commaList, MEANING } from './transformations'
 import type { Transformation } from './types'
 
 /** The text of a question, and the part of it that the screen puts in bold. */
@@ -6,6 +6,9 @@ export interface Wording {
   text: string
   highlight: string
 }
+
+/** The question of the Meaning Quiz. */
+export const MEANING_QUESTION = 'What does this mean?'
 
 /** The parts of a Form that English says as "the ~ form", with a short explanation, and how to say that the part goes away. */
 const NAMED_FORMS: Record<string, { name: string; gloss?: string; without?: string }> = {
@@ -50,10 +53,11 @@ function askedChange(tag: string, added: boolean, to: string[], group: string): 
   return without ? `form without ${without}` : 'plain form'
 }
 
+const splitTags = (tags: string[]) => ({ named: tags.filter(isNamed), others: tags.filter((tag) => !isNamed(tag)) })
+
 /** What the answer keeps from the given Form; empty when that is only "plain". */
 function keptParts(tags: string[]): string {
-  const named = tags.filter(isNamed)
-  const others = tags.filter((tag) => !isNamed(tag))
+  const { named, others } = splitTags(tags)
   if (others.length === 0) return named.length ? ` Keep the ${namedForm(named)}.` : ''
   return ` Keep it ${commaList(others)}${named.length ? `, in the ${namedForm(named)}` : ''}.`
 }
@@ -65,6 +69,17 @@ export function changeWording({ phrase, to }: Transformation, group: string): Wo
   const tags = tagsOf(to)
   const highlight = askedChange(change.tag, change.added, tags, group)
   return { text: `Change to the ${highlight}.${keptParts(tags.filter((tag) => !change.added || tag !== change.tag))}`, highlight }
+}
+
+/** The question as a short note after the given Word, in a list: "to the past, still negative". */
+export function shortWording({ phrase, to }: Transformation, group: string): string {
+  if (phrase === MEANING) return MEANING_QUESTION
+  const change = changedTag(phrase)
+  if (!change) return `to the ${formName(to)}`
+  const tags = tagsOf(to)
+  const { named, others } = splitTags(tags.filter((tag) => !change.added || tag !== change.tag))
+  const kept = [...(others.length ? [commaList(others)] : []), ...(named.length ? [`in the ${namedForm(named)}`] : [])].join(', ')
+  return `to the ${askedChange(change.tag, change.added, tags, group)}${kept && `, still ${kept}`}`
 }
 
 /** The name of a Form in a sentence: "plain past negative", "polite 〜たい form", "dictionary form". */

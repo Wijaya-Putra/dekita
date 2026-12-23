@@ -10,6 +10,7 @@ import {
   currentSpec,
   DEFAULT_OPTIONS,
   fillInBlankSpecs,
+  formPageName,
   getVerbForms,
   groupLogByQuestion,
   isSessionComplete,
@@ -17,15 +18,18 @@ import {
   JLPT_SECTIONS,
   JLPT_TYPES,
   meaningQuizSpecs,
+  missedSpecs,
   particleAnswerAccepted,
   particleChoices,
   particleQuizSpecs,
   pickQuestionSpec,
   recordAnswer,
+  shortWording,
   startSession,
   transformationPassesFilters,
   validQuestion,
   wordPassesFilters,
+  wordWithParenReading,
   type JlptLevel,
   type JlptOptions,
   type JlptQuestion,
@@ -507,14 +511,19 @@ export function useQuizEngine(search: string = window.location.search) {
     const trimmed = response.trim()
     const correct = questionData.answerKanji.includes(trimmed) || questionData.answerKana.includes(trimmed)
     const spec = currentSpec(session)!
+    const { givenWordHtml, givenReading, explanation: { rule } } = questionData
 
     const nextSession = recordAnswer(session, spec, {
       id: spec.id,
-      question: questionData.questionPhrase,
-      givenWordHtml: questionData.givenWordHtml,
+      question: shortWording(spec.transformation, words[spec.entry].group),
+      // The Meaning Quiz shows the reading below the Word; a list has it as furigana.
+      givenWordHtml: givenReading ? wordWithParenReading(givenWordHtml, givenReading) : givenWordHtml,
       response: trimmed,
       answer: questionData.answerPlain,
       correct,
+      answerKanji: questionData.answerKanji,
+      answerKana: questionData.answerKana,
+      page: rule ? { href: rule.formHref, name: formPageName(rule.formHref) } : undefined,
     })
 
     finishAnswer(nextSession, correct, trimmed)
@@ -530,6 +539,9 @@ export function useQuizEngine(search: string = window.location.search) {
       response,
       answer: [particle.particle],
       correct,
+      answerKanji: [particle.particle],
+      answerKana: [particle.particle],
+      page: { href: `/particles/${particle.slug}`, name: particle.particle },
     })
     finishAnswer(nextSession, correct, response)
   }
@@ -545,6 +557,9 @@ export function useQuizEngine(search: string = window.location.search) {
       response,
       answer: [answer],
       correct: response === answer,
+      answerKanji: [answer],
+      answerKana: [answer],
+      stem: q.stem,
     })
     finishAnswer(nextSession, response === answer, response)
   }
@@ -575,6 +590,12 @@ export function useQuizEngine(search: string = window.location.search) {
   function endSession() {
     if (!session) return
     setScreen('score')
+  }
+
+  /** A new session with each question that was not completed. The options cannot change during a session, so the display and the Answer Style stay. */
+  function practiseAgain() {
+    const missed = session ? missedSpecs(session) : []
+    if (missed.length > 0) beginSession(missed, options, '')
   }
 
   function toggleHint() {
@@ -625,6 +646,7 @@ export function useQuizEngine(search: string = window.location.search) {
     submitAnswer,
     proceed,
     endSession,
+    practiseAgain,
     toggleHint,
     backToStart,
   }

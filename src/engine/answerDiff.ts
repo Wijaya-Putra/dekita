@@ -1,3 +1,5 @@
+import { isJapanese } from './furigana'
+
 export interface AnswerDiff {
   /** The part that is the same as the start of the Accepted Answer. */
   start: string
@@ -23,14 +25,17 @@ function diff(answer: string[], accepted: string[]): AnswerDiff {
   }
 }
 
+/** The units that are compared: the letters of a Japanese answer, the words of an English one. */
+const unitsOf = (text: string) => (isJapanese(text) ? Array.from(text) : text.split(/( )/))
+
 /**
- * The wrong part of a Typed answer: what is left without the start and the end that it shares with the Accepted Answer.
+ * The wrong part of an answer: what is left without the start and the end that it shares with the Accepted Answer.
  * An answer with kanji is compared with the kanji spellings, an answer in kana with the kana ones; of several, the closest one counts.
  */
 export function answerDiff(answer: string, acceptedKanji: string[], acceptedKana: string[]): AnswerDiff {
-  const letters = Array.from(answer)
+  const units = unitsOf(answer)
   const size = (d: AnswerDiff) => d.wrong.length + d.missing.length
   return (/\p{sc=Han}/u.test(answer) ? acceptedKanji : acceptedKana)
-    .map((accepted) => diff(letters, Array.from(accepted)))
+    .map((accepted) => diff(units, unitsOf(accepted)))
     .reduce((best, next) => (size(next) < size(best) ? next : best))
 }

@@ -39,4 +39,9 @@ describe('answerDiff (issue #192)', () => {
   it('keeps a kanji outside the basic plane whole', () => {
     expect(answerDiff('𠮟ります', ['𠮟った'], ['しかった'])).toMatchObject({ start: '𠮟', wrong: 'ります', end: '' })
   })
+
+  it('compares the English answers of the Meaning Quiz word by word (issue #195)', () => {
+    expect(answerDiff('does not eat', ['did not eat'], ['did not eat'])).toEqual({ start: '', wrong: 'does', end: ' not eat', missing: 'did' })
+    expect(answerDiff('to drink', ['to eat'], ['to eat'])).toEqual({ start: 'to ', wrong: 'drink', end: '', missing: 'eat' })
+  })
 })

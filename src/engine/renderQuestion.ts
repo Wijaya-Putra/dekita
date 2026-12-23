@@ -5,7 +5,7 @@ import { splitSentence } from './fillInBlank'
 import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
 import { buildMeaningChoices } from './meaningQuiz'
 import { getLevelLabels } from './options'
-import { changeWording, fillInWording, formName } from './questionWording'
+import { changeWording, fillInWording, formName, MEANING_QUESTION } from './questionWording'
 import { explainRule, GROUP_LABELS, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
 import { MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Word, WordConjugations, WordsMap } from './types'
@@ -114,7 +114,7 @@ export function buildQuestionData(
   const dictionaryFormKana = readingConjugations?.[entry]?.dictionary.forms[0] ?? kanaForm(dictionaryFormKanji)
   const dictionaryHtml = renderWord(dictionaryFormKanji, kanjiForm(dictionaryFormKanji), dictionaryFormKana, mode)
 
-  const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: 'What does this mean?', highlight: '' } : changeWording(transformation, word.group)
+  const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: MEANING_QUESTION, highlight: '' } : changeWording(transformation, word.group)
 
   const groupLabel = GROUP_LABELS[word.group] ?? word.group
   // A Meaning Quiz question gives and asks the same Form, so its explanation starts at the dictionary form.
