@@ -15,6 +15,8 @@ interface TypedAnswerProps {
   accepted?: string[]
   /** Shown when the answer is not Japanese. */
   error: string
+  /** The id of the question, for a page where the text field does not follow the question's heading. */
+  describedBy?: string
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
   onAnswer: (answer: string) => void
   onNext: () => void
@@ -24,7 +26,7 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, accepted, error, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error, describedBy, hint, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
   const showHint = !answered && hint?.open
 
@@ -72,7 +74,7 @@ export function TypedAnswer({ inputRef, answered, accepted, error, hint, onAnswe
         enterKeyHint={answered ? 'next' : 'done'}
         onInput={handleInput}
         aria-invalid={inputError}
-        aria-describedby={cn(inputError && 'answer-error', showHint && 'answer-hint') || undefined}
+        aria-describedby={cn(describedBy, inputError && 'answer-error', showHint && 'answer-hint') || undefined}
         className="text-26 md:text-26 h-16 rounded-md border-2 text-center placeholder:text-lg"
       />
       {inputError && (

@@ -15,11 +15,13 @@ interface QuestionFlow {
   showHint?: boolean
   /** The question is about the same passage as the one before. */
   sameText?: boolean
+  /** The question is one part of a page, inside questionRef: it takes the focus only after the first answer, and Enter only from inside it. */
+  inPage?: boolean
   proceed: () => void
 }
 
 /** What every question screen does with the focus, the scroll position, the sounds and the Enter key. The screen puts the refs on its elements. */
-export function useQuestionFlow({ question, feedback, choice, showHint, sameText, proceed }: QuestionFlow) {
+export function useQuestionFlow({ question, feedback, choice, showHint, sameText, inPage, proceed }: QuestionFlow) {
   const topRef = useRef<HTMLElement>(null)
   /** The question itself, without its passage. */
   const questionRef = useRef<HTMLDivElement>(null)
@@ -28,6 +30,7 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
   const resultRef = useRef<HTMLDivElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
   const asking = !feedback
+  const inUse = useRef(!inPage)
 
   // The input stays mounted during feedback, so that a phone keeps its keyboard open. Clear it for each new question.
   useEffect(() => {
@@ -35,6 +38,8 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
   }, [question, asking])
 
   useEffect(() => {
+    if (feedback) inUse.current = true
+    if (!inUse.current) return
     // A Choice question has no text box. Its heading gets the focus: a screen reader reads the question, and Tab goes to the first choice.
     // After the answer, Enter or Space on the focused Next goes on.
     if (choice) (feedback ? nextRef : askRef).current?.focus({ preventScroll: true })
@@ -63,6 +68,7 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
     if (!feedback) return
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Enter') return
+      if (inPage && !questionRef.current?.contains(e.target as Node)) return
       // A key that is still down from the answer must not press Next.
       if (e.repeat) return e.preventDefault()
       if (e.target instanceof Element && e.target.closest(`button, a, ${OVERLAYS}`)) return
@@ -71,7 +77,7 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [feedback, proceed])
+  }, [feedback, proceed, inPage])
 
   return { topRef, questionRef, askRef, inputRef, resultRef, nextRef }
 }

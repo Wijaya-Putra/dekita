@@ -4,13 +4,14 @@ import { Badge } from '@/components/ui/badge'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { FormStep, RuleExplanation } from '@/engine'
 
-/** The explanation under the result bar of every question kind. */
-export function Why({ children }: { children: ReactNode }) {
+/** The explanation under the result bar of every question kind. In a picture of the screen it is no landmark, and its heading is one level lower. */
+export function Why({ picture, children }: { picture?: boolean; children: ReactNode }) {
+  const Heading = picture ? 'h3' : 'h2'
   return (
-    <section aria-labelledby="why" className="mt-7 space-y-3.5 border-t pt-4.5">
-      <h2 id="why" className="mb-2.5 text-lg font-extrabold">
+    <section aria-labelledby={picture ? undefined : 'why'} className="mt-7 space-y-3.5 border-t pt-4.5">
+      <Heading id="why" className="mb-2.5 text-lg font-extrabold">
         Why
-      </h2>
+      </Heading>
       {children}
     </section>
   )
@@ -46,8 +47,8 @@ export function FormSteps({ steps }: { steps: FormStep[] }) {
   )
 }
 
-/** The rule that makes the Accepted Answer, and the link to its page. */
-export function RuleText({ rule }: { rule: RuleExplanation }) {
+/** The rule that makes the Accepted Answer, and the link to its page, which a picture of the screen leaves out. */
+export function RuleText({ rule, picture }: { rule: RuleExplanation; picture?: boolean }) {
   return (
     <p className="text-17 max-w-[64ch] leading-[1.7] text-pretty">
       {rule.exception && (
@@ -55,10 +56,15 @@ export function RuleText({ rule }: { rule: RuleExplanation }) {
           Exception
         </Badge>
       )}
-      <RubyText text={rule.text} />{' '}
-      <Link href={rule.formHref} className="underline underline-offset-4">
-        {rule.linkText}
-      </Link>
+      <RubyText text={rule.text} />
+      {!picture && (
+        <>
+          {' '}
+          <Link href={rule.formHref} className="underline underline-offset-4">
+            {rule.linkText}
+          </Link>
+        </>
+      )}
     </p>
   )
 }
