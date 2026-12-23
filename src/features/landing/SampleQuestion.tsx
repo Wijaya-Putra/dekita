@@ -39,6 +39,7 @@ export function SampleQuestion({ samples }: { samples: Sample[] }) {
           answered={!!feedback}
           accepted={accepted}
           describedBy="sample-question"
+          silent
           onAnswer={(response) => setFeedback({ correct: accepted.includes(response), response })}
           onNext={proceed}
         />

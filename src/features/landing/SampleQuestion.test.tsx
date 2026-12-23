@@ -1,10 +1,13 @@
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { existsSync, readFileSync } from 'node:fs'
 import { renderToString } from 'react-dom/server'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as sfx from '@/lib/sfx'
 import { furigana } from '@/test/furigana'
 import { SampleQuestion } from './SampleQuestion'
 import type { SampleQuestion as Sample } from './sampleQuestions'
+
+vi.mock('@/lib/sfx', () => ({ playTypingSfx: vi.fn(), playCorrectSfx: vi.fn(), playWrongSfx: vi.fn() }))
 
 afterEach(cleanup)
 
@@ -87,6 +90,14 @@ describe('SampleQuestion', () => {
     expect(input()).toHaveValue('たべた')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(result()).toHaveTextContent(/^Correct$/)
+  })
+
+  it('plays no sound, so that a first visit is silent (issue #196)', () => {
+    render(<SampleQuestion samples={samples} />)
+    answer('tabeta')
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    answer('nomu')
+    for (const play of [sfx.playTypingSfx, sfx.playCorrectSfx, sfx.playWrongSfx]) expect(play).not.toHaveBeenCalled()
   })
 
   it('does not take the focus when the page opens (issue #196)', () => {

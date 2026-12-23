@@ -15,7 +15,7 @@ interface QuestionFlow {
   showHint?: boolean
   /** The question is about the same passage as the one before. */
   sameText?: boolean
-  /** The question is one part of a page, inside questionRef: it takes the focus only after the first answer, and Enter only from inside it. */
+  /** The question is one part of a page, inside questionRef: it takes the focus only after the first answer, and Enter only from inside it, and plays no sound. */
   inPage?: boolean
   proceed: () => void
 }
@@ -57,10 +57,10 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
   }, [feedback])
 
   useEffect(() => {
-    if (!feedback) return
+    if (!feedback || inPage) return
     if (feedback.correct) playCorrectSfx()
     else playWrongSfx()
-  }, [feedback])
+  }, [feedback, inPage])
 
   // Accessibility: once feedback is showing, Enter advances straight to the next
   // question without a mouse click. Tab keeps its normal job (reaching the audio

@@ -26,7 +26,7 @@ describe('/practice (issue #190)', () => {
       'ConjugationChange a Word into the Form that the question asks for.',
       'Meaning QuizSee a Form such as 食べなかった. Pick its meaning.',
       'ParticlesFill in the missing Particle in a real sentence.',
-      'JLPT DrillOriginal questions in the style of the JLPT.',
+      'JLPT DrillOriginal questions in the style of the JLPT, from N5 to N1.',
     ])
     expect(page.innerHTML.length).toBeLessThan(6000)
   })

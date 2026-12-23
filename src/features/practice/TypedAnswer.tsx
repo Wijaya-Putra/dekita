@@ -17,6 +17,8 @@ interface TypedAnswerProps {
   error?: string
   /** The id of the question, for a page where the text field does not follow the question's heading. */
   describedBy?: string
+  /** No sound while the learner types. */
+  silent?: boolean
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
   onAnswer: (answer: string) => void
   onNext: () => void
@@ -26,7 +28,7 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', describedBy, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', describedBy, silent, hint, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
   const showHint = !answered && hint?.open
 
@@ -52,7 +54,7 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
 
   function handleInput(e: FormEvent<HTMLInputElement>) {
     if (answered) return
-    playTypingSfx()
+    if (!silent) playTypingSfx()
     setInputError(false)
     const el = e.currentTarget
     const result = convertRomajiAtCursor(el.value, el.selectionStart ?? el.value.length, accepted)

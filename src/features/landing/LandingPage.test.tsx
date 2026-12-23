@@ -30,7 +30,7 @@ describe('LandingPage (issue #99)', () => {
       ['Conjugation', 'Change a Word into the Form that the question asks for.', '食べる→食べた'],
       ['Meaning Quiz', 'See a Form such as 食べなかった. Pick its meaning.', '食べなかった→did not eat'],
       ['Particles', 'Fill in the missing Particle in a real sentence.', '晴れると思うよ。'],
-      ['JLPT Drill', 'Original questions in the style of the JLPT.', 'わかくない→若くない'],
+      ['JLPT Drill', 'Original questions in the style of the JLPT, from N5 to N1.', 'わかくない→若くない'],
     ]
     for (const [i, [name, description, example]] of texts.entries()) {
       expect(cards[i]).toHaveAccessibleName(name)
