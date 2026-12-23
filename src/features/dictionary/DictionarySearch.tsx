@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { GROUP_HIGHLIGHTS, GROUP_LABELS } from '@/engine'
 import { wordPath } from '@/lib/site'
@@ -8,11 +9,50 @@ import { MAX_RESULTS, searchWords, type SearchEntry } from './search'
 
 const INDEX_URL = '/dictionary/search-index.json'
 
-/** The /dictionary search. The index of every Word (a few MB) loads only when the learner starts to use the search box. */
+/** The search text in the URL: /dictionary?q=taberu. Null without one. */
+const textInUrl = () => new URLSearchParams(window.location.search).get('q')
+
+/** Puts the search text into the URL, in the same history entry. */
+function showInUrl(text: string) {
+  const params = new URLSearchParams(window.location.search)
+  if (text) params.set('q', text)
+  else params.delete('q')
+  window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
+}
+
+/** Calls onChange when the page opens and each time its URL changes. It renders nothing, so its Suspense boundary keeps nothing out of the static HTML. */
+function UrlListener({ onChange }: { onChange: () => void }) {
+  const search = useSearchParams().toString()
+  const changed = useEffectEvent(onChange)
+  useEffect(() => changed(), [search])
+  return null
+}
+
+/** The /dictionary search. The index of every Word (a few MB) loads only when there is a text to search for, or the learner goes to the search box. */
 export function DictionarySearch() {
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState<SearchEntry[] | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  const opened = useRef(false)
+
+  function search(text: string) {
+    setQuery(text)
+    if (text.trim()) loadIndex()
+  }
+
+  /** Reads the URL itself and not useSearchParams, which can still have the text from before the last letter. */
+  function followUrl() {
+    const linked = textInUrl()
+    if (opened.current) return search(linked ?? '')
+    opened.current = true
+    // What the learner typed before the scripts loaded wins over the link. A blank search from the landing page is no search.
+    const text = inputRef.current!.value || linked || ''
+    const start = text.trim() ? text : ''
+    search(start)
+    if ((start || null) !== linked) showInUrl(start)
+  }
 
   function loadIndex() {
     if (index || status === 'loading') return
@@ -30,21 +70,29 @@ export function DictionarySearch() {
 
   return (
     <div className="space-y-4">
-      <Input
-        type="search"
-        aria-label="Search the Dictionary"
-        placeholder="食べる, たべる, taberu or eat"
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        className="h-12 text-lg md:text-lg"
-        value={query}
-        onFocus={loadIndex}
-        onChange={(e) => {
-          setQuery(e.target.value)
-          loadIndex()
-        }}
-      />
+      <Suspense>
+        <UrlListener onChange={followUrl} />
+      </Suspense>
+      {/* A plain GET form until the scripts load. After that, the results are there without Enter. */}
+      <form role="search" action="/dictionary" onSubmit={(e) => e.preventDefault()}>
+        <Input
+          ref={inputRef}
+          type="search"
+          name="q"
+          aria-label="Search the Dictionary"
+          placeholder="食べる, たべる, taberu or eat"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className="h-12 text-lg md:text-lg"
+          value={query}
+          onFocus={loadIndex}
+          onChange={(e) => {
+            search(e.target.value)
+            showInUrl(e.target.value)
+          }}
+        />
+      </form>
       <div aria-live="polite" className="text-muted-foreground text-sm">
         {status === 'loading' && 'Loading the search index…'}
         {status === 'error' && (
