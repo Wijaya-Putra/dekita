@@ -1,9 +1,15 @@
 import Link from 'next/link'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { CardLink } from '@/components/ui/card'
 import { FORM_FAMILIES, formGloss, groupByFamily } from '@/engine'
 import { formLabel, formSlug, GUIDE_FORMS, OVERVIEWS, taberuForm } from '@/features/guide/guideData'
+import { pageMetadata, RESOURCES } from '@/lib/site'
 
-export const metadata = { title: 'Forms · Dekita', description: 'Every Form explained: what it means, when to use it, and the rule for each Verb Group.' }
+export const metadata = pageMetadata({
+  title: 'Forms: every Japanese conjugation with its rule | Dekita',
+  description: 'Every Form of Japanese verbs and adjectives, from the negative to keigo: what it means, when to use it, and the rule for each Verb Group.',
+  path: '/forms',
+})
 
 // The plain family has the empty key; its section needs a real id.
 const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
@@ -11,6 +17,7 @@ const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
 export default function FormsPage() {
   return (
     <main className="mx-auto max-w-page space-y-8 p-4 md:p-6">
+      <BreadcrumbJsonLd trail={[RESOURCES, ['Forms', '/forms']]} />
       <header className="space-y-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-black">Forms</h1>

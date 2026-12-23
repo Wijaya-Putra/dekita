@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { CardLink } from '@/components/ui/card'
 import { structureBlocks, type GrammarPattern } from '@/features/grammar/grammarData'
 import { Source } from '@/features/grammar/GrammarPatternPage'
 import { StructureBlocks } from '@/features/grammar/StructureBlocks'
+import { RESOURCES } from '@/lib/site'
 import { particleMark, type Particle } from './particleData'
 
 /** An Example Sentence with the Particle of its use marked in the navy of a particle block. */
@@ -23,6 +25,7 @@ function MarkedSentence({ particle, match, ja }: { particle: string; match: stri
 export function ParticlePage({ particle, patterns }: { particle: Particle; patterns: GrammarPattern[] }) {
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
+      <BreadcrumbJsonLd trail={[RESOURCES, ['Particles', '/particles'], [particle.particle, `/particles/${particle.slug}`]]} />
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/resources" className="hover:text-foreground underline underline-offset-4">
           Resources

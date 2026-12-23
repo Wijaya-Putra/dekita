@@ -2,9 +2,14 @@ import { CardLink } from '@/components/ui/card'
 import { GRAMMAR_PATTERNS, LEVELS } from '@/features/grammar/grammarData'
 import { formLabel, GUIDE_FORMS } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
+import { pageMetadata } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: 'Resources · Dekita', description: 'Read how Japanese works: every Form, the Particles and every Grammar Pattern.' }
+export const metadata = pageMetadata({
+  title: 'Resources: Japanese Forms, Particles and Grammar | Dekita',
+  description: 'Read how Japanese works: every Form, the Particles and every Grammar Pattern, each with its rule or structure and with examples.',
+  path: '/resources',
+})
 
 const FORM_CHIPS = ['te-form', 'past', 'potential']
 const GRAMMAR_CHIPS = ['te-mo-ii', 'tai', 'node'].map((slug) => GRAMMAR_PATTERNS.find((p) => p.slug === slug)!.pattern)

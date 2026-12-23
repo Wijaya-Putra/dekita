@@ -1,12 +1,19 @@
 import Link from 'next/link'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { CardLink } from '@/components/ui/card'
 import { PARTICLES } from '@/features/particles/particleData'
+import { pageMetadata, RESOURCES } from '@/lib/site'
 
-export const metadata = { title: 'Particles · Dekita', description: 'The small words that tell each part of a Japanese sentence its job.' }
+export const metadata = pageMetadata({
+  title: 'Particles: Japanese particles for JLPT N5 to N3 | Dekita',
+  description: 'The small words that tell each part of a Japanese sentence its job, sorted by JLPT Level. Each use has its structure and Example Sentences.',
+  path: '/particles',
+})
 
 export default function ParticlesPage() {
   return (
     <main className="mx-auto max-w-page space-y-6 p-4 md:p-6">
+      <BreadcrumbJsonLd trail={[RESOURCES, ['Particles', '/particles']]} />
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/resources" className="hover:text-foreground underline underline-offset-4">
           Resources

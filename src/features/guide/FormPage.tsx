@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { GROUP_HIGHLIGHTS } from '@/engine'
 import type { GrammarPattern } from '@/features/grammar/grammarData'
+import { RESOURCES } from '@/lib/site'
 import { formLabel, formSlug, type FormGuide, type GuideGroup } from './guideData'
 import { MarginNote, TextWithNote } from './MarginNote'
 
@@ -116,6 +118,7 @@ function ExceptionsNote({ groups }: { groups: GuideGroup[] }) {
 export function FormPage({ guide, patterns = [], children }: { guide: FormGuide; patterns?: GrammarPattern[]; children: ReactNode }) {
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6 lg:max-w-page">
+      <BreadcrumbJsonLd trail={[RESOURCES, ['Forms', '/forms'], [guide.label, `/forms/${formSlug(guide.form)}`]]} />
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/forms" className="hover:text-foreground underline underline-offset-4">
           Forms

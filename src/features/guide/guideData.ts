@@ -12,10 +12,10 @@ const LEVEL_ORDER = ['N5', 'N4', 'N3', 'N2', 'N1']
 export const GUIDE_FORMS: string[] = [...new Set(Object.values(RULES).flatMap((group) => Object.keys(group)))]
 
 export const OVERVIEWS = [
-  { slug: 'how-to-read', title: 'How to read this site' },
-  { slug: 'verb-groups', title: 'Verb Groups' },
-  { slug: 'adjectives', title: 'Adjectives' },
-  { slug: 'form-map', title: 'Form map' },
+  { slug: 'how-to-read', title: 'How to read this site', description: 'Kana, kanji and furigana, how to type answers in romaji, and how to read a Form page and its rules.' },
+  { slug: 'verb-groups', title: 'Verb Groups', description: 'Godan, ichidan and irregular Japanese verbs: what each Verb Group is, and how to tell which one a verb belongs to.' },
+  { slug: 'adjectives', title: 'Adjectives', description: 'How い-adjectives and な-adjectives conjugate in Japanese, and the adjectives that look like the other kind.' },
+  { slug: 'form-map', title: 'Form map', description: 'Which Japanese Form builds on which: a map of every Form from the dictionary form, so that you can plan what to learn next.' },
 ]
 
 export { formSlug }

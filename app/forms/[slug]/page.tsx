@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { formGloss } from '@/engine'
 import { patternsUsingForm } from '@/features/grammar/grammarData'
 import { FormPage } from '@/features/guide/FormPage'
-import { formFromSlug, formGuide, formSlug, GUIDE_FORMS, OVERVIEWS } from '@/features/guide/guideData'
+import { formFromSlug, formGuide, formSlug, GUIDE_FORMS, OVERVIEWS, taberuForm } from '@/features/guide/guideData'
 import { OverviewPage } from '@/features/guide/OverviewPage'
+import { pageMetadata } from '@/lib/site'
 
 // Every Form page is known at build time.
 export const dynamicParams = false
@@ -22,8 +24,17 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { overview, guide } = lookUp((await params).slug)
-  return { title: `${overview?.title ?? guide?.label ?? 'Not found'} · Forms · Dekita` }
+  const { slug } = await params
+  const { overview, guide } = lookUp(slug)
+  const path = `/forms/${slug}`
+  if (overview) return pageMetadata({ title: `${overview.title}: Japanese conjugation Guide | Dekita`, description: overview.description, path })
+  if (!guide) return { title: 'Form not found | Dekita' }
+  const example = taberuForm(guide.form)
+  return pageMetadata({
+    title: `${guide.label} (${example}): Japanese conjugation rules | Dekita`,
+    description: `${guide.label} (${example}) in Japanese means "${formGloss(guide.form)}". When to use it, and the rule for each Verb Group with an example.`,
+    path,
+  })
 }
 
 export default async function FormsSlugPage({ params }: { params: Params }) {
@@ -32,7 +43,7 @@ export default async function FormsSlugPage({ params }: { params: Params }) {
   if (overview) {
     const { default: Prose } = await import(`../../../content/guide/${slug}.mdx`)
     return (
-      <OverviewPage title={overview.title} showFormMap={slug === 'form-map'}>
+      <OverviewPage slug={slug} title={overview.title}>
         <Prose />
       </OverviewPage>
     )

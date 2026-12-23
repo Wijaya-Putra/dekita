@@ -1,9 +1,11 @@
 import { DictionarySearch } from '@/features/dictionary/DictionarySearch'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata = {
-  title: 'Dictionary · Dekita',
-  description: 'Look up any Japanese verb or adjective by kanji, kana, romaji or English, and see every Form.',
-}
+export const metadata = pageMetadata({
+  title: 'Dictionary: Japanese verbs and adjectives with every Form | Dekita',
+  description: 'Look up any Japanese verb or adjective by kanji, kana, romaji or English, and see its meanings, Example Sentences and every Form.',
+  path: '/dictionary',
+})
 
 export default function DictionaryPage() {
   return (

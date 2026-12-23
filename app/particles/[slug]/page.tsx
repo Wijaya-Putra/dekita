@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ParticlePage } from '@/features/particles/ParticlePage'
 import { PARTICLES, particleBySlug, patternsUsingParticle } from '@/features/particles/particleData'
+import { pageMetadata } from '@/lib/site'
 
 // Every Particle page is known at build time.
 export const dynamicParams = false
@@ -14,8 +15,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const particle = particleBySlug((await params).slug)
-  if (!particle) return { title: 'Not found · Particles · Dekita' }
-  return { title: `${particle.particle} · Particles · Dekita`, description: `The particle ${particle.particle} (${particle.romaji}): ${particle.gloss}` }
+  if (!particle) return { title: 'Particle not found | Dekita' }
+  const name = `${particle.particle} (${particle.romaji})`
+  return pageMetadata({
+    title: `${name}: JLPT ${particle.level} particle | Dekita`,
+    description: `The Japanese particle ${name} ${particle.gloss}. See each use with its structure and Example Sentences.`,
+    path: `/particles/${particle.slug}`,
+  })
 }
 
 export default async function ParticleSlugPage({ params }: { params: Params }) {

@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formSlug, GROUP_HIGHLIGHTS, GROUP_LABELS, kanjiForm, type ExampleSentence, type FormRow, type Word } from '@/engine'
 import { formGloss, formPlace, groupByFamily, type FormFamily } from '@/engine'
+import { wordPath } from '@/lib/site'
 
 // shortcut: a Word can have 85 Example Sentences; the page shows the first ones. Add paging when a learner asks for more.
 const MAX_SENTENCES = 10
@@ -24,6 +26,7 @@ export function WordPage({ wordKey, word, meanings, sentences, forms }: WordPage
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
+      <BreadcrumbJsonLd trail={[['Dictionary', '/dictionary'], [spelling, wordPath(wordKey)]]} />
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href="/dictionary" className="hover:text-foreground underline underline-offset-4">
           Dictionary
