@@ -302,7 +302,7 @@ describe('useQuizEngine', () => {
         const data = hook.result.current.questionData!
         expect(data.sentence, data.spec.id).not.toBeNull()
         expect(data.sentence!.before + data.sentence!.blank + data.sentence!.after).toBe(data.spec.sentence!.jp)
-        expect(data.sentence!.formLabel).toBe(data.spec.transformation.to === 'dictionary' ? 'dictionary form' : data.spec.transformation.to)
+        expect(data.questionPhrase).toMatch(/^Fill in the blank\. Use the .+\.$/)
         act(() => hook.result.current.submitAnswer(data.sentence!.blank))
         expect(hook.result.current.feedback!.correct, data.spec.id).toBe(true)
         act(() => hook.result.current.proceed())

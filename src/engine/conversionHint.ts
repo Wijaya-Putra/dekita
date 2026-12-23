@@ -16,7 +16,8 @@ function reverseHint(word: RuleWord, given: GivenForm, rules: Rules): string {
     return `The dictionary form is the form that a dictionary lists.${shortest.length ? ` In this Verb Group it ends in ${quoteList(shortest)}.` : ''}`
   }
   const reverse = readInReverse(word, given, rules)
-  if (!reverse) {
+  // The ending of する is the whole Word, so the rule would be the answer.
+  if (!reverse || reverse.before === word.dictionary) {
     return (KEIGO_FORMS as readonly string[]).includes(given.form) ? 'This is a special keigo expression with no suffix rule, so the plain verb that it stands for needs to be memorized.' : IRREGULAR
   }
   const { prefix, ending, before, allBefore } = reverse
@@ -52,10 +53,10 @@ export function getConversionHint(word: RuleWord, toForm: string, rules: Rules, 
   if (!groupRules) return "This form doesn't follow a simple suffix rule for this word type."
 
   if (keigoIrregular(word.key, toForm)) {
-    return 'This Word has its own keigo verb (like 食べる → 召し上がる) instead of the お〜 pattern, so it needs to be memorized.'
+    return 'This Word has its own keigo verb instead of the お〜 pattern, so it needs to be memorized.'
   }
 
-  const matches = groupRules.forms.filter((rule) => rule.before && rule.after && word.dictionary.endsWith(rule.before))
+  const matches = groupRules.forms.filter((rule) => rule.before && rule.after && word.dictionary.endsWith(rule.before) && rule.before !== word.dictionary)
   if (matches.length === 0) {
     return IRREGULAR
   }

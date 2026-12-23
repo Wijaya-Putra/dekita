@@ -3,6 +3,8 @@ import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import type { Rules, WordsMap } from './types'
 import { getConversionHint } from './conversionHint'
+import { kanaForm, kanjiForm } from './furigana'
+import { KEIGO_IRREGULARS } from './keigo'
 import { wordRules } from './wordRules'
 
 const rules = rulesData as unknown as Rules
@@ -61,6 +63,28 @@ describe('getConversionHint', () => {
 
   it('finds the irregular keigo answers by Word key: もらう has the spelling 貰う (issue #191)', () => {
     expect(hintFor('godan', 'kenjougo', '貰う', 'もらう')).toContain('has its own keigo verb')
+  })
+
+  it('the hint of an irregular keigo Word never holds an answer: 召し上がる is not an example for 食べる (issue #192)', () => {
+    const leaks: string[] = []
+    let checked = 0
+    for (const [key, answers] of Object.entries(KEIGO_IRREGULARS)) {
+      for (const [form, spellings] of Object.entries(answers)) {
+        for (const answer of spellings) {
+          const hint = hintFor('ichidan', form, key)
+          checked++
+          if (hint.includes(kanjiForm(answer)) || hint.includes(kanaForm(answer))) leaks.push(`${key} ${form} ${answer}`)
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(50)
+    expect(leaks).toEqual([])
+  })
+
+  it('never leaks the answer for する, whose ending is the whole Word (issue #192)', () => {
+    expect(hintFor('suru', 'negative', 'する')).toMatch(/irregular/)
+    expect(hintBack('suru', 'past', 'した', 'する')).toMatch(/irregular/)
+    expect(hintFor('suru', 'negative', '勉強する')).toContain('add 「しない」')
   })
 
   describe('back to the dictionary form (issue #191)', () => {

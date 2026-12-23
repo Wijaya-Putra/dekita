@@ -5,15 +5,15 @@ import wordsData from '@/data/words.json'
 import { LABELS } from '@/features/practice/optionLabels'
 import { calculateAllConjugations } from './conjugate'
 import { FORM_OPTION_KEYS } from './options'
-import { QUESTION_PHRASES } from './renderQuestion'
+import { changeWording } from './questionWording'
 import { calculateTransformations } from './transformations'
 import type { Rules, WordsMap } from './types'
 
 const transformations = calculateTransformations(calculateAllConjugations(wordsData as unknown as WordsMap, rulesData as unknown as Rules))
 
 describe('Form wiring', () => {
-  it('gives every transformation a question phrase', () => {
-    const missing = [...new Set(transformations.map((t) => t.phrase))].filter((phrase) => !phrase || !QUESTION_PHRASES[phrase])
+  it('gives every transformation a question text', () => {
+    const missing = [...new Set(transformations.map((t) => t.phrase))].filter((phrase) => !phrase || !changeWording({ ...transformations[0], phrase }, 'godan').highlight)
     expect(missing).toEqual([])
   })
 
