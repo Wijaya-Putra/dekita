@@ -13,13 +13,20 @@ const ReadingHelpContext = createContext({ shown: HELP, toggle: (_help: Help) =>
 export function ReadingHelp({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(HELP)
   const toggle = (help: Help) => setShown((now) => ({ ...now, [help]: !now[help] }))
-  return <ReadingHelpContext value={{ shown, toggle }}>{children}</ReadingHelpContext>
+  return (
+    <ReadingHelpContext value={{ shown, toggle }}>
+      <noscript>
+        <style>{'[data-needs-scripts]{display:none!important}[data-romaji]{display:block!important}'}</style>
+      </noscript>
+      {children}
+    </ReadingHelpContext>
+  )
 }
 
 export function ReadingHelpButtons() {
   const { shown, toggle } = useContext(ReadingHelpContext)
   return (
-    <div role="group" aria-label="Reading help" className="flex gap-2">
+    <div data-needs-scripts role="group" aria-label="Reading help" className="flex gap-2">
       {(['furigana', 'romaji'] as const).map((help) => (
         <Button
           key={help}
@@ -42,11 +49,11 @@ export function Furigana({ text }: { text: string }) {
   return shown.furigana ? <RubyText text={text} /> : rubyParts(text).map((part) => part.text).join('')
 }
 
-/** The romaji of a sentence. It is always in the page, so that a search engine finds it. */
+/** The romaji of a sentence. It is always in the page, so that a search engine finds it, and it shows when scripts are off. */
 export function Romaji({ children }: { children: string }) {
   const { shown } = useContext(ReadingHelpContext)
   return (
-    <p lang="ja-Latn" hidden={!shown.romaji} className="text-muted-foreground text-15 leading-normal">
+    <p lang="ja-Latn" data-romaji style={shown.romaji ? undefined : { display: 'none' }} className="text-muted-foreground text-15 leading-normal">
       {children}
     </p>
   )

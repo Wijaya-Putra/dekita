@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import ParticleSlugPage, { generateMetadata, generateStaticParams } from '../../../app/particles/[slug]/page'
@@ -88,6 +89,24 @@ describe('/particles/[slug] (issues #97 and #199)', () => {
     expect(romaji).toBeVisible()
     fireEvent.click(button)
     expect(romaji).not.toBeVisible()
+  })
+
+  it('has no buttons and shows the romaji when scripts are off (issue #199)', async () => {
+    const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(await ParticleSlugPage(params('ga'))) }} />)
+    const [group, romaji] = [screen.getByRole('group', { name: 'Reading help' }), screen.getByText('Ame ga futte iru.')]
+    expect(group).toBeVisible()
+    expect(romaji).not.toBeVisible()
+    // A browser reads what is in <noscript> only when scripts are off.
+    container.querySelectorAll('noscript').forEach((element) => (element.outerHTML = element.textContent!))
+    expect(group).not.toBeVisible()
+    expect(romaji).toBeVisible()
+    // jsdom keeps the rules of a style whose parent goes away.
+    container.querySelector('style')!.remove()
+  })
+
+  it('writes long vowels in romaji as in kana, not with a line above (issue #199)', () => {
+    const romaji = PARTICLES.flatMap((p) => p.uses).flatMap((use) => use.examples).map((sentence) => sentence.romaji ?? '')
+    expect(romaji.filter((text) => /[^\x20-\x7e]/.test(text))).toEqual([])
   })
 
   it('does not save the two choices', async () => {
