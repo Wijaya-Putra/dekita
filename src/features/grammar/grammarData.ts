@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { parse } from 'yaml'
 import tatoeba from '@/data/grammar-sentences.json'
 import { pageMetadata, pageTitle } from '@/lib/site'
+import { formationAlternatives, TOKEN } from './formation'
 
 export const GRAMMAR_DIR = path.join(process.cwd(), 'content', 'grammar')
 export const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
@@ -58,7 +59,6 @@ const VERB_TOKEN_FORMS: Record<string, string> = {
   'Verb-ba': 'provisional',
   'Verb-volitional': 'volitional',
 }
-const TOKEN = /\b(Verb-[a-z]+(?: stem)?|i-Adj(?: stem|-ku)?|na-Adj|Noun|Sentence|Question)\b/g
 const TYPE_OF: Array<[RegExp, WordType]> = [
   [/^Verb-/, 'verb'],
   [/^i-Adj/, 'i-adjective'],
@@ -66,51 +66,12 @@ const TYPE_OF: Array<[RegExp, WordType]> = [
   [/^Noun/, 'noun'],
 ]
 
-/**
- * The alternatives of a formation. A part with no token belongs to the next part with a token ("この / その + Noun"),
- * or to the last one when none follows ("Noun + に + 行く / 来る / 帰る").
- */
-function alternativesOf(formation: string): string[] {
-  const parts: string[] = []
-  let pending: string[] = []
-  for (const part of formation.split(' / ')) {
-    if (!part.match(TOKEN)) pending.push(part)
-    else {
-      parts.push([...pending, part].join(' / '))
-      pending = []
-    }
-  }
-  if (pending.length) {
-    if (parts.length) parts[parts.length - 1] += ` / ${pending.join(' / ')}`
-    else parts.push(pending.join(' / '))
-  }
-  return parts
-}
-
-/**
- * OpenJLPT writes a shared ending once: "Verb-plain / i-Adj / Noun + でしょう". An alternative that ends in a token takes
- * the ending of the next alternative, without the の, な, だ or である that only a Noun or na-Adj needs:
- * "Verb-dict / Noun + の + 間" → "Verb-dict + 間".
- */
-function withSharedEndings(alternatives: string[]): string[] {
-  const out = [...alternatives]
-  for (let i = out.length - 2; i >= 0; i--) {
-    // A longer alternative takes the ending only after a plain Verb or an i-Adj ("まるで + Verb-plain"): "… + Noun" is the
-    // Noun that the pattern modifies (〜に基づく + Noun), and "… + Verb-ba" is complete (〜さえ〜ば).
-    const bare = new RegExp(`^${TOKEN.source}$`).test(out[i])
-    if (!bare && !/ \+ (Verb-plain|i-Adj)$/.test(out[i])) continue
-    const ending = out[i + 1].replace(new RegExp(`^${TOKEN.source}`), '').replace(/^ \+ (?:の|な|だ|である)(?= \+ )/, '')
-    if (ending.startsWith(' + ')) out[i] += ending
-  }
-  return out
-}
-
 /** The connections, Forms and unknown tokens of a formation. */
 export function readFormation(formation: string) {
   const connections: Partial<Record<WordType, string[]>> = {}
   const forms = new Set<string>()
   const unknownTokens = new Set<string>()
-  for (const alternative of withSharedEndings(alternativesOf(formation))) {
+  for (const alternative of formationAlternatives(formation)) {
     // The first token decides the word type: "あまり + Verb-nai" connects to a verb.
     const first = alternative.match(TOKEN)?.[0] ?? ''
     const type = TYPE_OF.find(([re]) => re.test(first))?.[1] ?? 'other'
@@ -189,7 +150,7 @@ export function structureBlocks(alternative: string): StructureBlock[] {
 }
 
 /** One row of blocks for each alternative of a formation. */
-export const structureRows = (formation: string) => withSharedEndings(alternativesOf(formation)).map(structureBlocks)
+export const structureRows = (formation: string) => formationAlternatives(formation).map(structureBlocks)
 
 /** One Grammar Pattern file: YAML frontmatter, then the MDX body. */
 export function parseGrammarFile(slug: string, text: string, tatoebaSentences: GrammarSentence[] = []): GrammarPattern {
