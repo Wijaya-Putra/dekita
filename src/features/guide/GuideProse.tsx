@@ -97,7 +97,7 @@ function Panel({ id, group, title, children }: { id: string; group: string; titl
 }
 
 /** What the MDX of a Guide or a Form page can use: the look of its Markdown, and the parts below. */
-export const GUIDE_PARTS: MDXComponents = {
+const GUIDE_PARTS: MDXComponents = {
   p: ({ children }) => <p className="text-17 mt-3 max-w-[68ch] leading-[1.7] text-pretty first:mt-0">{mixed(children)}</p>,
   strong: ({ children }) => <strong className="font-bold">{mixed(children)}</strong>,
   code: ({ children }) => <code className="text-blue-ink text-17 font-mono font-semibold">{children}</code>,
@@ -138,7 +138,7 @@ export const GUIDE_PARTS: MDXComponents = {
   FormMap,
 }
 
-/** The text of one Guide, from its MDX file. */
-export function GuideProse({ Prose }: { Prose: MDXContent }) {
-  return <Prose components={GUIDE_PARTS} />
+/** The text of one Guide or Form page, from its MDX file. `parts` adds or replaces what the MDX can use. */
+export function GuideProse({ Prose, parts }: { Prose: MDXContent; parts?: MDXComponents }) {
+  return <Prose components={{ ...GUIDE_PARTS, ...parts }} />
 }

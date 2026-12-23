@@ -12,7 +12,7 @@ import { LEVELS, type GrammarPattern } from '@/features/grammar/grammarData'
 import { RESOURCES_CRUMB, wordPath } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { formLabel, formSlug, taberuForm, type FormDetails, type RegularWord, type RuleGroup } from './guideData'
-import { Arrow, GUIDE_PARTS } from './GuideProse'
+import { Arrow, GuideProse } from './GuideProse'
 
 const LINK = 'underline decoration-1 underline-offset-4'
 
@@ -38,7 +38,7 @@ const Step = ({ from, to }: { from: ReactNode; to: MarkedPart[] }) => (
 
 /** The rules of some Verb Groups: a table that shows the ending beside its example on a phone too, except when an ending is long. */
 function RuleTable({ name, groups, long, colored = false }: { name: string; groups: RuleGroup[]; long: boolean; colored?: boolean }) {
-  const jp = cn('font-medium', long ? 'text-17' : 'text-17 md:text-19')
+  const jp = cn('text-17 font-medium', !long && 'md:text-19')
   const columns = [
     { name: 'Verb Group', className: long ? 'md:w-[18%]' : 'md:w-[22%]' },
     { name: 'Ending', className: long ? 'md:w-[29%]' : 'md:w-[26%]' },
@@ -241,9 +241,9 @@ export function FormPage({ details, patterns, Prose }: { details: FormDetails; p
           </span>
         )}
       </p>
-      <Prose
-        components={{
-          ...GUIDE_PARTS,
+      <GuideProse
+        Prose={Prose}
+        parts={{
           // The design has no visible heading above this short text. A screen reader still finds "What it means" and "When to use it".
           h2: ({ children }) => <h2 className="sr-only">{children}</h2>,
           h3: ({ children }) => <h3 className="mt-7 text-base font-extrabold">{children}</h3>,
