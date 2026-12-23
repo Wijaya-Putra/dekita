@@ -79,7 +79,7 @@ export function QuizScreen(engine: Engine) {
             <TypedAnswer
               inputRef={inputRef}
               answered={!!feedback}
-              katakana={questionData.isKatakana}
+              accepted={[...questionData.answerKana, ...questionData.answerKanji]}
               error="Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type."
               hint={{ open: showHint, onToggle: engine.toggleHint, children: <Hint questionData={questionData} /> }}
               onAnswer={engine.submitAnswer}

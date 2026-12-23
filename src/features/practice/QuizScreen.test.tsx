@@ -30,7 +30,6 @@ function makeQuestionData(overrides: Partial<QuestionData> = {}): QuestionData {
     answerKana: ['ならない'],
     answerPlain: ['成らない'],
     answerReadingHtml: ['成(な)らない'],
-    isKatakana: false,
     isTrick: false,
     levelLabels: ['N5 (est.)'],
     givenReading: null,
@@ -125,14 +124,14 @@ describe('QuizScreen — before answering', () => {
     expect(screen.getByText('some unmapped phrase')).toBeInTheDocument()
   })
 
-  it('romaji-assist types katakana for a loanword verb, and hiragana otherwise', () => {
-    const { rerender } = render(<QuizScreen {...makeEngine({ questionData: makeQuestionData({ isKatakana: false }) })} />)
-    fireEvent.input(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: 'ka' } })
-    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('か')
-
-    rerender(<QuizScreen {...makeEngine({ questionData: makeQuestionData({ isKatakana: true }) })} />)
-    fireEvent.input(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: 'ka' } })
-    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('カ')
+  it('types each kana in the script of the Accepted Answer: サボ in katakana, った in hiragana', () => {
+    const engine = makeEngine({ questionData: makeQuestionData({ answerKanji: ['サボった'], answerKana: ['サボった'] }) })
+    render(<QuizScreen {...engine} />)
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your answer' })
+    for (const letter of 'sabotta') fireEvent.input(field, { target: { value: field.value + letter } })
+    expect(field).toHaveValue('サボった')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(engine.submitAnswer).toHaveBeenCalledWith('サボった')
   })
 
   it('shows a Hint button, and no comparison or explanation yet', () => {
@@ -193,12 +192,12 @@ describe('QuizScreen — before answering', () => {
     expect(engine.submitAnswer).toHaveBeenCalledWith('なりません')
   })
 
-  it('turns a final romaji "n" into ン for a katakana word', () => {
-    const engine = makeEngine({ questionData: makeQuestionData({ isKatakana: true }) })
+  it('turns a final romaji "n" of a loanword verb into the ん of its ending', () => {
+    const engine = makeEngine({ questionData: makeQuestionData({ answerKanji: ['サボりません'], answerKana: ['サボりません'] }) })
     render(<QuizScreen {...engine} />)
-    fireEvent.input(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: 'サボリマセn' } })
+    fireEvent.input(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: 'サボりませn' } })
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
-    expect(engine.submitAnswer).toHaveBeenCalledWith('サボリマセン')
+    expect(engine.submitAnswer).toHaveBeenCalledWith('サボりません')
   })
 
   it('submits valid Japanese text, trimmed of surrounding whitespace', () => {

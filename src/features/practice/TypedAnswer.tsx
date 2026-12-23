@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { convertRomajiAtCursor } from '@/engine'
+import { convertFinalN, convertRomajiAtCursor } from '@/engine'
 import { playTypingSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 
@@ -11,7 +11,8 @@ const JAPANESE_TEXT_PATTERN =
 interface TypedAnswerProps {
   inputRef: RefObject<HTMLInputElement | null>
   answered: boolean
-  katakana?: boolean
+  /** The Accepted Answers, when romaji must give katakana where they have it. */
+  accepted?: string[]
   /** Shown when the answer is not Japanese. */
   error: string
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
@@ -23,15 +24,14 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, katakana = false, error, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error, hint, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
   const showHint = !answered && hint?.open
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (answered) return onNext()
-    // romaji-assist only turns "n" into ん once the next letter arrives, so a final "n" is still raw
-    const value = (inputRef.current?.value.trim() ?? '').replace(/n$/, katakana ? 'ン' : 'ん')
+    const value = convertFinalN(inputRef.current?.value.trim() ?? '', accepted)
     if (!value) return
     if (!JAPANESE_TEXT_PATTERN.test(value)) {
       setInputError(true)
@@ -46,7 +46,7 @@ export function TypedAnswer({ inputRef, answered, katakana = false, error, hint,
     playTypingSfx()
     setInputError(false)
     const el = e.currentTarget
-    const result = convertRomajiAtCursor(el.value, el.selectionStart ?? el.value.length, katakana)
+    const result = convertRomajiAtCursor(el.value, el.selectionStart ?? el.value.length, accepted)
     if (result) {
       el.value = result.value
       el.setSelectionRange(result.cursorPos, result.cursorPos)
