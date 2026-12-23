@@ -1,11 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { memo, Suspense, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
+import { memo, Suspense, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { GroupLabel } from '@/components/ui/group-label'
+import { InlineScript } from '@/components/ui/inline-script'
 import { Input } from '@/components/ui/input'
 import { MixedText } from '@/components/ui/mixed-text'
+import { searchUrl } from '@/hooks/searchUrl'
 import { wordPath } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { MAX_RESULTS, searchWords, type SearchEntry } from './search'
@@ -13,37 +15,12 @@ import { MAX_RESULTS, searchWords, type SearchEntry } from './search'
 const PATH = '/dictionary'
 const INDEX_URL = '/dictionary/search-index.json'
 
-const listeners = new Set<() => void>()
-const urlChanged = () => listeners.forEach((listener) => listener())
-let lastText = ''
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  window.addEventListener('popstate', listener)
-  return () => {
-    listeners.delete(listener)
-    window.removeEventListener('popstate', listener)
-    lastText = ''
-  }
-}
-/** The search text in the URL: /dictionary?q=taberu. A link to a Word changes the URL just before this page goes away, so only a URL of this page counts. */
-function textInUrl() {
-  if (window.location.pathname === PATH) lastText = new URLSearchParams(window.location.search).get('q') ?? ''
-  return lastText
-}
-
-/** Puts the search text into the URL, in the same history entry. */
-function showInUrl(text: string, state: unknown = null) {
-  const params = new URLSearchParams(window.location.search)
-  if (text) params.set('q', text)
-  else params.delete('q')
-  window.history.replaceState(state, '', PATH + (params.size ? `?${params}` : ''))
-  urlChanged()
-}
+const list = searchUrl(PATH)
 
 /** Tells the page that a link changed the URL. It renders nothing, so its Suspense boundary keeps nothing out of the static HTML. */
 function UrlListener() {
   const search = useSearchParams().toString()
-  useEffect(() => urlChanged(), [search])
+  useEffect(() => list.urlChanged(), [search])
   return null
 }
 
@@ -55,13 +32,13 @@ const HIDE_WAYS = `if(new URLSearchParams(location.search).get('q')?.trim())docu
 
 /** The /dictionary search. The index of every Word (a few MB) loads only when there is a text to search for, or the learner goes to the search box. */
 export function DictionarySearch() {
-  const query = useSyncExternalStore(subscribe, textInUrl, () => '')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { query } = list.useSearch(inputRef)
   // Deferred, so that a slow phone shows each letter first and drops the results of a text that has already changed.
   const text = useDeferredValue(query).trim()
   const [index, setIndex] = useState(loadedIndex)
   const [failed, setFailed] = useState(false)
   const loading = useRef(false)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   function loadIndex() {
     loading.current = true
@@ -79,14 +56,6 @@ export function DictionarySearch() {
     if (!index && !failed && !loading.current) loadIndex()
   }
 
-  const open = useEffectEvent(() => {
-    // What the learner typed before the scripts loaded wins over the link. A blank search from the landing page is no search.
-    const typed = inputRef.current!.value || textInUrl()
-    const start = typed.trim() ? typed : ''
-    // Next.js adds its state for Back only to later changes, so this one must keep the state of the entry.
-    if ((start || null) !== new URLSearchParams(window.location.search).get('q')) showInUrl(start, window.history.state)
-  })
-  useEffect(() => open(), [])
   const load = useEffectEvent(loadOnce)
   useEffect(() => {
     if (text) load()
@@ -120,7 +89,7 @@ export function DictionarySearch() {
           className="h-14 rounded-md border-2 px-4.5 text-xl md:text-xl"
           value={query}
           onFocus={loadOnce}
-          onChange={(e) => showInUrl(e.target.value)}
+          onChange={(e) => list.show(e.target.value)}
         />
       </form>
       <noscript>
@@ -158,7 +127,7 @@ export function DictionarySearch() {
         </p>
       )}
       {(!text || nothingFound) && <WaysToSearch onExample={focusBox} />}
-      <script type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HIDE_WAYS }} />
+      <InlineScript code={HIDE_WAYS} />
     </>
   )
 }

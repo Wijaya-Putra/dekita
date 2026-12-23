@@ -178,6 +178,26 @@ describe('the URL of the Grammar list (issue #203)', () => {
     expect(window.history.length).toBe(entries)
   })
 
+  it('keeps the state that Next.js needs for Back when the learner typed before the scripts loaded (issue #205)', () => {
+    window.history.replaceState({ __NA: true }, '', '/grammar#n3')
+    const container = serverPage()
+    container.querySelector('input')!.value = 'もいい'
+    render(<GrammarPage />, { container, hydrate: true })
+    expect(slugs()).toEqual(['te-mo-ii', 'nakute-mo-ii'])
+    expect(url()).toBe('/grammar?q=%E3%82%82%E3%81%84%E3%81%84#n3')
+    expect(window.history.state).toEqual({ __NA: true })
+  })
+
+  it('opens without the last search when the learner comes from another page (issue #205)', () => {
+    open('/grammar?q=zzz')
+    render(<GrammarPage />)
+    cleanup()
+    // Next.js renders the page before it changes the URL.
+    open('/resources')
+    render(<GrammarPage />)
+    expect(search()).toHaveValue('')
+  })
+
   it('follows Back and Forward', () => {
     render(<GrammarPage />)
     const goTo = (path: string) =>

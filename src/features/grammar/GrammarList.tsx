@@ -1,9 +1,11 @@
 'use client'
 import Link from 'next/link'
-import { memo, useDeferredValue, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { memo, useDeferredValue, useRef, type ReactNode } from 'react'
+import { InlineScript } from '@/components/ui/inline-script'
 import { Input } from '@/components/ui/input'
 import { JumpLink } from '@/components/ui/jump-link'
 import { MixedText } from '@/components/ui/mixed-text'
+import { searchUrl } from '@/hooks/searchUrl'
 import type { Level } from './grammarData'
 import type { GrammarRow, LevelRows } from './listRows'
 import { PatternName } from './PatternName'
@@ -14,53 +16,20 @@ const PATH = '/grammar'
 
 /** The JLPT Level is in the hash (/grammar#n3, or #n3-ka for a kana row), so that every link opens the same static page. The search is in ?q=. */
 const LEVEL_IN_HASH = /^#(n[1-5])(-|$)/
-const readUrl = (url: string) => {
-  const { searchParams, hash } = new URL(url, 'https://list')
-  return { query: searchParams.get('q') ?? '', linkedLevel: LEVEL_IN_HASH.exec(hash)?.[1] }
-}
+const list = searchUrl(PATH)
 
-const listeners = new Set<() => void>()
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  window.addEventListener('popstate', listener)
-  window.addEventListener('hashchange', listener)
-  return () => {
-    listeners.delete(listener)
-    window.removeEventListener('popstate', listener)
-    window.removeEventListener('hashchange', listener)
-  }
-}
-let lastUrl = PATH
-/** Back to another page changes the URL just before this list goes away, so only a URL of this page counts. */
-const currentUrl = () => {
-  const { pathname, search, hash } = window.location
-  if (pathname === PATH) lastUrl = pathname + search + hash
-  return lastUrl
-}
-
-/** Shows a search or a JLPT Level, in the same history entry. */
-function show(query: string, hash = window.location.hash) {
-  window.history.replaceState(null, '', PATH + (query ? `?${new URLSearchParams({ q: query })}` : '') + hash)
-  listeners.forEach((listener) => listener())
-}
-
-/** Runs while the browser reads the HTML, so that the JLPT Level of the URL shows from the first paint: "Preventing flash before hydration" in the Next.js docs. */
+/** Runs while the browser reads the HTML, so that the JLPT Level of the URL shows from the first paint. */
 const SHOW_LEVEL_OF_URL = `{const l=${LEVEL_IN_HASH}.exec(location.hash)?.[1],q=new URLSearchParams(location.search).get('q')?.trim();if(l||q){for(const s of document.querySelectorAll('[data-level]'))s.style.display=!q&&s.dataset.level===l?'':'none';for(const b of document.querySelectorAll('button[data-choose]'))b.ariaPressed=!q&&b.dataset.choose===l}}`
 
 /** The /grammar list: one JLPT Level at a time in kana order, and a search over every JLPT Level. */
 export function GrammarList({ levels }: { levels: LevelRows[] }) {
-  const { query, linkedLevel = levels[0].level.toLowerCase() } = readUrl(useSyncExternalStore(subscribe, currentUrl, () => PATH))
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { query, hash } = list.useSearch(inputRef)
+  const linkedLevel = LEVEL_IN_HASH.exec(hash)?.[1] ?? levels[0].level.toLowerCase()
   // One letter can find 500 Grammar Patterns. Deferred, so that a slow phone shows the letter first and drops the results of a text that has already changed.
   const text = useDeferredValue(query).trim()
   // A search shows every JLPT Level, so none is chosen while it runs.
   const isShown = (level: Level) => !text && level.toLowerCase() === linkedLevel
-
-  const inputRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    // What the learner typed before the scripts loaded wins over the link.
-    const typed = inputRef.current!.value
-    if (typed) show(typed)
-  }, [])
 
   return (
     <>
@@ -74,7 +43,7 @@ export function GrammarList({ levels }: { levels: LevelRows[] }) {
               aria-label={`${level}, ${count} Grammar Patterns`}
               aria-pressed={isShown(level)}
               suppressHydrationWarning
-              onClick={() => show('', `#${level.toLowerCase()}`)}
+              onClick={() => list.show('', `#${level.toLowerCase()}`)}
               className="group text-15 bg-background shadow-raised-sm hover:border-blue-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground min-h-11 rounded-sm border-2 px-3.5 font-bold active:translate-y-0.75 active:shadow-none aria-pressed:translate-y-0 aria-pressed:shadow-none"
             >
               {level} <span className="text-muted-foreground group-aria-pressed:text-on-ink-soft font-medium">{count}</span>
@@ -95,14 +64,14 @@ export function GrammarList({ levels }: { levels: LevelRows[] }) {
             spellCheck={false}
             className="px-3.5 md:text-base"
             value={query}
-            onChange={(e) => show(e.target.value)}
+            onChange={(e) => list.show(e.target.value)}
           />
         </form>
       </div>
       {levels.map((rows) => (
         <LevelSection key={rows.level} {...rows} shown={isShown(rows.level)} />
       ))}
-      <script type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SHOW_LEVEL_OF_URL }} />
+      <InlineScript code={SHOW_LEVEL_OF_URL} />
       <noscript>
         <style>{'[data-level]{display:block!important}[data-needs-scripts]{display:none!important}'}</style>
       </noscript>
