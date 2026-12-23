@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { MixedText } from './mixed-text'
 
 /**
  * A table that becomes a stack of rows on a phone. The roles are written out, because a browser can drop the role of a table element
@@ -12,7 +13,7 @@ export function StackedTable({ label, columns, children }: { label: string; colu
         <tr role="row" className="md:border-b">
           {columns.map(({ name, className }) => (
             <th key={name} role="columnheader" scope="col" className={cn('text-muted-foreground pr-4 pb-2.5 text-sm font-semibold', className)}>
-              {name}
+              <MixedText text={name} />
             </th>
           ))}
         </tr>
@@ -39,9 +40,9 @@ export function StackedCell({ header = false, label, children }: { header?: bool
     <Cell
       role={header ? 'rowheader' : 'cell'}
       scope={header ? 'row' : undefined}
-      className="block py-0.5 align-baseline leading-[1.6] font-normal wrap-anywhere empty:hidden md:table-cell md:py-2.75 md:pr-4 md:empty:table-cell"
+      className="block py-0.5 align-baseline leading-[1.6] font-normal text-pretty wrap-anywhere empty:hidden md:table-cell md:py-2.75 md:pr-4 md:empty:table-cell"
     >
-      {label && <span className="text-muted-foreground mr-2 text-sm font-medium md:hidden">{label} </span>}
+      {label && <span className="text-muted-foreground mr-2 text-sm font-medium md:hidden"><MixedText text={label} /> </span>}
       {children}
     </Cell>
   )

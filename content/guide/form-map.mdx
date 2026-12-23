@@ -1,9 +1,42 @@
-Most Forms build on a simpler Form. Learn the simple Forms first, and the long Forms become a chain of small steps:
+Most Forms build on a simpler Form. Learn the simple Forms first, and the long Forms become a chain of small steps.
 
-- A **polite** Form builds on the plain Form with the same meaning: 食べなかった → 食べませんでした.
-- A **negative** or **past** Form builds on the Form without that last part: 食べさせる → 食べさせない.
-- A **past negative** builds on the negative: 食べない → 食べなかった.
-- The **conditional** and the **tari** form build on the past (食べた → 食べたら), and the **progressive** builds on the te-form (食べて → 食べている).
-- The **causative-passive** builds on the causative: 食べさせる → 食べさせられる.
+<Section id="steps" title="The steps">
+<Table label="The steps" columns={[{ name: 'This Form', className: 'md:w-[26%]' }, { name: 'Builds on', className: 'md:w-[34%]' }, { name: 'Example' }]}>
+  <Row>
+    <Cell header>**Polite**</Cell>
+    <Cell>the plain Form with the same meaning</Cell>
+    <Cell><Step from="past negative" to="polite past negative" /></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Negative or past**</Cell>
+    <Cell>the Form without that last part</Cell>
+    <Cell><Step from="causative" to="causative negative" /></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Past negative**</Cell>
+    <Cell>the negative</Cell>
+    <Cell><Step from="negative" to="past negative" /></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Conditional and tari**</Cell>
+    <Cell>the past</Cell>
+    <Cell><Step from="past" to="conditional" /></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Progressive**</Cell>
+    <Cell>the te-form</Cell>
+    <Cell><Step from="te-form" to="progressive" /></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Causative-passive**</Cell>
+    <Cell>the causative</Cell>
+    <Cell><Step from="causative" to="causative passive" /></Cell>
+  </Row>
+</Table>
+</Section>
 
-The map below shows which Form each Form builds on. Every Form links to its own page.
+<Section id="map" title="The map, from 食べる" sample="ない" note="What changed from the Form above it">
+The map below shows which Form each Form builds on. It starts from the dictionary form, 食べる. Every Form links to its own page.
+
+<FormMap />
+</Section>

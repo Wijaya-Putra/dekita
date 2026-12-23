@@ -8,8 +8,6 @@ export interface ResourceCard {
   href: string
   title: string
   count: number
-  /** What the count counts. */
-  unit: string
   /** The JLPT Levels, when the count covers all of them. */
   levels?: string
   chips: string[]
@@ -24,7 +22,6 @@ export const RESOURCE_CARDS: ResourceCard[] = [
     href: '/forms',
     title: 'Forms',
     count: ALL_FORMS.length,
-    unit: 'Forms',
     chips: ['te-form', 'past', 'potential'].map(formLabel),
     chipKind: 'slot',
     text: 'How each Form changes a Word, with the rule for each Verb Group.',
@@ -33,7 +30,6 @@ export const RESOURCE_CARDS: ResourceCard[] = [
     href: '/particles',
     title: 'Particles',
     count: PARTICLES.length,
-    unit: 'Particles',
     chips: PARTICLES.slice(0, 4).map((p) => p.particle),
     chipKind: 'particle',
     text: 'The small words that tell each part of a sentence its job.',
@@ -42,7 +38,6 @@ export const RESOURCE_CARDS: ResourceCard[] = [
     href: '/grammar',
     title: 'Grammar',
     count: GRAMMAR_PATTERNS.length,
-    unit: 'Grammar Patterns',
     levels: `${LEVELS[0]}–${LEVELS.at(-1)}`,
     chips: ['te-mo-ii', 'tai', 'node'].map((slug) => GRAMMAR_PATTERNS.find((p) => p.slug === slug)!.pattern),
     chipKind: 'fixed',

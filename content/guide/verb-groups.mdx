@@ -1,33 +1,107 @@
-## Godan and ichidan
+Most Japanese verbs are godan (five-step) verbs or ichidan (one-step) verbs. The Verb Group tells you how the ending changes.
 
-Most Japanese verbs are godan (five-step) verbs or ichidan (one-step) verbs.
+<Pair>
+<Panel id="ichidan" group="ichidan" title="ichidan verb">
+Ends in る, and the sound before る is an **i** or an **e** sound: 食べる (tab**e**ru), 見る (m**i**ru).
 
-- An **ichidan** verb ends in る, and the sound before る is an i or an e sound: 食べる (tab**e**ru), 見る (m**i**ru). To conjugate it, drop る and add the ending: 食べ + ます.
-- A **godan** verb ends in one of う, く, ぐ, す, つ, ぬ, ぶ, む, る. To conjugate it, change the last kana to another kana of the same row: 書**く** → 書**か**ない, 書**き**ます, 書**け**ば, 書**こ**う.
+**To conjugate it, drop る and add the ending:**
 
-## How to tell them apart
+<Line><Step to="polite" drop /></Line>
+</Panel>
+<Panel id="godan" group="godan" title="godan verb">
+Ends in one of う, く, ぐ, す, つ, ぬ, ぶ, む, る.
 
-1. If the verb does not end in る, it is godan: 書く, 話す, 待つ, 飲む.
-2. If the verb ends in る and the sound before it is a, o or u, it is godan: 分かる (wak**a**ru), 取る (t**o**ru), 作る (tsuk**u**ru).
-3. If the verb ends in いる or える, it is usually ichidan: 食べる, 起きる.
-4. Some verbs look ichidan but are godan. Learn them as you meet them: 帰る (kaeru), 入る (hairu), 走る (hashiru), 知る (shiru), 切る (kiru), 要る (iru).
+**To conjugate it, change the last kana to another kana of the same row:**
 
-When you are not sure, look up the Word in the Dictionary. Each Dictionary page shows the Verb Group.
+<Line><Jp>書く</Jp> <Arrow /> <Jp>書<ChangedPart>か</ChangedPart>ない、</Jp><Jp>書<ChangedPart>き</ChangedPart>ます、</Jp><Jp>書<ChangedPart>け</ChangedPart>ば、</Jp><Jp>書<ChangedPart>こ</ChangedPart>う</Jp></Line>
+</Panel>
+</Pair>
 
-## The irregular verbs
+<Section id="tell" title="How to tell them apart" note="Check from the top">
+<Table label="How to tell the Verb Groups apart" columns={[{ name: 'The verb', className: 'md:w-[40%]' }, { name: 'It is', className: 'md:w-[18%]' }, { name: 'Examples' }]}>
+  <Row>
+    <Cell header>**Does not end in る**</Cell>
+    <Cell><GroupLabel group="godan" /></Cell>
+    <Cell><Jp>書く、話す、待つ、飲む</Jp></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Ends in る, and the sound before it is a, o or u**</Cell>
+    <Cell><GroupLabel group="godan" /></Cell>
+    <Cell><Jp>分かる</Jp> <Note>wak**a**ru</Note>、<Jp>取る</Jp> <Note>t**o**ru</Note>、<Jp>作る</Jp> <Note>tsuk**u**ru</Note></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Ends in いる or える**</Cell>
+    <Cell><GroupLabel group="ichidan" /> <Note>usually</Note></Cell>
+    <Cell><Jp>食べる、起きる</Jp></Cell>
+  </Row>
+  <Row>
+    <Cell header>**Some verbs look ichidan but are godan. Learn them as you meet them**</Cell>
+    <Cell><GroupLabel group="godan" /></Cell>
+    <Cell><Jp>帰る、入る、走る、知る、切る、要る</Jp> <Note below>kaeru, hairu, hashiru, shiru, kiru, iru</Note></Cell>
+  </Row>
+</Table>
 
-- **する** (do) and every suru verb, such as 勉強する. The stem changes: しない, します, させる, される, できる.
-- **来る** (come). The reading of 来 changes: こない, きます, くれば, こよう.
-- **行く** (go) is godan, but its te-form is 行って, not 行いて. Its past is 行った.
-- **ある** (exist, have) is godan, but its negative is ない, not あらない.
-- **いい** (good) is an い-adjective, but it conjugates from よい: よくない, よかった.
+<More>When you are not sure, look up the Word in the [Dictionary](/dictionary). Each Dictionary page shows the Verb Group.</More>
+</Section>
 
-## Small special groups
+<Section id="irregular" title="The irregular verbs">
+<Table label="The irregular verbs" columns={[{ name: 'Word', className: 'md:w-[20%]' }, { name: 'What is different', className: 'md:w-[42%]' }, { name: 'Forms' }]}>
+  <Row>
+    <Cell header><Jp>する</Jp> <Note>do</Note></Cell>
+    <Cell>The stem changes. Every suru verb, such as 勉強する, does the same.</Cell>
+    <Cell><Forms word="する" forms={['negative', 'polite', 'causative', 'passive', 'potential']} /></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>来る</Jp> <Note>come</Note></Cell>
+    <Cell>The reading of 来 changes.</Cell>
+    <Cell><Forms word="来る" forms={['negative', 'polite', 'provisional', 'volitional']} kana /></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>行く</Jp> <Note>go</Note></Cell>
+    <Cell>It is godan, but not in its te-form and its past.</Cell>
+    <Cell><Forms word="行く" forms={['te-form', 'past']} /><Note>, not 行いて</Note></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>ある</Jp> <Note>exist, have</Note></Cell>
+    <Cell>It is godan, but not in its negative.</Cell>
+    <Cell><Forms word="ある" forms={['negative']} /><Note>, not あらない</Note></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>いい</Jp> <Note>good</Note></Cell>
+    <Cell>It is an い-adjective, but it conjugates from よい.</Cell>
+    <Cell><Forms word="いい" forms={['negative', 'past']} kana /></Cell>
+  </Row>
+</Table>
+</Section>
 
-- **Honorific verbs** such as いらっしゃる, なさる, くださる, おっしゃる use い instead of り before ます and in the command: いらっしゃいます, いらっしゃい. Other Forms keep り: いらっしゃりたい.
-- **〜ずる verbs** such as 信ずる conjugate like する with じ: 信じない, 信じます.
-- **愛する** and a few verbs like it, such as 適する and 属する, take さ and not し in the negative: 愛さない, 適さない. Most other verbs of one kanji + する keep し: 達しない, 接しない.
-- **問う** and a few verbs like it make the te-form with うて: 問うて.
-- **だ** (the copula, "to be") has its own Forms: ではない, でした, であれば.
+<Section id="special" title="Small special groups">
+<Table label="Small special groups" columns={[{ name: 'Group', className: 'md:w-[20%]' }, { name: 'What is different', className: 'md:w-[42%]' }, { name: 'Forms' }]}>
+  <Row>
+    <Cell header>**Honorific verbs**</Cell>
+    <Cell>Verbs such as いらっしゃる, なさる, くださる and おっしゃる use い instead of り before ます and in the command. Other Forms keep り.</Cell>
+    <Cell><Forms word="いらっしゃる" forms={['polite', 'imperative']} /> <Note below>but <Forms word="いらっしゃる" forms={['desire']} small /></Note></Cell>
+  </Row>
+  <Row>
+    <Cell header>**〜ずる verbs**</Cell>
+    <Cell>Verbs such as 信ずる conjugate like する with じ.</Cell>
+    <Cell><Forms word="信ずる" forms={['negative', 'polite']} /></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>愛する</Jp></Cell>
+    <Cell>This verb and a few verbs like it, such as 適する and 属する, take さ and not し in the negative. Most other verbs of one kanji + する keep し.</Cell>
+    <Cell><Jp>愛さない、適さない</Jp> <Note below>but 達しない, 接しない</Note></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>問う</Jp></Cell>
+    <Cell>This verb and a few verbs like it make the te-form with うて.</Cell>
+    <Cell><Forms word="問う" forms={['te-form']} /></Cell>
+  </Row>
+  <Row>
+    <Cell header><Jp>だ</Jp> <Note>to be</Note></Cell>
+    <Cell>The copula has its own Forms.</Cell>
+    <Cell><Jp>ではない、でした、であれば</Jp></Cell>
+  </Row>
+</Table>
 
-Each Form page lists the exceptions for that Form.
+<More>Each Form page lists the exceptions for that Form.</More>
+</Section>

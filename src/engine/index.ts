@@ -1,4 +1,5 @@
 export * from './answerDiff'
+export * from './changedPart'
 export * from './choices'
 export * from './conjugate'
 export * from './conversionHint'
