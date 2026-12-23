@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { FormLink } from '@/features/guide/FormPage'
 import { MarginNote, TextWithNote } from '@/features/guide/MarginNote'
 import { RESOURCES_CRUMB } from '@/lib/site'
-import { exampleTarget, structureRows, type GrammarPattern, type GrammarSentence } from './grammarData'
+import { structureRows, type GrammarPattern, type GrammarSentence } from './grammarData'
+import { highlightOf } from './highlight'
 import { StructureBlocks } from './StructureBlocks'
 
 export function Source({ sentence }: { sentence: GrammarSentence }) {
@@ -19,14 +21,16 @@ export function Source({ sentence }: { sentence: GrammarSentence }) {
 
 /** An Example Sentence with its pattern marked in the amber of the fixed pattern words. */
 function MarkedSentence({ pattern, ja }: { pattern: GrammarPattern; ja: string }) {
-  const target = exampleTarget(pattern, ja)
-  if (!target) return <>{ja}</>
-  const [start, end] = target
+  const highlight = highlightOf(pattern, ja)
   return (
     <>
-      {ja.slice(0, start)}
-      <mark className="bg-pattern-words text-pattern-words-foreground rounded-sm px-0.5">{ja.slice(start, end)}</mark>
-      {ja.slice(end)}
+      {highlight.map(([start, end], i) => (
+        <Fragment key={start}>
+          {ja.slice(highlight[i - 1]?.[1] ?? 0, start)}
+          <mark className="bg-pattern-words text-pattern-words-foreground rounded-sm px-0.5">{ja.slice(start, end)}</mark>
+        </Fragment>
+      ))}
+      {ja.slice(highlight.at(-1)?.[1] ?? 0)}
     </>
   )
 }

@@ -77,6 +77,12 @@ describe('/grammar/[slug]', () => {
     expect(screen.getByRole('complementary', { name: 'Notes' })).toBeInTheDocument()
   })
 
+  it('marks each piece of a pattern in two parts (issue #201)', async () => {
+    render(await GrammarSlugPage(params('ba-hodo')))
+    const sentence = screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === '早ければ早いほどいい。')
+    expect([...sentence.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['ければ', 'ほど'])
+  })
+
   it('marks a sentence written for the site', async () => {
     render(await GrammarSlugPage(params('katawara')))
     const written = screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === '兄は高校で数学を教えるかたわら、小説を書いている。').closest('li')!
