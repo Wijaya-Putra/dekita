@@ -108,7 +108,7 @@ function Family({ family, rows, group }: { family: FormFamily; rows: FormRow[]; 
         <h3 id={id} className="text-lg leading-normal font-extrabold">
           <MixedText text={family.label} />
         </h3>
-        <Link href={howItWorks(group, family.key)} prefetch={false} className="text-blue-ink text-15 underline underline-offset-4">
+        <Link href={howItWorks(group, family.key)} prefetch={false} className="text-blue-ink text-15 -my-1.25 py-1.25 underline underline-offset-4">
           How it works<span className="sr-only">: <MixedText text={family.label} /></span>
         </Link>
       </div>

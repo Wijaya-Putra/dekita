@@ -37,9 +37,20 @@ export function buildSearchIndex(words: WordsMap): SearchEntry[] {
 export const MAX_RESULTS = 50
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** A phone or a Japanese keyboard can type ＴＡＢＥＲＵ or ﾀﾍﾞﾙ, and a few Words have such letters too (ＯＫする). */
+const plain = (text: string) => text.normalize('NFKC').toLowerCase()
+
+/** The Japanese texts of a Word that a query can match. Kept, because making them for every Word takes longer than the search. */
+const japaneseTexts = new WeakMap<SearchEntry, string[]>()
+function japaneseOf(row: SearchEntry): string[] {
+  let texts = japaneseTexts.get(row)
+  if (!texts) japaneseTexts.set(row, (texts = [row.w, toHiragana(row.r), row.k].map(plain)))
+  return texts
+}
+
 /** Lower is better; null is no match. */
 function score(entry: SearchEntry, query: string, kana: string, englishWord: RegExp | null): number | null {
-  const japanese = [entry.w, toHiragana(entry.r), entry.k]
+  const japanese = japaneseOf(entry)
   if (japanese.some((text) => text === query || text === kana)) return 0
   if (englishWord && entry.m.toLowerCase().split('; ').some((gloss) => gloss === query || gloss === 'to ' + query)) return 1
   if (japanese.some((text) => text.startsWith(query) || text.startsWith(kana))) return 2
@@ -51,8 +62,14 @@ function score(entry: SearchEntry, query: string, kana: string, englishWord: Reg
 /** Finds Words by kanji, kana, romaji (as kana) or English (whole words of the meaning). Common Words first within each match type. */
 export function searchWords(index: SearchEntry[], rawQuery: string): SearchEntry[] {
   // A Japanese keyboard shows たb on the way to たべ, so a Latin letter after kana or kanji does not count yet.
-  const query = rawQuery.trim().toLowerCase().replace(/(\p{sc=Han}|\p{sc=Hiragana}|\p{sc=Katakana}|ー)[a-zａ-ｚ]+$/u, '$1')
+  const query = plain(rawQuery).trim().replace(/(\p{sc=Han}|\p{sc=Hiragana}|\p{sc=Katakana}|ー)[a-z]+$/u, '$1')
   if (!query) return []
+  const found = search(index, query)
+  // "benkyou suru" is one Word here. Only after nothing is found, or "to go" would also find とご.
+  return found.length || !/\s/.test(query) ? found : search(index, query.replace(/\s+/g, ''))
+}
+
+function search(index: SearchEntry[], query: string): SearchEntry[] {
   const isLatin = /^[a-z' -]+$/.test(query)
   // タベル finds たべる.
   const kana = toHiragana(isLatin ? romajiToKana(query) : query)

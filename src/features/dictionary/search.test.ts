@@ -72,6 +72,24 @@ describe('The search index of every Word (issue #204)', () => {
     }
   })
 
+  it.each([
+    ['benkyou suru', '勉強'],
+    ['べんきょう　する', '勉強'],
+    ['勉強 する', '勉強'],
+    ['ＴＡＢＥＲＵ', '食べる'],
+    ['ﾀﾍﾞﾙ', '食べる'],
+    ['ＯＫ', 'ＯＫ'],
+    ['ok', 'ＯＫ'],
+    ['～証', '～証'],
+    ['１１０番', '１１０番'],
+  ])('finds "%s", typed with a space or with full-width or half-width letters (issue #205)', (query, key) => {
+    expect(searchWords(full, query).slice(0, 3).map(({ k }) => k)).toContain(key)
+  })
+
+  it('looks for two English words as before: "to go" does not find words with とご (issue #205)', () => {
+    expect(searchWords(full, 'to go').every(({ m }) => /\bto go\b/.test(m))).toBe(true)
+  })
+
   it('keeps the results of the kana so far while a Japanese keyboard still holds a Latin letter', () => {
     expect(searchWords(full, 'たb')).toEqual(searchWords(full, 'た'))
     expect(searchWords(full, 'たべｒ')).toEqual(searchWords(full, 'たべ'))
