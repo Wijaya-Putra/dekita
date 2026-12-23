@@ -2,7 +2,7 @@
 import type { Metadata } from 'next'
 import rulesData from '@/data/rules.json'
 import curated from '@/data/words.json'
-import { formGloss, formSlug, formTable, GROUP_LABELS, kanjiForm, REGULAR_GROUPS, type FormRow, type Rules, type Word, type WordsMap } from '@/engine'
+import { formGloss, formLabel, formSlug, formTable, GROUP_LABELS, kanjiForm, REGULAR_GROUPS, type FormRow, type Rules, type Word, type WordsMap } from '@/engine'
 import { pageMetadata, pageTitle } from '@/lib/site'
 
 const RULES = rulesData as unknown as Rules
@@ -23,8 +23,7 @@ export const GUIDES = [
 
 export const guideFromSlug = (slug: string) => GUIDES.find((guide) => guide.slug === slug) ?? null
 
-export { formSlug }
-export const formLabel = (form: string) => form.charAt(0).toUpperCase() + form.slice(1)
+export { formLabel, formSlug }
 export const formFromSlug = (slug: string) => ALL_FORMS.find((form) => formSlug(form) === slug) ?? null
 
 /** The Forms whose parent the name does not show: 食べたら builds on 食べた, 食べている on 食べて. */

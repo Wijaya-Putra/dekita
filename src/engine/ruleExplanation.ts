@@ -1,4 +1,5 @@
 import { ADJECTIVE_GROUPS } from './formFamilies'
+import { formLabel } from './formTable'
 import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
 import { KEIGO_IRREGULARS, keigoIrregular } from './keigo'
 import { arrayUnique, commaList } from './transformations'
@@ -61,14 +62,6 @@ const SAME_VERB: Record<string, string> = { 居る: 'いる', '～きる': '着�
 
 export const formSlug = (form: string) => form.replaceAll(' ', '-')
 
-/** The name of a page below /forms, for a link that stands alone: "Past negative", "Verb Groups". */
-export function formPageName(href: string): string {
-  const slug = href.slice(href.lastIndexOf('/') + 1)
-  if (slug === 'verb-groups') return 'Verb Groups'
-  const name = slug.replaceAll('-', ' ').replace('te form', 'te-form')
-  return name.charAt(0).toUpperCase() + name.slice(1)
-}
-
 export interface RuleExplanation {
   /** For example "godan verb: 〜く → 〜いて". */
   text: string
@@ -76,6 +69,8 @@ export interface RuleExplanation {
   exception: boolean
   /** The page of the asked Form. The dictionary form has no page: then the page of the given Form, or a Guide when that is the dictionary form too. */
   formHref: string
+  /** The name of that page, for a link that stands alone: "Past negative", "Verb Groups". */
+  pageName: string
   linkText: string
 }
 
@@ -90,7 +85,7 @@ export interface GivenForm {
 
 const withReading = (raw: string, reading = kanaForm(raw)) => wordWithParenReading(raw, reading)
 const dictionaryText = ({ dictionary, reading }: RuleWord) => withReading(dictionary, reading)
-const formLink = (form: string) => ({ formHref: `/forms/${formSlug(form)}`, linkText: 'See this Form' })
+const formLink = (form: string) => ({ formHref: `/forms/${formSlug(form)}`, pageName: formLabel(form), linkText: 'See this Form' })
 
 /** The answer that a suffix rule makes, in kanji; null when the rule does not fit the Word. */
 const applyRule = (dictionary: string, { before, after, prefix = '' }: RuleForm) =>
@@ -174,9 +169,9 @@ function reverseText(word: RuleWord, given: GivenForm, rules: Rules): string {
 function explainDictionaryForm(word: RuleWord, given: GivenForm, rules: Rules): RuleExplanation {
   const { group } = word
   if (given.form === 'dictionary') {
-    const guide = ADJECTIVE_GROUPS.includes(group) ? 'adjectives' : 'verb-groups'
+    const [guide, pageName] = ADJECTIVE_GROUPS.includes(group) ? ['adjectives', 'Adjectives'] : ['verb-groups', 'Verb Groups']
     const text = `${groupLabel(group)}: ${dictionaryText(word)} is already in the dictionary form, so nothing changes.`
-    return { text, exception: false, formHref: `/forms/${guide}`, linkText: 'See the Guide' }
+    return { text, exception: false, formHref: `/forms/${guide}`, pageName, linkText: 'See the Guide' }
   }
   return { text: reverseText(word, given, rules), exception: !isRegular(word, given.form, given.spelling, rules), ...formLink(given.form) }
 }

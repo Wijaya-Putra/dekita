@@ -4,6 +4,7 @@ import { DEFAULT_OPTIONS, flattenPassage, startSession, type JlptQuestion, type 
 import { loadJlptLevel } from './jlptContent'
 import { PracticeScreen } from './PracticeApp'
 import { useQuizEngine } from './useQuizEngine'
+import { furigana } from '@/test/furigana'
 
 /** The Practice page without the Next.js router. */
 function Practice() {
@@ -36,8 +37,6 @@ const pick = (text: string) => fireEvent.click(choiceButtons().find((b) => b.tex
 
 const result = () => screen.getAllByRole('status').at(-1)!
 const why = () => screen.getByRole('region', { name: 'Why' })
-/** The furigana and the text under it, such as 読=よ. */
-const furigana = (element: Element) => [...element.querySelectorAll('ruby')].map((r) => `${r.firstChild!.textContent}=${r.querySelector('rt')!.textContent}`)
 
 /** Waits until the level is loaded and "To draw from" shows this count. */
 const drawFrom = (count: RegExp) => screen.findByText(count, { selector: '[aria-live]' }, { timeout: 10_000 })

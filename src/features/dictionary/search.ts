@@ -1,4 +1,4 @@
-import { kanjiForm, romajiToKana, type WordsMap } from '@/engine'
+import { kanjiForm, romajiToKana, toHiragana, type WordsMap } from '@/engine'
 
 /** One Word in the search index: short keys, because the index holds every Word. */
 export interface SearchEntry {
@@ -23,8 +23,6 @@ export function buildSearchIndex(words: WordsMap): SearchEntry[] {
 }
 
 export const MAX_RESULTS = 50
-/** Katakana as hiragana (the two blocks are 0x60 apart), so that タベル finds たべる. */
-const toHiragana = (text: string) => text.replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** Lower is better; null is no match. */
@@ -43,6 +41,7 @@ export function searchWords(index: SearchEntry[], rawQuery: string): SearchEntry
   const query = rawQuery.trim().toLowerCase()
   if (!query) return []
   const isLatin = /^[a-z' -]+$/.test(query)
+  // タベル finds たべる.
   const kana = toHiragana(isLatin ? romajiToKana(query) : query)
   const englishWord = isLatin ? new RegExp(`\\b${escapeRegExp(query)}\\b`, 'i') : null
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_OPTIONS, startSession, type ParticleSentence, type QuestionSpec } from '@/engine'
 import { PracticeScreen } from './PracticeApp'
 import { useQuizEngine } from './useQuizEngine'
+import { furigana } from '@/test/furigana'
 
 /** The Practice page without the Next.js router. */
 function Practice() {
@@ -39,8 +40,6 @@ function type(text: string) {
 
 const result = () => screen.getAllByRole('status').at(-1)!
 const sentenceText = () => screen.getByTestId('particle-sentence')
-/** The furigana and the text under it, such as 僕=ぼく. */
-const furigana = (element: Element) => [...element.querySelectorAll('ruby')].map((r) => `${r.firstChild!.textContent}=${r.querySelector('rt')!.textContent}`)
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)

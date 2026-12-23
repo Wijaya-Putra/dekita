@@ -11,7 +11,6 @@ import {
   currentSpec,
   DEFAULT_OPTIONS,
   fillInBlankSpecs,
-  formPageName,
   getVerbForms,
   groupLogByQuestion,
   isSessionComplete,
@@ -453,7 +452,7 @@ export function useQuizEngine(search: string = window.location.search) {
       correct,
       answerKanji: questionData.answerKanji,
       answerKana: questionData.answerKana,
-      page: rule ? { href: rule.formHref, name: formPageName(rule.formHref) } : undefined,
+      page: rule ? { href: rule.formHref, name: rule.pageName } : undefined,
     })
 
     finishAnswer(nextSession, correct, trimmed)

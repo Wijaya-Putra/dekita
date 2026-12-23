@@ -1,8 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formPageName } from '@/engine'
-import { formDetails, formLabel, formSlug, ALL_FORMS, GUIDES, parentForm } from './guideData'
+import rulesData from '@/data/rules.json'
+import { explainRule, type Rules } from '@/engine'
+import { formDetails, formSlug, ALL_FORMS, GUIDES, parentForm } from './guideData'
 
 const FORMS_DIR = path.resolve(import.meta.dirname, '../../../content/guide/forms')
 
@@ -19,10 +20,14 @@ describe('Form page and Guide data', () => {
     for (const { slug } of GUIDES) expect(existsSync(path.resolve(FORMS_DIR, `../${slug}.mdx`))).toBe(true)
   })
 
-  it('formPageName names every page below /forms as the page names itself (issue #195)', () => {
-    for (const form of ALL_FORMS.filter((f) => f !== 'dictionary')) expect(formPageName(`/forms/${formSlug(form)}`)).toBe(formLabel(form))
-    // The two Guides that a rule links to.
-    for (const { slug, title } of GUIDES.filter((g) => ['verb-groups', 'adjectives'].includes(g.slug))) expect(formPageName(`/forms/${slug}`)).toBe(title)
+  it('a rule names the page that it links to as the page names itself (issue #195)', () => {
+    const rules = rulesData as unknown as Rules
+    const rule = (group: string, dictionary: string, form: string) => explainRule({ key: dictionary, group, dictionary, reading: dictionary }, form, rules)
+    for (const form of ALL_FORMS) expect(rule('godan', '書く', form)).toMatchObject({ formHref: `/forms/${formSlug(form)}`, pageName: formDetails(form)!.label })
+    // The dictionary form has no page: the rule links to a Guide.
+    for (const { formHref, pageName } of [rule('godan', '書く', 'dictionary'), rule('i-adjective', '高い', 'dictionary')]) {
+      expect(pageName).toBe(GUIDES.find((guide) => formHref === `/forms/${guide.slug}`)!.title)
+    }
   })
 
   it('knows the Forms that every Verb Group has, and the ones only some have', () => {

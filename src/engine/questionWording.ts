@@ -53,6 +53,10 @@ function askedChange(tag: string, added: boolean, to: string[], group: string): 
   return without ? `form without ${without}` : 'plain form'
 }
 
+type Change = NonNullable<ReturnType<typeof changedTag>>
+/** The parts of the asked Form that the given Form has too. */
+const keptTags = (change: Change, asked: string[]) => (change.added ? asked.filter((tag) => tag !== change.tag) : asked)
+
 const splitTags = (tags: string[]) => ({ named: tags.filter(isNamed), others: tags.filter((tag) => !isNamed(tag)) })
 
 /** What the answer keeps from the given Form; empty when that is only "plain". */
@@ -68,7 +72,7 @@ export function changeWording({ phrase, to }: Transformation, group: string): Wo
   if (!change) return { text: phrase, highlight: '' }
   const tags = tagsOf(to)
   const highlight = askedChange(change.tag, change.added, tags, group)
-  return { text: `Change to the ${highlight}.${keptParts(tags.filter((tag) => !change.added || tag !== change.tag))}`, highlight }
+  return { text: `Change to the ${highlight}.${keptParts(keptTags(change, tags))}`, highlight }
 }
 
 /** The question as a short note after the given Word, in a list: "to the past, still negative". */
@@ -77,7 +81,7 @@ export function shortWording({ phrase, to }: Transformation, group: string): str
   const change = changedTag(phrase)
   if (!change) return `to the ${formName(to)}`
   const tags = tagsOf(to)
-  const { named, others } = splitTags(tags.filter((tag) => !change.added || tag !== change.tag))
+  const { named, others } = splitTags(keptTags(change, tags))
   const kept = [...(others.length ? [commaList(others)] : []), ...(named.length ? [`in the ${namedForm(named)}`] : [])].join(', ')
   return `to the ${askedChange(change.tag, change.added, tags, group)}${kept && `, still ${kept}`}`
 }
@@ -87,8 +91,7 @@ export function formName(form: string): string {
   const tags = tagsOf(form)
   if (tags.length === 0) return 'dictionary form'
   if (form === 'polite') return 'polite form'
-  const named = tags.filter(isNamed)
-  const others = tags.filter((tag) => !isNamed(tag))
+  const { named, others } = splitTags(tags)
   if (tags.every((tag) => tag === 'past' || tag === 'negative')) others.unshift('plain')
   return [...others, ...(named.length ? [namedForm(named)] : [])].join(' ')
 }

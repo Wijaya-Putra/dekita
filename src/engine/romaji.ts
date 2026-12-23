@@ -1,3 +1,5 @@
+import { toHiragana } from './furigana'
+
 // Converts romaji typed into the answer box to hiragana as-you-type, checking
 // the 1-3 characters immediately before the cursor on every keystroke (so
 // e.g. "wakaranakatta" becomes "わからなかった" progressively).
@@ -80,9 +82,6 @@ function hiraganaToKatakana(text: string): string {
     })
     .join('')
 }
-
-/** Katakana as hiragana, to compare two texts by sound. */
-const toHiragana = (text: string) => text.replace(/[ァ-ヶ]/g, (char) => String.fromCodePoint(char.codePointAt(0)! - 0x60))
 
 function sharedStart(a: string, b: string): number {
   let i = 0

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { DEFAULT_OPTIONS, type QuestionData } from '@/engine'
 import { QuizScreen } from './QuizScreen'
+import { furigana } from '@/test/furigana'
 
 type Engine = ReturnType<typeof useQuizEngine>
 
@@ -47,7 +48,7 @@ function makeQuestionData(overrides: Partial<QuestionData> = {}): QuestionData {
         { words: ['成(な)らない'], caption: 'Plain negative' },
       ],
       conversionHint: 'From the plain dictionary form, drop 「る」 and add 「らない」.',
-      rule: { text: 'godan verb: 〜る → 〜らない', exception: false, formHref: '/forms/negative', linkText: 'See this Form' },
+      rule: { text: 'godan verb: 〜る → 〜らない', exception: false, formHref: '/forms/negative', pageName: 'Negative', linkText: 'See this Form' },
       reading: 'なる',
     },
     ...overrides,
@@ -72,8 +73,6 @@ function makeEngine(overrides: Partial<Engine> = {}): Engine {
 /** The result of the answer: a live region that is there from the start. */
 const result = () => screen.getByRole('status')
 const why = () => screen.queryByRole('region', { name: 'Why' })
-/** The furigana and the text under it, such as 成=な. */
-const furigana = (element: Element | null) => [...element!.querySelectorAll('ruby')].map((r) => `${r.firstChild!.textContent}=${r.querySelector('rt')!.textContent}`)
 
 describe('QuizScreen — before answering', () => {
   it.each([
@@ -339,7 +338,7 @@ describe('QuizScreen — after answering', () => {
 
   it('says that the rule is an exception for a Verb Group outside the regular rules', () => {
     const questionData = makeQuestionData({
-      explanation: { ...makeQuestionData().explanation, rule: { text: 'godan verb: 行く → 行って', exception: true, formHref: '/forms/te-form', linkText: 'See this Form' } },
+      explanation: { ...makeQuestionData().explanation, rule: { text: 'godan verb: 行く → 行って', exception: true, formHref: '/forms/te-form', pageName: 'Te-form', linkText: 'See this Form' } },
     })
     render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: '行いて' }, questionData })} />)
     expect(screen.getByText(/exception/i)).toBeInTheDocument()
