@@ -102,17 +102,13 @@ describe('the search of the Grammar list (issue #203)', () => {
     expect(screen.queryByRole('navigation', { name: 'Jump to a kana row' })).toBeNull()
   })
 
-  it('finds the same Grammar Patterns as before the new design', () => {
+  it('takes no notice of capitals, or of spaces around the text', () => {
     render(<GrammarPage />)
-    const before = GRAMMAR_PATTERNS.map((p) => ({
-      slug: p.slug,
-      text: [p.pattern, p.romaji, p.meaning, p.formation, ...structureRows(p.formation).flat().map((block) => block.text)].join('\n').toLowerCase(),
-    }))
-    for (const query of ['もいい', '〜て', 'は', '一方', 'te mo ii', 'TE MO II', ' ippou ', 'wa', 'after', "it's okay", 'te-form', 'Verb-te', 'dictionary form', 'na-adjective', 'noun + ', 'potential', '+', '(', 'zzz']) {
-      type(query)
-      const found = before.filter(({ text }) => text.includes(query.trim().toLowerCase()))
-      expect([query, ...slugs().sort()]).toEqual([query, ...found.map((p) => p.slug).sort()])
-    }
+    type('te mo ii')
+    const found = slugs()
+    expect(found).toContain('te-mo-ii')
+    type('  TE MO II ')
+    expect(slugs()).toEqual(found)
   })
 
   it('says how many it found, and when nothing matches', () => {

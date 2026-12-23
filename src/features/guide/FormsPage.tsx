@@ -1,5 +1,6 @@
 import { ReadingPage, ReadingTitle } from '@/components/layout/ReadingPage'
 import { CardLinkShort } from '@/components/ui/card'
+import { JumpLink } from '@/components/ui/jump-link'
 import { ListGroup, ListGroupLink } from '@/components/ui/list-group'
 import { MixedText } from '@/components/ui/mixed-text'
 import { FORM_FAMILIES, formGloss, groupByFamily, type FormFamily } from '@/engine'
@@ -27,9 +28,9 @@ export function FormsPage() {
       </nav>
       <nav aria-label="Form Families" className="mt-5 flex flex-wrap gap-x-2 gap-y-1">
         {FORM_FAMILIES.map((family) => (
-          <a key={family.key} href={`#${familyId(family.key)}`} className="bg-slot hover:bg-slot-hover text-blue-ink text-15 inline-flex min-h-11 items-center rounded-sm px-3 py-1 font-semibold">
+          <JumpLink key={family.key} to={familyId(family.key)} className="bg-slot hover:bg-slot-hover text-blue-ink text-15 inline-flex min-h-11 items-center rounded-sm px-3 py-1 font-semibold">
             {nameAndNote(family)[0]}
-          </a>
+          </JumpLink>
         ))}
       </nav>
       {groupByFamily(ALL_FORMS, (form) => form).map(({ family, items }) => {

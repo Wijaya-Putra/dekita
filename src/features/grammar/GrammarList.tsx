@@ -2,9 +2,11 @@
 import Link from 'next/link'
 import { Fragment, memo, useDeferredValue, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
+import { JumpLink } from '@/components/ui/jump-link'
 import { MixedText } from '@/components/ui/mixed-text'
 import type { Level } from './grammarData'
 import type { GrammarRow, LevelRows } from './listRows'
+import { searchRows } from './searchRows'
 
 const PATH = '/grammar'
 
@@ -127,18 +129,14 @@ const LevelSection = memo(function LevelSection({ level, kanaRows, shown }: Leve
       <nav aria-label="Jump to a kana row" className="text-muted-foreground mt-5 flex flex-wrap items-center gap-1 text-sm">
         <span aria-hidden>Jump to</span>
         {kanaRows.map(({ key, kana }) => (
-          // A plain <a href="#…"> would leave the Next.js router without a state for its history entry: Back from a Grammar Pattern then changes only the URL.
-          <Link
+          <JumpLink
             key={key}
-            href={`#${idOf(key)}`}
-            prefetch={false}
-            // The router scrolls but leaves the focus on this link; the next Tab must go to the row.
-            onClick={() => document.getElementById(idOf(key))?.focus({ preventScroll: true })}
+            to={idOf(key)}
             lang="ja"
             className="text-blue-ink hover:bg-slot inline-flex size-11 items-center justify-center rounded-sm text-lg font-bold"
           >
             {kana}
-          </Link>
+          </JumpLink>
         ))}
       </nav>
       {kanaRows.map(({ key, kana, patterns }) => (
@@ -148,15 +146,9 @@ const LevelSection = memo(function LevelSection({ level, kanaRows, shown }: Leve
   )
 })
 
-/** The Grammar Patterns of every JLPT Level that have the text in their Japanese, romaji, meaning or structure. */
+/** The results of a search, by JLPT Level. */
 function SearchResults({ levels, text }: { levels: LevelRows[]; text: string }) {
-  const wanted = text.toLowerCase()
-  const found = (text ? levels : [])
-    .map(({ level, kanaRows }) => ({
-      level,
-      rows: kanaRows.flatMap(({ patterns }) => patterns).filter((row) => [row.pattern, row.meaning, row.search].join('\n').toLowerCase().includes(wanted)),
-    }))
-    .filter(({ rows }) => rows.length > 0)
+  const found = text ? searchRows(levels, text) : []
   const count = found.reduce((sum, { rows }) => sum + rows.length, 0)
   return (
     <>
@@ -174,7 +166,7 @@ function SearchResults({ levels, text }: { levels: LevelRows[]; text: string }) 
 function RowGroup({ id, title, rows }: { id: string; title: ReactNode; rows: GrammarRow[] }) {
   return (
     <section aria-labelledby={id} className="border-foreground mt-7 border-t-2 md:grid md:grid-cols-[56px_minmax(0,1fr)] md:gap-4">
-      <h2 id={id} tabIndex={-1} className="text-26 self-start pt-2 leading-normal font-extrabold">
+      <h2 id={id} className="text-26 self-start pt-2 leading-normal font-extrabold">
         {title}
       </h2>
       <ul className="divide-y">
