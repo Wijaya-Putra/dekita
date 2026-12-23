@@ -227,6 +227,18 @@ describe('DictionarySearch, what the learner can do next (issue #204)', () => {
     expect(names()).toEqual(["マクる to eat at McDonald's godan verb"])
   })
 
+  it('keeps the state that Next.js needs for Back in the history entry when the page opens', () => {
+    window.history.replaceState({ __NA: true }, '', '/dictionary?q=taberu')
+    render(<DictionarySearch />)
+    expect(window.history.state).toEqual({ __NA: true })
+    cleanup()
+
+    window.history.replaceState({ __NA: true }, '', '/dictionary?q=%20')
+    render(<DictionarySearch />)
+    expect(window.location.search).toBe('')
+    expect(window.history.state).toEqual({ __NA: true })
+  })
+
   it('shows the results at once after Back from a Word page, so that the browser can go to the same place', async () => {
     window.history.replaceState(null, '', '/dictionary?q=taberu')
     const { unmount } = render(<DictionarySearch />)

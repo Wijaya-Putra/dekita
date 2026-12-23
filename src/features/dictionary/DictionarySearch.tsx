@@ -32,11 +32,11 @@ function textInUrl() {
 }
 
 /** Puts the search text into the URL, in the same history entry. */
-function showInUrl(text: string) {
+function showInUrl(text: string, state: unknown = null) {
   const params = new URLSearchParams(window.location.search)
   if (text) params.set('q', text)
   else params.delete('q')
-  window.history.replaceState(null, '', PATH + (params.size ? `?${params}` : ''))
+  window.history.replaceState(state, '', PATH + (params.size ? `?${params}` : ''))
   urlChanged()
 }
 
@@ -81,8 +81,10 @@ export function DictionarySearch() {
 
   const open = useEffectEvent(() => {
     // What the learner typed before the scripts loaded wins over the link. A blank search from the landing page is no search.
-    const start = inputRef.current!.value || textInUrl()
-    showInUrl(start.trim() ? start : '')
+    const typed = inputRef.current!.value || textInUrl()
+    const start = typed.trim() ? typed : ''
+    // Next.js adds its state for Back only to later changes, so this one must keep the state of the entry.
+    if ((start || null) !== new URLSearchParams(window.location.search).get('q')) showInUrl(start, window.history.state)
   })
   useEffect(() => open(), [])
   const load = useEffectEvent(loadOnce)
