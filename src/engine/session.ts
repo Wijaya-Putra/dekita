@@ -4,6 +4,7 @@ import type { QuestionSpec } from './types'
 export interface LogEntry {
   id: string
   question: string
+  /** The given Word, or the sentence of a Particle Question. Empty for a JLPT question: its stem is below. */
   givenWordHtml: string
   response: string
   answer: string[]
@@ -14,7 +15,7 @@ export interface LogEntry {
   answerKana?: string[]
   /** The page that explains the question, the same one as under "Why". A JLPT question has none. */
   page?: { href: string; name: string }
-  /** The sentence of a JLPT question with its furigana and its target. */
+  /** The sentence of a JLPT question with its furigana and its target. An older session has it as HTML in givenWordHtml. */
   stem?: JlptStemPart[]
 }
 

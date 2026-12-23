@@ -205,12 +205,6 @@ describe('buildQuestionData', () => {
     expect(data.explanation.reading).toBe(words['なる'].reading)
   })
 
-  it("strips the trailing だ from a na-adjective's dictionary form, matching dictionaryDisplay's behavior", () => {
-    const spec: QuestionSpec = { entry: '静かだ', transformation: negativeTransformation(), id: 'x' }
-    const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-    expect(data.explanation.dictionaryHtml).toBe('静か')
-  })
-
   describe('answerReadingHtml', () => {
     it('annotates each kanji answer with its hiragana reading, independent of the kanji-only display mode', () => {
       const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }

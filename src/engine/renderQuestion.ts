@@ -2,7 +2,7 @@ import { buildChoices, type Choice } from './choices'
 import { getConversionHint, hintGroup } from './conversionHint'
 import { getVerbForms } from './conjugate'
 import { splitSentence } from './fillInBlank'
-import { kanaForm, kanjiForm, wordWithParenReading } from './furigana'
+import { wordWithParenReading } from './furigana'
 import { buildMeaningChoices } from './meaningQuiz'
 import { getLevelLabels } from './options'
 import { changeWording, fillInWording, formName, MEANING_QUESTION } from './questionWording'
@@ -10,7 +10,6 @@ import { explainRule, groupLabel as labelOf, type GivenForm, type RuleExplanatio
 import { MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Word, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
-
 
 function renderWord(kanjiRaw: string, kanjiPlain: string, kana: string, mode: DisplayMode): string {
   if (mode === 'kana') return kana
@@ -50,7 +49,6 @@ export interface QuestionData {
   /** The Example Sentence of a Fill-in-the-Blank Question, split around the blank; null for other questions. */
   sentence: { before: string; after: string; blank: string; en: string } | null
   explanation: {
-    dictionaryHtml: string
     /** From the given Form to the asked Form; one step when both are the same (a trick question). */
     steps: FormStep[]
     meaning: string
@@ -107,11 +105,6 @@ export function buildQuestionData(
   const answerPlain = mode === 'kana' ? answerKana : answerKanji
   const answerReadingHtml = answerKanji.map((kanji, i) => wordWithParenReading(kanji, answerKana[i] ?? answerKana[0] ?? kanji))
 
-  const dictionaryFormRaw = conjugations[entry].dictionary.forms[0]
-  const dictionaryFormKanji = word.group === 'na-adjective' ? dictionaryFormRaw.replace(/だ$/, '') : dictionaryFormRaw
-  const dictionaryFormKana = readingConjugations?.[entry]?.dictionary.forms[0] ?? kanaForm(dictionaryFormKanji)
-  const dictionaryHtml = renderWord(dictionaryFormKanji, kanjiForm(dictionaryFormKanji), dictionaryFormKana, mode)
-
   const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: MEANING_QUESTION, highlight: 'mean' } : changeWording(transformation, word.group)
 
   const groupLabel = labelOf(word.group)
@@ -158,7 +151,6 @@ export function buildQuestionData(
     choices: meaningChoices ?? (options.answerStyle === 'choice' ? buildChoices(transformation.to, forms, mode, rng, answerIndex) : null),
     sentence: spec.sentence ? { ...splitSentence(spec.sentence.jp, spec.sentence.blank), blank: spec.sentence.blank, en: spec.sentence.en } : null,
     explanation: {
-      dictionaryHtml,
       steps,
       // In a Meaning Quiz the meaning is the answer, so the question does not show it.
       meaning: isMeaning ? '' : word.meaning,

@@ -36,7 +36,6 @@ function makeQuestionData(overrides: Partial<QuestionData> = {}): QuestionData {
     choices: null,
     sentence: null,
     explanation: {
-      dictionaryHtml: '成(な)る',
       meaning: 'to become',
       sentenceJp: '',
       sentenceEn: '',

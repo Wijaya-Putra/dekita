@@ -88,9 +88,6 @@ const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
   jlpt: q,
 })
 
-/** The sentence of a JLPT Drill question for the score screen, with the target underlined. */
-const jlptStemHtml = (q: JlptQuestion) => q.stem.map((p) => (p.target ? `<u>${escapeHtml(p.text)}</u>` : escapeHtml(p.text))).join('')
-
 export interface Feedback {
   correct: boolean
   response: string
@@ -486,7 +483,7 @@ export function useQuizEngine(search: string = window.location.search) {
     const nextSession = recordAnswer(session!, spec, {
       id: spec.id,
       question: `${type.en} (${type.ja})`,
-      givenWordHtml: jlptStemHtml(q),
+      givenWordHtml: '',
       response,
       answer: [answer],
       correct: response === answer,
