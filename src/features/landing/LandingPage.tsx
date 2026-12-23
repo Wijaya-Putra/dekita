@@ -30,6 +30,7 @@ const samples = buildSampleQuestions(words, rules)
 const answered = practiceQuestion(words, rules, '飲む', 'negative')
 const WORD_COUNT = Object.keys(ALL_WORDS).length.toLocaleString('en')
 
+// Compared with the dictionary form, the "wrong" part of 食べた is the ending that makes the Form: た.
 const past = answerDiff(taberuForm('past'), ['食べる'], ['食べる'])
 // 「晴れると思うよ。」 and 「わかくない」: real questions, found by their id.
 const particle = (particleQuestions as unknown as ParticleQuestionsMap).to.sentences.find((s) => s.id === 9682682)!
@@ -156,6 +157,7 @@ export function LandingPage() {
             <Input
               type="search"
               name="q"
+              maxLength={100}
               aria-label="Search the Dictionary"
               placeholder="Search 行く, taberu, to read…"
               autoComplete="off"

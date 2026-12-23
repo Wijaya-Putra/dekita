@@ -39,12 +39,11 @@ export function SampleQuestion({ samples }: { samples: Sample[] }) {
           answered={!!feedback}
           accepted={accepted}
           describedBy="sample-question"
-          error="Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type."
           onAnswer={(response) => setFeedback({ correct: accepted.includes(response), response })}
           onNext={proceed}
         />
         {feedback && !feedback.correct && <YourAnswer response={feedback.response} questionData={sample} />}
-        <AnswerResult engine={{ feedback, proceed }} ref={resultRef} nextRef={nextRef} belowChoices={false} accepted={<AnswerList answers={sample.answerReadingHtml} />} />
+        <AnswerResult feedback={feedback} proceed={proceed} ref={resultRef} nextRef={nextRef} belowChoices={false} accepted={<AnswerList answers={sample.answerReadingHtml} />} />
       </div>
       {feedback && (
         <div className="mt-3.5">

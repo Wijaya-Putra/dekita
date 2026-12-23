@@ -79,6 +79,7 @@ export function DictionarySearch() {
           ref={inputRef}
           type="search"
           name="q"
+          maxLength={100}
           aria-label="Search the Dictionary"
           placeholder="食べる, たべる, taberu or eat"
           autoComplete="off"

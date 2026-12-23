@@ -33,8 +33,9 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
   const inUse = useRef(!inPage)
 
   // The input stays mounted during feedback, so that a phone keeps its keyboard open. Clear it for each new question.
+  // On a page, the first question keeps what the visitor typed before the scripts loaded.
   useEffect(() => {
-    if (asking && inputRef.current) inputRef.current.value = ''
+    if (asking && inUse.current && inputRef.current) inputRef.current.value = ''
   }, [question, asking])
 
   useEffect(() => {

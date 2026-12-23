@@ -1,4 +1,6 @@
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { existsSync, readFileSync } from 'node:fs'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { furigana } from '@/test/furigana'
 import { SampleQuestion } from './SampleQuestion'
@@ -39,7 +41,7 @@ function answer(text: string) {
 }
 
 describe('SampleQuestion', () => {
-  it('asks the question with furigana and the meaning', () => {
+  it('asks the question with furigana and the meaning (issue #196)', () => {
     render(<SampleQuestion samples={samples} />)
     expect(screen.getByText('Change to the', { exact: false })).toHaveTextContent('Change to the past.')
     expect(furigana(document.body)).toEqual(['食=た'])
@@ -64,7 +66,7 @@ describe('SampleQuestion', () => {
     expect(screen.getByRole('link', { name: 'See this Form' })).toHaveAttribute('href', '/forms/past')
   })
 
-  it('goes to the next question with an empty text field, and starts again after the last one', () => {
+  it('goes to the next question with an empty text field, and starts again after the last one (issue #196)', () => {
     render(<SampleQuestion samples={samples} />)
     answer('tabeta')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
@@ -75,6 +77,16 @@ describe('SampleQuestion', () => {
     answer('nomanai')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText('to eat')).toBeInTheDocument()
+  })
+
+  it('keeps an answer that was typed before the scripts loaded, as kana (issue #196)', () => {
+    const container = document.body.appendChild(document.createElement('div'))
+    container.innerHTML = renderToString(<SampleQuestion samples={samples} />)
+    container.querySelector('input')!.value = 'tabeta'
+    render(<SampleQuestion samples={samples} />, { container, hydrate: true })
+    expect(input()).toHaveValue('たべた')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(result()).toHaveTextContent(/^Correct$/)
   })
 
   it('does not take the focus when the page opens (issue #196)', () => {
@@ -97,5 +109,25 @@ describe('SampleQuestion', () => {
     expect(result()).toHaveTextContent('Correct')
     fireEvent.keyDown(input(), { key: 'Enter' })
     expect(screen.getByText('to drink')).toBeInTheDocument()
+  })
+})
+
+describe('The files that the landing page sends to the browser (issue #196)', () => {
+  it('import single files of the engine, because the whole engine would add 45 KB of rules', () => {
+    const seen = new Set<string>()
+    const wholeEngine: string[] = []
+    function visit(path: string) {
+      if (seen.has(path)) return
+      seen.add(path)
+      const code = readFileSync(path, 'utf8')
+      for (const [, name] of code.matchAll(/^import (?!type )[^']*'([^']+)'/gm)) {
+        if (name === '@/engine') wholeEngine.push(path)
+        const file = name.startsWith('@/features/') || name.startsWith('@/components/') ? name.replace('@/', 'src/') + '.tsx' : null
+        if (file) visit(existsSync(file) ? file : file.replace(/x$/, ''))
+      }
+    }
+    visit('src/features/landing/SampleQuestion.tsx')
+    expect(seen).toContain('src/features/practice/TypedAnswer.tsx')
+    expect(wholeEngine).toEqual([])
   })
 })

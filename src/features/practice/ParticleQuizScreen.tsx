@@ -63,7 +63,7 @@ export function ParticleQuizScreen(engine: Engine) {
             )}
           </>
         )}
-        <AnswerResult engine={engine} ref={resultRef} nextRef={nextRef} belowChoices={!!choices} accepted={<AnswerList answers={[question.particle]} />} />
+        <AnswerResult feedback={feedback} proceed={engine.proceed} ref={resultRef} nextRef={nextRef} belowChoices={!!choices} accepted={<AnswerList answers={[question.particle]} />} />
       </div>
 
       {feedback && (

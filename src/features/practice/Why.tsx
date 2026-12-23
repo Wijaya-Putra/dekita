@@ -9,7 +9,7 @@ export function Why({ picture, children }: { picture?: boolean; children: ReactN
   const Heading = picture ? 'h3' : 'h2'
   return (
     <section aria-labelledby={picture ? undefined : 'why'} className="mt-7 space-y-3.5 border-t pt-4.5">
-      <Heading id="why" className="mb-2.5 text-lg font-extrabold">
+      <Heading id={picture ? undefined : 'why'} className="mb-2.5 text-lg font-extrabold">
         Why
       </Heading>
       {children}

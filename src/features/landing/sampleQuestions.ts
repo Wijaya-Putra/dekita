@@ -25,19 +25,19 @@ const SAMPLES: Array<[word: string, form: string]> = [
 ]
 
 /** The Practice question that goes from the dictionary form of a Word to a Form. */
-export function practiceQuestion(words: WordsMap, rules: Rules, entry: string, form: string): QuestionData {
-  const own = { [entry]: words[entry] }
+export function practiceQuestion(words: WordsMap, rules: Rules, word: string, form: string): QuestionData {
+  const own = { [word]: words[word] }
   const conjugations = calculateAllConjugations(own, rules)
   const transformation = calculateTransformations(conjugations).find((t) => t.from === 'dictionary' && t.to === form)
-  if (!transformation) throw new Error(`Practice does not ask for the ${form} Form of ${entry}.`)
-  const spec = { id: `${entry}::dictionary::${form}`, entry, transformation }
+  if (!transformation) throw new Error(`Practice does not ask for the ${form} Form of ${word}.`)
+  const spec = { id: `${word}::dictionary::${form}`, entry: word, transformation }
   return buildQuestionData(spec, own, conjugations, DEFAULT_OPTIONS, () => 0, calculateAllReadingConjugations(own, rules), rules)
 }
 
 /** Runs at build time, so the landing page ships these questions and not the Word data. */
 export function buildSampleQuestions(words: WordsMap, rules: Rules): SampleQuestion[] {
-  return SAMPLES.map(([entry, form]) => {
-    const { questionPhrase, questionHighlight, givenWordHtml, answerKanji, answerKana, answerReadingHtml, explanation } = practiceQuestion(words, rules, entry, form)
+  return SAMPLES.map(([word, form]) => {
+    const { questionPhrase, questionHighlight, givenWordHtml, answerKanji, answerKana, answerReadingHtml, explanation } = practiceQuestion(words, rules, word, form)
     return { questionPhrase, questionHighlight, givenWordHtml, answerKanji, answerKana, answerReadingHtml, meaning: explanation.meaning, rule: explanation.rule! }
   })
 }

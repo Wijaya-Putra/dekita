@@ -1,7 +1,7 @@
-import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { convertFinalN, convertRomajiAtCursor } from '@/engine/romaji'
+import { convertFinalN, convertRomajiAtCursor, romajiToKana } from '@/engine/romaji'
 import { playTypingSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 
@@ -14,7 +14,7 @@ interface TypedAnswerProps {
   /** The Accepted Answers, when romaji must give katakana where they have it. */
   accepted?: string[]
   /** Shown when the answer is not Japanese. */
-  error: string
+  error?: string
   /** The id of the question, for a page where the text field does not follow the question's heading. */
   describedBy?: string
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
@@ -26,9 +26,16 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, accepted, error, describedBy, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', describedBy, hint, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
   const showHint = !answered && hint?.open
+
+  const convertEarlyText = useEffectEvent(() => {
+    const el = inputRef.current
+    if (el?.value) el.value = romajiToKana(el.value, accepted)
+  })
+  // The page shows the text field before its scripts load, and the text of that time is still romaji.
+  useEffect(() => convertEarlyText(), [])
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()

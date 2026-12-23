@@ -47,7 +47,8 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
         onPick={engine.submitAnswer}
       />
       <AnswerResult
-        engine={engine}
+        feedback={feedback}
+        proceed={engine.proceed}
         ref={resultRef}
         nextRef={nextRef}
         belowChoices

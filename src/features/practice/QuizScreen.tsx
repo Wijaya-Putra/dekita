@@ -76,7 +76,6 @@ export function QuizScreen(engine: Engine) {
               inputRef={inputRef}
               answered={!!feedback}
               accepted={[...questionData.answerKana, ...questionData.answerKanji]}
-              error="Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type."
               hint={{ open: showHint, onToggle: engine.toggleHint, children: <Hint questionData={questionData} /> }}
               onAnswer={engine.submitAnswer}
               onNext={engine.proceed}
@@ -85,7 +84,8 @@ export function QuizScreen(engine: Engine) {
           </>
         )}
         <AnswerResult
-          engine={engine}
+          feedback={feedback}
+          proceed={engine.proceed}
           ref={resultRef}
           nextRef={nextRef}
           belowChoices={!!choices}

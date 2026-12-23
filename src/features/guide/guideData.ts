@@ -144,7 +144,7 @@ export function formDetails(form: string): FormDetails | null {
   }
 }
 
-/** The Form of 食べる that the Forms list shows on each card; empty when the engine has none. */
+/** A Form of 食べる, the example of the Forms list and of the landing page; empty when the engine has none. */
 export const taberuForm = (form: string) => tableOf('食べる').find((r) => r.form === form)?.kanji[0] ?? ''
 
 /** The title and the meta description of a page below /forms: a Guide or a Form page. */
