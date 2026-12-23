@@ -116,7 +116,7 @@ function UnfinishedQuizHeading() {
 function OptionRow({ label, htmlFor, id, children }: { label: string; htmlFor?: string; id?: string; children: ReactNode }) {
   const className = 'text-base leading-normal font-bold md:pt-[9px]'
   return (
-    <div className="grid gap-1.5 border-b py-4 md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-6 md:py-5">
+    <div className="grid grid-cols-1 gap-1.5 border-b py-4 md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-6 md:py-5">
       {htmlFor ? (
         <Label htmlFor={htmlFor} className={cn(className, 'md:self-start')}>
           {label}
