@@ -48,7 +48,7 @@ describe('/forms (issue #93)', () => {
 
   it('shows a Form page at /forms/[slug] that links back to /forms', async () => {
     render(await FormsSlugPage({ params: Promise.resolve({ slug: 'te-form' }) }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Te-form' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '食べて Te-form' })).toBeInTheDocument()
     expect(screen.getByText('Prose here')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Forms' })).toHaveAttribute('href', '/forms')
   })

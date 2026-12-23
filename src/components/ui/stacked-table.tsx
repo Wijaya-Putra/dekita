@@ -25,22 +25,22 @@ export function StackedTable({ label, columns, children }: { label: string; colu
   )
 }
 
-export function StackedRow({ children }: { children: ReactNode }) {
+export function StackedRow({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <tr role="row" className="block border-b py-2.5 md:table-row">
+    <tr role="row" className={cn('block border-b py-2.5 md:table-row', className)}>
       {children}
     </tr>
   )
 }
 
 /** One cell; `header` makes it the header of its row. */
-export function StackedCell({ header = false, label, children }: { header?: boolean; label?: string; children?: ReactNode }) {
+export function StackedCell({ header = false, label, className, children }: { header?: boolean; label?: string; className?: string; children?: ReactNode }) {
   const Cell = header ? 'th' : 'td'
   return (
     <Cell
       role={header ? 'rowheader' : 'cell'}
       scope={header ? 'row' : undefined}
-      className="block py-0.5 align-baseline leading-[1.6] font-normal text-pretty wrap-anywhere empty:hidden md:table-cell md:py-2.75 md:pr-4 md:empty:table-cell"
+      className={cn('block py-0.5 align-baseline leading-[1.6] font-normal text-pretty wrap-anywhere empty:hidden md:table-cell md:py-2.75 md:pr-4 md:empty:table-cell', className)}
     >
       {label && <span className="text-muted-foreground mr-2 text-sm font-medium md:hidden"><MixedText text={label} /> </span>}
       {children}
