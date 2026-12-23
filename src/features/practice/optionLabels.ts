@@ -25,8 +25,11 @@ export const FORM_EXAMPLES: Record<FormKey, string> = {
   sonkeigo: '召し上がる', kenjougo: 'いただく',
 }
 
-/** The Forms of the setup. Small Form Families that belong together share a group. */
-export const FORM_GROUPS: ReadonlyArray<{ title: string; keys: readonly FormKey[] }> = [
+/** The name of a Form where its example does not stand beside it: "While (食べながら)". */
+export const formOptionName = (key: string) => `${LABELS[key]} (${FORM_EXAMPLES[key as FormKey]})`
+
+/** The Forms of the setup by Form Family. Small Form Families that belong together stand under one title. */
+export const FORMS_BY_FAMILY: ReadonlyArray<{ title: string; keys: readonly FormKey[] }> = [
   { title: 'Plain and polite', keys: ['plain', 'polite', 'negative', 'past'] },
   { title: 'Progressive, desire and potential', keys: ['progressive', 'desire', 'potential'] },
   { title: 'Passive and causative', keys: ['passive', 'causative'] },

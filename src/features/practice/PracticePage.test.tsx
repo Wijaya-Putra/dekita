@@ -25,7 +25,7 @@ describe('/practice (issue #190)', () => {
     expect([...page.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
       'ConjugationChange a Word into the Form that the question asks for.',
       'Meaning QuizSee a Form such as 食べなかった. Pick its meaning.',
-      'ParticlesFill the missing particle in a real sentence.',
+      'ParticlesFill in the missing Particle in a real sentence.',
       'JLPT DrillOriginal questions in the style of the JLPT.',
     ])
     expect(page.innerHTML.length).toBeLessThan(6000)

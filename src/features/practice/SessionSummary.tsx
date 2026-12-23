@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button'
+import { MixedText } from '@/components/ui/mixed-text'
 import { FORM_OPTION_KEYS, GROUP_OPTION_KEYS, questionCount } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 import { MODES } from './modes'
-import { LABELS } from './optionLabels'
+import { formOptionName } from './optionLabels'
 
 type Engine = ReturnType<typeof useQuizEngine>
 
@@ -19,7 +20,7 @@ function startProblem({ mode, options, poolSize, loading }: Engine): string | nu
   if (!GROUP_OPTION_KEYS.some((key) => flags[key])) return 'Select at least one Verb Group in Word filters to start.'
   if (mode === 'conjugation' && !flags.fill_in_blank) {
     if (forms.length === 1) return 'Select one more Form to start: a question changes one Form into another.'
-    if (flags[questionFocus] === false) return `The Question Focus is ${LABELS[questionFocus]}, but ${LABELS[questionFocus]} is not selected. Select it, or set the focus to None.`
+    if (flags[questionFocus] === false) return `The Question Focus is ${formOptionName(questionFocus)}, but this Form is not selected. Select it, or set the focus to None.`
   }
   return 'No questions fit these options. Select more Forms, or change the Word filters.'
 }
@@ -58,7 +59,7 @@ export function SessionSummary({ engine, unit, selected }: { engine: Engine; uni
       </dl>
       {problem && (
         <p role="alert" className="text-destructive col-span-full row-start-1 text-sm md:mb-3">
-          {problem}
+          <MixedText text={problem} />
         </p>
       )}
       <Button onClick={engine.startQuiz} className="h-13 text-lg max-md:order-2 md:w-full">

@@ -4,13 +4,14 @@ import { Button } from '@/components/ui/button'
 import { CheckChip, ChipNote, Chips, RadioChip, RadioChips } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { MixedText } from '@/components/ui/mixed-text'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 import { MODES, modeOf } from './modes'
-import { FORM_EXAMPLES, FORM_GROUPS, LABELS } from './optionLabels'
+import { FORM_EXAMPLES, FORMS_BY_FAMILY, formOptionName, LABELS } from './optionLabels'
 import { SessionSummary } from './SessionSummary'
 import { SetupFrame } from './SetupFrame'
 
@@ -118,14 +119,14 @@ function QuestionFocusOption({ engine }: { engine: Engine }) {
   return (
     <OptionRow label="Question Focus" htmlFor="questionFocus">
       <Select value={engine.options.questionFocus} onValueChange={engine.setQuestionFocus}>
-        <SelectTrigger id="questionFocus" className="text-17 w-55 max-w-full">
+        <SelectTrigger id="questionFocus" className="text-17 w-80 max-w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="none">None</SelectItem>
           {FORM_OPTION_KEYS.filter((k) => k !== 'plain' && k !== 'polite').map((k) => (
             <SelectItem key={k} value={k}>
-              {LABELS[k]}
+              <MixedText text={formOptionName(k)} />
             </SelectItem>
           ))}
           <SelectItem value="tetakei">Godan て / た form</SelectItem>
@@ -202,7 +203,7 @@ function Particles({ levels, engine }: { levels: ReturnType<typeof offeredPartic
 function Forms({ engine }: { engine: Engine }) {
   return (
     <Choices title="Forms" onAll={(on) => engine.setFlags(FORM_OPTION_KEYS, on)}>
-      {FORM_GROUPS.map(({ title, keys }) => (
+      {FORMS_BY_FAMILY.map(({ title, keys }) => (
         <FlagGroup key={title} title={title} keys={keys} engine={engine}>
           {(key) => (
             <>

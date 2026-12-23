@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateAllConjugations, FORM_OPTION_KEYS, kanjiForm, type Rules, type WordsMap } from '@/engine'
-import { FORM_EXAMPLES, FORM_GROUPS } from './optionLabels'
+import { FORM_EXAMPLES, FORMS_BY_FAMILY } from './optionLabels'
 
 describe('the Forms of the Practice setup (issue #190)', () => {
-  it('has each Form in one group', () => {
-    expect(FORM_GROUPS.flatMap((g) => g.keys).sort()).toEqual([...FORM_OPTION_KEYS].sort())
+  it('has each Form under one title', () => {
+    expect(FORMS_BY_FAMILY.flatMap((g) => g.keys).sort()).toEqual([...FORM_OPTION_KEYS].sort())
   })
 
   it('shows 食べる in each Form as the engine conjugates it', () => {

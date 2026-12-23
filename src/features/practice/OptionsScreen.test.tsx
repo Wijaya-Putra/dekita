@@ -102,8 +102,16 @@ describe('OptionsScreen', () => {
   it('picking a question focus calls setQuestionFocus', () => {
     const engine = renderScreen()
     fireEvent.click(screen.getByLabelText('Question Focus'))
-    fireEvent.click(screen.getByRole('option', { name: 'Potential' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Potential (食べられる)' }))
     expect(engine.setQuestionFocus).toHaveBeenCalledWith('potential')
+  })
+
+  it('names each Form of the Question Focus with its example, because "While" or "Looks like" alone is not clear (issue #190)', () => {
+    renderScreen()
+    fireEvent.click(screen.getByLabelText('Question Focus'))
+    const names = screen.getAllByRole('option').map((option) => option.textContent)
+    expect(names).toEqual(expect.arrayContaining(['None', 'While (食べながら)', 'Looks like (食べそう)', 'Zu form (食べず)', 'Humble (いただく)', 'Godan て / た form']))
+    expect(names.filter((name) => !/[(て]/.test(name!))).toEqual(['None'])
   })
 
   it('Reset calls resetToDefaults', () => {
@@ -117,7 +125,7 @@ describe('OptionsScreen', () => {
     ['neither Plain nor Polite', withFlags({ plain: false, polite: false }), 'Select Plain or Polite'],
     ['only one Form', withFlags({ negative: false, past: false }), 'Select one more Form'],
     ['no Verb Group', withFlags(allOff(GROUP_OPTION_KEYS)), 'Select at least one Verb Group in Word filters'],
-    ['a Question Focus that is not selected', { ...DEFAULT_OPTIONS, questionFocus: 'potential' }, 'Potential is not selected'],
+    ['a Question Focus that is not selected', { ...DEFAULT_OPTIONS, questionFocus: 'nagara' }, 'The Question Focus is While (食べながら), but this Form is not selected.'],
     ['filters that no question passes', DEFAULT_OPTIONS, 'No questions fit'],
   ])('tells the learner why a session cannot start: %s (issue #190)', (_, options, message) => {
     renderScreen({ options, poolSize: 0 })

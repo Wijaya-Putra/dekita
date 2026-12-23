@@ -6,7 +6,7 @@ export type Mode = 'conjugation' | 'meaning' | 'particles' | 'jlpt'
 export const MODES: ReadonlyArray<{ id: Mode; label: string; description: string }> = [
   { id: 'conjugation', label: 'Conjugation', description: 'Change a Word into the Form that the question asks for.' },
   { id: 'meaning', label: 'Meaning Quiz', description: 'See a Form such as 食べなかった. Pick its meaning.' },
-  { id: 'particles', label: 'Particles', description: 'Fill the missing particle in a real sentence.' },
+  { id: 'particles', label: 'Particles', description: 'Fill in the missing Particle in a real sentence.' },
   { id: 'jlpt', label: 'JLPT Drill', description: 'Original questions in the style of the JLPT.' },
 ]
 

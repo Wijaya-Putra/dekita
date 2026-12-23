@@ -59,7 +59,8 @@ describe('the Particles mode in Typed style (issue #121)', () => {
     expect(screen.queryByRole('heading', { name: 'Forms' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Fill in the missing particle' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Fill in the missing Particle' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 }).querySelector('strong')).toHaveTextContent(/^Particle$/)
     expect(within(sentenceText()).getByRole('img', { name: 'blank' })).toBeInTheDocument()
   })
 
@@ -115,7 +116,7 @@ describe('the Particles mode in Typed style (issue #121)', () => {
   it('asks for Japanese when the answer is not kana', () => {
     openQuiz([spec('wa', WA)])
     type('x')
-    expect(screen.getByRole('alert')).toHaveTextContent('Type the particle in Japanese.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Type the Particle in Japanese.')
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument()
   })
 })

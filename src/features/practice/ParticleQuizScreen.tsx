@@ -31,7 +31,7 @@ export function ParticleQuizScreen(engine: Engine) {
       <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
         {/* No focus ring: the heading is not a control. */}
         <h1 ref={askRef} tabIndex={choices ? -1 : undefined} aria-describedby="particle-sentence" className="text-lg focus-visible:outline-none md:text-xl md:leading-normal">
-          Fill in the missing <strong className="text-blue-ink font-extrabold">particle</strong>
+          Fill in the missing <strong className="text-blue-ink font-extrabold">Particle</strong>
         </h1>
         <div id="particle-sentence">
           <p lang="ja" data-testid="particle-sentence" className="text-25 leading-[1.9] font-semibold text-balance [word-break:auto-phrase] md:text-32 md:leading-[1.9]">
@@ -51,7 +51,7 @@ export function ParticleQuizScreen(engine: Engine) {
             <TypedAnswer
               inputRef={inputRef}
               answered={!!feedback}
-              error="Type the particle in Japanese. Romaji turns into kana as you type."
+              error="Type the Particle in Japanese. Romaji turns into kana as you type."
               onAnswer={engine.submitAnswer}
               onNext={engine.proceed}
             />
@@ -79,7 +79,7 @@ export function ParticleQuizScreen(engine: Engine) {
             <span lang="ja" className="font-semibold">
               {question.particle}
             </span>
-            {question.use ? `: ${question.use}.` : ' is the particle of this sentence.'}{' '}
+            {question.use ? `: ${question.use}.` : ' is the Particle of this sentence.'}{' '}
             <Link href={`/particles/${question.slug}`} className="underline underline-offset-4">
               See the Particle <span lang="ja">{question.particle}</span>
             </Link>
