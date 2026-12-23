@@ -1,6 +1,7 @@
 import { ReadingPage, ReadingSection } from '@/components/layout/ReadingPage'
 import { CardLinkShort } from '@/components/ui/card'
 import { ExampleList } from '@/components/ui/example-list'
+import { JumpLink } from '@/components/ui/jump-link'
 import { MixedText } from '@/components/ui/mixed-text'
 import { sentenceFurigana } from '@/engine/particles'
 import { structureBlocks, type GrammarPattern, type GrammarSentence } from '@/features/grammar/grammarData'
@@ -66,7 +67,7 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
           <ol className="border-t">
             {uses.map((use, i) => (
               <li key={use.title} className="border-b">
-                <a href={`#use-${i + 1}`} className="hover:bg-row-hover grid grid-cols-[24px_minmax(0,1fr)] items-baseline gap-x-2 rounded-sm py-3 md:grid-cols-[28px_minmax(0,1fr)_minmax(0,1.1fr)] md:gap-x-3">
+                <JumpLink to={`use-${i + 1}`} className="hover:bg-row-hover grid grid-cols-[24px_minmax(0,1fr)] items-baseline gap-x-2 rounded-sm py-3 md:grid-cols-[28px_minmax(0,1fr)_minmax(0,1.1fr)] md:gap-x-3">
                   <span className="text-muted-foreground text-sm tabular-nums">{i + 1}</span>{' '}
                   <span className="text-blue-ink text-17 font-bold">
                     <MixedText text={use.title} />
@@ -78,7 +79,7 @@ export function ParticlePage({ particle, patterns }: { particle: Particle; patte
                         .join(' + ')}
                     />
                   </span>
-                </a>
+                </JumpLink>
               </li>
             ))}
           </ol>
