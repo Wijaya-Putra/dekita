@@ -94,8 +94,8 @@ export function ParticleQuizScreen(engine: Engine) {
         </aside>
       )}
 
-      {/* Sticky above the phone tab bar (h-14), as on the other question screen. */}
-      <div className="bg-background sticky bottom-14 mt-auto space-y-3 border-t py-3 md:bottom-0">
+      {/* Sticky above the phone tab bar, as on the other question screen. */}
+      <div className="bg-background sticky bottom-(--tab-bar-height) mt-auto space-y-3 border-t py-3 md:bottom-0">
         {feedback && <FeedbackBar correct={feedback.correct}>{!feedback.correct && <>Accepted Answer: {question.particle}</>}</FeedbackBar>}
         {choices ? (
           <ChoiceButtons choices={choices} accepted={question.particle} feedback={feedback} onPick={engine.submitAnswer} />

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 export const SITE_NAME = 'Dekita'
+export const SITE_DESCRIPTION = 'Practise Japanese verb and adjective conjugation.'
 /** The main address of the site. This is the only place that sets it. */
 export const SITE_URL = 'https://dekita-verb-conjugation.vercel.app'
 
@@ -12,19 +13,24 @@ export const wordPath = (wordKey: string) => `/dictionary/${encodeURIComponent(w
 /** The picture of a shared link: public/share-image.png. */
 export const SHARE_IMAGE = { url: pageUrl('/share-image.png'), width: 1200, height: 630, alt: 'Dekita: conjugate every Form until it feels natural.' }
 
-/** The metadata of one page. The path is percent-encoded and has no query text. */
+export const pageTitle = (title: string) => `${title} | ${SITE_NAME}`
+
+/** What the preview of every shared link has. Next.js replaces openGraph as a whole and does not merge it with the layout, so each page takes this. */
+export const OPEN_GRAPH = { type: 'website', siteName: SITE_NAME, locale: 'en', images: [SHARE_IMAGE] } as const satisfies Metadata['openGraph']
+
+/** The metadata of one page. The title gets the site name. The path is percent-encoded and has no query text. */
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
   const url = pageUrl(path)
+  const fullTitle = pageTitle(title)
   return {
-    title,
+    title: fullTitle,
     description,
     alternates: { canonical: url },
-    // Next.js replaces openGraph as a whole and does not merge it with the layout, so each page gives every field.
-    openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en', title, description, url, images: [SHARE_IMAGE] },
+    openGraph: { ...OPEN_GRAPH, title: fullTitle, description, url },
   }
 }
 
 /** One step of a breadcrumb. */
 export type Crumb = [name: string, path: string]
 /** The top of the breadcrumb of each Form, Guide, Particle and Grammar Pattern page. */
-export const RESOURCES: Crumb = ['Resources', '/resources']
+export const RESOURCES_CRUMB: Crumb = ['Resources', '/resources']

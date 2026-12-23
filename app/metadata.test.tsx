@@ -7,8 +7,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { ALL_WORDS, MOVED } from '@/features/dictionary/data'
 import { FormPage } from '@/features/guide/FormPage'
-import { formGuide } from '@/features/guide/guideData'
-import { OverviewPage } from '@/features/guide/OverviewPage'
+import { formDetails } from '@/features/guide/guideData'
+import { GuidePage } from '@/features/guide/GuidePage'
 import DictionaryWordPage, { generateMetadata as wordMetadata } from './dictionary/[word]/page'
 import FormsPage from './forms/page'
 import GrammarSlugPage from './grammar/[slug]/page'
@@ -136,14 +136,14 @@ describe('Structured data (issue #189)', () => {
     expect(structuredData(<HomePage />)).toEqual([{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Dekita', url: ADDRESS }])
   })
 
-  it('gives each page below a list page its breadcrumb, with canonical URLs', async () => {
+  it('gives each page below a list page its breadcrumb: links to the pages above it, and the same trail as structured data', async () => {
     const word = await DictionaryWordPage({ params: Promise.resolve({ word: encodeURIComponent('食べる') }) })
     const pages: Array<[ReactElement, Array<[name: string, path: string]>]> = [
       [<FormsPage key="forms" />, [['Resources', '/resources'], ['Forms', '/forms']]],
       [<ParticlesPage key="particles" />, [['Resources', '/resources'], ['Particles', '/particles']]],
       [<GrammarPage key="grammar" />, [['Resources', '/resources'], ['Grammar', '/grammar']]],
-      [<FormPage key="form" guide={formGuide('te-form')!}>{null}</FormPage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
-      [<OverviewPage key="guide" slug="verb-groups" title="Verb Groups">{null}</OverviewPage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Verb Groups', '/forms/verb-groups']]],
+      [<FormPage key="form" details={formDetails('te-form')!}>{null}</FormPage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
+      [<GuidePage key="guide" slug="verb-groups" title="Verb Groups">{null}</GuidePage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Verb Groups', '/forms/verb-groups']]],
       [await ParticleSlugPage(slug('wa')), [['Resources', '/resources'], ['Particles', '/particles'], ['は', '/particles/wa']]],
       [await GrammarSlugPage(slug('uchi-ni')), [['Resources', '/resources'], ['Grammar', '/grammar'], ['〜うちに', '/grammar/uchi-ni']]],
       [word, [['Dictionary', '/dictionary'], ['食べる', '/dictionary/%E9%A3%9F%E3%81%B9%E3%82%8B']]],
@@ -151,6 +151,10 @@ describe('Structured data (issue #189)', () => {
     for (const [page, trail] of pages) {
       const itemListElement = trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ADDRESS + path }))
       expect(structuredData(page)).toEqual([{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement }])
+      const html = document.createElement('div')
+      html.innerHTML = renderToStaticMarkup(page)
+      const links = [...html.querySelectorAll('nav[aria-label="Breadcrumb"] a')].map((a) => [a.textContent, a.getAttribute('href')])
+      expect(links).toEqual(trail.slice(0, -1))
     }
   })
 

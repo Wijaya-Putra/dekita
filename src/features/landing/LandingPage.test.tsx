@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ALL_WORDS } from '@/features/dictionary/data'
 import { GRAMMAR_PATTERNS } from '@/features/grammar/grammarData'
-import { GUIDE_FORMS } from '@/features/guide/guideData'
+import { ALL_FORMS } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { LandingPage } from './LandingPage'
 
@@ -31,7 +31,7 @@ describe('LandingPage (issue #99)', () => {
     const counts = within(screen.getByRole('region', { name: 'What the site contains' }))
     const value = (term: string) => counts.getByText(term).nextElementSibling?.textContent
     expect(value('Words')).toBe(Object.keys(ALL_WORDS).length.toLocaleString('en'))
-    expect(value('Forms')).toBe(String(GUIDE_FORMS.length))
+    expect(value('Forms')).toBe(String(ALL_FORMS.length))
     expect(value('Grammar Patterns')).toBe(String(GRAMMAR_PATTERNS.length))
     expect(value('Particles')).toBe(String(PARTICLES.length))
     expect(value('JLPT Levels')).toBe('N5–N1')

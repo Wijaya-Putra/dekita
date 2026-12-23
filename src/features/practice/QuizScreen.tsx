@@ -139,8 +139,8 @@ export function QuizScreen(engine: Engine) {
 
       {feedback ? <Explanation questionData={questionData} /> : showHint && <Hint questionData={questionData} />}
 
-      {/* Sticky above the phone tab bar (h-14); with interactive-widget=resizes-content (app/layout.tsx), both sit above the phone keyboard. */}
-      <div className="bg-background sticky bottom-14 mt-auto md:bottom-0 space-y-3 border-t py-3">
+      {/* Sticky above the phone tab bar; with interactive-widget=resizes-content (app/layout.tsx), both sit above the phone keyboard. */}
+      <div className="bg-background sticky bottom-(--tab-bar-height) mt-auto md:bottom-0 space-y-3 border-t py-3">
         {choices ? (
           <ChoiceAnswer choices={choices} feedback={feedback} dictionaryHtml={questionData.explanation.dictionaryHtml} onPick={engine.submitAnswer} />
         ) : (
@@ -361,7 +361,7 @@ function FormSteps({ questionData }: { questionData: NonNullable<Engine['questio
             <span className="text-muted-foreground">Rule: </span>
             {explanation.rule.exception && <Badge variant="secondary" className="mr-1.5">Exception</Badge>}
             <span className="jp-text">{explanation.rule.text}</span>{' '}
-            <Link href={explanation.rule.guideHref} className="underline underline-offset-4">
+            <Link href={explanation.rule.formHref} className="underline underline-offset-4">
               See the Form
             </Link>
           </p>

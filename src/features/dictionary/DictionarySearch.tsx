@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { GROUP_HIGHLIGHTS, GROUP_LABELS } from '@/engine'
+import { wordPath } from '@/lib/site'
 import { MAX_RESULTS, searchWords, type SearchEntry } from './search'
 
 const INDEX_URL = '/dictionary/search-index.json'
@@ -60,7 +61,7 @@ export function DictionarySearch() {
       <ul aria-label="Search results" className="divide-y border-y empty:hidden">
         {results.map((entry) => (
           <li key={entry.k}>
-            <Link href={`/dictionary/${encodeURIComponent(entry.k)}`} className="hover:bg-accent flex items-baseline gap-3 overflow-hidden px-2 py-2 focus-visible:-outline-offset-3">
+            <Link href={wordPath(entry.k)} className="hover:bg-accent flex items-baseline gap-3 overflow-hidden px-2 py-2 focus-visible:-outline-offset-3">
               <span className="jp-text shrink-0 text-lg font-semibold" lang="ja">
                 {entry.w}
               </span>

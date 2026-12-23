@@ -7,7 +7,7 @@ import wordsData from '@/data/words.json'
 import type { Rules, WordsMap } from '@/engine'
 import { ALL_WORDS } from '@/features/dictionary/data'
 import { GRAMMAR_PATTERNS, LEVELS } from '@/features/grammar/grammarData'
-import { GUIDE_FORMS } from '@/features/guide/guideData'
+import { ALL_FORMS } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { buildSampleQuestions } from './sampleQuestions'
 import { SampleQuestion } from './SampleQuestion'
@@ -19,7 +19,7 @@ const WORD_COUNT = Object.keys(ALL_WORDS).length.toLocaleString('en')
 
 const COUNTS: Array<[value: string, term: string]> = [
   [WORD_COUNT, 'Words'],
-  [String(GUIDE_FORMS.length), 'Forms'],
+  [String(ALL_FORMS.length), 'Forms'],
   [String(GRAMMAR_PATTERNS.length), 'Grammar Patterns'],
   [String(PARTICLES.length), 'Particles'],
   [`${LEVELS[0]}–${LEVELS.at(-1)}`, 'JLPT Levels'],
@@ -65,7 +65,7 @@ export function LandingPage() {
               <span className="text-blue-ink text-sm font-bold uppercase">Resources</span>
               <h3 id="resources-card" className="text-2xl font-black">Forms, Grammar and Particles</h3>
               <span className="flex flex-wrap gap-2">
-                <span className={`${CHIP} bg-muted`}>{GUIDE_FORMS.length} Forms</span>
+                <span className={`${CHIP} bg-muted`}>{ALL_FORMS.length} Forms</span>
                 {PARTICLES.slice(0, 3).map(({ particle }) => (
                   <span key={particle} lang="ja" className={`${CHIP} bg-primary text-primary-foreground`}>
                     {particle}

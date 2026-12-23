@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { formGloss, formPlace, FORM_FAMILIES } from '@/engine'
-import { GUIDE_FORMS } from './guideData'
+import { ALL_FORMS } from './guideData'
 
-const ALL_FORMS = ['dictionary', ...GUIDE_FORMS]
+const FORMS_AND_DICTIONARY = ['dictionary', ...ALL_FORMS]
 
 describe('Form Families', () => {
   it('puts every Form in one known family, with a Form Gloss', () => {
-    for (const form of ALL_FORMS) {
+    for (const form of FORMS_AND_DICTIONARY) {
       expect(FORM_FAMILIES.map((f) => f.key), form).toContain(formPlace(form).family)
       expect(formGloss(form), form).not.toBe('')
     }
   })
 
   it('gives no two Forms the same grid cell', () => {
-    const cells = ALL_FORMS.map(formPlace)
+    const cells = FORMS_AND_DICTIONARY.map(formPlace)
       .filter((p) => p.cell)
       .map((p) => JSON.stringify(p))
     expect(new Set(cells).size).toBe(cells.length)

@@ -34,11 +34,8 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
 
 function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
-    <AccordionPrimitive.Content
-      data-slot="accordion-content"
-      className="overflow-hidden text-sm"
-      {...props}
-    >
+    // No overflow-hidden: it cuts the focus ring of the controls inside. The panel opens at once, so there is nothing to hide.
+    <AccordionPrimitive.Content data-slot="accordion-content" className="text-sm" {...props}>
       <div className={cn("pt-0 pb-4", className)}>{children}</div>
     </AccordionPrimitive.Content>
   )

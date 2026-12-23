@@ -4,7 +4,7 @@ import nextConfig from '../../../next.config'
 import ResourcesPage from '../../../app/resources/page'
 import { GRAMMAR_PATTERNS } from '@/features/grammar/grammarData'
 import { PARTICLES } from '@/features/particles/particleData'
-import { GUIDE_FORMS } from './guideData'
+import { ALL_FORMS } from './guideData'
 
 afterEach(cleanup)
 
@@ -14,7 +14,7 @@ describe('/resources (issue #94)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Resources' })).toBeInTheDocument()
     const forms = screen.getByRole('heading', { level: 2, name: 'Forms' }).closest('a')!
     expect(forms).toHaveAttribute('href', '/forms')
-    expect(within(forms).getByText(`${GUIDE_FORMS.length} Forms`)).toBeInTheDocument()
+    expect(within(forms).getByText(`${ALL_FORMS.length} Forms`)).toBeInTheDocument()
     expect(within(forms).getByText('Te-form')).toBeInTheDocument()
     const grammar = screen.getByRole('heading', { level: 2, name: 'Grammar' }).closest('a')!
     expect(grammar).toHaveAttribute('href', '/grammar')

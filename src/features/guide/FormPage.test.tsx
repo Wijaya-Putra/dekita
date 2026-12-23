@@ -2,13 +2,13 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { patternsUsingForm } from '@/features/grammar/grammarData'
 import { FormPage } from './FormPage'
-import { formGuide } from './guideData'
+import { formDetails } from './guideData'
 
 afterEach(cleanup)
 
-describe('Guide page of one Form', () => {
+describe('Form page', () => {
   it('shows the prose, the rule for each Verb Group, the exceptions, and links each example Word to its Dictionary page', () => {
-    render(<FormPage guide={formGuide('te-form')!}>{<p>Prose here</p>}</FormPage>)
+    render(<FormPage details={formDetails('te-form')!}>{<p>Prose here</p>}</FormPage>)
     expect(screen.getByRole('heading', { level: 1, name: 'Te-form' })).toBeInTheDocument()
     expect(screen.getByText('Prose here')).toBeInTheDocument()
 
@@ -20,7 +20,7 @@ describe('Guide page of one Form', () => {
   })
 
   it('shows each rule with its Verb Group name, marks the conjugated Word, and puts the exceptions in a margin note (issue #78)', () => {
-    render(<FormPage guide={formGuide('te-form')!}>{null}</FormPage>)
+    render(<FormPage details={formDetails('te-form')!}>{null}</FormPage>)
     const rules = within(screen.getByRole('table', { name: 'Rules' }))
     expect(rules.getByRole('rowheader', { name: 'godan verb' })).toBeInTheDocument()
     expect(rules.getAllByText(/て$/, { selector: 'mark' }).length).toBeGreaterThan(0)
@@ -29,17 +29,17 @@ describe('Guide page of one Form', () => {
   })
 
   it('lists the Grammar Patterns that use the Form, and shows no list when none do', () => {
-    render(<FormPage guide={formGuide('te-form')!} patterns={patternsUsingForm('te-form')}>{null}</FormPage>)
+    render(<FormPage details={formDetails('te-form')!} patterns={patternsUsingForm('te-form')}>{null}</FormPage>)
     const list = within(screen.getByRole('heading', { name: 'Grammar Patterns that use it' }).parentElement!)
     expect(list.getByRole('link', { name: '〜てもいい' })).toHaveAttribute('href', '/grammar/te-mo-ii')
     expect(list.getByRole('link', { name: '〜てください' })).toHaveAttribute('href', '/grammar/te-kudasai')
     cleanup()
-    render(<FormPage guide={formGuide('te-form')!}>{null}</FormPage>)
+    render(<FormPage details={formDetails('te-form')!}>{null}</FormPage>)
     expect(screen.queryByRole('heading', { name: 'Grammar Patterns that use it' })).toBeNull()
   })
 
   it('links to the Form that it builds on and the Forms that build on it', () => {
-    render(<FormPage guide={formGuide('past negative')!}>{null}</FormPage>)
+    render(<FormPage details={formDetails('past negative')!}>{null}</FormPage>)
     expect(screen.getByRole('link', { name: 'Negative' })).toHaveAttribute('href', '/forms/negative')
     expect(screen.getByRole('link', { name: 'Polite past negative' })).toHaveAttribute('href', '/forms/polite-past-negative')
   })

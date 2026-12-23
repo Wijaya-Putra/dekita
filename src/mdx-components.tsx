@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types'
 import Link from 'next/link'
 
-// The Guide prose has no typography plugin, so each element gets its style here.
+// The prose of the Guides and the Form pages has no typography plugin, so each element gets its style here.
 const components: MDXComponents = {
   h2: (props) => <h2 className="pt-2 text-xl font-semibold" {...props} />,
   p: (props) => <p className="leading-7" {...props} />,

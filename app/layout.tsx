@@ -3,7 +3,7 @@ import { Noto_Sans_JP } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
-import { SHARE_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site'
+import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 // Served from this site. Only the Latin part is preloaded: the browser gets each kanji part when a page needs it.
@@ -13,8 +13,8 @@ const notoSansJp = Noto_Sans_JP({ subsets: ['latin'], variable: '--font-noto-san
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
-  description: 'Practise Japanese verb and adjective conjugation.',
-  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en', images: [SHARE_IMAGE] },
+  description: SITE_DESCRIPTION,
+  openGraph: OPEN_GRAPH,
 }
 
 export const viewport: Viewport = {
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={notoSansJp.variable}>
-      <body className="flex min-h-svh flex-col pb-14 md:pb-0">
+      <body className="flex min-h-svh flex-col pb-(--tab-bar-height) md:pb-0">
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

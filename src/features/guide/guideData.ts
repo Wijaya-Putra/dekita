@@ -1,7 +1,9 @@
 // Server only: words.json is large. A client component must never import this module.
+import type { Metadata } from 'next'
 import rulesData from '@/data/rules.json'
 import curated from '@/data/words.json'
-import { formSlug, formTable, GROUP_LABELS, kanjiForm, REGULAR_GROUPS, type FormRow, type Rules, type Word, type WordsMap } from '@/engine'
+import { formGloss, formSlug, formTable, GROUP_LABELS, kanjiForm, REGULAR_GROUPS, type FormRow, type Rules, type Word, type WordsMap } from '@/engine'
+import { pageMetadata, pageTitle } from '@/lib/site'
 
 const RULES = rulesData as unknown as Rules
 const WORDS = curated as unknown as WordsMap
@@ -9,18 +11,21 @@ const WORDS = curated as unknown as WordsMap
 const LEVEL_ORDER = ['N5', 'N4', 'N3', 'N2', 'N1']
 
 /** Every Form that the engine supports, in the order of the rules, each once. */
-export const GUIDE_FORMS: string[] = [...new Set(Object.values(RULES).flatMap((group) => Object.keys(group)))]
+export const ALL_FORMS: string[] = [...new Set(Object.values(RULES).flatMap((group) => Object.keys(group)))]
 
-export const OVERVIEWS = [
+/** The 4 pages that explain what all Forms share. */
+export const GUIDES = [
   { slug: 'how-to-read', title: 'How to read this site', description: 'Kana, kanji and furigana, how to type answers in romaji, and how to read a Form page and its rules.' },
   { slug: 'verb-groups', title: 'Verb Groups', description: 'Godan, ichidan and irregular Japanese verbs: what each Verb Group is, and how to tell which one a verb belongs to.' },
   { slug: 'adjectives', title: 'Adjectives', description: 'How い-adjectives and な-adjectives conjugate in Japanese, and the adjectives that look like the other kind.' },
   { slug: 'form-map', title: 'Form map', description: 'Which Japanese Form builds on which: a map of every Form from the dictionary form, so that you can plan what to learn next.' },
 ]
 
+export const guideFromSlug = (slug: string) => GUIDES.find((guide) => guide.slug === slug) ?? null
+
 export { formSlug }
 export const formLabel = (form: string) => form.charAt(0).toUpperCase() + form.slice(1)
-export const formFromSlug = (slug: string) => GUIDE_FORMS.find((form) => formSlug(form) === slug) ?? null
+export const formFromSlug = (slug: string) => ALL_FORMS.find((form) => formSlug(form) === slug) ?? null
 
 /** The Forms whose parent the name does not show: 食べたら builds on 食べた, 食べている on 食べて. */
 const PARENT_OVERRIDES: Record<string, string> = {
@@ -48,37 +53,37 @@ export function parentForm(form: string): string {
     form.replace(/(past|te-form) negative$/, 'negative'),
     form.split(' ').slice(0, -1).join(' '),
   ]
-  return candidates.find((c) => c && c !== form && (c === 'dictionary' || GUIDE_FORMS.includes(c))) ?? 'dictionary'
+  return candidates.find((c) => c && c !== form && (c === 'dictionary' || ALL_FORMS.includes(c))) ?? 'dictionary'
 }
 
 /** The Forms that build directly on a Form. */
-export const childForms = (form: string) => GUIDE_FORMS.filter((f) => parentForm(f) === form)
+export const childForms = (form: string) => ALL_FORMS.filter((f) => parentForm(f) === form)
 
-export interface GuideExample {
+export interface RuleExample {
   key: string
   dictionary: string
   result: string
   reading: string
 }
 
-export interface GuideRow {
+export interface RuleRow {
   rule: string
-  example: GuideExample | null
+  example: RuleExample | null
 }
 
-export interface GuideGroup {
+export interface RuleGroup {
   group: string
   label: string
-  rows: GuideRow[]
+  rows: RuleRow[]
 }
 
-export interface FormGuide {
+export interface FormDetails {
   form: string
   label: string
   parent: string
   children: string[]
-  rules: GuideGroup[]
-  exceptions: GuideGroup[]
+  rules: RuleGroup[]
+  exceptions: RuleGroup[]
 }
 
 const tables = new Map<string, FormRow[]>()
@@ -99,7 +104,7 @@ function wordsOf(group: string): Array<[string, Word]> {
     .sort(([keyA, a], [keyB, b]) => rank(keyA, a) - rank(keyB, b))
 }
 
-function exampleFor(group: string, form: string, before: string | undefined, target: string, prefix = ''): GuideExample | null {
+function exampleFor(group: string, form: string, before: string | undefined, target: string, prefix = ''): RuleExample | null {
   for (const [key, word] of wordsOf(group)) {
     const dictionary = kanjiForm(word.dictionary)
     if (before && !dictionary.endsWith(before)) continue
@@ -115,10 +120,10 @@ function exampleFor(group: string, form: string, before: string | undefined, tar
   return null
 }
 
-/** Everything the Guide page of one Form shows, or null when the engine has no such Form. */
-export function formGuide(form: string): FormGuide | null {
-  if (!GUIDE_FORMS.includes(form)) return null
-  const groups: GuideGroup[] = Object.entries(RULES)
+/** Everything the Form page shows, or null when the engine has no such Form. */
+export function formDetails(form: string): FormDetails | null {
+  if (!ALL_FORMS.includes(form)) return null
+  const groups: RuleGroup[] = Object.entries(RULES)
     .filter(([, group]) => group[form])
     .map(([group, rules]) => ({
       group,
@@ -142,3 +147,18 @@ export function formGuide(form: string): FormGuide | null {
 
 /** The Form of 食べる that the Forms list shows on each card; empty when the engine has none. */
 export const taberuForm = (form: string) => tableOf('食べる').find((r) => r.form === form)?.kanji[0] ?? ''
+
+/** The title and the meta description of a page below /forms: a Guide or a Form page. */
+export function formsMetadata(slug: string): Metadata {
+  const path = `/forms/${slug}`
+  const guide = guideFromSlug(slug)
+  if (guide) return pageMetadata({ title: `${guide.title}: Japanese conjugation Guide`, description: guide.description, path })
+  const form = formFromSlug(slug)
+  if (!form) return { title: pageTitle('Form not found') }
+  const name = `${formLabel(form)} (${taberuForm(form)})`
+  return pageMetadata({
+    title: `${name}: Japanese conjugation rules`,
+    description: `${name} in Japanese means "${formGloss(form)}". When to use it, and the rule for each Verb Group with an example Word.`,
+    path,
+  })
+}

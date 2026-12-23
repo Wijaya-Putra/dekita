@@ -10,7 +10,7 @@ import { SfxToggle } from './SfxToggle'
 
 const FEEDBACK_URL = 'https://forms.gle/DMr4quLh7ksRVPS16'
 
-// Resources holds Forms (the Guide), the Particles and the Grammar Patterns.
+// Resources holds the Form pages, the Guides, the Particles and the Grammar Patterns.
 const TABS = [
   { href: '/practice', label: 'Practice', icon: PenLine, sections: ['/practice'] },
   { href: '/resources', label: 'Resources', icon: BookOpen, sections: ['/resources', '/forms', '/grammar', '/particles'] },
@@ -21,8 +21,8 @@ export function Navbar() {
   const pathname = usePathname()
 
   return (
-    <header className="bg-background sticky top-0 z-20 border-b">
-      <div className="mx-auto flex h-12 max-w-page items-end gap-6 px-4 md:px-6">
+    <header className="main-bars bg-background sticky top-0 z-20 h-(--header-height) border-b">
+      <div className="mx-auto flex h-full max-w-page items-end gap-6 px-4 md:px-6">
         <Link href="/" aria-label="Dekita, home" className="shrink-0 self-center rounded-sm">
           <Logo />
         </Link>
@@ -30,7 +30,7 @@ export function Navbar() {
         {/* One landmark: a bottom tab bar below md, index tabs along the top from md. */}
         <nav
           aria-label="Main"
-          className="bg-background fixed inset-x-0 bottom-0 z-20 grid h-14 grid-cols-3 border-t md:static md:-mb-px md:flex md:h-auto md:gap-1 md:border-0 md:bg-transparent"
+          className="bg-background fixed inset-x-0 bottom-0 z-20 grid h-(--tab-bar-height) grid-cols-3 border-t md:static md:-mb-px md:flex md:h-auto md:gap-1 md:border-0 md:bg-transparent"
         >
           {TABS.map(({ href, label, icon: Icon, sections }) => {
             const active = sections.some((s) => pathname === s || pathname.startsWith(s + '/'))

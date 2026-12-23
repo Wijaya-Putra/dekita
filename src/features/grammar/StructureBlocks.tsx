@@ -10,7 +10,7 @@ function ParticleText({ text, current }: { text: string; current?: string }) {
   const page = particleByText(text)
   if (!page || page.slug === current) return text
   return (
-    <Link href={`/particles/${page.slug}`} className="underline underline-offset-4">
+    <Link href={`/particles/${page.slug}`} className="underline underline-offset-4 focus-visible:outline-white">
       {text}
     </Link>
   )

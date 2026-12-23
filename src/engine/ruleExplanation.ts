@@ -54,7 +54,7 @@ export interface RuleExplanation {
   text: string
   /** True when this Form of the Word breaks the regular rule, for example 行く → 行って. */
   exception: boolean
-  guideHref: string
+  formHref: string
 }
 
 const withReading = (raw: string) => wordWithParenReading(raw, kanaForm(raw))
@@ -64,10 +64,10 @@ const readings = (raw: string, group: string, form: string, rules: Rules) =>
 /** The rule that makes the Accepted Answer of a Form, shown after the answer. Unlike the hint, it can show the answer. */
 export function explainRule(group: string, form: string, dictionaryFormRaw: string, rules: Rules): RuleExplanation {
   const label = GROUP_LABELS[group] ?? group
-  const guideHref = `/forms/${formSlug(form)}`
+  const formHref = `/forms/${formSlug(form)}`
   const irregular = keigoIrregular(dictionaryFormRaw, form)
   if (irregular) {
-    return { text: `${label}: ${withReading(dictionaryFormRaw)} → ${irregular.map(withReading).join(', or ')}`, exception: true, guideHref }
+    return { text: `${label}: ${withReading(dictionaryFormRaw)} → ${irregular.map(withReading).join(', or ')}`, exception: true, formHref }
   }
 
   const forms = rules[group]?.[form]?.forms ?? []
@@ -82,6 +82,6 @@ export function explainRule(group: string, form: string, dictionaryFormRaw: stri
     exception:
       forms.some((r) => r.exception) ||
       (!REGULAR_GROUPS.includes(group) && (!parent || readings(dictionaryFormRaw, group, form, rules) !== readings(dictionaryFormRaw, parent, form, rules))),
-    guideHref,
+    formHref,
   }
 }

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { PRERENDERED_KEYS } from '@/features/dictionary/data'
 import { GRAMMAR_PATTERNS } from '@/features/grammar/grammarData'
-import { formSlug, GUIDE_FORMS, OVERVIEWS } from '@/features/guide/guideData'
+import { formSlug, ALL_FORMS, GUIDES } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { pageUrl, wordPath } from '@/lib/site'
 
@@ -11,8 +11,8 @@ const FIXED_PATHS = ['/', '/practice', '/resources', '/forms', '/particles', '/g
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     ...FIXED_PATHS,
-    ...OVERVIEWS.map(({ slug }) => `/forms/${slug}`),
-    ...GUIDE_FORMS.map((form) => `/forms/${formSlug(form)}`),
+    ...GUIDES.map(({ slug }) => `/forms/${slug}`),
+    ...ALL_FORMS.map((form) => `/forms/${formSlug(form)}`),
     ...PARTICLES.map(({ slug }) => `/particles/${slug}`),
     ...GRAMMAR_PATTERNS.map(({ slug }) => `/grammar/${slug}`),
     ...PRERENDERED_KEYS.map(wordPath),

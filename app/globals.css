@@ -50,6 +50,9 @@
   --pattern-words: #fdf0dc;
   --pattern-words-foreground: #7a4a00;
   --pattern-words-edge: #e2bd80;
+  /* 45px and its border, and the phone tab bar with its border (52.5px), as in the design. */
+  --header-height: 2.875rem;
+  --tab-bar-height: 3.28125rem;
   /* An answer: text on its tint, the border of a marked choice, and the mark on the part that differs (6.2:1 or more for all text). */
   --correct: #17653a;
   --correct-edge: #1c7a40;
@@ -153,7 +156,7 @@
   }
   /* The sticky header and the phone tab bar must not cover a heading that a link jumps to, or a control that gets the focus. */
   html {
-    scroll-padding-block: 4rem;
+    scroll-padding-block: calc(var(--header-height) + 1rem) calc(var(--tab-bar-height) + 0.5rem);
   }
   /* One focus ring for every control. On --ink, use focus-visible:outline-white. */
   :focus-visible {
@@ -167,8 +170,14 @@ html body {
   @apply bg-background text-foreground;
 }
 
-/* Japanese text: the same Noto Sans JP, with more line height for kanji. In a layer, so a text-size utility still sets its own line height. */
 @layer components {
+  /* The design draws the header and the phone tab bar at 15/16 of the usual steps, so their spacing and text sizes shrink together. */
+  .main-bars {
+    --spacing: 0.234375rem;
+    --text-xs: 0.703125rem;
+    --text-sm: 0.8203125rem;
+  }
+  /* Japanese text: the same Noto Sans JP, with more line height for kanji. In a layer, so a text-size utility still sets its own line height. */
   .jp-text,
   :lang(ja) {
     line-height: 1.7;

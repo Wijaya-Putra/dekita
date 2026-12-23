@@ -9,16 +9,16 @@ const rules = rulesData as unknown as Rules
 const words = wordsData as unknown as WordsMap
 
 describe('explainRule', () => {
-  it('gives the suffix rule of a regular godan verb and links to the Guide page of the Form', () => {
+  it('gives the suffix rule of a regular godan verb and links to the Form page', () => {
     expect(explainRule('godan', 'te-form', '書く', rules)).toEqual({
       text: 'godan verb: 〜く → 〜いて',
       exception: false,
-      guideHref: '/forms/te-form',
+      formHref: '/forms/te-form',
     })
   })
 
   it('shows the お prefix of a regular keigo rule (issue #30)', () => {
-    expect(explainRule('godan', 'sonkeigo', '書く', rules)).toEqual({ text: 'godan verb: 〜く → お〜きになる', exception: false, guideHref: '/forms/sonkeigo' })
+    expect(explainRule('godan', 'sonkeigo', '書く', rules)).toEqual({ text: 'godan verb: 〜く → お〜きになる', exception: false, formHref: '/forms/sonkeigo' })
     expect(explainRule('ichidan', 'polite kenjougo', '教える', rules).text).toBe('ichidan verb: 〜る → お〜します')
   })
 
@@ -26,7 +26,7 @@ describe('explainRule', () => {
     expect(explainRule('ichidan', 'sonkeigo', '食べる', rules)).toEqual({
       text: 'ichidan verb: 食べる → 召(め)し上(あ)がる',
       exception: true,
-      guideHref: '/forms/sonkeigo',
+      formHref: '/forms/sonkeigo',
     })
     expect(explainRule('godan', 'kenjougo', '聞く', rules).text).toBe('godan verb: 聞く → 伺(うかが)う, or お聞(き)きする')
     // 聞く follows the regular rule for sonkeigo.
@@ -37,7 +37,7 @@ describe('explainRule', () => {
     expect(explainRule('iku', 'te-form', '行[い]く', rules)).toEqual({
       text: 'godan verb: 行(い)く → 行(い)って',
       exception: true,
-      guideHref: '/forms/te-form',
+      formHref: '/forms/te-form',
     })
   })
 
@@ -56,7 +56,7 @@ describe('explainRule', () => {
   })
 
   it('names the Verb Group of 愛する and shows its own rule (issue #178)', () => {
-    expect(explainRule('aisuru', 'negative', '愛する', rules)).toEqual({ text: '愛する-type suru verb: 〜する → 〜さない', exception: true, guideHref: '/forms/negative' })
+    expect(explainRule('aisuru', 'negative', '愛する', rules)).toEqual({ text: '愛する-type suru verb: 〜する → 〜さない', exception: true, formHref: '/forms/negative' })
   })
 
   it('keeps the reading of a fixed result, because the reading change is the exception', () => {

@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { CardLink } from '@/components/ui/card'
 import { FORM_FAMILIES, formGloss, groupByFamily } from '@/engine'
-import { formLabel, formSlug, GUIDE_FORMS, OVERVIEWS, taberuForm } from '@/features/guide/guideData'
-import { pageMetadata, RESOURCES } from '@/lib/site'
+import { formLabel, formSlug, ALL_FORMS, GUIDES, taberuForm } from '@/features/guide/guideData'
+import { pageMetadata, RESOURCES_CRUMB } from '@/lib/site'
 
 export const metadata = pageMetadata({
-  title: 'Forms: every Japanese conjugation with its rule | Dekita',
+  title: 'Forms: every Japanese verb and adjective Form with its rule',
   description: 'Every Form of Japanese verbs and adjectives, from the negative to keigo: what it means, when to use it, and the rule for each Verb Group.',
   path: '/forms',
 })
@@ -17,12 +17,12 @@ const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
 export default function FormsPage() {
   return (
     <main className="mx-auto max-w-page space-y-8 p-4 md:p-6">
-      <BreadcrumbJsonLd trail={[RESOURCES, ['Forms', '/forms']]} />
+      <Breadcrumb trail={[RESOURCES_CRUMB, ['Forms', '/forms']]} />
       <header className="space-y-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-black">Forms</h1>
           <p className="text-muted-foreground">
-            {GUIDE_FORMS.length} Forms in {FORM_FAMILIES.length} Form Families. Every card shows the Form of{' '}
+            {ALL_FORMS.length} Forms in {FORM_FAMILIES.length} Form Families. Every card shows the Form of{' '}
             <span lang="ja" className="text-foreground font-bold">
               食べる
             </span>{' '}
@@ -30,7 +30,7 @@ export default function FormsPage() {
           </p>
           <p className="text-muted-foreground text-sm">
             Start here:{' '}
-            {OVERVIEWS.map(({ slug, title }, i) => (
+            {GUIDES.map(({ slug, title }, i) => (
               <span key={slug}>
                 {i > 0 && ', '}
                 <Link href={`/forms/${slug}`} className="text-primary underline underline-offset-4">
@@ -48,7 +48,7 @@ export default function FormsPage() {
           ))}
         </nav>
       </header>
-      {groupByFamily(GUIDE_FORMS, (form) => form).map(({ family, items }) => (
+      {groupByFamily(ALL_FORMS, (form) => form).map(({ family, items }) => (
         <section key={family.key} id={familyId(family.key)} aria-labelledby={`h-${familyId(family.key)}`} className="space-y-3">
           <h2 id={`h-${familyId(family.key)}`} className="text-xl font-black">
             {family.label}

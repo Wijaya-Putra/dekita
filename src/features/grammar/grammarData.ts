@@ -1,8 +1,10 @@
 // Server only: reads content/grammar/ with node:fs. A client component must never import this module.
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import type { Metadata } from 'next'
 import { parse } from 'yaml'
 import tatoeba from '@/data/grammar-sentences.json'
+import { pageMetadata, pageTitle } from '@/lib/site'
 
 export const GRAMMAR_DIR = path.join(process.cwd(), 'content', 'grammar')
 export const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
@@ -227,6 +229,20 @@ export const GRAMMAR_PATTERNS: GrammarPattern[] = readdirSync(GRAMMAR_DIR)
 export const grammarPattern = (slug: string) => GRAMMAR_PATTERNS.find((p) => p.slug === slug) ?? null
 export const patternsOfLevel = (level: Level) => GRAMMAR_PATTERNS.filter((p) => p.level === level)
 export const patternsUsingForm = (form: string) => GRAMMAR_PATTERNS.filter((p) => p.forms.includes(form))
+
+/** The title and the meta description of a Grammar Pattern page. */
+export function grammarMetadata(slug: string): Metadata {
+  const pattern = grammarPattern(slug)
+  if (!pattern) return { title: pageTitle('Grammar Pattern not found') }
+  // 〜に（destination） has its note again in the romaji, "ni (destination)"; once is enough.
+  const romaji = pattern.pattern.endsWith('）') ? pattern.romaji.replace(/ \([^()]*\)$/, '') : pattern.romaji
+  const name = `${pattern.pattern} (${romaji})`
+  return pageMetadata({
+    title: `${name}: JLPT ${pattern.level} grammar`,
+    description: `${name} means "${pattern.meaning}". Japanese Grammar Pattern for JLPT ${pattern.level}: its structure, notes and ${pattern.examples.length} Example Sentences.`,
+    path: `/grammar/${slug}`,
+  })
+}
 
 /** The Japanese parts of a pattern or formation that every use of it contains: "〜てもいい" → ["てもいい"]. */
 function fixedParts(text: string): string[] {

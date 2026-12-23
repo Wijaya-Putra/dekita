@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUIDE_FORMS } from '@/features/guide/guideData'
+import { ALL_FORMS } from '@/features/guide/guideData'
 import { defaultMatch, grammarFile } from '../../../scripts/import-grammar.mjs'
 import { exampleTarget, GRAMMAR_PATTERNS, grammarPattern, libraryProblems, parseGrammarFile, patternsUsingForm, readFormation, structureBlocks, structureRows, type GrammarPattern } from './grammarData'
 
@@ -26,7 +26,7 @@ A note.
 describe('the Grammar Pattern library', () => {
   it('has no problems', () => {
     expect(GRAMMAR_PATTERNS.length).toBeGreaterThan(0)
-    expect(libraryProblems(GRAMMAR_PATTERNS, GUIDE_FORMS)).toEqual([])
+    expect(libraryProblems(GRAMMAR_PATTERNS, ALL_FORMS)).toEqual([])
   })
 
   it('adds the Tatoeba sentences to the OpenJLPT ones, and finds the patterns that use a Form', () => {
@@ -39,7 +39,7 @@ describe('the Grammar Pattern library', () => {
 
 describe('libraryProblems', () => {
   it('accepts a complete pattern', () => {
-    expect(libraryProblems([good()], GUIDE_FORMS)).toEqual([])
+    expect(libraryProblems([good()], ALL_FORMS)).toEqual([])
   })
 
   it.each<[string, (p: GrammarPattern) => void, string]>([
@@ -57,11 +57,11 @@ describe('libraryProblems', () => {
   ])('reports %s', (_, breakIt, problem) => {
     const p = good()
     breakIt(p)
-    expect(libraryProblems([p], GUIDE_FORMS).join('\n')).toContain(problem)
+    expect(libraryProblems([p], ALL_FORMS).join('\n')).toContain(problem)
   })
 
   it('reports a duplicate slug', () => {
-    expect(libraryProblems([good(), good()], GUIDE_FORMS)).toContain('te-mo-ii: duplicate slug')
+    expect(libraryProblems([good(), good()], ALL_FORMS)).toContain('te-mo-ii: duplicate slug')
   })
 })
 

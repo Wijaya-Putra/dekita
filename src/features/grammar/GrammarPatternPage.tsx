@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { Badge } from '@/components/ui/badge'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { FormLink } from '@/features/guide/FormPage'
 import { MarginNote, TextWithNote } from '@/features/guide/MarginNote'
-import { RESOURCES } from '@/lib/site'
+import { RESOURCES_CRUMB } from '@/lib/site'
 import { exampleTarget, structureRows, type GrammarPattern, type GrammarSentence } from './grammarData'
 import { StructureBlocks } from './StructureBlocks'
 
@@ -35,12 +35,7 @@ function MarkedSentence({ pattern, ja }: { pattern: GrammarPattern; ja: string }
 export function GrammarPatternPage({ pattern, related }: { pattern: GrammarPattern; related: GrammarPattern[] }) {
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6 lg:max-w-page">
-      <BreadcrumbJsonLd trail={[RESOURCES, ['Grammar', '/grammar'], [pattern.pattern, `/grammar/${pattern.slug}`]]} />
-      <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-        <Link href="/grammar" className="hover:text-foreground underline underline-offset-4">
-          Grammar
-        </Link>
-      </nav>
+      <Breadcrumb trail={[RESOURCES_CRUMB, ['Grammar', '/grammar'], [pattern.pattern, `/grammar/${pattern.slug}`]]} />
 
       <section aria-labelledby="pattern" className="space-y-6 rounded-lg border-2 p-5">
         <header className="flex flex-wrap items-center justify-between gap-4">

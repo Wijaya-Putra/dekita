@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { Badge } from '@/components/ui/badge'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { formSlug, GROUP_HIGHLIGHTS, GROUP_LABELS, kanjiForm, type ExampleSentence, type FormRow, type Word } from '@/engine'
 import { formGloss, formPlace, groupByFamily, type FormFamily } from '@/engine'
@@ -26,12 +26,7 @@ export function WordPage({ wordKey, word, meanings, sentences, forms }: WordPage
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
-      <BreadcrumbJsonLd trail={[['Dictionary', '/dictionary'], [spelling, wordPath(wordKey)]]} />
-      <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-        <Link href="/dictionary" className="hover:text-foreground underline underline-offset-4">
-          Dictionary
-        </Link>
-      </nav>
+      <Breadcrumb trail={[['Dictionary', '/dictionary'], [spelling, wordPath(wordKey)]]} />
 
       <header className="space-y-3">
         <h1 className="jp-text text-4xl font-semibold" lang="ja">
@@ -153,8 +148,8 @@ function Spellings({ row }: { row: FormRow }) {
   )
 }
 
-/** The Guide page that a Form Family's "?" opens. The plain dictionary form has no page, and "other" has no one Form. */
-function familyGuideHref(family: FormFamily): string {
+/** The Form page or Guide that a Form Family's "?" opens. The plain dictionary form has no page, and "other" has no one Form. */
+function familyHref(family: FormFamily): string {
   if (family.key === '') return '/forms/polite'
   if (family.key === 'keigo') return '/forms/' + formSlug('sonkeigo')
   if (family.key === 'other') return '/forms/form-map'
@@ -203,7 +198,7 @@ function FamilyRows({ family, rows, group }: { family: FormFamily; rows: FormRow
           <h3 className="flex items-center gap-2 font-semibold">
             {family.label}
             <Link
-              href={familyGuideHref(family)}
+              href={familyHref(family)}
               aria-label={`${family.label} in Forms`}
               className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded-full border text-xs"
             >

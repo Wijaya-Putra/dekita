@@ -1,9 +1,11 @@
 // Server only: reads content/particles/ with node:fs. A client component must never import this module.
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import type { Metadata } from 'next'
 import { parse } from 'yaml'
 import tatoeba from '@/data/particle-sentences.json'
 import { bareParticle, CORE_PARTICLES, GRAMMAR_PATTERNS, LEVELS, MIN_SENTENCES, structureRows, type GrammarSentence, type Level } from '@/features/grammar/grammarData'
+import { pageMetadata, pageTitle } from '@/lib/site'
 
 const PARTICLE_DIR = path.join(process.cwd(), 'content', 'particles')
 
@@ -61,6 +63,18 @@ export const PARTICLES: Particle[] = readdirSync(PARTICLE_DIR)
 
 export const particleBySlug = (slug: string) => PARTICLES.find((p) => p.slug === slug) ?? null
 export const particleByText = (text: string) => PARTICLES.find((p) => p.particle === bareParticle(text)) ?? null
+
+/** The title and the meta description of a Particle page. */
+export function particleMetadata(slug: string): Metadata {
+  const particle = particleBySlug(slug)
+  if (!particle) return { title: pageTitle('Particle not found') }
+  const name = `${particle.particle} (${particle.romaji})`
+  return pageMetadata({
+    title: `${name}: JLPT ${particle.level} particle`,
+    description: `The Japanese particle ${name} ${particle.gloss}. See each use with its structure and Example Sentences.`,
+    path: `/particles/${slug}`,
+  })
+}
 
 /** The Grammar Patterns whose structure has a particle block for this Particle. */
 export const patternsUsingParticle = (particle: string) =>

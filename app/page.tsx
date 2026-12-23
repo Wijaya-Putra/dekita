@@ -3,7 +3,7 @@ import { LandingPage } from '@/features/landing/LandingPage'
 import { pageMetadata, SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = pageMetadata({
-  title: 'Dekita: Japanese verb and adjective conjugation practice',
+  title: 'Japanese verb and adjective conjugation practice',
   description: 'Practise every Form of Japanese verbs and adjectives, with the rule for each mistake. Also Particles, JLPT Drills, Grammar Patterns and a Dictionary.',
   path: '/',
 })

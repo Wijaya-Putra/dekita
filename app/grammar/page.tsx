@@ -1,10 +1,10 @@
-import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { GrammarList, type GrammarRow } from '@/features/grammar/GrammarList'
 import { GRAMMAR_PATTERNS, LEVELS, structureRows } from '@/features/grammar/grammarData'
-import { pageMetadata, RESOURCES } from '@/lib/site'
+import { pageMetadata, RESOURCES_CRUMB } from '@/lib/site'
 
 export const metadata = pageMetadata({
-  title: 'Grammar: Japanese Grammar Patterns for JLPT N5 to N1 | Dekita',
+  title: 'Grammar: Japanese Grammar Patterns for JLPT N5 to N1',
   description: 'Grammar Patterns for JLPT N5 to N1, each with its structure, its meaning, the Forms that it uses and Example Sentences.',
   path: '/grammar',
 })
@@ -25,7 +25,7 @@ const ROWS: GrammarRow[] = GRAMMAR_PATTERNS.map((p) => {
 export default function GrammarPage() {
   return (
     <main className="mx-auto max-w-page space-y-6 p-4 md:p-6">
-      <BreadcrumbJsonLd trail={[RESOURCES, ['Grammar', '/grammar']]} />
+      <Breadcrumb trail={[RESOURCES_CRUMB, ['Grammar', '/grammar']]} />
       <header className="space-y-1">
         <h1 className="text-3xl font-black">Grammar</h1>
         <p className="text-muted-foreground">

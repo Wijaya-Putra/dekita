@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { formTable, GROUP_LABELS, kanjiForm } from '@/engine'
-import { pageMetadata, wordPath } from '@/lib/site'
+import { pageMetadata, pageTitle, wordPath } from '@/lib/site'
 import { ALL_WORDS, MEANINGS, MOVED, RULES, SENTENCES } from './data'
 import type { WordPageProps } from './WordPage'
 
@@ -64,16 +64,16 @@ function shortMeaning(meanings: string[], length: number): string {
 const TITLE_MEANING_LENGTH = 40
 const DESCRIPTION_MEANING_LENGTH = 110
 
-/** Its own title and meta description for each Word page. */
+/** The title and the meta description of a Word page. */
 export function wordMetadata(segment: string): Metadata {
   const wordKey = keyOf(segment)
   const word = ALL_WORDS[wordKey]
-  if (!word) return { title: 'Word not found | Dekita' }
+  if (!word) return { title: pageTitle('Word not found') }
   const name = nameOf(wordKey)
   const note = keyNote(wordKey)
   const facts = [GROUP_LABELS[word.group] ?? word.group, ...(word.level ? [`JLPT ${word.level}`] : [])].join(', ')
   return pageMetadata({
-    title: `${name} conjugation: ${shortMeaning([word.meaning], TITLE_MEANING_LENGTH)}${note} | Dekita`,
+    title: `${name} conjugation: ${shortMeaning([word.meaning], TITLE_MEANING_LENGTH)}${note}`,
     description: `${name} means "${shortMeaning(MEANINGS[wordKey] ?? [word.meaning], DESCRIPTION_MEANING_LENGTH)}"${note}. Japanese ${facts}. See every Form of it, and practise it.`,
     path: wordPath(wordKey),
   })

@@ -88,8 +88,8 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
             </aside>
           )}
 
-          {/* Sticky above the phone tab bar (h-14), as on the other question screens. */}
-          <div className="bg-background sticky bottom-14 mt-auto space-y-3 border-t py-3 md:bottom-0">
+          {/* Sticky above the phone tab bar, as on the other question screens. */}
+          <div className="bg-background sticky bottom-(--tab-bar-height) mt-auto space-y-3 border-t py-3 md:bottom-0">
             {feedback && <FeedbackBar correct={feedback.correct}>{!feedback.correct && <>Answer: {answer}</>}</FeedbackBar>}
             <ChoiceButtons choices={question.choices} labels={question.choiceParts?.map((parts, i) => <StemParts key={i} parts={parts} />)} long={!!passage} accepted={answer} feedback={feedback} onPick={engine.submitAnswer} />
             <div className="flex items-center justify-between gap-4">

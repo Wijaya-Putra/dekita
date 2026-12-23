@@ -4,7 +4,7 @@ import nextConfig from '../../../next.config'
 import FormsSlugPage from '../../../app/forms/[slug]/page'
 import FormsPage from '../../../app/forms/page'
 import { FORM_FAMILIES } from '@/engine'
-import { formSlug, GUIDE_FORMS } from './guideData'
+import { formSlug, ALL_FORMS } from './guideData'
 
 // Vitest has no MDX compiler; the prose is not under test here.
 vi.mock('../../../content/guide/forms/te-form.mdx', () => ({ default: () => <p>Prose here</p> }))
@@ -19,7 +19,7 @@ describe('/forms (issue #93)', () => {
     const teForm = connective.getByRole('link', { name: '食べて Te-form ~ and…; please ~' })
     expect(teForm).toHaveAttribute('href', '/forms/te-form')
     const cards = FORM_FAMILIES.flatMap((f) => within(screen.getByRole('region', { name: f.label })).getAllByRole('link'))
-    expect(cards.map((a) => a.getAttribute('href')).sort()).toEqual(GUIDE_FORMS.map((form) => `/forms/${formSlug(form)}`).sort())
+    expect(cards.map((a) => a.getAttribute('href')).sort()).toEqual(ALL_FORMS.map((form) => `/forms/${formSlug(form)}`).sort())
     expect(cards.filter((a) => !a.querySelector('[lang="ja"]')!.textContent)).toEqual([])
   })
 

@@ -1,13 +1,13 @@
 import { CardLink } from '@/components/ui/card'
 import { GRAMMAR_PATTERNS, LEVELS } from '@/features/grammar/grammarData'
-import { formLabel, GUIDE_FORMS } from '@/features/guide/guideData'
+import { formLabel, ALL_FORMS } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { pageMetadata } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 export const metadata = pageMetadata({
-  title: 'Resources: Japanese Forms, Particles and Grammar | Dekita',
-  description: 'Read how Japanese works: every Form, the Particles and every Grammar Pattern, each with its rule or structure and with examples.',
+  title: 'Resources: Japanese Forms, Particles and Grammar',
+  description: 'Read how Japanese works: the rule of every Form, the uses of every Particle, and the structure and Example Sentences of every Grammar Pattern.',
   path: '/resources',
 })
 
@@ -15,7 +15,7 @@ const FORM_CHIPS = ['te-form', 'past', 'potential']
 const GRAMMAR_CHIPS = ['te-mo-ii', 'tai', 'node'].map((slug) => GRAMMAR_PATTERNS.find((p) => p.slug === slug)!.pattern)
 
 const CARDS: Array<{ href: string; count: string; title: string; chips: string[]; chipLang?: string; chipClassName?: string; text: string }> = [
-  { href: '/forms', count: `${GUIDE_FORMS.length} Forms`, title: 'Forms', chips: FORM_CHIPS.map(formLabel), text: 'How each Form changes a Word, with the rule for each Verb Group.' },
+  { href: '/forms', count: `${ALL_FORMS.length} Forms`, title: 'Forms', chips: FORM_CHIPS.map(formLabel), text: 'How each Form changes a Word, with the rule for each Verb Group.' },
   {
     href: '/particles',
     count: `${PARTICLES.length} Particles`,

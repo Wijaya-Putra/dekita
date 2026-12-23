@@ -1,4 +1,4 @@
-// No data imports: the Word page and the Guide index both use this module.
+// No data imports: the Word page and the Forms list both use this module.
 
 export interface FormFamily {
   key: string

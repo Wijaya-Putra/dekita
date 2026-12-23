@@ -58,8 +58,8 @@ Terms: see `GLOSSARY.md`. Decisions: see `docs/adr/`.
 - `app/` — Next.js routes only. A page file holds no logic: it renders a component from `src/features/`.
 - `src/engine/` — pure, unit-tested conjugation/quiz logic. It imports nothing from React or Next.js.
 - `src/features/<feature>/` — the components and hooks of one feature (`practice`, `dictionary`, `grammar`).
-- `src/components/ui/` — shadcn/ui components and the shared parts of the design, with the theme in `app/globals.css`. `src/components/layout/` — the parts that every page shares.
-- `content/` — Guide prose (`guide/`), Grammar Patterns (`grammar/`) and Particles (`particles/`).
+- `src/components/ui/` — shadcn/ui components and the shared parts of the design, with the theme in `app/globals.css`. `src/components/layout/` — the parts that every page shares. `src/components/seo/` — structured data for search engines; `src/lib/site.ts` holds the address, the name and the metadata of the site.
+- `content/` — the Guides (`guide/`), the Form page prose (`guide/forms/`), Grammar Patterns (`grammar/`) and Particles (`particles/`).
 - `data/` — the Word data (`words.json`), the conjugation rules (`rules.json`) and the Example Sentences (`sentences.json`), and every JMdict meaning of each Word (`jmdict-meanings.json`, for the Dictionary only). Import it as `@/data/...`.
 - `scripts/check-words.mjs` — `npm run check-words` checks every Word against JMdict and writes `scripts/word-check-report.md`; `scripts/suru-meanings.json` holds the "to do X" meanings of the suru verbs
 - `scripts/build-words.mjs` — `npm run build-words` builds the JMdict Words (`data/jmdict-common.json`, `data/jmdict-uncommon.json`) and the meanings (`data/jmdict-meanings.json`) from the pinned JMdict, sets `common`, `sasou` (さ before そう: 申し訳なさそう) and `phrase` (no お〜になる: 風邪をひく) on the curated Words in `data/words.json`, keeps the old keys of Words that got a new key (`data/moved-words.json`, for old Dictionary links) and writes `scripts/word-build-report.md`. Never edit the JMdict files by hand; `data/words.json` holds the hand-curated Words and wins over JMdict
