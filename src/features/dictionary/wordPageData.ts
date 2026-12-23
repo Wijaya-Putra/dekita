@@ -71,7 +71,7 @@ const DESCRIPTION_MEANING_LENGTH = 110
 export function wordMetadata(segment: string): Metadata {
   const wordKey = keyOf(segment)
   const word = ALL_WORDS[wordKey]
-  if (!word) return { title: pageTitle('Word not found') }
+  if (!word) return { title: pageTitle('Page not found') }
   const name = nameOf(wordKey)
   const note = keyNote(wordKey)
   const facts = [GROUP_LABELS[word.group] ?? word.group, ...(word.level ? [`JLPT ${word.level}`] : [])].join(', ')

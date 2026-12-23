@@ -14,12 +14,24 @@ export interface SearchEntry {
   c: boolean
   /** The Verb Group key, for its label and highlighter color. */
   g: string
+  /** A note that tells the Word apart from another Word with the same spelling and reading. */
+  n?: string
 }
 
 export function buildSearchIndex(words: WordsMap): SearchEntry[] {
-  return Object.entries(words)
+  const index: SearchEntry[] = Object.entries(words)
     .filter(([, word]) => !word.unverified)
     .map(([k, word]) => ({ k, w: kanjiForm(word.dictionary), r: word.reading, m: word.meaning, c: word.common !== false, g: word.group }))
+  const sameName = new Map<string, SearchEntry[]>()
+  for (const entry of index) sameName.set(`${entry.w} ${entry.r}`, [...(sameName.get(`${entry.w} ${entry.r}`) ?? []), entry])
+  for (const entries of sameName.values()) {
+    if (entries.length === 1) continue
+    // The Word whose key is its spelling (絶える, or 保証 for 保証する) needs no note.
+    const { w, r } = entries[0]
+    const main = [w, w.replace(/する$/, ''), r].find((key) => entries.some(({ k }) => k === key))
+    for (const entry of entries) if (entry.k !== main) entry.n = `listed as ${entry.k}`
+  }
+  return index
 }
 
 export const MAX_RESULTS = 50
@@ -38,7 +50,8 @@ function score(entry: SearchEntry, query: string, kana: string, englishWord: Reg
 
 /** Finds Words by kanji, kana, romaji (as kana) or English (whole words of the meaning). Common Words first within each match type. */
 export function searchWords(index: SearchEntry[], rawQuery: string): SearchEntry[] {
-  const query = rawQuery.trim().toLowerCase()
+  // A Japanese keyboard shows たb on the way to たべ, so a Latin letter after kana or kanji does not count yet.
+  const query = rawQuery.trim().toLowerCase().replace(/(\p{sc=Han}|\p{sc=Hiragana}|\p{sc=Katakana}|ー)[a-zａ-ｚ]+$/u, '$1')
   if (!query) return []
   const isLatin = /^[a-z' -]+$/.test(query)
   // タベル finds たべる.

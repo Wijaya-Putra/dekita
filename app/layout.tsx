@@ -9,7 +9,7 @@ import './globals.css'
 // Served from this site. Only the Latin part is preloaded: the browser gets each kanji part when a page needs it.
 const notoSansJp = Noto_Sans_JP({ subsets: ['latin'], variable: '--font-noto-sans-jp' })
 
-// The fallback for a page with no metadata of its own, such as Not found. It has no canonical URL, because every such page would inherit it.
+// The fallback for a page with no metadata of its own. It has no canonical URL, because every page without one, such as Not found, would inherit it.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
