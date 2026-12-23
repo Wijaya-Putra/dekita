@@ -20,7 +20,7 @@ export function ResultBar({ correct, accepted, children }: ResultBarProps) {
       <div role="status" className={cn(answered && 'min-w-0 flex-[1_1_13.75rem] text-xl leading-snug font-extrabold')}>
         {correct && 'Correct'}
         {correct === false && (
-          <span className="text-wrong [&_rt]:text-wrong [&_[data-slot=badge]]:text-wrong">
+          <span className="text-wrong [&_rt]:text-wrong [&_[data-slot=badge]]:text-wrong [&_[data-slot=badge]]:bg-card">
             Accepted Answer: <span className="text-2xl">{accepted}</span>
           </span>
         )}

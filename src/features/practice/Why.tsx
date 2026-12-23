@@ -26,15 +26,15 @@ export function FormWhy({ explanation, isTrick }: { explanation: QuestionData['e
   return (
     <Why>
       <div className="flex flex-wrap items-center gap-3">
-        <ol className="flex flex-wrap items-stretch gap-3">
+        <ol className="flex flex-wrap items-stretch gap-2 md:gap-3">
           {steps.map(({ words, caption }, i) => (
-            <li key={caption} className="flex items-stretch gap-3">
+            <li key={caption} className="flex items-stretch gap-2 md:gap-3">
               {i > 0 && (
                 <span aria-hidden="true" className="text-muted-foreground self-center text-xl">
                   →
                 </span>
               )}
-              <div className="bg-panel rounded-md px-4 py-2.5">
+              <div className="bg-panel rounded-md px-3 py-2.5 md:px-4">
                 <p className="text-2xl leading-[1.7] font-semibold">
                   {words.map((word, w) => (
                     <Fragment key={word}>

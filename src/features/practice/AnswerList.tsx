@@ -11,17 +11,20 @@ export function AnswerList({ answers }: { answers: string[] }) {
   const lang = answers.some((answer) => /[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}]/u.test(answer)) ? 'ja' : undefined
   if (answers.length <= 1) {
     return (
-      <span lang={lang}>
+      <span lang={lang} className="inline-block">
         <RubyText text={answers[0] ?? ''} />
       </span>
     )
   }
 
   return (
-    <span lang={lang} className="inline-flex flex-wrap items-center justify-center gap-1.5 align-middle">
+    <span lang={lang} className="inline-flex max-w-full flex-wrap items-center gap-1.5 align-middle">
       {answers.map((answer) => (
-        <Badge key={answer} variant="secondary" className="text-[length:inherit] font-[inherit]">
-          <RubyText text={answer} />
+        <Badge key={answer} variant="secondary" className="max-w-full shrink text-[length:inherit] font-[inherit] whitespace-normal">
+          {/* The chip puts a gap between its children. */}
+          <span>
+            <RubyText text={answer} />
+          </span>
         </Badge>
       ))}
     </span>
