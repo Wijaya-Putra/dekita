@@ -98,8 +98,8 @@ export interface StructureBlock {
 /** The core Particles, the most important first. A structure part that is one of them is a particle block; the Particle library (#97, #98) gives each its page. */
 export const CORE_PARTICLES = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'から', 'まで', 'より', 'や', 'か', 'ね', 'よ', 'など', 'だけ', 'しか', 'ばかり', 'ほど', 'くらい', 'さえ', 'こそ', 'でも']
 
-/** The Particle of a particle block, without the brackets of an optional one: "(の)" → "の". */
-export const bareParticle = (text: string) => text.replace(/^[(（](.*)[)）]$/, '$1')
+/** The Particle of a particle block, without the brackets of an optional one: "(の)" → "の". ぐらい is くらい too. */
+export const bareParticle = (text: string) => text.replace(/^[(（](.*)[)）]$/, '$1').replace(/^ぐらい$/, 'くらい')
 
 const SLOT_LABELS: Record<string, string> = {
   'Verb-dict': 'Verb dictionary form',

@@ -2,7 +2,7 @@
 import { structureRows, type GrammarPattern, type StructureBlock } from './grammarData'
 import { splitMeaning } from './patternText'
 
-/** A block without its brackets: the detail tells which Noun or Sentence goes in ("receiver"), the note is a condition of the row ("Group 2"). */
+/** The detail tells which Noun or Sentence goes in: "receiver", or "(+ の)" with the brackets of a part that the learner can leave out. The note is a condition of the row: "Group 2". */
 export interface RowBlock extends StructureBlock {
   detail?: string
   note?: string
@@ -19,6 +19,7 @@ export interface JoinedRow {
 function withoutBrackets(block: StructureBlock): RowBlock {
   const [, text, inside] = /^(.+?) \((.*)\)$/.exec(block.text) ?? []
   if (!inside) return block
+  if (inside.startsWith('+ ')) return { ...block, text, detail: `(${inside})` }
   const isDetail = /^(Noun|Sentence)$/.test(text) && !inside.includes('→')
   return { ...block, text, ...(isDetail ? { detail: inside } : { note: inside }) }
 }

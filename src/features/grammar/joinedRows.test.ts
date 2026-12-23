@@ -42,8 +42,22 @@ describe('the joined rows of a Grammar Pattern (issue #202)', () => {
     expect(rowsOf('ni-atte').map(show)).toEqual(['Noun + にあって(は / も)'])
   })
 
+  it('keeps the brackets of what the learner can leave out (issue #202)', () => {
+    expect(rowsOf('ikan-de-ikan-ni-yorazu').map(show)).toEqual(['Noun[(+ の)] + いかんで', 'Noun[(+ の)] + いかんによらず'])
+    expect(rowsOf('sura').map(show)).toEqual(['Noun[(+ particle)] + すら'])
+    // Every text that loses its brackets in the 526 Grammar Patterns. None of them is optional.
+    const taken = GRAMMAR_PATTERNS.flatMap(({ formation }) => joinedRows(structureRows(formation)))
+      .flatMap(({ before, choices, after }) => [...before, ...choices, ...after])
+      .flatMap(({ detail, note }) => detail ?? note ?? [])
+      .filter((text) => !text.startsWith('(') && !text.includes('→'))
+    expect([...new Set(taken)].sort()).toEqual([
+      'Group 1', 'Group 1; short form される', 'Group 2', 'giver', 'ichidan verbs', 'number + counter', 'plain',
+      'potential form', 'potential of the same verb', 'quantity', 'receiver', 'same verb', '一 + counter',
+    ])
+  })
+
   it('gives back exactly the rows of the structure for every Grammar Pattern, with every note', () => {
-    const whole = ({ detail, note, text, ...rest }: RowBlock): StructureBlock => ({ ...rest, text: text + (detail || note ? ` (${detail ?? note})` : '') })
+    const whole = ({ detail, note, text, ...rest }: RowBlock): StructureBlock => ({ ...rest, text: [text, detail?.startsWith('(') ? detail : (detail ?? note) && `(${detail ?? note})`].filter(Boolean).join(' ') })
     const sorted = (rows: StructureBlock[][]) => rows.map((row) => JSON.stringify(row, ['kind', 'text', 'form'])).sort()
     for (const { slug, formation } of GRAMMAR_PATTERNS) {
       const rows = structureRows(formation)

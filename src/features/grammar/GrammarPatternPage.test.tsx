@@ -40,6 +40,16 @@ describe('a Grammar Pattern page (issue #202)', () => {
     ])
   })
 
+  it('keeps the shared ending beside all of its choices, in one box that does not wrap', async () => {
+    await open('ni-koshita-koto-wa-nai')
+    const ending = section('How to build it').getAllByText('に越したことはない')[0].closest('[data-kind]')!
+    const choice = screen.getByRole('link', { name: 'Verb nai-form' }).closest('[data-kind]')!
+    let box = ending.parentElement!
+    while (!box.contains(choice)) box = box.parentElement!
+    expect(box.tagName).toBe('SPAN')
+    expect(box).not.toHaveClass('flex-wrap')
+  })
+
   it('links each Verb block to its Form page and each Particle block to its Particle page', async () => {
     await open('uchi-ni')
     const build = section('How to build it')
@@ -72,6 +82,20 @@ describe('a Grammar Pattern page (issue #202)', () => {
     // The condition of one choice stands beside that choice.
     await open('mai')
     expect(rows()).toEqual(['Fill in Verb dictionary form or Fill in Verb masu stem ichidan verbs + Pattern まい'])
+  })
+
+  it('shows in brackets what the learner can leave out', async () => {
+    await open('ikan-de-ikan-ni-yorazu')
+    expect(rows()).toEqual(['Fill in Noun (+ の) + Pattern いかんで', 'Fill in Noun (+ の) + Pattern いかんによらず'])
+    cleanup()
+    await open('sura')
+    expect(rows()).toEqual(['Fill in Noun (+ particle) + Pattern すら'])
+  })
+
+  it('shows くらい and ぐらい as the same Particle', async () => {
+    await open('kurai-gurai')
+    expect(rows()).toEqual(['Fill in Noun + Particle くらい', 'Fill in Noun + Particle ぐらい'])
+    for (const name of ['くらい', 'ぐらい']) expect(section('How to build it').getByRole('link', { name })).toHaveAttribute('href', '/particles/kurai')
   })
 
   it('links to the page of a Form that no block links to', async () => {
