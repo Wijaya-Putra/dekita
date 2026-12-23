@@ -12,7 +12,7 @@ import { Why } from '@/features/practice/Why'
 import { cn } from '@/lib/utils'
 
 /** A line ends between two words, not in the middle of one. */
-const WHOLE_WORDS = '[word-break:auto-phrase]'
+const WHOLE_WORDS = 'wrap-anywhere [word-break:auto-phrase]'
 const INSTRUCTION = `text-ink-soft text-base leading-[1.7] ${WHOLE_WORDS}`
 
 /** A JLPT Drill question (issue #123): the instruction in Japanese, the sentence with the target underlined or the passage with its question, 4 choices and an English explanation. */
@@ -75,7 +75,7 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
 
       {passage ? (
         // A Reading question (issue #130): the passage left and the question right on wide screens, stacked on a phone.
-        <div className="mt-5 grid items-start gap-5 md:mt-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-9">
+        <div className="mt-5 grid grid-cols-1 items-start gap-5 md:mt-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-9">
           <Passage key={passageId}>
             <p lang="ja" data-testid="jlpt-instruction" className={INSTRUCTION}>
               {instruction}
