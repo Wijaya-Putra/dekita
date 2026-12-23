@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { convertFinalN, convertRomajiAtCursor } from '@/engine'
+import { convertFinalN, convertRomajiAtCursor } from '@/engine/romaji'
 import { playTypingSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 

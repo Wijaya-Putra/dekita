@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { RubyText } from '@/components/ui/ruby-text'
-import { isJapanese } from '@/engine'
+import { isJapanese } from '@/engine/furigana'
 
 /**
  * Renders the accepted answer(s) for a question. A single answer stays as

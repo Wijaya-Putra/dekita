@@ -9,7 +9,7 @@ import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import { RuleText } from '@/features/practice/Why'
 import type { SampleQuestion as Sample } from './sampleQuestions'
 
-/** One Typed question at a time, made of the parts of the Practice question screen. */
+/** One Typed question at a time, made of the parts of the Practice question screen. Those parts import single files of the engine, because the whole engine would add 45 KB of rules to the landing page. */
 export function SampleQuestion({ samples }: { samples: Sample[] }) {
   const [index, setIndex] = useState(0)
   const [feedback, setFeedback] = useState<{ correct: boolean; response: string } | null>(null)

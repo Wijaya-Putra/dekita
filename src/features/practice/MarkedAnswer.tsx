@@ -1,4 +1,4 @@
-import { isJapanese } from '@/engine'
+import { isJapanese } from '@/engine/furigana'
 import { cn } from '@/lib/utils'
 
 /** An answer with the part that differs marked: the learner's answer in red ("wrong"), the Accepted Answer in green ("correct"). answerDiff gives the parts. */
