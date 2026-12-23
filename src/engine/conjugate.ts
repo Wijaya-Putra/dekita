@@ -1,4 +1,4 @@
-import { kanaForms, kanjiForm, kanjiForms } from './furigana'
+import { kanaForms, kanjiForms } from './furigana'
 import { HUMBLE_WORDS, KEIGO_IRREGULARS } from './keigo'
 import type { ConjugationForms, Rules, VerbFormSet, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
@@ -92,11 +92,4 @@ export function getVerbForms(conjugations: WordConjugations, readingConjugations
   })
 
   return result
-}
-
-export function dictionaryDisplay(entry: string, words: WordsMap, conjugations: Record<string, WordConjugations>): string {
-  const { group } = words[entry]
-  const forms = conjugations[entry].dictionary.forms
-  const stripped = group === 'na-adjective' ? forms.map((f) => f.replace(/だ$/, '')) : forms
-  return kanjiForm(stripped[0])
 }

@@ -37,6 +37,15 @@ export function transformationPassesFilters(transformation: Transformation, opti
   return true
 }
 
+const tagsByWord = new WeakMap<WordConjugations, Set<string>>()
+
+/** Every tag of the Forms of a Word, kept because counting asks for it once for each trick question. */
+function tagsOf(conjugations: WordConjugations): Set<string> {
+  const tags = tagsByWord.get(conjugations) ?? new Set(Object.keys(conjugations).flatMap((key) => key.split(' ')))
+  tagsByWord.set(conjugations, tags)
+  return tags
+}
+
 export function validQuestion(
   word: Word,
   forms: VerbFormSet,
@@ -44,9 +53,11 @@ export function validQuestion(
   transformation: Transformation,
   options: QuizOptions,
 ): boolean {
-  if (!wordPassesFilters(word, options)) return false
-  if (!transformationPassesFilters(transformation, options)) return false
+  return wordPassesFilters(word, options) && transformationPassesFilters(transformation, options) && wordHasQuestion(forms, conjugations, transformation, options)
+}
 
+/** The rest of validQuestion, for a Word and a transformation that passed their filters: the Word has the Forms of the question. */
+export function wordHasQuestion(forms: VerbFormSet, conjugations: WordConjugations, transformation: Transformation, options: QuizOptions): boolean {
   // A rule can exist for this group/conjugation but still produce zero forms
   // (e.g. a before/after suffix rule whose "before" doesn't match this word's
   // ending) — an empty array is truthy, so check .length, not just presence.
@@ -55,7 +66,7 @@ export function validQuestion(
 
   // A trick question still names a Form ("make it non-potential"), so the Word must have that Form.
   if (transformation.tags.includes('trick')) {
-    const wordTags = new Set(Object.keys(conjugations).flatMap((key) => key.split(' ')))
+    const wordTags = tagsOf(conjugations)
     if (transformation.tags.some((tag) => tag !== 'plain' && tag !== 'trick' && !wordTags.has(tag))) return false
   }
 

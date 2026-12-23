@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { QuestionSpec, Transformation } from './types'
-import { currentSpec, groupLogByQuestion, isSessionComplete, recordAnswer, startSession } from './session'
+import { currentSpec, groupLogByQuestion, isSessionComplete, missedSpecs, recordAnswer, startSession } from './session'
 import type { LogEntry } from './session'
 
 function spec(entry: string): QuestionSpec {
@@ -77,5 +77,38 @@ describe('groupLogByQuestion', () => {
     expect(groups[0]).toHaveLength(2) // both "a" attempts
     expect(groups[0][0].id).toBe('a')
     expect(groups[1]).toHaveLength(1) // single "b" attempt
+  })
+})
+
+describe('missedSpecs (issue #195)', () => {
+  /** Answers the questions on screen one after the other: true for a right answer. */
+  const play = (entries: string[], answers: boolean[]) =>
+    answers.reduce((session, correct) => {
+      const current = currentSpec(session)!
+      return recordAnswer(session, current, entry({ id: current.id, correct }))
+    }, startSession(entries.map(spec)))
+  const missed = (entries: string[], answers: boolean[]) => missedSpecs(play(entries, answers)).map((s) => s.entry)
+
+  it('gives each question that was answered but not completed, once, in the order in which it was first asked', () => {
+    // a wrong, b wrong, c right, then again a wrong: the queue now has b before a.
+    expect(missed(['a', 'b', 'c'], [false, false, true, false])).toEqual(['a', 'b'])
+  })
+
+  it('leaves out a question that was missed first and completed later', () => {
+    expect(missed(['a', 'b'], [false, false, true])).toEqual(['b'])
+    expect(missed(['a', 'b'], [false, true, true])).toEqual([])
+  })
+
+  it('leaves out the questions that the session never got to', () => {
+    expect(missed(['a', 'b', 'c'], [false])).toEqual(['a'])
+    expect(missed(['a', 'b'], [])).toEqual([])
+  })
+
+  it('keeps two questions of the same Word apart', () => {
+    const past: QuestionSpec = { ...spec('a'), id: 'a::dictionary::past' }
+    let session = startSession([spec('a'), past])
+    session = recordAnswer(session, spec('a'), entry({ id: spec('a').id, correct: true }))
+    session = recordAnswer(session, past, entry({ id: past.id, correct: false }))
+    expect(missedSpecs(session)).toEqual([past])
   })
 })

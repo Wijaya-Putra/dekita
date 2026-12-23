@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { GRAMMAR_PATTERNS, grammarPattern } from '@/features/grammar/grammarData'
+import { GRAMMAR_PATTERNS, grammarMetadata, grammarPattern } from '@/features/grammar/grammarData'
 import { GrammarPatternPage } from '@/features/grammar/GrammarPatternPage'
 
 // Every Grammar Pattern page is known at build time.
@@ -13,9 +13,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const pattern = grammarPattern((await params).slug)
-  if (!pattern) return { title: 'Not found · Grammar · JP-Verb-Quiz' }
-  return { title: `${pattern.pattern} · Grammar · JP-Verb-Quiz`, description: `${pattern.pattern} (JLPT ${pattern.level}): ${pattern.meaning}` }
+  return grammarMetadata((await params).slug)
 }
 
 export default async function GrammarSlugPage({ params }: { params: Params }) {

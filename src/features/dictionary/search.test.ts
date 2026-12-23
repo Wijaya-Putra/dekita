@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import wordsData from '@/data/words.json'
-import type { WordsMap } from '@/engine'
+import { groupLabel, type WordsMap } from '@/engine'
 import { ALL_WORDS } from './data'
 import { buildSearchIndex, searchWords } from './search'
 
@@ -46,5 +46,53 @@ describe('searchWords', () => {
 
   it('gives at most 50 results', () => {
     expect(searchWords(index, 'to').length).toBeLessThanOrEqual(50)
+  })
+})
+
+describe('The search index of every Word (issue #204)', () => {
+  const full = buildSearchIndex(ALL_WORDS)
+  const row = (key: string) => full.find((entry) => entry.k === key)!
+
+  it('gives no two Words the same row: a note tells those with the same spelling, reading, meaning and Verb Group apart', () => {
+    const rows = full.map(({ w, r, m, g, n }) => [w, r, m, groupLabel(g), n].join(' | '))
+    const seen = new Set<string>()
+    expect(rows.filter((text) => seen.size === seen.add(text).size)).toEqual([])
+  })
+
+  it('notes the other key only, as the title of its Word page does, and gives most Words no note', () => {
+    expect([row('絶える').n, row('断える').n]).toEqual([undefined, 'listed as 断える'])
+    expect([row('保証').n, row('～証').n]).toEqual([undefined, 'listed as ～証'])
+    expect(row('食べる').n).toBeUndefined()
+    expect(full.filter((entry) => entry.n).length).toBeLessThan(100)
+  })
+
+  it('gives 食べる in the first two results of each of the four example searches', () => {
+    for (const example of ['食べる', 'たべる', 'taberu', 'eat']) {
+      expect(searchWords(full, example).slice(0, 2).map((entry) => entry.k), example).toContain('食べる')
+    }
+  })
+
+  it.each([
+    ['benkyou suru', '勉強'],
+    ['べんきょう　する', '勉強'],
+    ['勉強 する', '勉強'],
+    ['ＴＡＢＥＲＵ', '食べる'],
+    ['ﾀﾍﾞﾙ', '食べる'],
+    ['ＯＫ', 'ＯＫ'],
+    ['ok', 'ＯＫ'],
+    ['～証', '～証'],
+    ['１１０番', '１１０番'],
+  ])('finds "%s", typed with a space or with full-width or half-width letters (issue #205)', (query, key) => {
+    expect(searchWords(full, query).slice(0, 3).map(({ k }) => k)).toContain(key)
+  })
+
+  it('looks for two English words as before: "to go" does not find words with とご (issue #205)', () => {
+    expect(searchWords(full, 'to go').every(({ m }) => /\bto go\b/.test(m))).toBe(true)
+  })
+
+  it('keeps the results of the kana so far while a Japanese keyboard still holds a Latin letter', () => {
+    expect(searchWords(full, 'たb')).toEqual(searchWords(full, 'た'))
+    expect(searchWords(full, 'たべｒ')).toEqual(searchWords(full, 'たべ'))
+    expect(searchWords(full, '食べr')).toEqual(searchWords(full, '食べ'))
   })
 })

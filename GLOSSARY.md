@@ -1,6 +1,6 @@
-# JP-Verb-Quiz
+# Dekita
 
-A website where a learner practises Japanese conjugation and looks up how Japanese verbs and adjectives conjugate.
+A website where a learner practises Japanese conjugation, Particles and JLPT-style questions, and looks up Words, Forms, Particles and Grammar Patterns.
 
 ## Language
 
@@ -27,7 +27,7 @@ A short English pattern that tells what a Form means for any Word, such as "did 
 _Avoid_: Form meaning, translation
 
 **JLPT Level**:
-The one estimated JLPT level (N5–N1) of a Word.
+The one estimated JLPT level (N5–N1) of a Word, a Grammar Pattern or a Particle.
 
 **Common Word**:
 A Word that JMdict marks with a common-priority tag. Only Common Words are in the default Quiz Pool.
@@ -35,12 +35,20 @@ _Avoid_: Frequent word, popular word
 
 ### Practice
 
+**Conjugation mode**:
+The practice mode that shows one Word in one Form; the learner gives the Word in the Form that the question asks for. A Fill-in-the-Blank Question is an option of this mode.
+_Avoid_: Verb quiz
+
+**Question Focus**:
+The one change that every question of a Conjugation session asks for, such as the past, or None for every selected Form.
+_Avoid_: Topic, target Form
+
 **Quiz Pool**:
 The set of Words that a quiz can ask about, after the learner's filters.
 _Avoid_: Word list, deck
 
 **Answer Style**:
-How the learner answers in one session: **Typed** (the learner types the answer) or **Choice** (the learner picks one of 4 choices). The learner picks it before the session starts. The Meaning Quiz is Choice only.
+How the learner answers in one session: **Typed** (the learner types the answer) or **Choice** (the learner picks one of 4 choices; the site labels it "4 choices"). The learner picks it before the session starts. The Meaning Quiz is Choice only.
 _Avoid_: Input mode, answer mode, quiz type
 
 **Distractor**:
@@ -73,12 +81,16 @@ _Avoid_: Translation mode, reverse quiz
 ### Reference
 
 **Resources**:
-The part of the site where a learner reads how Japanese works: the Guide, the Grammar Patterns and the Particles, each on its own page. The Dictionary is not part of Resources.
+The part of the site where a learner reads how Japanese works: the Form pages, the Guides, the Grammar Patterns and the Particles. The Dictionary is not part of Resources.
 _Avoid_: Study, learn, lessons
 
+**Form page**:
+The reference page of one Form: its use, its rule for each Verb Group, and its exceptions.
+_Avoid_: Guide, wiki, docs, grammar page
+
 **Guide**:
-The reference pages that explain each Form: its use, its rule for each Verb Group, and its exceptions. The site labels it "Forms".
-_Avoid_: Wiki, docs, grammar pages
+One of the 4 overview pages that explain what all Forms share: how to read the site, the Verb Groups, the adjectives, and the Form map.
+_Avoid_: Overview, tutorial, Form page
 
 **Particle**:
 One Japanese particle, such as は, が or に, with its uses, the structure that each use takes, and Example Sentences.
@@ -87,6 +99,10 @@ _Avoid_: Postposition, marker
 **Dictionary**:
 The pages where a learner looks up any Word and sees all of its Forms.
 _Avoid_: Verb dictionary, word list
+
+**Key Forms**:
+The few Forms of a Word that its other Forms build on, shown at the top of its Dictionary page.
+_Avoid_: Principal parts, basic forms
 
 **Grammar Pattern**:
 One Japanese sentence structure, such as "Noun は Noun です" or "Verb te-form + もいい", with its meaning, its JLPT Level, the Forms that it uses, and Example Sentences.

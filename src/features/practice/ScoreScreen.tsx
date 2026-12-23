@@ -1,55 +1,83 @@
-import { AnswerList } from '@/features/practice/AnswerList'
-import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { RubyText } from '@/components/ui/ruby-text'
+import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
+import { answerDiff, isJapanese, type AnswerDiff, type LogEntry } from '@/engine'
+import { JlptText } from '@/features/practice/JlptText'
+import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import type { LogEntry } from '@/engine'
+import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
-type Group = LogEntry[]
 
+/** The result of a session: the score, the questions to review, and the completed ones. */
 export function ScoreScreen(engine: Engine) {
   const { history, session } = engine
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  // The button that led here is gone. The heading gets the focus, not a button: an Enter key that is still down must not press it.
+  useEffect(() => {
+    window.scrollTo?.(0, 0)
+    headingRef.current?.focus({ preventScroll: true })
+  }, [])
+
   if (!session) return null
 
-  const completedNaturally = session.queue.length === 0
-  const completedGroups = history.filter((g) => g[g.length - 1].correct)
-  const incompleteGroups = history.filter((g) => !g[g.length - 1].correct)
-  const attemptedCount = history.length
-  const totalAttempts = session.log.length
+  // A question is completed when its last answer was right. One that the session never got to is in neither list.
+  const completed = history.filter((attempts) => attempts.at(-1)!.correct)
+  const toReview = history.filter((attempts) => !attempts.at(-1)!.correct).map((attempts) => attempts.at(-1)!)
+  const asked = new Set(history.map(([{ id }]) => id))
+  const notAsked = new Set(session.queue.map((spec) => spec.id).filter((id) => !asked.has(id))).size
+  const attempts = session.log.length
+  const score = `${completed.length} of ${history.length}`
 
-  const title = getPerformanceTitle(attemptedCount, completedNaturally, totalAttempts, session.totalQuestions)
-
-  // A returned test paper: the score in red pen at the top, each answer marked below.
   return (
-    <main className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6">
-      <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {attemptedCount > 0 && (
-          <>
-            <p className="text-destructive text-6xl font-semibold tabular-nums">
-              <span className="sr-only">Score: </span>
-              {completedGroups.length}/{attemptedCount}
-            </p>
-            <p className="text-muted-foreground text-sm">{totalAttempts} attempts in total</p>
-          </>
-        )}
-      </div>
-
-      {attemptedCount === 0 ? (
-        <p className="text-muted-foreground text-center">No questions were attempted.</p>
-      ) : (
-        <div className="space-y-8">
-          <GroupSection title="Completed" groups={completedGroups} correct />
-          <GroupSection title="Not completed" groups={incompleteGroups} correct={false} />
+    <main className="mx-auto w-full max-w-page px-4 pt-5 pb-12 md:px-6 md:pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div>
+          {/* Not a control, so it shows no focus ring. */}
+          <h1 ref={headingRef} tabIndex={-1} className="text-34 leading-[1.3] font-black text-balance outline-none">
+            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions)}
+          </h1>
+          {history.length === 0 ? (
+            <p className="text-muted-foreground mt-1 text-xl">No questions were attempted.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-xl">
+                <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
+              </p>
+              {notAsked > 0 && <p className="text-muted-foreground mt-1">You did not get to the other {notAsked === 1 ? 'question' : `${notAsked} questions`}.</p>}
+            </>
+          )}
         </div>
-      )}
-
-      <div className="text-center">
-        <Button onClick={engine.backToStart}>Back to Start</Button>
+        <div className="flex flex-wrap gap-3.5">
+          {toReview.length > 0 && (
+            <Button size="lg" onClick={engine.practiseAgain}>
+              {toReview.length === 1 ? 'Practise this one again' : `Practise these ${toReview.length} again`}
+            </Button>
+          )}
+          <Button size="lg" variant={toReview.length > 0 ? 'outline' : 'default'} onClick={engine.backToStart}>
+            New session
+          </Button>
+        </div>
       </div>
+      {history.length > 0 && (
+        <Progress
+          value={(completed.length / history.length) * 100}
+          aria-label="Score"
+          aria-valuetext={`${score} completed`}
+          className="mt-5.5 h-3.5 [&_[data-slot=progress-indicator]]:bg-correct-edge"
+        />
+      )}
+      {toReview.length > 0 && <ToReview entries={toReview} />}
+      {completed.length > 0 && <Completed groups={completed} />}
     </main>
   )
 }
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
 /** Titles the session by how it actually went: quit early, or how many retries it took relative to the question count. */
 function getPerformanceTitle(attemptedCount: number, completedNaturally: boolean, totalAttempts: number, totalQuestions: number): string {
@@ -60,46 +88,158 @@ function getPerformanceTitle(attemptedCount: number, completedNaturally: boolean
   if (retryRate <= 1) return 'Perfect run — no retries needed!'
   if (retryRate <= 1.2) return 'Excellent work!'
   if (retryRate <= 1.5) return 'Great work — session complete!'
-  if (retryRate <= 2) return 'Good effort — keep practicing!'
+  if (retryRate <= 2) return 'Good effort — keep practising!'
   return 'Session complete — lots of retries, keep at it!'
 }
 
-function GroupSection({ title, groups, correct }: { title: string; groups: Group[]; correct: boolean }) {
-  if (groups.length === 0) return null
-
+function Section({ title, size, note, children }: { title: string; size: number; note?: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h2 className="flex items-center gap-2 font-semibold">
-        {title}
-        <Badge variant="secondary">{groups.length}</Badge>
-      </h2>
-      <ul className="divide-y border-y">
-        {groups.map((attempts) => {
-          const last = attempts[attempts.length - 1]
+    <section className="mt-11">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 className="text-xl leading-[1.4] font-extrabold">
+          {title} <span className="text-muted-foreground text-15 ml-1 font-medium">{size}</span>
+        </h2>
+        {note && <p className="text-muted-foreground text-sm">{note}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Where the two answers differ; null for a session that was saved before the log kept both spellings. */
+const diffOf = ({ response, answerKanji, answerKana }: LogEntry) => (answerKanji?.length && answerKana?.length ? answerDiff(response, answerKanji, answerKana) : null)
+
+function ToReview({ entries }: { entries: LogEntry[] }) {
+  const pages = entries.flatMap(({ page }) => page ?? [])
+  const learn = pages.some(({ href }) => href.startsWith('/particles/')) ? 'Learn the Particle' : 'Learn the Form'
+  const answers = pages.length > 0 ? 'md:w-[22%]' : 'md:w-[30%]'
+  const columns = [{ name: 'Question' }, { name: 'Your answer', className: answers }, { name: 'Accepted Answer', className: answers }]
+  return (
+    <Section title="To review" size={entries.length} note={entries.some(diffOf) ? 'The highlight shows where the answers differ' : undefined}>
+      <StackedTable label="To review" columns={pages.length > 0 ? [...columns, { name: learn, className: 'md:w-[18%]' }] : columns}>
+        {entries.map((entry) => {
+          const diff = diffOf(entry)
           return (
-            <li key={last.id} className="flex items-center gap-3 py-2.5">
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="jp-text truncate text-lg" dangerouslySetInnerHTML={{ __html: last.givenWordHtml }} />
-                <p className="text-muted-foreground truncate text-xs">{last.question}</p>
-              </div>
-              <div className="jp-text shrink-0 text-right text-sm">
-                <span className="text-blue-ink">{last.response}</span>
-                {!correct && (
-                  <span className="text-destructive [&_[data-slot=badge]]:text-destructive block">
-                    <span className="sr-only">Correct answer: </span>
-                    <AnswerList answers={last.answer} />
-                  </span>
-                )}
-              </div>
-              {attempts.length > 1 && (
-                <Badge variant="secondary" className="shrink-0 text-xs">
-                  {attempts.length}x
-                </Badge>
-              )}
-            </li>
+            <StackedRow key={entry.id}>
+              <StackedCell header>
+                <Question entry={entry} />
+              </StackedCell>
+              <StackedCell label="Your answer">
+                <span className={cn('text-wrong font-medium', sizeOf(entry))}>
+                  {diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
+                </span>
+              </StackedCell>
+              <StackedCell label="Accepted Answer">
+                <AcceptedAnswers entry={entry} diff={diff} />
+              </StackedCell>
+              {pages.length > 0 &&
+                (entry.page ? (
+                  <StackedCell label={learn}>
+                    <Link href={entry.page.href} lang={isJapanese(entry.page.name) ? 'ja' : undefined} className="underline underline-offset-4">
+                      {entry.page.name}
+                    </Link>
+                  </StackedCell>
+                ) : (
+                  <StackedCell />
+                ))}
+            </StackedRow>
           )
         })}
-      </ul>
-    </section>
+      </StackedTable>
+    </Section>
+  )
+}
+
+function Completed({ groups }: { groups: LogEntry[][] }) {
+  return (
+    <Section title="Completed" size={groups.length}>
+      <StackedTable label="Completed" columns={[{ name: 'Question' }, { name: 'Your answer', className: 'md:w-[44%]' }, { name: 'Attempts', className: 'md:w-[18%]' }]}>
+        {groups.map((attempts) => {
+          const last = attempts.at(-1)!
+          return (
+            <StackedRow key={last.id}>
+              <StackedCell header>
+                <Question entry={last} />
+              </StackedCell>
+              <StackedCell>
+                <span className={cn('text-correct font-semibold', sizeOf(last))}>
+                  <Answer text={last.response} />
+                </span>
+              </StackedCell>
+              <StackedCell>
+                {attempts.length}
+                <span className="text-muted-foreground text-sm font-medium md:hidden"> {attempts.length === 1 ? 'attempt' : 'attempts'}</span>
+              </StackedCell>
+            </StackedRow>
+          )
+        })}
+      </StackedTable>
+    </Section>
+  )
+}
+
+/** The text size of both answers: a whole sentence, such as a choice of a Reading question, is smaller than a Word. */
+const sizeOf = ({ response, answer }: LogEntry) => ([response, ...answer].some((text) => text.length > 18) ? 'text-17' : 'text-xl')
+
+const Answer = ({ text }: { text: string }) => <span lang={isJapanese(text) ? 'ja' : undefined}>{text}</span>
+
+/** Every Accepted Answer. First the closest one, marked, in the spelling that the learner used; a kana spelling has the kanji one next to it. Then the others, as the session shows them. */
+function AcceptedAnswers({ entry, diff }: { entry: LogEntry; diff: AnswerDiff | null }) {
+  const { answer, answerKanji = [], answerKana = [] } = entry
+  const closest = diff && diff.start + diff.missing + diff.end
+  const index = diff ? answerKanji.findIndex((kanji, i) => closest === kanji || closest === answerKana[i]) : -1
+  const others = [...new Set(answer)].filter((text) => text !== closest && text !== answer[index])
+  const several = others.length > (diff ? 0 : 1)
+  const List = several ? 'ul' : 'span'
+  const Item = several ? 'li' : 'span'
+  return (
+    <List className={cn('text-correct font-semibold', sizeOf(entry), several && 'inline-block align-top md:block')}>
+      {diff && (
+        <Item>
+          <MarkedAnswer start={diff.start} marked={diff.missing} end={diff.end} tone="correct" />
+          {answer[index] && answer[index] !== closest && (
+            <>
+              {' '}
+              <span lang="ja" className="text-ink-soft text-17 inline-block font-medium">
+                {answer[index]}
+              </span>
+            </>
+          )}
+        </Item>
+      )}
+      {others.map((text) => (
+        <Item key={text}>
+          <Answer text={text} />
+        </Item>
+      ))}
+    </List>
+  )
+}
+
+/** The question: a Word and the Form to change it to, or a sentence and its translation or type. */
+function Question({ entry: { id, givenWordHtml, question, stem } }: { entry: LogEntry }) {
+  // The ID of a question about a Word is "<Word>::<from>::<to>". A Particle Question has two parts, a JLPT question one.
+  const isWord = id.split('::').length === 3
+  if (isWord) {
+    return (
+      <>
+        <span lang="ja" className="text-19 font-medium">
+          <RubyText text={givenWordHtml} />
+        </span>{' '}
+        <span className="text-muted-foreground text-15">{question}</span>
+      </>
+    )
+  }
+  return (
+    <>
+      {stem ? (
+        <span lang="ja" className="text-17 block font-medium">
+          <JlptText parts={stem} />
+        </span>
+      ) : (
+        <span lang="ja" className="text-17 block font-medium" dangerouslySetInnerHTML={{ __html: givenWordHtml }} />
+      )}
+      <span className="text-muted-foreground text-15 block">{question}</span>
+    </>
   )
 }

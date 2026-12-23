@@ -1,18 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap');
 @import "tailwindcss";
 
 /* One light theme, no dark mode: a single palette keeps every contrast ratio below checked once. */
 :root {
+  color-scheme: only light;
   --ink: #24365c;
+  /* Secondary text that must stay easy to read, such as a translation: 8.1:1 on white, 7.6:1 on --panel */
+  --ink-soft: #3f5073;
+  /* On Ink: secondary text (8.8:1), and the bottom edge of a white button */
+  --on-ink-soft: #d5deec;
+  --on-ink-edge: #a9b9d3;
   /* The learner's own writing: 7.3:1 on white */
   --blue-ink: #1e56a0;
   /* The darker bottom edge under a Blue ink button */
   --blue-ink-edge: #143d73;
   --sheet: #ffffff;
+  /* A flat area that groups content */
+  --panel: #f6f9fc;
+  /* A row that is a link, under the pointer */
+  --row-hover: #f1f6fb;
+  /* The empty part of a progress bar */
+  --track: #e3eaf1;
   --background: var(--sheet);
   --foreground: var(--ink);
   --card: var(--sheet);
-  --card-foreground: var(--ink);
   --popover: var(--sheet);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
@@ -24,39 +34,81 @@
   --muted-foreground: #55657f;
   --accent: #e8eff5;
   --accent-foreground: var(--ink);
-  /* Red pen: 5.4:1 on white and 4.8:1 on --wrong-tint, under 4.5:1 on every highlighter, so red text goes on white or --wrong-tint only. */
-  --destructive: #c0392b;
-  /* The darker bottom edge under a Red pen button */
-  --destructive-edge: #8e2a1f;
+  /* Red pen: 7.4:1 on white and 6.5:1 on --wrong-tint */
+  --destructive: var(--wrong);
   --border: #dce6ee;
   /* 3.4:1 on white, the minimum for a form control boundary */
   --input: #7d8da6;
-  --ring: var(--ink);
+  --ring: var(--blue-ink);
   /* Structure blocks (#95): Blue ink on --slot is 6.1:1 and --pattern-words-foreground on --pattern-words 6.7:1, so block text needs no other color. */
   --slot: #e3edf9;
+  --slot-hover: #d3e3f6;
+  --slot-edge: #a9c4e6;
   --pattern-words: #fdf0dc;
   --pattern-words-foreground: #7a4a00;
-  /* Feedback bars (#100): --correct on --correct-tint is 5.8:1. */
-  --correct: #1b6b35;
+  --pattern-words-edge: #e2bd80;
+  /* 45px and its border, and the phone tab bar with its border (52.5px), as in the design. */
+  --header-height: 2.875rem;
+  --tab-bar-height: 3.28125rem;
+  /* An answer: text on its tint, the border of a marked choice, and the mark on the part that differs (6.2:1 or more for all text). */
+  --correct: #17653a;
+  --correct-edge: #1c7a40;
   --correct-tint: #e6f4ea;
+  --correct-mark: #c9e8d3;
+  --correct-mark-foreground: #125230;
+  --wrong: #a02a22;
+  --wrong-edge: #b83228;
   --wrong-tint: #fdecea;
+  --wrong-mark: #fbd5d1;
+  --wrong-mark-foreground: #8f231c;
 }
 
-/* Every rounded-* size maps onto the one scale of #92, so no page can use another corner size (rounded-full stays for pills and circles). */
+/* Sizes of the Dekita design. 1rem is 16px, so its px values are the usual Tailwind steps: 24px is p-6 and text-2xl. */
+@theme {
+  /* Phone layout up to 760px, as in the design. In rem, like the other breakpoints, so that Tailwind sorts them correctly. */
+  --breakpoint-md: 47.5625rem;
+  /* The width of the header, the footer and every page (960px), and of a question (690px) */
+  --container-page: 60rem;
+  --container-quiz: 43.125rem;
+  /* The design's text sizes between the Tailwind steps, named by their px. Add a new one to src/lib/utils.ts too. */
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-17: 1.0625rem;
+  --text-19: 1.1875rem;
+  --text-22: 1.375rem;
+  --text-25: 1.5625rem;
+  --text-26: 1.625rem;
+  --text-28: 1.75rem;
+  --text-32: 2rem;
+  --text-34: 2.125rem;
+  --text-38: 2.375rem;
+  --text-44: 2.75rem;
+  --text-50: 3.125rem;
+  /* The raised edge: only on things that can be pressed. A color utility such as shadow-blue-ink-edge changes its color. */
+  --shadow-raised: 0 4px 0 var(--color-border);
+  --shadow-raised-sm: 0 3px 0 var(--color-border);
+}
+
+/* Every rounded-* size maps onto one scale, so no page can use another corner size (rounded-full stays for pills and circles). */
 @theme inline {
-  --radius: 8px;
-  --radius-xs: 8px;
+  --font-sans: var(--font-noto-sans-jp), "Noto Sans CJK JP", system-ui, sans-serif;
+  /* A mark in a sentence */
+  --radius-2xs: 4px;
+  /* A label */
+  --radius-xs: 6px;
+  /* A button, a chip, a structure block */
   --radius-sm: 8px;
+  /* A choice, a text field */
   --radius-md: 10px;
+  /* A card, a panel */
   --radius-lg: 12px;
-  --radius-xl: 12px;
-  --radius-2xl: 12px;
-  --radius-3xl: 12px;
-  --radius-4xl: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 14px;
+  --radius-4xl: 14px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -73,36 +125,63 @@
   --color-ring: var(--ring);
   --color-blue-ink: var(--blue-ink);
   --color-blue-ink-edge: var(--blue-ink-edge);
-  --color-destructive-edge: var(--destructive-edge);
   --color-slot: var(--slot);
   --color-pattern-words: var(--pattern-words);
   --color-pattern-words-foreground: var(--pattern-words-foreground);
   --color-correct: var(--correct);
   --color-correct-tint: var(--correct-tint);
+  --color-wrong: var(--wrong);
   --color-wrong-tint: var(--wrong-tint);
+  --color-wrong-edge: var(--wrong-edge);
+  --color-wrong-mark: var(--wrong-mark);
+  --color-wrong-mark-foreground: var(--wrong-mark-foreground);
+  --color-correct-edge: var(--correct-edge);
+  --color-correct-mark: var(--correct-mark);
+  --color-correct-mark-foreground: var(--correct-mark-foreground);
+  --color-slot-hover: var(--slot-hover);
+  --color-slot-edge: var(--slot-edge);
+  --color-pattern-words-edge: var(--pattern-words-edge);
+  --color-ink-soft: var(--ink-soft);
+  --color-on-ink-soft: var(--on-ink-soft);
+  --color-on-ink-edge: var(--on-ink-edge);
+  --color-panel: var(--panel);
+  --color-row-hover: var(--row-hover);
+  --color-track: var(--track);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  /* 93.75% of the browser size, so text and rem padding both shrink a little and the reader font setting still applies. Media queries ignore it, so breakpoints stay. */
-  html {
-    font-size: 93.75%;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Noto Sans JP", system-ui, sans-serif;
   }
-  /* Keeps the vertical space that the old white sheet had around each page. */
-  main {
-    @apply md:my-6;
+  /* The sticky header and the phone tab bar must not cover a heading that a link jumps to, or a control that gets the focus. */
+  html {
+    scroll-padding-block: calc(var(--header-height) + 1rem) calc(var(--tab-bar-height) + 0.5rem);
+  }
+  /* One focus ring for every control. On --ink, use focus-visible:outline-white. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Furigana, never under 12px */
+  rt {
+    color: var(--muted-foreground);
+    font-size: max(12px, 0.36em);
+    font-weight: 400;
+    line-height: 1.2;
   }
 }
 
-/* Japanese text: the same Noto Sans JP, with more line height for kanji. In a layer, so a text-size utility still sets its own line height. */
 @layer components {
-  .jp-text,
+  /* The design draws the header and the phone tab bar at 15/16 of the usual steps, so their spacing and text sizes shrink together. */
+  .main-bars {
+    --spacing: 0.234375rem;
+    --text-xs: 0.703125rem;
+    --text-sm: 0.8203125rem;
+  }
+  /* Japanese text: the same Noto Sans JP, with more line height for kanji. In a layer, so a text-size utility still sets its own line height. */
   :lang(ja) {
     line-height: 1.7;
   }

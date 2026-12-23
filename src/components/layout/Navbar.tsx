@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ClientOnly } from './ClientOnly'
+import { Logo } from './Logo'
 import { SfxToggle } from './SfxToggle'
 
 const FEEDBACK_URL = 'https://forms.gle/DMr4quLh7ksRVPS16'
 
-// Resources holds Forms (the Guide), the Particles and the Grammar Patterns.
+// Resources holds the Form pages, the Guides, the Particles and the Grammar Patterns.
 const TABS = [
   { href: '/practice', label: 'Practice', icon: PenLine, sections: ['/practice'] },
   { href: '/resources', label: 'Resources', icon: BookOpen, sections: ['/resources', '/forms', '/grammar', '/particles'] },
@@ -20,16 +21,16 @@ export function Navbar() {
   const pathname = usePathname()
 
   return (
-    <header className="bg-background sticky top-0 z-20 border-b">
-      <div className="mx-auto flex h-12 max-w-5xl items-end gap-6 px-4 sm:px-6">
-        <Link href="/" className="focus-visible:ring-ring mb-3 rounded-sm font-semibold outline-none focus-visible:ring-2">
-          JP-Verb-Quiz
+    <header className="main-bars bg-background sticky top-0 z-20 h-(--header-height) border-b">
+      <div className="mx-auto flex h-full max-w-page items-end gap-6 px-4 md:px-6">
+        <Link href="/" aria-label="Dekita, home" className="shrink-0 self-center rounded-sm">
+          <Logo />
         </Link>
 
         {/* One landmark: a bottom tab bar below md, index tabs along the top from md. */}
         <nav
           aria-label="Main"
-          className="bg-background fixed inset-x-0 bottom-0 z-20 grid h-14 grid-cols-3 border-t md:static md:-mb-px md:flex md:h-auto md:gap-1 md:border-0 md:bg-transparent"
+          className="bg-background fixed inset-x-0 bottom-0 z-20 grid h-(--tab-bar-height) grid-cols-3 border-t md:static md:-mb-px md:flex md:h-auto md:gap-1 md:border-0 md:bg-transparent"
         >
           {TABS.map(({ href, label, icon: Icon, sections }) => {
             const active = sections.some((s) => pathname === s || pathname.startsWith(s + '/'))
@@ -39,7 +40,7 @@ export function Navbar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'focus-visible:ring-ring flex flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset',
+                  'flex flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:-outline-offset-3',
                   'md:flex-row md:rounded-t-md md:border md:px-4 md:py-1.5 md:text-sm',
                   active
                     ? 'text-foreground border-t-foreground border-t-2 md:bg-background md:border-border md:border-b-background md:border-t'
@@ -57,7 +58,7 @@ export function Navbar() {
           <Button asChild variant="outline" size="sm">
             <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" aria-label="Give feedback (opens in a new tab)">
               <MessageSquare aria-hidden />
-              <span className="hidden sm:inline">Feedback</span>
+              <span className="hidden md:inline">Feedback</span>
             </a>
           </Button>
           <ClientOnly>

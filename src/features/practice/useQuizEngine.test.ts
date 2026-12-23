@@ -231,7 +231,82 @@ describe('useQuizEngine', () => {
       expect(totalQuestions).toBeLessThanOrEqual(poolSize)
     })
 
-    it('startQuiz sets a startError instead of starting when the filters allow no valid questions', () => {
+    describe('the session has exactly the number of questions that "Your session" shows (issue #190)', () => {
+      type Hook = { result: { current: ReturnType<typeof useQuizEngine> } }
+      const PARTICLES = Object.keys(DEFAULT_OPTIONS.flags).filter((key) => key.startsWith('particle:'))
+      /** Starts the same session some times, because the questions are random. */
+      function expectPromised(hook: Hook, count: string, times = 4) {
+        act(() => hook.result.current.setNumQuestions(count))
+        const { poolSize } = hook.result.current
+        expect(poolSize).toBeGreaterThan(0)
+        for (let i = 0; i < times; i++) {
+          act(() => hook.result.current.startQuiz())
+          const { queue, totalQuestions } = hook.result.current.session!
+          expect(new Set(queue.map((spec) => spec.id)).size).toBe(queue.length)
+          expect(totalQuestions).toBe(Math.min(Number(count), poolSize))
+          act(() => hook.result.current.endSession())
+          act(() => hook.result.current.backToStart())
+        }
+        return poolSize
+      }
+      const onlyGroup = (hook: Hook, group: string) => act(() => {
+        hook.result.current.setFlags(GROUP_OPTION_KEYS, false)
+        hook.result.current.setFlag(group, true)
+      })
+
+      it.each([true, false])('Conjugation, with trick questions: %s', (trick) => {
+        const hook = renderHook(() => useQuizEngine(''))
+        act(() => hook.result.current.setFlag('trick', trick))
+        onlyGroup(hook, 'kuru')
+        // 来る in 4 Forms: 8 changes, and with trick questions one for each Form.
+        expect(expectPromised(hook, '20')).toBe(trick ? 12 : 8)
+        for (const count of ['1', '7', '11']) expectPromised(hook, count)
+
+        for (const group of ['iku', 'aru', 'tou', 'honorific']) {
+          onlyGroup(hook, group)
+          expectPromised(hook, '20')
+          expectPromised(hook, '999')
+        }
+        onlyGroup(hook, 'iku')
+        act(() => hook.result.current.setQuestionFocus('past'))
+        expectPromised(hook, '20')
+        expectPromised(hook, '3')
+      })
+
+      it('the Meaning Quiz', () => {
+        const hook = renderHook(() => useQuizEngine('mode=meaning'))
+        onlyGroup(hook, 'kuru')
+        expect(expectPromised(hook, '20')).toBe(4)
+        expectPromised(hook, '3')
+      })
+
+      it('Fill-in-the-Blank', async () => {
+        const hook = renderHook(() => useQuizEngine(''))
+        act(() => hook.result.current.setFlag('fill_in_blank', true))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        onlyGroup(hook, 'kuru')
+        expectPromised(hook, '20')
+        expectPromised(hook, '2')
+      })
+
+      it('Particles', async () => {
+        const hook = renderHook(() => useQuizEngine('mode=particles'))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        act(() => hook.result.current.setFlags(PARTICLES.slice(1), false))
+        expectPromised(hook, '999')
+        expectPromised(hook, '5')
+      })
+
+      it('the JLPT Drill', async () => {
+        const hook = renderHook(() => useQuizEngine('mode=jlpt'))
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        act(() => hook.result.current.setJlpt({ off: hook.result.current.jlptTypes.slice(1).map((t) => t.id) }))
+        expectPromised(hook, '9999', 1)
+        expectPromised(hook, '5')
+      })
+    })
+
+    it('Start does nothing when the filters allow no valid questions', () => {
       const hook = renderHook(() => useQuizEngine())
       // Separate act() calls: startQuiz reads the memoized questionPool from its own render's
       // closure, so it must run in a render *after* setFlags has actually taken effect.
@@ -241,7 +316,7 @@ describe('useQuizEngine', () => {
       })
       act(() => hook.result.current.startQuiz())
 
-      expect(hook.result.current.startError).toBe('Not enough available questions for the current filters.')
+      expect(hook.result.current.session).toBeNull()
       expect(hook.result.current.screen).toBe('options')
     })
   })
@@ -265,8 +340,9 @@ describe('useQuizEngine', () => {
       expect(hook.result.current.session!.queue.every((spec) => spec.entry === '明白だ')).toBe(true)
     })
 
-    it('says so when the Word does not exist', async () => {
-      window.history.replaceState(null, '', '/practice?word=__no_such_word__')
+    // Every object has a "constructor", so a plain lookup would find one.
+    it.each(['__no_such_word__', 'constructor', '__proto__'])('says so when the Word does not exist: %s (issues #23 and #205)', async (word) => {
+      window.history.replaceState(null, '', '/practice?word=' + word)
       const hook = renderHook(() => useQuizEngine())
       await waitFor(() => expect(hook.result.current.startError).toMatch(/no Word/), { timeout: 15000 })
       expect(hook.result.current.screen).toBe('options')
@@ -277,9 +353,9 @@ describe('useQuizEngine', () => {
     async function fillInBlankHook() {
       const hook = renderHook(() => useQuizEngine())
       act(() => hook.result.current.setFlag('fill_in_blank', true))
-      expect(hook.result.current.sentencesLoading).toBe(true)
+      expect(hook.result.current.loading).toBe(true)
       // The first import of the sentence data compiles a large JSON file, so it can take longer than the 1 s default.
-      await waitFor(() => expect(hook.result.current.sentencesLoading).toBe(false), { timeout: 10000 })
+      await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
       return hook
     }
 
@@ -302,7 +378,7 @@ describe('useQuizEngine', () => {
         const data = hook.result.current.questionData!
         expect(data.sentence, data.spec.id).not.toBeNull()
         expect(data.sentence!.before + data.sentence!.blank + data.sentence!.after).toBe(data.spec.sentence!.jp)
-        expect(data.sentence!.formLabel).toBe(data.spec.transformation.to === 'dictionary' ? 'dictionary form' : data.spec.transformation.to)
+        expect(data.questionPhrase).toMatch(/^Fill in the blank\. Use the .+\.$/)
         act(() => hook.result.current.submitAnswer(data.sentence!.blank))
         expect(hook.result.current.feedback!.correct, data.spec.id).toBe(true)
         act(() => hook.result.current.proceed())
@@ -394,7 +470,24 @@ describe('useQuizEngine', () => {
 
       act(() => reloaded.result.current.endSession())
       reloaded.unmount()
+      // Another tab, or a later visit.
+      sessionStorage.clear()
       expect(renderHook(() => useQuizEngine()).result.current.screen).toBe('options')
+    })
+
+    it.each(['conjugation', 'meaning', 'particles', 'jlpt'] as const)('/practice?mode=%s selects that mode like a click, also over a saved mode (issue #190)', (mode) => {
+      const saved = renderHook(() => useQuizEngine(''))
+      act(() => saved.result.current.setMode(mode === 'particles' ? 'jlpt' : 'particles'))
+      saved.unmount()
+
+      window.history.replaceState(null, '', `/practice?mode=${mode}`)
+      const linked = renderHook(() => useQuizEngine())
+      expect(linked.result.current.screen).toBe('options')
+      expect(linked.result.current.mode).toBe(mode)
+      linked.unmount()
+      // The mode leaves the URL, so that a reload keeps the learner's next choice.
+      expect(window.location.search).toBe('')
+      expect(renderHook(() => useQuizEngine()).result.current.mode).toBe(mode)
     })
 
     it.each(['scenes', 'review'])('/practice?mode=%s opens the normal options screen (issue #115)', (mode) => {

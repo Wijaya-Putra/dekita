@@ -7,13 +7,23 @@ import { buildSampleQuestions } from './sampleQuestions'
 describe('buildSampleQuestions', () => {
   const samples = buildSampleQuestions(wordsData as unknown as WordsMap, rulesData as unknown as Rules)
 
-  it('takes the Accepted Answers from the engine, in kanji and in kana', () => {
-    expect(samples[0]).toMatchObject({ word: '食べる', form: 'past' })
-    expect(samples[0].answers).toEqual(expect.arrayContaining(['食べた', 'たべた']))
-    expect(samples.find((s) => s.word === '行く')!.answers).toEqual(expect.arrayContaining(['行って', 'いって']))
+  it('asks as Practice does, with furigana, and takes the Accepted Answers from the engine, in kanji and in kana (issue #196)', () => {
+    expect(samples.map((s) => [s.questionPhrase, s.givenWordHtml, s.answerKanji, s.answerKana])).toEqual([
+      ['Change to the past.', '食(た)べる', ['食べた'], ['たべた']],
+      ['Change to the negative.', '飲(の)む', ['飲まない'], ['のまない']],
+      ['Change to the te-form.', '行(い)く', ['行って'], ['いって']],
+      ['Change to the polite form.', '書(か)く', ['書きます'], ['かきます']],
+      ['Change to the past.', '来(く)る', ['来た'], ['きた']],
+    ])
   })
 
-  it('gives every sample at least one answer', () => {
-    for (const sample of samples) expect(sample.answers.length).toBeGreaterThan(0)
+  it('has the rule of each answer, and says when it is an exception (issue #196)', () => {
+    expect(samples.map((s) => [s.rule.text, s.rule.exception, s.rule.formHref])).toEqual([
+      ['ichidan verb: 〜る → 〜た', false, '/forms/past'],
+      ['godan verb: 〜む → 〜まない', false, '/forms/negative'],
+      ['godan verb: 行(い)く → 行(い)って', true, '/forms/te-form'],
+      ['godan verb: 〜く → 〜きます', false, '/forms/polite'],
+      ['special verb: 来(く)る → 来(き)た', true, '/forms/past'],
+    ])
   })
 })

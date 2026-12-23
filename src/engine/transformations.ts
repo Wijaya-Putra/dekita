@@ -1,4 +1,4 @@
-import type { Transformation, WordConjugations } from './types'
+import type { Transformation, VerbFormSet, WordConjugations } from './types'
 
 export function arrayDifference<T>(a: T[], b: T[]): T[] {
   return a.filter((x) => !b.includes(x))
@@ -66,7 +66,15 @@ const TO_PHRASE: Record<string, string> = {
   kenjougo: 'kenjougo',
 }
 
-export const FILL_IN_BLANK = 'fill-in-blank'
+/** The part of the Form that a transformation adds or takes away, from its phrase. A trick question has the same Form on both sides, so only the phrase tells. */
+export function changedTag(phrase: string): { tag: string; added: boolean } | null {
+  const tagOf = (phrases: Record<string, string>) => Object.keys(phrases).find((tag) => phrases[tag] === phrase)
+  const added = tagOf(TO_PHRASE)
+  const taken = tagOf(FROM_PHRASE)
+  return added ? { tag: added, added: true } : taken ? { tag: taken, added: false } : null
+}
+
+const FILL_IN_BLANK = 'fill-in-blank'
 
 /** The transformation type of a Meaning Quiz question: one Word in one Form, asked for its English meaning. */
 export const MEANING = 'meaning'
@@ -90,6 +98,10 @@ function calculateTags(tagString: string): string[] {
   if (dictionaryIndex !== -1) tags.splice(dictionaryIndex, 1)
   return tags
 }
+
+/** What a drill of one Word can ask: every change between two Forms that the Word has. */
+export const drillTransformations = (forms: VerbFormSet, transformations: Transformation[]) =>
+  transformations.filter((t) => !t.tags.includes('trick') && forms.furigana[t.from]?.length && forms.furigana[t.to]?.length)
 
 /**
  * Builds the full graph of question transformations (e.g. "plain" -> "negative")

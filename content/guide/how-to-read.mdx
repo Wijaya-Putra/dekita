@@ -1,26 +1,61 @@
-## Kana and kanji
+<Split id="scripts" title="Kana and kanji">
+Japanese uses three scripts.
 
-Japanese uses three scripts. Hiragana (ひらがな) writes endings and small words. Katakana (カタカナ) writes loan words. Kanji (漢字) writes the stem of most Words.
+<Table label="The three scripts" columns={[{ name: 'Script', className: 'md:w-[34%]' }, { name: 'What it writes' }]}>
+  <Row>
+    <Cell header>**Hiragana** <Note>ひらがな</Note></Cell>
+    <Cell>endings and small words</Cell>
+  </Row>
+  <Row>
+    <Cell header>**Katakana** <Note>カタカナ</Note></Cell>
+    <Cell>loan words</Cell>
+  </Row>
+  <Row>
+    <Cell header>**Kanji** <Note>漢字</Note></Cell>
+    <Cell>the stem of most Words</Cell>
+  </Row>
+</Table>
 
 This site shows each Word in kanji with its reading in hiragana. A conjugation changes only the hiragana at the end: 食べる becomes 食べます, and the kanji 食 stays the same. In the quiz options, you can choose to show kanji only, kana only, or both.
+</Split>
 
-## Typing answers in romaji
+<Split id="romaji" title="Typing answers in romaji">
+You do not need a Japanese keyboard. Type the answer in romaji (Latin letters), and the quiz converts it to kana as you type.
 
-You do not need a Japanese keyboard. Type the answer in romaji (Latin letters), and the quiz converts it to kana as you type:
+<Table label="Typing in romaji" columns={[{ name: 'You type', className: 'md:w-[24%]' }, { name: 'You get', className: 'md:w-[24%]' }, { name: 'Rule' }]}>
+  <Row>
+    <Cell header>`taberu`</Cell>
+    <Cell><Jp>たべる</Jp></Cell>
+    <Cell>Type it as it sounds</Cell>
+  </Row>
+  <Row>
+    <Cell header>`itte`</Cell>
+    <Cell><Jp>いって</Jp></Cell>
+    <Cell>Type a double consonant for っ</Cell>
+  </Row>
+  <Row>
+    <Cell header>`kinnyoubi`</Cell>
+    <Cell><Jp>きんようび</Jp></Cell>
+    <Cell>Type `nn` for ん when a vowel or `y` comes next</Cell>
+  </Row>
+  <Row>
+    <Cell header>`ou`</Cell>
+    <Cell><Jp>おう</Jp></Cell>
+    <Cell>Type a long vowel as it is written in kana, not `ō`</Cell>
+  </Row>
+</Table>
+</Split>
 
-- `taberu` becomes たべる.
-- Type a double consonant for っ: `itte` becomes いって.
-- Type `nn` for ん when a vowel or `y` comes next: `kinnyoubi` becomes きんようび.
-- Type a long vowel as it is written in kana: `ou` for おう, not `ō`.
-
-## Verb Groups
-
+<Split id="groups" title="Verb Groups">
 Every Word belongs to a Verb Group. The Verb Group tells you which rule each Form follows. Most verbs are godan or ichidan, and a few are irregular. Adjectives have their own two groups.
 
-Read [Verb Groups](/forms/verb-groups) to learn how to tell the groups apart, and [Adjectives](/forms/adjectives) for the い- and な-adjective patterns.
+<Buttons>
+  <LinkButton href="/forms/verb-groups">How to tell the Verb Groups apart</LinkButton>
+  <LinkButton href="/forms/adjectives">い- and な-adjective patterns</LinkButton>
+</Buttons>
+</Split>
 
-## Reading a Form page
-
+<Split id="form-page" title="Reading a Form page">
 Each [Form page](/forms) has four parts:
 
 1. What the Form means, and when to use it.
@@ -29,3 +64,4 @@ Each [Form page](/forms) has four parts:
 4. The Forms that this Form builds on, and the Forms that build on it. The [Form map](/forms/form-map) shows all of them.
 
 Each example Word links to its Dictionary page. The Dictionary page shows every Form of that Word.
+</Split>

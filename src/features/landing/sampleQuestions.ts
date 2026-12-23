@@ -1,12 +1,19 @@
-import { calculateConjugation, kanaForms, kanjiForms, type Rules, type WordsMap } from '@/engine'
+import {
+  buildQuestionData,
+  calculateAllConjugations,
+  calculateAllReadingConjugations,
+  calculateTransformations,
+  DEFAULT_OPTIONS,
+  type QuestionData,
+  type RuleExplanation,
+  type Rules,
+  type WordsMap,
+} from '@/engine'
 
-/** One question for the landing page: a Word, the Form to make, and its Accepted Answers. */
-export interface SampleQuestion {
-  word: string
-  reading: string
+/** One question for the landing page: the parts of a Practice question that its card shows. */
+export interface SampleQuestion extends Pick<QuestionData, 'questionPhrase' | 'questionHighlight' | 'givenWordHtml' | 'answerKanji' | 'answerKana' | 'answerReadingHtml'> {
   meaning: string
-  form: string
-  answers: string[]
+  rule: RuleExplanation
 }
 
 const SAMPLES: Array<[word: string, form: string]> = [
@@ -17,13 +24,20 @@ const SAMPLES: Array<[word: string, form: string]> = [
   ['来る', 'past'],
 ]
 
-/** Runs at build time, so the landing page ships the answers and not the Word data. */
+/** The Practice question that goes from the dictionary form of a Word to a Form. */
+export function practiceQuestion(words: WordsMap, rules: Rules, word: string, form: string): QuestionData {
+  const own = { [word]: words[word] }
+  const conjugations = calculateAllConjugations(own, rules)
+  const transformation = calculateTransformations(conjugations).find((t) => t.from === 'dictionary' && t.to === form)
+  if (!transformation) throw new Error(`Practice does not ask for the ${form} Form of ${word}.`)
+  const spec = { id: `${word}::dictionary::${form}`, entry: word, transformation }
+  return buildQuestionData(spec, own, conjugations, DEFAULT_OPTIONS, () => 0, calculateAllReadingConjugations(own, rules), rules)
+}
+
+/** Runs at build time, so the landing page ships these questions and not the Word data. */
 export function buildSampleQuestions(words: WordsMap, rules: Rules): SampleQuestion[] {
-  return SAMPLES.map(([key, form]) => {
-    const word = words[key]
-    const forms = [word.dictionary, word.reading].flatMap((base) => calculateConjugation(base, word.group, form, rules)?.forms ?? [])
-    const answers = [...new Set([...kanjiForms(forms), ...kanaForms(forms)])]
-    if (answers.length === 0) throw new Error(`No ${form} Form for the sample Word ${key}.`)
-    return { word: word.dictionary, reading: word.reading, meaning: word.meaning, form, answers }
+  return SAMPLES.map(([word, form]) => {
+    const { questionPhrase, questionHighlight, givenWordHtml, answerKanji, answerKana, answerReadingHtml, explanation } = practiceQuestion(words, rules, word, form)
+    return { questionPhrase, questionHighlight, givenWordHtml, answerKanji, answerKana, answerReadingHtml, meaning: explanation.meaning, rule: explanation.rule! }
   })
 }

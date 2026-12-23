@@ -3,7 +3,7 @@ import type { NextConfig } from 'next'
 
 // No static export: the Dictionary renders rare Words on demand with ISR (docs/adr/0004-isr-on-vercel.md).
 const nextConfig: NextConfig = {
-  // The Guide moved to /forms (issue #93), Study became /resources (issue #94) and Progress was removed (issue #115); old links and bookmarks must still work.
+  // The /guide pages moved to /forms (issue #93), Study became /resources (issue #94) and Progress was removed (issue #115); old links and bookmarks must still work.
   redirects: async () => [
     { source: '/guide', destination: '/forms', permanent: true },
     { source: '/guide/:slug', destination: '/forms/:slug', permanent: true },
@@ -12,5 +12,5 @@ const nextConfig: NextConfig = {
   ],
 }
 
-// The Guide prose and the Grammar Patterns are MDX in content/. A Grammar Pattern keeps its fields in YAML frontmatter, which the page must not render.
+// The Guides, the Form page prose and the Grammar Patterns are MDX in content/. A Grammar Pattern keeps its fields in YAML frontmatter, which the page must not render.
 export default createMDX({ options: { remarkPlugins: ['remark-frontmatter'] } })(nextConfig)

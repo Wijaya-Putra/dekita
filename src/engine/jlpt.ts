@@ -1,5 +1,7 @@
 // The JLPT Drill (issue #123): levels, sections and question types of the real test, and the shape of one question.
 
+import type { Word, WordsMap } from './types'
+
 export const JLPT_LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
 export type JlptLevel = (typeof JLPT_LEVELS)[number]
 
@@ -59,6 +61,8 @@ export interface JlptQuestion {
   /** A Reading question: the passage it asks about, and the ID of the passage record. */
   passage?: JlptStemPart[]
   passageId?: string
+  /** How many questions the passage has. The site adds it: it is not a part of the content that the AI check hashes. */
+  passageSize?: number
 }
 
 /** A Reading content record (issue #130): one passage with its questions; each question has its own stored AI check. */
@@ -87,3 +91,36 @@ export interface JlptOptions {
 }
 
 export const DEFAULT_JLPT_OPTIONS: JlptOptions = { level: 'N5', section: 'vocabulary', off: [] }
+
+/** What a 表記 question says about one of its choices. */
+interface KanjiNote {
+  /** The kanji that make the choice wrong, with their meaning. */
+  kanji: Array<{ kanji: string; meaning: string }>
+  wrongOkurigana: boolean
+}
+
+/** The notes of the choices of a 表記 question, read from its explanation: "垂る: 垂 (droop) looks like 重; the okurigana is wrong: 重なる, not 垂る." Null for the answer. */
+export const kanjiNotes = ({ choices, explanation }: Pick<JlptQuestion, 'choices' | 'explanation'>): Array<KanjiNote | null> =>
+  choices.map((choice) => {
+    const start = explanation.indexOf(` ${choice}: `)
+    if (start === -1) return null
+    const [text] = explanation.slice(start + choice.length + 3).split(/\. \S+: /)
+    return {
+      kanji: [...text.matchAll(/(\p{sc=Han}) \((.+?)\) (?:looks|has|also)/gu)].map(([, kanji, meaning]) => ({ kanji, meaning })),
+      wrongOkurigana: text.includes('the okurigana is wrong'),
+    }
+  })
+
+/** The Word that a 表記 question asks for: its ID ends with the dictionary form, and its explanation starts with the reading in the sentence (つらい is written 辛い). */
+export function kanjiWritingWord({ id, explanation }: Pick<JlptQuestion, 'id' | 'explanation'>, words: WordsMap): Word | undefined {
+  const dictionary = id.replace(/^.*?-\d+-/, '')
+  const shared = ({ reading }: Word) => {
+    let n = 0
+    while (n < reading.length && reading[n] === explanation[n]) n++
+    return n
+  }
+  // Words with one spelling: the longest shared start wins, then the shorter reading (つんで is 摘む as つむ, not つまむ).
+  return Object.values(words)
+    .filter((word) => word.dictionary === dictionary)
+    .sort((a, b) => shared(b) - shared(a) || a.reading.length - b.reading.length)[0]
+}

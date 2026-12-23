@@ -1,242 +1,114 @@
 import Link from 'next/link'
-import { Badge } from '@/components/ui/badge'
+import { ReadingPage, ReadingSection } from '@/components/layout/ReadingPage'
 import { Button } from '@/components/ui/button'
-import { formSlug, GROUP_HIGHLIGHTS, GROUP_LABELS, kanjiForm, type ExampleSentence, type FormRow, type Word } from '@/engine'
-import { formGloss, formPlace, groupByFamily, type FormFamily } from '@/engine'
+import { ExampleList } from '@/components/ui/example-list'
+import { GroupLabel } from '@/components/ui/group-label'
+import { LevelBadge, TitleBadge } from '@/components/ui/level-badge'
+import { MixedText } from '@/components/ui/mixed-text'
+import { kanjiForm, type ExampleSentence, type FormRow, type JlptLevel, type Word } from '@/engine'
+import { wordPath } from '@/lib/site'
+import { cn } from '@/lib/utils'
+import { FormTables, Spellings } from './FormTables'
+import { keyForms } from './keyForms'
 
 // shortcut: a Word can have 85 Example Sentences; the page shows the first ones. Add paging when a learner asks for more.
 const MAX_SENTENCES = 10
+/** More meanings than this go below "Practise this Word", so that it stays near the top. */
+const MAX_TOP_MEANINGS = 5
 
 export interface WordPageProps {
   wordKey: string
   word: Word
-  /** Every JMdict meaning, one per sense; falls back to the short meaning. */
+  /** Every JMdict meaning, one per sense, with the usual one first; falls back to the short meaning. */
   meanings: string[]
   /** The curated sentence first, then the Tatoeba sentences, each once. */
-  sentences: Array<Pick<ExampleSentence, 'jp' | 'en'>>
+  sentences: Array<Pick<ExampleSentence, 'jp' | 'en' | 'id'>>
+  /** What a learner must know about the Word beside its Verb Group. */
+  note?: string
+  /** False for a Word with only one Form: no question can ask it. */
+  canPractise: boolean
   forms: FormRow[]
 }
 
-/** One Dictionary page: everything about one Word, with a table of every Form. */
-export function WordPage({ wordKey, word, meanings, sentences, forms }: WordPageProps) {
-  const spelling = kanjiForm(word.dictionary)
-  const allSentences = sentences.slice(0, MAX_SENTENCES)
-
+function MoreMeanings({ meanings, className }: { meanings: string[]; className: string }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6">
-      <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-        <Link href="/dictionary" className="hover:text-foreground underline underline-offset-4">
-          Dictionary
-        </Link>
-      </nav>
-
-      <header className="space-y-3">
-        <h1 className="jp-text text-4xl font-semibold" lang="ja">
-          {spelling}
-        </h1>
-        <p className="jp-text text-muted-foreground text-xl" lang="ja">
-          {word.reading}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">{word.level ? `JLPT ${word.level} (est.)` : 'No level'}</Badge>
-          {word.common !== false && <Badge variant="secondary">Common Word</Badge>}
-        </div>
-        <Button asChild size="lg">
-          <Link href={`/practice?word=${encodeURIComponent(wordKey)}`}>Practise this Word</Link>
-        </Button>
-      </header>
-
-      <Summary word={word} forms={forms} />
-
-      <section aria-labelledby="meanings" className="space-y-2">
-        <h2 id="meanings" className="text-xl font-semibold">
-          Meanings
-        </h2>
-        <ol className="list-decimal space-y-1 pl-6">
-          {meanings.map((meaning) => (
-            <li key={meaning}>{meaning}</li>
-          ))}
-        </ol>
-      </section>
-
-      {allSentences.length > 0 && (
-        <section aria-labelledby="sentences" className="space-y-2">
-          <h2 id="sentences" className="text-xl font-semibold">
-            Example Sentences
-          </h2>
-          <ul className="space-y-3">
-            {allSentences.map((sentence) => (
-              <li key={sentence.jp}>
-                <p className="jp-text" lang="ja">
-                  {sentence.jp}
-                </p>
-                <p className="text-muted-foreground text-sm">{sentence.en}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="forms" className="space-y-4">
-        <h2 id="forms" className="text-xl font-semibold">
-          Every Form
-        </h2>
-        <FormTable forms={forms} group={word.group} />
-      </section>
-    </main>
+    <ol start={2} aria-label="More meanings" className={cn('text-ink-soft text-17 list-decimal space-y-0.5 pl-5.5 leading-[1.6] text-pretty', className)}>
+      {meanings.map((meaning) => (
+        <li key={meaning}>{meaning}</li>
+      ))}
+    </ol>
   )
 }
 
-/** The part of a Form before a fixed ending: the verb stem from 〜ながら, the adjective stem from the dictionary form. */
-function stemOf(forms: FormRow[], group: string): FormRow | undefined {
-  const [form, ending] = forms.some((r) => r.form === 'nagara') ? ['nagara', 'ながら'] : group === 'i-adjective' ? ['dictionary', 'い'] : group === 'na-adjective' ? ['dictionary', 'だ'] : []
-  const row = forms.find((r) => r.form === form)
-  if (!row || !ending || !row.kanji[0].endsWith(ending)) return undefined
-  return { ...row, kanji: [row.kanji[0].slice(0, -ending.length)], kana: [row.kana[0].slice(0, -ending.length)] }
-}
-
-/** The key facts first: the Verb Group in its highlighter color, the stem and the te-form. */
-function Summary({ word, forms }: { word: Word; forms: FormRow[] }) {
-  const stem = stemOf(forms, word.group)
-  const te = forms.find((r) => r.form === 'te-form')
+/** The Verb Group and the few Forms that the others build on. */
+function KeyForms({ group, forms, note }: Pick<WordPageProps, 'forms' | 'note'> & { group: string }) {
   return (
-    <section aria-label="Summary">
-      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2 border-y py-3">
-        <dt className="text-muted-foreground text-sm">Verb Group</dt>
-        <dd>
-          <span className="rounded-sm px-1.5 py-0.5" style={{ backgroundColor: GROUP_HIGHLIGHTS[word.group] }}>
-            {GROUP_LABELS[word.group] ?? word.group}
-          </span>
-        </dd>
-        {stem && (
-          <>
-            <dt className="text-muted-foreground text-sm">Stem</dt>
-            <dd>
-              <Spellings row={stem} />
+    <section aria-label="Key Forms" className="bg-panel mt-6 rounded-lg px-5.5 py-4">
+      <dl className="flex flex-wrap gap-x-10 gap-y-3">
+        <div>
+          <dt className="text-muted-foreground text-sm">Verb Group</dt>
+          <dd className="mt-1.5">
+            <GroupLabel group={group} />
+          </dd>
+        </div>
+        {keyForms(group, forms).map((row) => (
+          <div key={row.form}>
+            <dt className="text-muted-foreground text-sm">{row.label}</dt>
+            <dd lang="ja" className="text-19 leading-[2.3] font-bold text-balance [&>p]:leading-[2.3]">
+              <Spellings row={row} />
             </dd>
-          </>
-        )}
-        {te && (
-          <>
-            <dt className="text-muted-foreground text-sm">Te-form</dt>
-            <dd>
-              <Spellings row={te} />
-            </dd>
-          </>
-        )}
+          </div>
+        ))}
       </dl>
+      {note && (
+        <p className="text-15 mt-2 leading-[1.7] text-pretty">
+          <MixedText text={note} />
+        </p>
+      )}
     </section>
   )
 }
 
-const ROWS = [
-  { label: 'Plain non-past', polite: false, past: false },
-  { label: 'Plain past', polite: false, past: true },
-  { label: 'Polite non-past', polite: true, past: false },
-  { label: 'Polite past', polite: true, past: true },
-]
-
-/** Each spelling on its own line, with its kana under it when the kana differs. */
-function Spellings({ row }: { row: FormRow }) {
+/** One Dictionary page: everything about one Word, with a table of every Form. */
+export function WordPage({ wordKey, word, meanings: [meaning, ...others], sentences, note, canPractise, forms }: WordPageProps) {
+  const spelling = kanjiForm(word.dictionary)
+  const othersOnTop = others.length <= MAX_TOP_MEANINGS
   return (
-    <ul className="space-y-1">
-      {row.kanji.map((kanji, i) => (
-        <li key={kanji} lang="ja" className="jp-text">
-          <span className={i === 0 ? 'font-medium' : ''}>{kanji}</span>
-          {row.kana[i] && row.kana[i] !== kanji && <span className="text-muted-foreground block text-xs">{row.kana[i]}</span>}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** The Guide page that a Form Family's "?" opens. The plain dictionary form has no page, and "other" has no one Form. */
-function familyGuideHref(family: FormFamily): string {
-  if (family.key === '') return '/forms/polite'
-  if (family.key === 'keigo') return '/forms/' + formSlug('sonkeigo')
-  if (family.key === 'other') return '/forms/form-map'
-  return '/forms/' + formSlug(family.key)
-}
-
-/** Every Form in one table: a heading row per Form Family, Positive and Negative columns, one gloss per row. */
-function FormTable({ forms, group }: { forms: FormRow[]; group: string }) {
-  return (
-    <table aria-label="Every Form" className="w-full table-fixed border-collapse text-sm">
-      <colgroup>
-        <col className="w-[34%]" />
-        <col />
-        <col />
-      </colgroup>
-      <thead className="text-muted-foreground text-left">
-        <tr>
-          <td />
-          <th scope="col" className="p-2 font-medium">
-            Positive
-          </th>
-          <th scope="col" className="p-2 font-medium">
-            Negative
-          </th>
-        </tr>
-      </thead>
-      {groupByFamily(forms, (row) => row.form).map(({ family, items }) => (
-        <FamilyRows key={family.key} family={family} rows={items} group={group} />
-      ))}
-    </table>
-  )
-}
-
-function FamilyRows({ family, rows, group }: { family: FormFamily; rows: FormRow[]; group: string }) {
-  const cellOf = (polite: boolean, past: boolean, negative: boolean) =>
-    rows.find((row) => {
-      const cell = formPlace(row.form).cell
-      return cell && cell.polite === polite && cell.past === past && cell.negative === negative
-    })
-  const gridRows = ROWS.filter((r) => cellOf(r.polite, r.past, false) || cellOf(r.polite, r.past, true))
-  const listRows = rows.filter((row) => !formPlace(row.form).cell)
-  return (
-    <tbody>
-      <tr className="border-foreground border-b">
-        <td colSpan={3} className="px-2 pt-6 pb-1">
-          <h3 className="flex items-center gap-2 font-semibold">
-            {family.label}
-            <Link
-              href={familyGuideHref(family)}
-              aria-label={`${family.label} in Forms`}
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-5 items-center justify-center rounded-full border text-xs outline-none focus-visible:ring-2"
-            >
-              ?
-            </Link>
-          </h3>
-        </td>
-      </tr>
-      {gridRows.map((r) => {
-        const positive = cellOf(r.polite, r.past, false)
-        const negative = cellOf(r.polite, r.past, true)
-        return (
-          <tr key={r.label} className="border-b align-top">
-            <th scope="row" className="p-2 text-left font-normal">
-              {r.label}
-              <span className="text-muted-foreground block text-xs">{formGloss((positive ?? negative)!.form, group)}</span>
-            </th>
-            {[positive, negative].map((row, i) => (
-              <td key={i} className="p-2">
-                {row && <Spellings row={row} />}
-              </td>
-            ))}
-          </tr>
-        )
-      })}
-      {listRows.map((row) => (
-        <tr key={row.form} className="border-b align-top">
-          <th scope="row" className="p-2 text-left font-normal">
-            {row.label}
-            <span className="text-muted-foreground block text-xs">{formGloss(row.form, group)}</span>
-          </th>
-          <td colSpan={2} className="p-2">
-            <Spellings row={row} />
-          </td>
-        </tr>
-      ))}
-    </tbody>
+    <ReadingPage trail={[['Dictionary', '/dictionary'], [spelling, wordPath(wordKey)]]}>
+      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0 md:flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h1 lang="ja" className={cn('leading-[1.35] font-extrabold tracking-[-0.01em] wrap-anywhere [word-break:auto-phrase]', spelling.length > 8 ? 'text-26 md:text-34' : 'text-4xl md:text-44')}>
+              {spelling}
+            </h1>{' '}
+            {word.reading !== spelling && (
+              <span lang="ja" className="text-muted-foreground text-xl wrap-anywhere">
+                {word.reading}
+              </span>
+            )}{' '}
+            {word.level ? <LevelBadge level={word.level as JlptLevel} /> : <span className="text-muted-foreground text-sm">No JLPT Level</span>}{' '}
+            {word.common !== false && <TitleBadge>Common Word</TitleBadge>}
+          </div>
+          <h2 className="sr-only">Meanings</h2>
+          <p className={cn('mt-2 leading-[1.4] font-bold text-pretty', meaning.length > 80 ? 'text-lg md:text-xl' : 'text-xl md:text-2xl')}>{meaning}</p>
+          {others.length > 0 && othersOnTop && <MoreMeanings meanings={others} className="mt-1" />}
+        </div>
+        {canPractise && (
+          <Button asChild size="lg" className="md:mt-9">
+            <Link href={`/practice?word=${encodeURIComponent(wordKey)}`}>Practise this Word</Link>
+          </Button>
+        )}
+      </header>
+      {!othersOnTop && <MoreMeanings meanings={others} className="mt-6 gap-x-10 pl-8 md:mt-3 md:columns-2 [&>li]:break-inside-avoid" />}
+      <KeyForms group={word.group} forms={forms} note={note} />
+      {sentences.length > 0 && (
+        <ReadingSection id="sentences" title="Example Sentences">
+          <ExampleList items={sentences.slice(0, MAX_SENTENCES).map(({ jp, en, id }) => ({ ja: jp, en, id, source: id ? 'tatoeba' : 'site' }))} />
+        </ReadingSection>
+      )}
+      <ReadingSection id="forms" title="Every Form">
+        <FormTables forms={forms} group={word.group} />
+      </ReadingSection>
+    </ReadingPage>
   )
 }

@@ -1,6 +1,7 @@
 import type { Choice } from './choices'
 import { shuffled } from './choices'
 import { formGloss, formPlace } from './formFamilies'
+import { wordWithParenReading } from './furigana'
 import { MEANING, meaningTransformation } from './transformations'
 import type { QuestionSpec, QuizOptions, VerbFormSet, Word, WordsMap } from './types'
 import { transformationPassesFilters, wordPassesFilters } from './validQuestion'
@@ -86,13 +87,15 @@ const askable = (word: Word) => word.group !== 'copula' && !word.unverified
 
 /** One Meaning Quiz question for each Word of the Quiz Pool and each enabled Form of it that has an English meaning. */
 export function meaningQuizSpecs(words: WordsMap, pool: string[], formsByWord: Record<string, VerbFormSet>, options: QuizOptions): QuestionSpec[] {
+  // The question focus is an option of the Conjugation mode only.
+  const anyFocus = { ...options, questionFocus: 'none' }
   const specs: QuestionSpec[] = []
   for (const entry of pool) {
     const word = words[entry]
     if (!askable(word) || !wordPassesFilters(word, options)) continue
     for (const form of Object.keys(formsByWord[entry]?.kanji ?? {})) {
       const transformation = meaningTransformation(form)
-      if (!formsByWord[entry].kanji[form].length || !transformationPassesFilters(transformation, options) || !glossedMeaning(word, form)) continue
+      if (!formsByWord[entry].kanji[form].length || !transformationPassesFilters(transformation, anyFocus) || !glossedMeaning(word, form)) continue
       specs.push({ entry, transformation, id: `${entry}::${MEANING}::${form}` })
     }
   }
@@ -106,7 +109,9 @@ export function meaningQuizSpecs(words: WordsMap, pool: string[], formsByWord: R
 export function buildMeaningChoices(entry: string, form: string, words: WordsMap, formsOf: (entry: string) => VerbFormSet, rng: () => number = Math.random): Choice[] {
   const choiceOf = (key: string, choiceForm: string, accepted: boolean): Choice => {
     const text = glossedMeaning(words[key], choiceForm)!
-    return { form: choiceForm, text, html: text, accepted, jp: formsOf(key).kanji[choiceForm][0] }
+    const { furigana, hiragana } = formsOf(key)
+    const japanese = wordWithParenReading(furigana[choiceForm][0], hiragana[choiceForm][0] ?? '')
+    return { form: choiceForm, text, html: text, accepted, note: key === entry ? japanese : `${japanese}, another Word` }
   }
   const answer = choiceOf(entry, form, true)
   const taken = new Set([answer.text])
@@ -135,6 +140,8 @@ export function buildMeaningChoices(entry: string, form: string, words: WordsMap
   for (let draw = 0; draw < 200; draw++) {
     const key = keys[Math.floor(rng() * keys.length)]
     if (key === entry || !askable(words[key]) || !formsOf(key)?.kanji[form]?.length || !glossedMeaning(words[key], form)) continue
+    // The given 弾いた is ひいた or はじいた, so the meaning of the other one is not wrong.
+    if (formsOf(key).kanji[form][0] === forms.kanji[form][0]) continue
     const choice = choiceOf(key, form, false)
     if (take(choice)) {
       distractors.push(choice)

@@ -46,8 +46,8 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(choiceButtons()).toHaveLength(4)
     pick('食べなかった')
-    expect(screen.getByRole('alert')).toHaveTextContent(/^Correct/)
-    expect(screen.getByLabelText('blank')).toHaveTextContent('食べなかった')
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct/)
+    expect(screen.getByTestId('example-sentence')).toHaveTextContent('昨日は何も食べなかった。')
   })
 
   it.each([
@@ -56,29 +56,29 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
     ['kanji-paren', '食(た)べない', '食(た)べなかった'],
   ] as const)('the choices follow "Show Words as" %s, like the given Word', (displayMode, given, answer) => {
     openQuiz([formQuestion('食べる', 'negative', 'past negative')], { displayMode })
-    expect(screen.getByText(given, { ignore: 'button *' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent(`Keep it negative.${given}to eat`)
     expect(choiceTexts()).toContain(answer)
     pick(answer)
-    expect(screen.getByRole('alert')).toHaveTextContent(/^Correct/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct/)
   })
 
   it('a trick question lets the asked Form match the given Form: the given Word is the Accepted Answer', () => {
     openQuiz([{ entry: '食べる', transformation: transformation('negative', 'negative', true), id: '食べる::negative::negative' }], { displayMode: 'kanji' })
     expect(screen.getByText('食べない', { ignore: 'button *' })).toBeInTheDocument()
     pick('食べない')
-    expect(screen.getByRole('alert')).toHaveTextContent(/^Correct/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct/)
     expect(screen.getByText(/This was a trick question/)).toBeInTheDocument()
   })
 
   it('"Automatically go to the next question on success" moves on after a right pick, and stays after a wrong pick', () => {
     openQuiz([formQuestion('食べる', 'negative', 'past negative'), formQuestion('飲む', 'dictionary', 'past')], { displayMode: 'kanji' }, { go_to_next_question: true })
     pick('食べなかった')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('status').at(-1)).toBeEmptyDOMElement()
     expect(screen.getByText('飲む', { ignore: 'button *' })).toBeInTheDocument()
-    expect(screen.getByText('1 of 2')).toBeInTheDocument()
+    expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
 
     pick(choiceTexts().find((text) => text !== '飲んだ')!)
-    expect(screen.getByRole('alert')).not.toHaveTextContent(/^Correct/)
+    expect(screen.getAllByRole('status').at(-1)).not.toHaveTextContent(/^Correct/)
   })
 
   it('the score screen lists the answers of a Choice session', () => {
@@ -91,23 +91,51 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
 
     const completed = screen.getByRole('heading', { name: /^Completed/ }).closest('section')!
     expect(completed).toHaveTextContent('食べなかった')
-    const missed = screen.getByRole('heading', { name: /^Not completed/ }).closest('section')!
+    const missed = screen.getByRole('heading', { name: /^To review/ }).closest('section')!
     expect(missed).toHaveTextContent(wrong)
     expect(missed).toHaveTextContent('飲んだ')
+  })
+})
+
+describe('a Choice session with the keyboard (issue #193)', () => {
+  it('a number key answers, Enter goes on, and the next question has the focus', () => {
+    openQuiz([formQuestion('食べる', 'negative', 'past negative'), formQuestion('飲む', 'dictionary', 'past')], { displayMode: 'kanji' })
+    fireEvent.keyDown(document.activeElement!, { key: String(choiceTexts().indexOf('食べなかった') + 1) })
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct$/)
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus()
+    // Enter on the focused Next button is a click in a browser.
+    fireEvent.click(document.activeElement!)
+    expect(screen.getByRole('heading', { level: 1, name: 'Change to the past.' })).toHaveFocus()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+
+    const wrong = choiceTexts().findIndex((text) => text !== '飲んだ')
+    fireEvent.keyDown(document.activeElement!, { key: String(wrong + 1) })
+    expect(choiceButtons()[wrong]).toHaveTextContent(/Your answer$/)
+    expect(screen.getByRole('status')).toHaveTextContent('Accepted Answer: 飲んだ')
+    // Also with the focus on nothing, Enter goes on.
+    ;(document.activeElement as HTMLElement).blur()
+    fireEvent.keyDown(document.body, { key: 'Enter' })
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('a choice that is two Forms names both', () => {
+    openQuiz([formQuestion('食べる', 'dictionary', 'potential')], { displayMode: 'kanji' })
+    pick('食べられる')
+    expect(choiceTexts()).toContain('食べられるpotential or passiveYour answer, correct')
   })
 })
 
 describe('the Meaning Quiz (issue #118)', () => {
   const meaningQuestion = (word: string, form: string): QuestionSpec => ({ entry: word, transformation: meaningTransformation(form), id: `${word}::meaning::${form}` })
 
-  it('is Choice only: the Typed button is off with a note, and the Conjugation-only options are hidden', () => {
+  it('is Choice only: there is no Typed style but a note, and the Conjugation-only options are hidden', () => {
     localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, answerStyle: 'typed' }))
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'Meaning Quiz' }))
-    expect(screen.getByRole('button', { name: 'Typed' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Choice (4 choices)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('This mode is Choice only.')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Typed' })).not.toBeInTheDocument()
+    expect(screen.getByText('This mode always gives you 4 choices.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Question Focus')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Display' }))
     expect(screen.queryByText('Word display')).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: /Trick questions/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: /Fill-in-the-Blank/ })).not.toBeInTheDocument()
@@ -120,37 +148,39 @@ describe('the Meaning Quiz (issue #118)', () => {
   it('the Forms filters change which questions are asked', () => {
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'Meaning Quiz' }))
-    const size = () => Number(screen.getByText(/Quiz Pool size/).textContent!.match(/\d+/)![0])
+    const size = () => Number(screen.getByText('To draw from').nextElementSibling!.textContent!.replace(',', ''))
     const before = size()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Progressive' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Progressive 食べている' }))
     expect(size()).toBeGreaterThan(before)
   })
 
-  it('shows the Form with its reading and 4 English choices; the right meaning is Correct, and the bar names the Form of every choice', () => {
+  it('shows the Form with its reading and 4 English choices; the right meaning is Correct, and every choice shows its Japanese Form', () => {
     openQuiz([meaningQuestion('飲む', 'past negative')], {}, { meaning_quiz: true })
-    expect(screen.getByText('What does this mean?')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'What does this mean?' })).toBeInTheDocument()
     expect(screen.getByText('飲まなかった')).toBeInTheDocument()
     expect(screen.getByText('のまなかった')).toBeInTheDocument()
     expect(choiceTexts()).toContain('did not drink')
     expect(choiceTexts()).toHaveLength(4)
 
     pick('did not drink')
-    const bar = screen.getByRole('alert')
-    expect(bar).toHaveTextContent(/^Correct/)
-    expect(bar).toHaveTextContent('飲まなかった is the past negative of 飲む.')
-    for (const text of choiceTexts().filter((t) => !t.startsWith('did not drink'))) expect(bar).toHaveTextContent(`"${text}" is`)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct/)
+    expect(choiceTexts().find((text) => text.startsWith('did not drink'))).toBe('did not drink飲(の)まなかったYour answer, correct')
+    const others = choiceTexts().filter((text) => !text.startsWith('did not drink'))
+    // Two other Forms of 飲む, and one other Word in the same Form.
+    expect(others.filter((text) => /飲\(の\)/.test(text))).toHaveLength(2)
+    expect(others.filter((text) => /なかった, another Word$/.test(text))).toHaveLength(1)
   })
 
   it('a wrong English choice is marked, and the score screen lists the English answers', () => {
     openQuiz([meaningQuestion('飲む', 'past negative')], {}, { meaning_quiz: true })
     const wrong = choiceTexts().find((t) => t !== 'did not drink')!
     pick(wrong)
-    expect(screen.getByRole('alert')).not.toHaveTextContent(/^Correct/)
+    expect(screen.getByRole('status')).not.toHaveTextContent(/^Correct/)
     expect(screen.getByRole('button', { name: /did not drink/ })).toHaveTextContent('Accepted Answer')
     fireEvent.click(screen.getByRole('button', { name: 'End session' }))
-    const missed = screen.getByRole('heading', { name: /^Not completed/ }).closest('section')!
+    const missed = screen.getByRole('heading', { name: /^To review/ }).closest('section')!
     expect(missed).toHaveTextContent(wrong)
     expect(missed).toHaveTextContent('did not drink')
-    expect(missed).toHaveTextContent('飲まなかった')
+    expect(missed).toHaveTextContent('飲(の)まなかった')
   })
 })

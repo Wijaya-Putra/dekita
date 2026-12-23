@@ -12,14 +12,14 @@ function tabs() {
 }
 
 describe('Navbar (issues #71, #94, #97, #115)', () => {
-  it('shows three index tabs to Practice, Resources and Dictionary, and the site name links Home', () => {
+  it('shows three index tabs to Practice, Resources and Dictionary, and the Dekita logo links Home (issue #188)', () => {
     render(<Navbar />)
     expect(tabs().map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Practice', '/practice'],
       ['Resources', '/resources'],
       ['Dictionary', '/dictionary'],
     ])
-    expect(screen.getByRole('link', { name: 'JP-Verb-Quiz' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Dekita, home' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: 'Open menu' })).not.toBeInTheDocument()
   })
 

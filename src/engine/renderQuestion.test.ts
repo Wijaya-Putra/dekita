@@ -5,6 +5,7 @@ import { calculateAllConjugations, calculateAllReadingConjugations, calculateCon
 import { wordWithParenReading } from './furigana'
 import { DEFAULT_OPTIONS } from './options'
 import { buildQuestionData } from './renderQuestion'
+import { fillInBlankTransformation, meaningTransformation } from './transformations'
 import type { QuestionSpec, Rules, Transformation, WordConjugations, WordsMap } from './types'
 
 const words = wordsData as unknown as WordsMap
@@ -98,53 +99,70 @@ describe('buildQuestionData', () => {
   })
 
   describe('questionPhrase / questionHighlight', () => {
-    it('highlight is always an exact substring of the full phrase, so the UI can always find it to bold', () => {
-      const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.questionPhrase).toBe('make the following negative')
+    const phraseOf = (transformation: Transformation, extra: Partial<QuestionSpec> = {}) =>
+      buildQuestionData({ entry: 'なる', transformation, id: 'x', ...extra }, words, conjugations, DEFAULT_OPTIONS, () => 0)
+
+    it('names the change, and the highlight is a part of the text, so that the UI can always find it to bold', () => {
+      const data = phraseOf(negativeTransformation())
+      expect(data.questionPhrase).toBe('Change to the negative.')
       expect(data.questionHighlight).toBe('negative')
-      expect(data.questionPhrase.includes(data.questionHighlight)).toBe(true)
     })
 
-    it('handles a phrase whose highlight sits in the middle, not at the end (て-form)', () => {
-      const teTransformation: Transformation = { ...negativeTransformation(), to: 'te-form', phrase: 'て' }
-      const spec: QuestionSpec = { entry: 'なる', transformation: teTransformation, id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.questionPhrase).toBe('add the て pattern to the following')
-      expect(data.questionHighlight).toBe('て pattern')
+    it('spells out what stays, so e.g. "〜たい form" is not ambiguous about tense/formality', () => {
+      const transformation: Transformation = { ...negativeTransformation(), from: 'past negative', to: 'desire past negative', phrase: "'desire'", type: 'desire' }
+      const data = phraseOf(transformation)
+      expect(data.questionPhrase).toBe('Change to the 〜たい form. Keep it past and negative.')
+      expect(data.questionHighlight).toBe('〜たい form')
+    })
+
+    it('asks a Fill-in-the-Blank Question for the Form of its sentence (issue #192)', () => {
+      const sentence = { jp: '医者にならなかった。', en: 'I did not become a doctor.', form: 'past negative', blank: 'ならなかった' }
+      const data = phraseOf(fillInBlankTransformation('past negative'), { sentence })
+      expect(data.questionPhrase).toBe('Fill in the blank. Use the plain past negative.')
+      expect(data.questionHighlight).toBe('plain past negative')
     })
 
     it('falls back to the raw phrase key with no highlight for an unmapped transformation phrase', () => {
-      const unknownTransformation: Transformation = { ...negativeTransformation(), phrase: 'some-unmapped-phrase' }
-      const spec: QuestionSpec = { entry: 'なる', transformation: unknownTransformation, id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
+      const data = phraseOf({ ...negativeTransformation(), phrase: 'some-unmapped-phrase' })
       expect(data.questionPhrase).toBe('some-unmapped-phrase')
+      expect(data.questionHighlight).toBe('')
+    })
+  })
+
+  describe('explanation.steps (issue #192)', () => {
+    const stepsOf = (entry: string, from: string, to: string, displayMode: 'kanji' | 'kana' | 'kanji-paren' = 'kanji-paren') =>
+      buildQuestionData({ entry, transformation: { ...negativeTransformation(), from, to }, id: 'x' }, words, conjugations, { ...DEFAULT_OPTIONS, displayMode }, () => 0, readingConjugations).explanation.steps
+
+    it('goes from the given Form to the asked Form, with readings in every display mode', () => {
+      const steps = [
+        { words: ['読(よ)んだ'], caption: 'Plain past, godan verb' },
+        { words: ['読(よ)む'], caption: 'Dictionary form' },
+      ]
+      for (const mode of ['kanji', 'kana', 'kanji-paren'] as const) expect(stepsOf('読む', 'past', 'dictionary', mode)).toEqual(steps)
     })
 
-    it('spells out tags carried over from the given form, so e.g. "non-progressive" is not ambiguous about tense/formality', () => {
-      // Regression: a reviewer flagged that "make the following non-progressive" alone doesn't say
-      // whether the target should stay plain or polite, present or past - only the ONE tag that
-      // actually changed (progressive) was ever named, leaving every other required tag implicit.
-      const transformation: Transformation = {
-        from: 'past negative',
-        to: 'desire past negative',
-        phrase: "'desire'",
-        type: 'desire',
-        from_tags: ['plain', 'past', 'negative'],
-        to_tags: ['plain', 'desire', 'past', 'negative'],
-        tags: ['plain', 'past', 'negative', 'desire'],
-      }
-      const spec: QuestionSpec = { entry: 'なる', transformation, id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.questionPhrase).toBe("convert the following to the 'desire' form, keeping it past and negative")
-      // the highlight substring must still be findable in the now-longer sentence
-      expect(data.questionPhrase.includes(data.questionHighlight)).toBe(true)
+    it('shows every spelling of the asked Form', () => {
+      expect(stepsOf('食べる', 'te-form', 'te-form negative')[1]).toEqual({ words: ['食(た)べなくて', '食(た)べないで'], caption: 'Negative te-form' })
     })
 
-    it('leaves the phrase unchanged when nothing besides the named tag is actually carried over', () => {
-      const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.questionPhrase).toBe('make the following negative')
+    it('is one step for a trick question, whose given Form is the asked Form', () => {
+      expect(stepsOf('食べる', 'negative', 'negative')).toEqual([{ words: ['食(た)べない'], caption: 'Plain negative, ichidan verb' }])
+    })
+
+    it('goes from the dictionary form to the shown Form in the Meaning Quiz', () => {
+      const data = buildQuestionData({ entry: '飲む', transformation: meaningTransformation('past negative'), id: 'x' }, words, conjugations, DEFAULT_OPTIONS, () => 0, readingConjugations)
+      expect(data.explanation.steps).toEqual([
+        { words: ['飲(の)む'], caption: 'Dictionary form, godan verb' },
+        { words: ['飲(の)まなかった'], caption: 'Plain past negative' },
+      ])
+    })
+  })
+
+  describe('explanation.notes', () => {
+    it('leaves out a note that only repeats the Verb Group, which the first step already names (issue #192)', () => {
+      const notes = (entry: string) => buildQuestionData({ entry, transformation: negativeTransformation(), id: 'x' }, words, conjugations, DEFAULT_OPTIONS, () => 0).explanation.notes
+      expect(notes('読む')).toBe('')
+      expect(notes('問う')).toBe('問う is a godan verb with irregular て and た forms (問うて, 問うた).')
     })
   })
 
@@ -181,37 +199,10 @@ describe('buildQuestionData', () => {
     })
   })
 
-  describe('isKatakana', () => {
-    it('is true for a loanword verb whose reading is katakana, so the UI can romaji-assist into the matching script', () => {
-      const spec: QuestionSpec = { entry: 'サボる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.isKatakana).toBe(true)
-      // and the actual accepted answers are indeed katakana-scripted, confirming this isn't a false positive
-      expect(data.answerKana[0]).toMatch(/[゠-ヿ]/)
-    })
-
-    it('is false for an ordinary hiragana-reading word', () => {
-      const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.isKatakana).toBe(false)
-    })
-  })
-
   it('carries the reading of the dictionary form, so that the browser can speak it', () => {
     const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
     const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
     expect(data.explanation.reading).toBe(words['なる'].reading)
-  })
-
-  it("carries the Word's Verb Group, so that the quiz can color the Word with its highlighter (issue #72)", () => {
-    const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
-    expect(buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0).explanation.group).toBe(words['なる'].group)
-  })
-
-  it("strips the trailing だ from a na-adjective's dictionary form, matching dictionaryDisplay's behavior", () => {
-    const spec: QuestionSpec = { entry: '静かだ', transformation: negativeTransformation(), id: 'x' }
-    const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-    expect(data.explanation.dictionaryHtml).toBe('静か')
   })
 
   describe('answerReadingHtml', () => {

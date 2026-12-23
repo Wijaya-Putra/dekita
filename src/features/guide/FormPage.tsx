@@ -1,167 +1,232 @@
+import type { MDXContent } from 'mdx/types'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { GROUP_HIGHLIGHTS } from '@/engine'
-import type { GrammarPattern } from '@/features/grammar/grammarData'
-import { formLabel, formSlug, type FormGuide, type GuideGroup } from './guideData'
-import { MarginNote, TextWithNote } from './MarginNote'
+import { Fragment, type ReactNode } from 'react'
+import { ReadingPage, ReadingSection } from '@/components/layout/ReadingPage'
+import { CardLink } from '@/components/ui/card'
+import { ChangedForm, MarkedText } from '@/components/ui/changed-part'
+import { GroupLabel } from '@/components/ui/group-label'
+import { MixedText } from '@/components/ui/mixed-text'
+import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
+import { formGloss } from '@/engine'
+import { LEVELS, type GrammarPattern } from '@/features/grammar/grammarData'
+import { PatternName } from '@/features/grammar/PatternName'
+import { RESOURCES_CRUMB, wordPath } from '@/lib/site'
+import { cn } from '@/lib/utils'
+import { formLabel, formSlug, taberuForm, type FormDetails, type RegularWord, type RuleGroup } from './guideData'
+import { GuideProse, Step } from './GuideProse'
 
-/** A link to the page of a Form; the dictionary form has no page, so it stays text. */
-export function FormLink({ form, children }: { form: string; children?: ReactNode }) {
-  if (form === 'dictionary') return <span>{children ?? 'Dictionary form'}</span>
+const LINK = 'underline decoration-1 underline-offset-4'
+
+/** The rules of some Verb Groups: a table that shows the ending beside its example on a phone too, except when an ending is long. */
+function RuleTable({ name, groups, long, colored = false }: { name: string; groups: RuleGroup[]; long: boolean; colored?: boolean }) {
+  const jp = cn('text-17 font-medium', !long && 'md:text-19')
+  const columns = [
+    { name: 'Verb Group', className: long ? 'md:w-[18%]' : 'md:w-[22%]' },
+    { name: 'Ending', className: long ? 'md:w-[29%]' : 'md:w-[26%]' },
+    { name: 'Example', className: long ? 'md:w-[32%]' : 'md:w-[30%]' },
+    { name: 'Reading' },
+  ]
   return (
-    <Link href={`/forms/${formSlug(form)}`} className="underline underline-offset-4">
-      {children ?? formLabel(form)}
-    </Link>
+    <StackedTable label={name} columns={columns}>
+      {groups.flatMap(({ group, label, rows }) =>
+        rows.map(({ from, to, example }, i) => {
+          const [first, last] = [i === 0, i === rows.length - 1]
+          const cell = cn(!last && 'md:pb-0.75', !first && 'md:pt-1.75')
+          return (
+            <StackedRow
+              key={`${group}-${i}`}
+              className={cn('grid gap-x-3 md:table-row', !long && 'grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]', !last && 'border-b-0 pb-0.5', !first && 'pt-1.5')}
+            >
+              <StackedCell header className={cn('col-span-full', cell, !first && 'py-0')}>
+                {/* The name of the Verb Group shows once; a screen reader hears it on each row. */}
+                {first && colored ? <GroupLabel group={group} /> : <span className={first ? 'font-bold' : 'sr-only'}><MixedText text={label} /></span>}
+              </StackedCell>
+              <StackedCell className={cn(!long && 'row-span-2', cell)}>
+                <span lang="ja" className={jp}>
+                  <Step from={from} to={<MarkedText parts={to} />} />
+                </span>
+              </StackedCell>
+              <StackedCell className={cell}>
+                <span lang="ja" className={jp}>
+                  <Step from={<Link href={wordPath(example.key)} className={LINK}>{example.dictionary}</Link>} to={<MarkedText parts={example.result} />} />
+                </span>
+              </StackedCell>
+              <StackedCell className={cn(!long && 'col-start-2', cell)}>
+                <span lang="ja" className="text-muted-foreground text-15">
+                  <MarkedText parts={example.reading} />
+                </span>
+              </StackedCell>
+            </StackedRow>
+          )
+        }),
+      )}
+    </StackedTable>
   )
 }
 
-/** The example Word and its conjugation; the conjugated Word carries the Verb Group highlighter. */
-function Example({ row, group }: { row: GuideGroup['rows'][number]; group: string }) {
-  if (!row.example) return null
+/** The Words such as 行く that are an exception in some Forms, but not in this one. */
+function RegularWords({ words }: { words: RegularWord[] }) {
+  return (
+    <p className="text-muted-foreground text-15 mt-3 leading-[1.7]">
+      {words.length > 1 ? 'These Words are exceptions in other Forms, but they follow' : 'This Word is an exception in other Forms, but it follows'} the regular rule in this one:{' '}
+      {words.map(({ key, dictionary, results }, i) => (
+        <Fragment key={key}>
+          {i > 0 && <span lang="ja">、</span>}
+          <Link href={wordPath(key)} lang="ja" className={cn(LINK, 'text-foreground whitespace-nowrap')}>
+            {dictionary}
+          </Link>
+          {' → '}
+          <MixedText text={results.length > 2 ? `${results[0]} …` : results.join(' or ')} />
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+/** The part of a Form page that comes from the engine. The text inside it is about the exceptions, so it stands below their table. */
+function Rules({ details: { rules, exceptions, regularWords }, children }: { details: FormDetails; children?: ReactNode }) {
+  const sample = rules[0].rows[0].to.findLast((part) => part.marked)!.text
+  // A long ending such as 〜りませんでした needs the whole width of a phone, and more of the table. Both tables of a page look the same.
+  const long = [...rules, ...exceptions].flatMap(({ rows }) => rows).some(({ to }) => to.reduce((sum, { text }) => sum + text.length, 0) > 6)
   return (
     <>
-      <Link href={`/dictionary/${encodeURIComponent(row.example.key)}`} className="underline underline-offset-4">
-        {row.example.dictionary}
-      </Link>{' '}
-      → <mark className="text-foreground rounded-sm px-0.5" style={{ backgroundColor: GROUP_HIGHLIGHTS[group] }}>{row.example.result}</mark>{' '}
-      <span className="text-muted-foreground">({row.example.reading})</span>
+      <ReadingSection id="rules" title="The rules" note="The part that changes" sample={sample}>
+        <RuleTable name="Rules" groups={rules} long={long} colored />
+      </ReadingSection>
+      {(exceptions.length > 0 || regularWords.length > 0 || children) && (
+        <ReadingSection id="exceptions" title="Exceptions to learn">
+          {exceptions.length > 0 && <RuleTable name="Exceptions" groups={exceptions} long={long} />}
+          {regularWords.length > 0 && <RegularWords words={regularWords} />}
+          {children}
+        </ReadingSection>
+      )}
     </>
   )
 }
 
-/** The rule of each Verb Group, in its highlighter color; the Verb Group name stays as text, so color is never the only signal. */
-function RuleTable({ groups }: { groups: GuideGroup[] }) {
-  if (!groups.length) return null
+/** A Form of 食べる above the name of the Form. */
+function FormCard({ form, from }: { form: string; from?: string }) {
+  const text = taberuForm(form)
   return (
-    <section className="space-y-2">
-      <h2 id="rules" className="text-xl font-semibold">
-        Rules
-      </h2>
-      <div className="overflow-x-auto">
-        <table aria-labelledby="rules" className="w-full text-sm">
-          <thead className="text-muted-foreground border-b text-left">
-            <tr>
-              <th scope="col" className="p-2 font-medium">
-                Verb Group
-              </th>
-              <th scope="col" className="p-2 font-medium">
-                Rule
-              </th>
-              <th scope="col" className="p-2 font-medium">
-                Example
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.flatMap(({ group, label, rows }) =>
-              rows.map((row, i) => (
-                <tr key={`${group}-${i}`} className={i === 0 ? 'border-t' : ''}>
-                  <th scope="row" className="p-2 text-left align-top font-normal">
-                    {i === 0 && (
-                      <span className="rounded-sm px-1.5 py-0.5" style={{ backgroundColor: GROUP_HIGHLIGHTS[group] }}>
-                        {label}
-                      </span>
-                    )}
-                  </th>
-                  <td className="jp-text p-2" lang="ja">
-                    <span className="rounded-sm px-1" style={{ backgroundColor: GROUP_HIGHLIGHTS[group] }}>
-                      {row.rule}
-                    </span>
-                  </td>
-                  <td className="jp-text p-2" lang="ja">
-                    <Example row={row} group={group} />
-                  </td>
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <>
+      <span lang="ja" className="text-17 block leading-normal font-bold">
+        {from ? <ChangedForm from={from} to={text} /> : text}
+      </span>{' '}
+      <span className="text-muted-foreground block text-sm leading-normal font-medium">{form === 'dictionary' ? 'Dictionary form' : formLabel(form)}</span>
+    </>
   )
 }
 
-/** The exceptions as a margin note: each exception group, then its rules and examples. */
-function ExceptionsNote({ groups }: { groups: GuideGroup[] }) {
-  return (
-    <MarginNote title="Exceptions">
-      <table aria-label="Exceptions" className="w-full">
-        {groups.map(({ group, label, rows }) => (
-          <tbody key={group}>
-            <tr>
-              <th scope="colgroup" colSpan={2} className="pt-2 text-left font-normal">
-                <span className="rounded-sm px-1.5 py-0.5" style={{ backgroundColor: GROUP_HIGHLIGHTS[group] }}>
-                  {label}
-                </span>
-              </th>
-            </tr>
-            {rows.map((row, i) => (
-              <tr key={i}>
-                <td className="jp-text py-1 pr-2 align-top" lang="ja">
-                  {row.rule}
-                </td>
-                <td className="jp-text py-1" lang="ja">
-                  <Example row={row} group={group} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        ))}
-      </table>
-    </MarginNote>
-  )
-}
+const CARD = 'rounded-sm px-3.5 py-2'
+const FormCardLink = ({ form }: { form: string }) => (
+  <CardLink href={`/forms/${formSlug(form)}`} className={cn(CARD, 'shadow-raised-sm')}>
+    <FormCard form={form} />
+  </CardLink>
+)
+const ChainArrow = () => (
+  <span aria-hidden className="text-muted-foreground text-lg font-bold">
+    →
+  </span>
+)
 
-/** One Guide page: the prose from MDX, then the rule tables and the Form map links that the engine generates. */
-export function FormPage({ guide, patterns = [], children }: { guide: FormGuide; patterns?: GrammarPattern[]; children: ReactNode }) {
+/** The Form that this one builds on, this Form, and the Forms that build on it. The dictionary form has no page, so it is flat. */
+function FormChain({ details: { form, parent, children } }: { details: FormDetails }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-4 sm:p-6 lg:max-w-5xl">
-      <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-        <Link href="/forms" className="hover:text-foreground underline underline-offset-4">
-          Forms
+    <ReadingSection
+      id="related"
+      title={children.length ? 'What it builds on, and what comes next' : 'What it builds on'}
+      action={
+        <Link href="/forms/form-map" className={cn(LINK, 'text-blue-ink')}>
+          See the Form map
         </Link>
-      </nav>
-      <h1 className="text-4xl font-semibold">{guide.label}</h1>
-      <TextWithNote note={guide.exceptions.length > 0 && <ExceptionsNote groups={guide.exceptions} />}>
-        <div className="space-y-4">{children}</div>
-        <RuleTable groups={guide.rules} />
-      </TextWithNote>
-      <section aria-labelledby="related" className="space-y-2">
-        <h2 id="related" className="text-xl font-semibold">
-          Related Forms
-        </h2>
-        <p>
-          Builds on: <FormLink form={guide.parent} />
-        </p>
-        {guide.children.length > 0 && (
-          <p>
-            Forms that build on it:{' '}
-            {guide.children.map((child, i) => (
-              <span key={child}>
-                {i > 0 && ', '}
-                <FormLink form={child} />
-              </span>
-            ))}
-          </p>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        {parent === 'dictionary' ? (
+          <div className={cn(CARD, 'bg-panel')}>
+            <FormCard form={parent} />
+          </div>
+        ) : (
+          <FormCardLink form={parent} />
         )}
-      </section>
+        <ChainArrow />
+        <div className={cn(CARD, 'bg-panel')}>
+          <FormCard form={form} from={taberuForm(parent)} />
+        </div>
+        {children.length > 0 && (
+          <>
+            <ChainArrow />
+            <ul aria-label="Forms that build on it" className="flex flex-wrap gap-3">
+              {children.map((child) => (
+                <li key={child}>
+                  <FormCardLink form={child} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </ReadingSection>
+  )
+}
+
+function PatternLevels({ patterns }: { patterns: GrammarPattern[] }) {
+  return LEVELS.map((level) => ({ level, items: patterns.filter((pattern) => pattern.level === level) }))
+    .filter(({ items }) => items.length)
+    .map(({ level, items }) => (
+      <div key={level} className="grid grid-cols-[56px_minmax(0,1fr)] gap-4 border-t py-2">
+        <h3 className="text-17 pt-1.5 leading-normal font-extrabold">{level}</h3>
+        <ul aria-label={`JLPT ${level}`} className="gap-x-7 md:columns-3">
+          {items.map(({ slug, pattern }) => (
+            <li key={slug} className="break-inside-avoid">
+              <Link href={`/grammar/${slug}`} className="text-17 text-blue-ink block py-1.5 leading-normal font-medium underline-offset-4 hover:underline">
+                <PatternName pattern={pattern} labelClassName="text-13" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+}
+
+/** One Form page. The order of the text and the rules is in its MDX file: the text, then <Rules />. */
+export function FormPage({ details, patterns, Prose }: { details: FormDetails; patterns: GrammarPattern[]; Prose: MDXContent }) {
+  const { form, label } = details
+  const example = taberuForm(form)
+  const [gloss, ...more] = formGloss(form).split('; ')
+  const isLong = example.length > 8
+  return (
+    <ReadingPage trail={[RESOURCES_CRUMB, ['Forms', '/forms'], [label, `/forms/${formSlug(form)}`]]}>
+      <h1 className="flex flex-wrap items-baseline gap-x-4 gap-y-1 leading-[1.35] font-extrabold">
+        <span lang="ja" className={cn('tracking-[-0.01em]', isLong ? 'text-26 md:text-34' : 'text-4xl md:text-44')}>
+          {example}
+        </span>{' '}
+        <span className={isLong ? 'text-22 md:text-28' : 'text-28'}>{label}</span>
+      </h1>
+      <p className="mt-2 mb-3 text-xl leading-[1.4] font-bold text-pretty md:text-2xl">
+        <MixedText text={gloss} />
+        {more.length > 0 && (
+          <span className="text-muted-foreground font-normal">
+            <MixedText text={`; ${more.join('; ')}`} />
+          </span>
+        )}
+      </p>
+      <GuideProse
+        Prose={Prose}
+        parts={{
+          // The design has no visible heading above this short text. A screen reader still finds "What it means" and "When to use it".
+          h2: ({ children }) => <h2 className="sr-only">{children}</h2>,
+          h3: ({ children }) => <h3 className="mt-7 text-base font-extrabold">{children}</h3>,
+          ul: ({ children }) => <ul className="text-17 mt-2 list-disc space-y-1.5 pl-6 leading-[1.7]">{children}</ul>,
+          Rules: ({ children }) => <Rules details={details}>{children}</Rules>,
+        }}
+      />
+      <FormChain details={details} />
       {patterns.length > 0 && (
-        <section aria-labelledby="grammar" className="space-y-2">
-          <h2 id="grammar" className="text-xl font-semibold">
-            Grammar Patterns that use it
-          </h2>
-          <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
-            {patterns.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/grammar/${p.slug}`} className="jp-text underline underline-offset-4" lang="ja">
-                  {p.pattern}
-                </Link>{' '}
-                <span className="text-muted-foreground text-sm">JLPT {p.level}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ReadingSection id="grammar" title="Grammar Patterns that use it">
+          <PatternLevels patterns={patterns} />
+        </ReadingSection>
       )}
-    </main>
+    </ReadingPage>
   )
 }

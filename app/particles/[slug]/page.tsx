@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ParticlePage } from '@/features/particles/ParticlePage'
-import { PARTICLES, particleBySlug, patternsUsingParticle } from '@/features/particles/particleData'
+import { PARTICLES, particleBySlug, particleMetadata, patternsUsingParticle } from '@/features/particles/particleData'
 
 // Every Particle page is known at build time.
 export const dynamicParams = false
@@ -13,9 +13,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const particle = particleBySlug((await params).slug)
-  if (!particle) return { title: 'Not found · Particles · JP-Verb-Quiz' }
-  return { title: `${particle.particle} · Particles · JP-Verb-Quiz`, description: `The particle ${particle.particle} (${particle.romaji}): ${particle.gloss}` }
+  return particleMetadata((await params).slug)
 }
 
 export default async function ParticleSlugPage({ params }: { params: Params }) {

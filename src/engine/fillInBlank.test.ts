@@ -56,7 +56,7 @@ describe('fillInBlankSpecs', () => {
   it('shows the sentence with the blank, the dictionary form and the Form name', () => {
     const [spec] = fillInBlankSpecs({ 食べる: words['食べる'] }, sentences, ['食べる'], formsByWord, allOn)
     const data = buildQuestionData(spec, words, conjugations, allOn, () => 0, readings, rules)
-    expect(data.sentence).toEqual({ ...splitSentence(spec.sentence!.jp, spec.sentence!.blank), blank: spec.sentence!.blank, en: spec.sentence!.en, formLabel: 'dictionary form' })
+    expect(data.sentence).toEqual({ ...splitSentence(spec.sentence!.jp, spec.sentence!.blank), blank: spec.sentence!.blank, en: spec.sentence!.en })
     expect(data.answerKanji).toContain(spec.sentence!.blank)
     expect(data.questionHighlight).toBe('dictionary form')
   })

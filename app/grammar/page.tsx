@@ -1,31 +1,22 @@
-import { GrammarList, type GrammarRow } from '@/features/grammar/GrammarList'
-import { GRAMMAR_PATTERNS, LEVELS, structureRows } from '@/features/grammar/grammarData'
+import { ReadingPage, ReadingTitle } from '@/components/layout/ReadingPage'
+import { GrammarList } from '@/features/grammar/GrammarList'
+import { GRAMMAR_LIST, PATTERN_COUNT } from '@/features/grammar/listRows'
+import { pageMetadata, RESOURCES_CRUMB } from '@/lib/site'
 
-export const metadata = { title: 'Grammar · JP-Verb-Quiz', description: 'Grammar Patterns for JLPT N5 to N1: structure, meaning, Forms and Example Sentences.' }
-
-const ROWS: GrammarRow[] = GRAMMAR_PATTERNS.map((p) => {
-  const rows = structureRows(p.formation)
-  return {
-    slug: p.slug,
-    pattern: p.pattern,
-    meaning: p.meaning,
-    level: p.level,
-    blocks: rows[0],
-    moreAlternatives: rows.length - 1,
-    search: [p.pattern, p.romaji, p.meaning, p.formation, ...rows.flat().map((b) => b.text)].join('\n').toLowerCase(),
-  }
+export const metadata = pageMetadata({
+  title: 'Grammar: Japanese Grammar Patterns for JLPT N5 to N1',
+  description: 'Grammar Patterns for JLPT N5 to N1, each with its structure, its meaning, the Forms that it uses and Example Sentences.',
+  path: '/grammar',
 })
 
 export default function GrammarPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-black">Grammar</h1>
-        <p className="text-muted-foreground">
-          {GRAMMAR_PATTERNS.length} Grammar Patterns, sorted by JLPT Level. No official list exists since 2010, so each JLPT Level is an estimate.
-        </p>
-      </header>
-      <GrammarList rows={ROWS} levels={LEVELS} />
-    </main>
+    <ReadingPage trail={[RESOURCES_CRUMB, ['Grammar', '/grammar']]}>
+      <ReadingTitle>Grammar</ReadingTitle>
+      <p className="text-17 mt-1 leading-[1.65] text-pretty">
+        {PATTERN_COUNT} Grammar Patterns by JLPT Level. No official list exists since 2010, so each JLPT Level is an estimate.
+      </p>
+      <GrammarList levels={GRAMMAR_LIST} />
+    </ReadingPage>
   )
 }

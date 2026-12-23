@@ -37,7 +37,7 @@ export interface RuleForm {
   exception?: boolean
 }
 
-export interface RuleConjugation {
+interface RuleConjugation {
   forms: RuleForm[]
   tetakei?: boolean
 }
@@ -63,7 +63,7 @@ export interface Transformation {
 }
 
 /** Boolean feature toggles keyed by their checkbox id (form, verb group, JLPT level, filter, etc). */
-export type OptionFlags = Record<string, boolean>
+type OptionFlags = Record<string, boolean>
 
 /** How the Japanese word is displayed: kanji only, hiragana only, or "kanji(hiragana)" inline. */
 export type DisplayMode = 'kanji' | 'kana' | 'kanji-paren'

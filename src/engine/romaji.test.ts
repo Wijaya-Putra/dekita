@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { convertRomajiAtCursor, romajiToKana } from './romaji'
+import rulesData from '@/data/rules.json'
+import wordsData from '@/data/words.json'
+import { formTable } from './formTable'
+import { convertFinalN, convertRomajiAtCursor, romajiToKana } from './romaji'
+import type { Rules, WordsMap } from './types'
 
 describe('convertRomajiAtCursor', () => {
   it('converts a single vowel', () => {
@@ -27,7 +31,7 @@ describe('convertRomajiAtCursor', () => {
   })
 
   it('converts "-" to the long-vowel mark ー, in hiragana and katakana mode', () => {
-    expect(convertRomajiAtCursor('コ-', 2, true)).toEqual({ value: 'コー', cursorPos: 2 })
+    expect(convertRomajiAtCursor('コ-', 2, ['コートする'])).toEqual({ value: 'コー', cursorPos: 2 })
     expect(convertRomajiAtCursor('こ-', 2)).toEqual({ value: 'こー', cursorPos: 2 })
   })
 
@@ -53,30 +57,26 @@ describe('convertRomajiAtCursor', () => {
     expect(convertRomajiAtCursor('kaXka', 5)).toEqual({ value: 'kaXか', cursorPos: 4 })
   })
 
-  describe('useKatakana (for loanword verbs like サボる, コメントする)', () => {
-    it('converts to katakana instead of hiragana when requested', () => {
-      expect(convertRomajiAtCursor('ka', 2, true)).toEqual({ value: 'カ', cursorPos: 1 })
+  describe('with the Accepted Answers of a loanword verb (issue #192)', () => {
+    it('types katakana where the answer has katakana, and hiragana where it has hiragana', () => {
+      expect(convertRomajiAtCursor('ka', 2, ['カバーする'])).toEqual({ value: 'カ', cursorPos: 1 })
+      expect(romajiToKana('kontoro-rushitakunakatta', ['コントロールしたくなかった'])).toBe('コントロールしたくなかった')
+      expect(romajiToKana('sabotta', ['サボった'])).toBe('サボった')
     })
 
-    it('builds up a whole katakana word progressively, same as the hiragana case', () => {
-      let value = ''
-      const romaji = 'sabo'
-      for (const ch of romaji) {
-        value += ch
-        const result = convertRomajiAtCursor(value, value.length, true)
-        if (result) value = result.value
-      }
-      expect(value).toBe('サボ')
+    it('follows the answer that starts like the typed text', () => {
+      const answers = ['おサボりになる', 'サボられる']
+      expect(romajiToKana('osaborininaru', answers)).toBe('おサボりになる')
+      expect(romajiToKana('saborareru', answers)).toBe('サボられる')
     })
 
-    it('leaves an already-katakana character (ヴ, which REPLACE_2 writes directly since it has no hiragana form) unshifted, while still converting the rest', () => {
-      // "va" maps to ヴぁ even in "hiragana" mode (ヴ has no hiragana equivalent);
-      // in katakana mode that should become ヴァ - ヴ untouched, ぁ shifted to ァ.
-      expect(convertRomajiAtCursor('va', 2, true)).toEqual({ value: 'ヴァ', cursorPos: 2 })
+    it('keeps ヴ, which has no hiragana, and converts the small letter after it', () => {
+      expect(convertRomajiAtCursor('va', 2, ['ヴァ'])).toEqual({ value: 'ヴァ', cursorPos: 2 })
     })
 
-    it('defaults to hiragana when the flag is omitted (existing behavior unchanged)', () => {
-      expect(convertRomajiAtCursor('ka', 2)).toEqual({ value: 'か', cursorPos: 1 })
+    it('turns a final "n" into the script of the answer', () => {
+      expect(convertFinalN('サボりませn', ['サボりません'])).toBe('サボりません')
+      expect(convertFinalN('デザイn', ['デザイン'])).toBe('デザイン')
     })
   })
 })
@@ -90,5 +90,38 @@ describe('romajiToKana', () => {
   it('turns a final "n" into ん, and keeps text that is not romaji', () => {
     expect(romajiToKana('hon')).toBe('ほん')
     expect(romajiToKana('食べる')).toBe('食べる')
+  })
+})
+
+describe('typing a loanword Word in romaji (issue #192)', () => {
+  const ROWS = { '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ', g: 'がぎぐげご', z: 'ざじずぜぞ', d: 'だぢづでど', b: 'ばびぶべぼ', p: 'ぱぴぷぺぽ', x: 'ぁぃぅぇぉ' }
+  const LETTERS: Record<string, string> = { や: 'ya', ゆ: 'yu', よ: 'yo', わ: 'wa', を: 'wo', ん: 'nn', ー: '-', ヴ: 'vu' }
+  for (const [consonant, row] of Object.entries(ROWS)) Array.from(row).forEach((kana, i) => (LETTERS[kana] = consonant + 'aiueo'[i]))
+
+  /** What a learner types for a kana text. */
+  function letters(kana: string): string {
+    return kana
+      .replace(/[ァ-ヶ]/g, (c) => (c === 'ヴ' ? c : String.fromCodePoint(c.codePointAt(0)! - 0x60)))
+      .replace(/([しち])([ゃゅょ])/g, (_, c, y) => (c === 'し' ? 'sh' : 'ch') + { ゃ: 'a', ゅ: 'u', ょ: 'o' }[y as 'ゃ'])
+      .replace(/(.)([ゃゅょ])/g, (_, c, y) => LETTERS[c][0] + { ゃ: 'ya', ゅ: 'yu', ょ: 'yo' }[y as 'ゃ'])
+      .replace(/[ぁ-んーヴ]/g, (c) => (c === 'っ' ? c : LETTERS[c]))
+      .replace(/っ(.)/g, '$1$1')
+  }
+
+  it('gives an Accepted Answer for every Form of every Word with katakana in its reading', () => {
+    const failed: string[] = []
+    let tried = 0
+    for (const [key, word] of Object.entries(wordsData as unknown as WordsMap)) {
+      if (!/[ァ-ヶ]/.test(word.reading)) continue
+      for (const { form, kana, kanji } of formTable(word, rulesData as unknown as Rules, key)) {
+        for (const answer of kana) {
+          tried++
+          const typed = romajiToKana(letters(answer), [...kana, ...kanji])
+          if (typed !== answer) failed.push(`${key}, ${form}: ${answer} became ${typed}`)
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(5000)
+    expect(failed).toEqual([])
   })
 })

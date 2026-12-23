@@ -1,27 +1,45 @@
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formGuide, formSlug, GUIDE_FORMS, OVERVIEWS, parentForm } from './guideData'
+import rulesData from '@/data/rules.json'
+import { explainRule, type Rules } from '@/engine'
+import { formDetails, formSlug, ALL_FORMS, GUIDES, parentForm, type RuleRow } from './guideData'
+
+/** Marked parts as one text. */
+const plain = (parts: { text: string }[]) => parts.map(({ text }) => text).join('')
+/** The rule of a row, such as "〜く → 〜いて", and the Form of its example Word. */
+const ruleOf = ({ from, to }: RuleRow) => `${from} → ${plain(to)}`
+const resultOf = ({ example }: RuleRow) => plain(example.result)
 
 const FORMS_DIR = path.resolve(import.meta.dirname, '../../../content/guide/forms')
 
-describe('Guide data', () => {
+describe('Form page and Guide data', () => {
   it('has an MDX page for every Form in the engine, and no page for a Form the engine lacks', () => {
-    const missing = GUIDE_FORMS.filter((form) => !existsSync(path.join(FORMS_DIR, `${formSlug(form)}.mdx`)))
+    const missing = ALL_FORMS.filter((form) => !existsSync(path.join(FORMS_DIR, `${formSlug(form)}.mdx`)))
     expect(missing).toEqual([])
-    const slugs = GUIDE_FORMS.map(formSlug)
+    const slugs = ALL_FORMS.map(formSlug)
     const orphans = readdirSync(FORMS_DIR).filter((file) => !slugs.includes(file.replace(/\.mdx$/, '')))
     expect(orphans).toEqual([])
   })
 
-  it('has an MDX file for every overview page', () => {
-    for (const { slug } of OVERVIEWS) expect(existsSync(path.resolve(FORMS_DIR, `../${slug}.mdx`))).toBe(true)
+  it('has an MDX file for every Guide', () => {
+    for (const { slug } of GUIDES) expect(existsSync(path.resolve(FORMS_DIR, `../${slug}.mdx`))).toBe(true)
+  })
+
+  it('a rule names the page that it links to as the page names itself (issue #195)', () => {
+    const rules = rulesData as unknown as Rules
+    const rule = (group: string, dictionary: string, form: string) => explainRule({ key: dictionary, group, dictionary, reading: dictionary }, form, rules)
+    for (const form of ALL_FORMS) expect(rule('godan', '書く', form)).toMatchObject({ formHref: `/forms/${formSlug(form)}`, pageName: formDetails(form)!.label })
+    // The dictionary form has no page: the rule links to a Guide.
+    for (const { formHref, pageName } of [rule('godan', '書く', 'dictionary'), rule('i-adjective', '高い', 'dictionary')]) {
+      expect(pageName).toBe(GUIDES.find((guide) => formHref === `/forms/${guide.slug}`)!.title)
+    }
   })
 
   it('knows the Forms that every Verb Group has, and the ones only some have', () => {
-    expect(GUIDE_FORMS).toContain('te-form')
-    expect(GUIDE_FORMS).toContain('polite causative passive past negative')
-    expect(new Set(GUIDE_FORMS).size).toBe(GUIDE_FORMS.length)
+    expect(ALL_FORMS).toContain('te-form')
+    expect(ALL_FORMS).toContain('polite causative passive past negative')
+    expect(new Set(ALL_FORMS).size).toBe(ALL_FORMS.length)
   })
 
   it('builds each Form on a simpler Form', () => {
@@ -44,55 +62,106 @@ describe('Guide data', () => {
   })
 
   it('shows the お prefix of a keigo rule, with a regular Word as its example (issue #30)', () => {
-    const godan = formGuide('kenjougo')!.rules.find((g) => g.group === 'godan')!
-    const row = godan.rows.find((r) => r.rule === '〜く → お〜きする')!
-    expect(row.example!.result).toMatch(/^お.きする$/)
+    const godan = formDetails('kenjougo')!.rules.find((g) => g.group === 'godan')!
+    const row = godan.rows.find((r) => ruleOf(r) === '〜く → お〜きする')!
+    expect(resultOf(row)).toMatch(/^お.きする$/)
+    expect(row.example.result.filter((part) => part.marked).map((part) => part.text)).toEqual(['お', 'きする'])
   })
 
   it('shows the exact spelling that each rule makes, also when two rules end the same way', () => {
-    const ichidan = formGuide('potential')!.rules.find((g) => g.group === 'ichidan')!
-    const short = ichidan.rows.find((row) => row.rule === '〜る → 〜れる')!
-    const long = ichidan.rows.find((row) => row.rule === '〜る → 〜られる')!
-    expect(short.example!.result).toMatch(/[^ら]れる$/)
-    expect(long.example!.result).toMatch(/られる$/)
+    const ichidan = formDetails('potential')!.rules.find((g) => g.group === 'ichidan')!
+    const short = ichidan.rows.find((row) => ruleOf(row) === '〜る → 〜れる')!
+    const long = ichidan.rows.find((row) => ruleOf(row) === '〜る → 〜られる')!
+    expect(resultOf(short)).toMatch(/[^ら]れる$/)
+    expect(resultOf(long)).toMatch(/られる$/)
   })
 
   it('puts する with the exceptions, as the Verb Groups page says', () => {
-    const { rules, exceptions } = formGuide('negative')!
+    const { rules, exceptions } = formDetails('negative')!
     expect(rules.map((g) => g.group)).not.toContain('suru')
     expect(exceptions.map((g) => g.group)).toContain('suru')
   })
 
   it('gives the rule for each regular Verb Group, with an example Word', () => {
-    const { rules, exceptions } = formGuide('te-form')!
+    const { rules, exceptions } = formDetails('te-form')!
     const godan = rules.find((g) => g.group === 'godan')!
-    const ku = godan.rows.find((row) => row.rule === '〜く → 〜いて')!
-    expect(ku.example).toMatchObject({ result: expect.stringMatching(/いて$/) })
+    const ku = godan.rows.find((row) => ruleOf(row) === '〜く → 〜いて')!
+    expect(resultOf(ku)).toMatch(/いて$/)
     const ichidan = rules.find((g) => g.group === 'ichidan')!
-    expect(ichidan.rows[0]).toMatchObject({ rule: '〜る → 〜て' })
-    expect(ichidan.rows[0].example?.key).toBeTruthy()
-    expect(exceptions.find((g) => g.group === 'iku')!.rows[0]).toMatchObject({ rule: '行く → 行って', example: { key: '行く', result: '行って' } })
-    expect(exceptions.find((g) => g.group === 'kuru')!.rows[0].rule).toBe('来る → 来て')
+    expect(ruleOf(ichidan.rows[0])).toBe('〜る → 〜て')
+    expect(ichidan.rows[0].example.key).toBeTruthy()
+    const [iku] = exceptions.find((g) => g.group === 'iku')!.rows
+    expect([ruleOf(iku), iku.example.key, resultOf(iku)]).toEqual(['行く → 行って', '行く', '行って'])
+    expect(ruleOf(exceptions.find((g) => g.group === 'kuru')!.rows[0])).toBe('来る → 来て')
   })
 
   it('shows a common Word as the example, not 要る, 意味する or 生ずる (issue #178)', () => {
-    for (const form of GUIDE_FORMS) {
-      const { rules, exceptions } = formGuide(form)!
-      const keys = [...rules, ...exceptions].flatMap((g) => g.rows).map((row) => row.example?.key)
-      expect(keys.filter((key) => ['要る', '意味', '生ずる'].includes(key!)), form).toEqual([])
+    for (const form of ALL_FORMS) {
+      const { rules, exceptions } = formDetails(form)!
+      const keys = [...rules, ...exceptions].flatMap((g) => g.rows).map((row) => row.example.key)
+      expect(keys.filter((key) => ['要る', '意味', '生ずる'].includes(key)), form).toEqual([])
     }
-    const { rules, exceptions } = formGuide('negative')!
-    expect(rules.find((g) => g.group === 'godan')!.rows.find((r) => r.rule === '〜る → 〜らない')!.example!.result).toBe('取らない')
-    expect(exceptions.find((g) => g.group === 'suru')!.rows[0].example!.result).toBe('勉強しない')
+    const { rules, exceptions } = formDetails('negative')!
+    expect(resultOf(rules.find((g) => g.group === 'godan')!.rows.find((r) => ruleOf(r) === '〜る → 〜らない')!)).toBe('取らない')
+    expect(resultOf(exceptions.find((g) => g.group === 'suru')!.rows[0])).toBe('勉強しない')
   })
 
   it('leaves out a Verb Group that has no such Form', () => {
-    const { rules, exceptions } = formGuide('causative')!
+    const { rules, exceptions } = formDetails('causative')!
     expect([...rules, ...exceptions].map((g) => g.group)).not.toContain('i-adjective')
     expect([...rules, ...exceptions].map((g) => g.group)).not.toContain('aru')
   })
 
-  it('has no guide for a Form the engine lacks', () => {
-    expect(formGuide('flying')).toBeNull()
+  it('has no details for a Form the engine lacks', () => {
+    expect(formDetails('flying')).toBeNull()
+  })
+
+  describe('the exceptions of a Form (issue #198)', () => {
+    const groups = (form: string) => formDetails(form)!.exceptions.map(({ group }) => group)
+    const regular = (form: string) => formDetails(form)!.regularWords.map(({ dictionary, results }) => `${dictionary} → ${results.join(' or ')}`)
+
+    it('has only the Verb Groups that break the regular rule in this Form, and names the special Words that follow it', () => {
+      expect(groups('negative')).toEqual(['kuru', 'suru', 'aisuru', 'aru', 'ii', 'zuru'])
+      expect(regular('negative')).toEqual(['行く → 行かない', 'いる → いない', 'いらっしゃる → いらっしゃらない', '問う → 問わない', '学生だ → 学生ではない or 学生じゃない'])
+      expect(groups('te-form')).toEqual(['iku', 'kuru', 'suru', 'aisuru', 'ii', 'zuru', 'tou'])
+      expect(regular('te-form')).toEqual(['ある → あって', 'いる → いて', 'いらっしゃる → いらっしゃって', '学生だ → 学生で'])
+      // いらっしゃいます, not いらっしゃります.
+      expect(groups('polite')).toContain('honorific')
+      // いよ is as regular as 食べよ.
+      expect(regular('imperative')).toContain('いる → いろ or いよ')
+    })
+
+    it('names 来る and する as regular where every verb has the same rule, and not when only the spelling fits', () => {
+      expect(groups('imperative negative')).toEqual(['zuru'])
+      expect(regular('imperative negative')).toEqual(expect.arrayContaining(['来る → 来るな', '勉強する → 勉強するな']))
+      expect(groups('provisional')).toEqual(['aisuru', 'ii', 'zuru'])
+      // 来られる looks like 取られる, but it is こられる.
+      expect(groups('passive')).toEqual(['kuru', 'suru', 'aisuru', 'zuru'])
+    })
+
+    it('keeps every rule of a Verb Group together when one of them breaks the regular rule', () => {
+      // 学生なら is not a Form of the な-adjectives.
+      const copula = formDetails('conditional')!.exceptions.find((g) => g.group === 'copula')!
+      expect(copula.rows.map(ruleOf)).toEqual(['〜だ → 〜だったら', '〜だ → 〜なら'])
+      expect(regular('conditional').join()).not.toContain('学生')
+    })
+
+    it('loses no Verb Group: each one that has the Form is in the rules, in the exceptions or in the regular Words', () => {
+      for (const form of ALL_FORMS) {
+        const { rules, exceptions, regularWords } = formDetails(form)!
+        const expected = Object.keys(rulesData).filter((group) => form in rulesData[group as keyof typeof rulesData])
+        expect([...rules, ...exceptions, ...regularWords].map(({ group }) => group).sort(), form).toEqual(expected.sort())
+      }
+    })
+
+    it('keeps the rules of one ending together: 〜る has 4 ways to say "must"', () => {
+      const godan = formDetails('obligation')!.rules.find((g) => g.group === 'godan')!
+      expect(godan.rows.slice(0, 5).map(ruleOf)).toEqual(['〜る → 〜らなければならない', '〜る → 〜らなければいけない', '〜る → 〜らなくてはならない', '〜る → 〜らなくてはいけない', '〜つ → 〜たなければならない'])
+    })
+
+    it('marks a verb of its own as a whole, also when it starts with the same kana', () => {
+      const [iru] = formDetails('sonkeigo')!.exceptions.find((g) => g.group === 'iru')!.rows
+      expect(iru.to).toEqual([{ text: 'いらっしゃる', marked: true }])
+    })
   })
 })

@@ -1,12 +1,22 @@
+import type { JlptStemPart } from './jlpt'
 import type { QuestionSpec } from './types'
 
 export interface LogEntry {
   id: string
   question: string
+  /** The given Word, or the sentence of a Particle Question. Empty for a JLPT question: its stem is below. */
   givenWordHtml: string
   response: string
   answer: string[]
   correct: boolean
+  // For the score screen. A session that was saved before issue #195 has none of these.
+  /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
+  answerKanji?: string[]
+  answerKana?: string[]
+  /** The page that explains the question, the same one as under "Why". A JLPT question has none. */
+  page?: { href: string; name: string }
+  /** The sentence of a JLPT question with its furigana and its target. An older session has it as HTML in givenWordHtml. */
+  stem?: JlptStemPart[]
 }
 
 export interface SessionState {
@@ -42,6 +52,12 @@ export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: L
   }
 
   return { ...session, queue: [...rest, spec], log }
+}
+
+/** The questions that the learner answered but did not complete, once each, in the order in which they were first asked. A question that the session never got to is not one of them. */
+export function missedSpecs(session: SessionState): QuestionSpec[] {
+  const left = new Map(session.queue.map((spec) => [spec.id, spec]))
+  return groupLogByQuestion(session.log).flatMap((attempts) => (attempts.at(-1)!.correct ? [] : (left.get(attempts[0].id) ?? [])))
 }
 
 /** Groups the full attempt log by question id, so retries collapse into one row with an attempt count. */

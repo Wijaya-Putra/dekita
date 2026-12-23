@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { PRERENDERED_KEYS } from '@/features/dictionary/data'
 import { WordPage } from '@/features/dictionary/WordPage'
 import { newKeyOf, wordMetadata, wordPageProps } from '@/features/dictionary/wordPageData'
+import { wordPath } from '@/lib/site'
 
 // ISR (ADR 0004): the build prerenders the curated and Common Words; any other Word renders on its first visit and stays cached.
 export const dynamicParams = true
@@ -23,6 +24,6 @@ export default async function DictionaryWordPage({ params }: { params: Params })
   const props = wordPageProps(word)
   if (props) return <WordPage {...props} />
   const newKey = newKeyOf(word)
-  if (newKey) permanentRedirect(`/dictionary/${encodeURIComponent(newKey)}`)
+  if (newKey) permanentRedirect(wordPath(newKey))
   notFound()
 }

@@ -1,0 +1,508 @@
+{
+  "causative-negative": [
+    "What it means",
+    "The negative causative: \"not make (someone) do\" or \"not let (someone) do\". 食べさせない means \"not let someone eat\".",
+    "When to use it",
+    "Use it to say that someone does not cause or allow an action."
+  ],
+  "causative-passive-negative": [
+    "What it means",
+    "The negative causative-passive: \"not be made to do\". 食べさせられない means \"not be made to eat\".",
+    "When to use it",
+    "Use it to say that nobody makes you do something."
+  ],
+  "causative-passive-past-negative": [
+    "What it means",
+    "The past negative of the causative-passive: \"was not made to do\". 食べさせられなかった means \"was not made to eat\".",
+    "When to use it",
+    "Use it to tell that nobody made you do something."
+  ],
+  "causative-passive-past": [
+    "What it means",
+    "The past of the causative-passive: \"was made to do\". 食べさせられた means \"was made to eat\".",
+    "When to use it",
+    "Use it to complain or tell that someone made you do something."
+  ],
+  "causative-passive": [
+    "What it means",
+    "The causative-passive: \"be made to do\". 食べさせられる means \"be made to eat\".",
+    "When to use it",
+    "Use it when someone makes you do something, usually something that you did not want to do."
+  ],
+  "causative-past-negative": [
+    "What it means",
+    "The past negative of the causative: \"did not make (someone) do\". 食べさせなかった means \"did not let someone eat\".",
+    "When to use it",
+    "Use it to tell that someone did not cause or allow an action in the past."
+  ],
+  "causative-past": [
+    "What it means",
+    "The past of the causative: \"made (someone) do\" or \"let (someone) do\". 食べさせた means \"made someone eat\".",
+    "When to use it",
+    "Use it to tell that someone caused or allowed an action in the past."
+  ],
+  "causative": [
+    "What it means",
+    "The causative: \"make (someone) do\" or \"let (someone) do\". 食べさせる means \"make someone eat\" or \"let someone eat\".",
+    "When to use it",
+    "Use it when one person causes or allows another person to act. The person who acts takes に or を."
+  ],
+  "conditional-negative": [
+    "What it means",
+    "The negative tara conditional: \"if not\". 食べなかったら means \"if I do not eat\", and 高くなかったら means \"if it is not expensive\".",
+    "When to use it",
+    "Use it to say what happens when something does not happen."
+  ],
+  "conditional": [
+    "What it means",
+    "The tara conditional: \"if\" or \"when\". 食べたら means \"if I eat\" or \"when I have eaten\". An adjective has it too: 高かったら means \"if it is expensive\", and 静かだったら means \"if it is quiet\".",
+    "When to use it",
+    "Use it for most \"if\" and \"when\" sentences. It is the most general conditional, and it often means that the first event happens before the second."
+  ],
+  "desire-negative": [
+    "What it means",
+    "The negative tai form: \"do not want to do\". 食べたくない means \"I do not want to eat\".",
+    "When to use it",
+    "Use it to say what you do not want to do."
+  ],
+  "desire-past-negative": [
+    "What it means",
+    "The past negative tai form: \"did not want to do\". 食べたくなかった means \"I did not want to eat\".",
+    "When to use it",
+    "Use it for something that you did not want to do in the past."
+  ],
+  "desire-past": [
+    "What it means",
+    "The past tai form: \"wanted to do\". 食べたかった means \"I wanted to eat\".",
+    "When to use it",
+    "Use it for a wish that you had in the past."
+  ],
+  "desire-polite-negative": [
+    "What it means",
+    "The polite negative tai form: \"do not want to do\". 食べたくないです means \"I do not want to eat\".",
+    "When to use it",
+    "Use it where you use the polite form. 食べたくありません is also correct and a little more formal."
+  ],
+  "desire-polite-past-negative": [
+    "What it means",
+    "The polite past negative tai form: \"did not want to do\". 食べたくなかったです means \"I did not want to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for something that you did not want to do in the past."
+  ],
+  "desire-polite-past": [
+    "What it means",
+    "The polite past tai form: \"wanted to do\". 食べたかったです means \"I wanted to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for a wish in the past."
+  ],
+  "desire-polite": [
+    "What it means",
+    "The polite tai form: \"want to do\". 食べたいです means \"I want to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for your own wishes."
+  ],
+  "desire-te-form-negative": [
+    "What it means",
+    "The negative te-form of the tai form: \"do not want to do, and…\". 食べたくなくて joins a lack of wish to what comes next.",
+    "When to use it",
+    "Use it to give \"I do not want to\" as a reason."
+  ],
+  "desire-te-form": [
+    "What it means",
+    "The te-form of the tai form: \"want to do, and…\". 食べたくて joins a wish to what comes next, often a reason.",
+    "When to use it",
+    "Use it to give a wish as the reason for something."
+  ],
+  "desire": [
+    "What it means",
+    "The tai form: \"want to do\". 食べたい means \"I want to eat\". It conjugates like an い-adjective.",
+    "When to use it",
+    "Use it for your own wishes. For other people, Japanese usually adds a word such as そう or がる."
+  ],
+  "imperative-negative": [
+    "What it means",
+    "The negative imperative: a blunt \"do not\". 食べるな means \"Do not eat!\". It is the dictionary form plus な.",
+    "When to use it",
+    "Use it with the same care as the imperative. You see it on signs and warnings."
+  ],
+  "imperative": [
+    "What it means",
+    "The plain imperative: a blunt command. 食べろ means \"Eat!\".",
+    "When to use it",
+    "Use it with care. You hear it in sports, in emergencies, on signs, and from rough speakers. In daily life, ask with the te-form and ください instead.",
+    "Exceptions",
+    "The imperative of くれる is only くれ: 水をくれ, \"give me water\"."
+  ],
+  "kenjougo": [
+    "What it means",
+    "The humble keigo form (謙譲語): it lowers yourself, or your side, to show respect to the other person. お持ちする means \"I (humbly) carry it (for you)\".",
+    "When to use it",
+    "Use it for your own actions that affect a respected person, never for the actions of that person. The regular pattern is お + the ます stem + する: お待ちする, お送りする, お願いする.",
+    "The pattern needs an action that you do for someone. Verbs such as 分かる, 座る, 寝る or 着る do not affect another person, so お分かりする and お座りする are wrong. The quiz asks the humble form only of Words like 待つ, 持つ, 送る, 教える and 願う.",
+    "A する verb takes いたす (勉強いたす). Strictly, いたす is 丁重語: it shows respect to the listener, also for an action that affects nobody. For an action toward a person, ご + the noun + する is also common (ご説明する).",
+    "Irregular Words",
+    "Some Words have their own humble verb:",
+    "行く, 来る → 参る (also 伺う for 行く: \"visit you\")",
+    "いる → おる",
+    "食べる, 飲む, もらう → いただく",
+    "言う → 申す, 申し上げる",
+    "見る → 拝見する",
+    "会う → お目にかかる (お会いする is also correct)",
+    "聞く, 尋ねる, 訪ねる → 伺う (お聞きする, お尋ねする and お訪ねする are also correct)",
+    "見せる → お目にかける, ご覧に入れる (お見せする is also correct)",
+    "借りる → 拝借する (お借りする is also correct)",
+    "あげる → 差し上げる",
+    "思う, 知る → 存じる (also 存じ上げる for 知る)"
+  ],
+  "nagara": [
+    "What it means",
+    "The nagara form: \"while doing\". 食べながら means \"while eating\".",
+    "When to use it",
+    "Use it when one person does two actions at the same time. The main action comes last."
+  ],
+  "negative": [
+    "What it means",
+    "The plain negative: \"do not\" or \"will not\". 食べない means \"I do not eat\" or \"I will not eat\".",
+    "When to use it",
+    "Use it in casual speech, and inside longer sentences before a noun or another ending."
+  ],
+  "obligation": [
+    "What it means",
+    "The obligation form: \"must do\". 食べなければならない means \"I must eat\".",
+    "When to use it",
+    "Use it for a rule or a duty. In speech, people often shorten it to 食べなきゃ or 食べないと."
+  ],
+  "passive-negative": [
+    "What it means",
+    "The negative passive: \"is not done\". 食べられない means \"is not eaten\".",
+    "When to use it",
+    "Use it to say that an action does not happen to the topic."
+  ],
+  "passive-past-negative": [
+    "What it means",
+    "The past negative of the passive: \"was not done\". 食べられなかった means \"was not eaten\".",
+    "When to use it",
+    "Use it to say that an action did not happen to the topic."
+  ],
+  "passive-past": [
+    "What it means",
+    "The past of the passive: \"was done\". 食べられた means \"was eaten\".",
+    "When to use it",
+    "Use it to tell what happened to someone or something: 先生に褒められた, \"I was praised by the teacher\"."
+  ],
+  "passive-te-form": [
+    "What it means",
+    "The te-form of the passive: \"is done, and…\". 食べられて joins a passive event to what comes next.",
+    "When to use it",
+    "Use it to join a passive event to another action or result."
+  ],
+  "passive": [
+    "What it means",
+    "The passive: \"is done (by someone)\". 食べられる means \"is eaten\". The person who does the action takes に.",
+    "When to use it",
+    "Use it when the receiver of an action is the topic. Japanese also uses it for the \"suffering passive\": something happens to you, and you do not like it.",
+    "Exceptions",
+    "罰する, 達する and the other verbs in 〜っする have 〜せられる: 罰せられる, \"is punished\". 罰される is in use too."
+  ],
+  "past-negative": [
+    "What it means",
+    "The plain past negative: \"did not\". 食べなかった means \"I did not eat\".",
+    "When to use it",
+    "Use it in casual speech to say that something did not happen."
+  ],
+  "past": [
+    "What it means",
+    "The plain past (the ta form): \"did\". 食べた means \"I ate\".",
+    "When to use it",
+    "Use it in casual speech, and before a noun: 昨日食べたケーキ, \"the cake that I ate yesterday\"."
+  ],
+  "polite-causative-negative": [
+    "What it means",
+    "The polite form of the negative causative. 食べさせません means \"I will not let someone eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that someone does not cause or allow an action."
+  ],
+  "polite-causative-passive-negative": [
+    "What it means",
+    "The polite form of the negative causative-passive. 食べさせられません means \"I am not made to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that nobody makes you do something."
+  ],
+  "polite-causative-passive-past-negative": [
+    "What it means",
+    "The polite form of the past negative causative-passive. 食べさせられませんでした means \"I was not made to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to tell that nobody made you do something."
+  ],
+  "polite-causative-passive-past": [
+    "What it means",
+    "The polite form of the past causative-passive. 食べさせられました means \"I was made to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to tell that someone made you do something."
+  ],
+  "polite-causative-passive": [
+    "What it means",
+    "The polite form of the causative-passive: \"be made to do\". 食べさせられます means \"I am made to eat\".",
+    "When to use it",
+    "Use it where you use the polite form, when someone makes you do something."
+  ],
+  "polite-causative-past-negative": [
+    "What it means",
+    "The polite form of the past negative causative. 食べさせませんでした means \"I did not let someone eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that someone did not cause or allow an action."
+  ],
+  "polite-causative-past": [
+    "What it means",
+    "The polite form of the past causative. 食べさせました means \"I made someone eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for a causative event in the past."
+  ],
+  "polite-causative": [
+    "What it means",
+    "The polite form of the causative: \"make (someone) do\" or \"let (someone) do\". 食べさせます means \"I will make someone eat\".",
+    "When to use it",
+    "Use it where you use the polite form, with a causative meaning."
+  ],
+  "polite-kenjougo": [
+    "What it means",
+    "The polite form of the humble keigo form (謙譲語). お持ちします means \"I will (humbly) carry it for you\".",
+    "When to use it",
+    "Use it when you speak to a customer or a boss about your own actions. This is the usual way to use humble keigo: 明日、参ります, \"I will come tomorrow\". The irregular Words are the same as for the humble keigo form, in the ます form: いただきます, 申します, 拝見します."
+  ],
+  "polite-negative": [
+    "What it means",
+    "The polite form of the negative: \"do not\" or \"will not\". 食べません means \"I do not eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that something does not happen."
+  ],
+  "polite-obligation": [
+    "What it means",
+    "The polite form of the obligation form: \"must do\". 食べなければなりません means \"I must eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for a rule or a duty."
+  ],
+  "polite-passive-negative": [
+    "What it means",
+    "The polite form of the negative passive: \"is not done\". 食べられません means \"is not eaten\".",
+    "When to use it",
+    "Use it where you use the polite form, with a negative passive meaning."
+  ],
+  "polite-passive-past-negative": [
+    "What it means",
+    "The polite form of the past negative passive: \"was not done\". 食べられませんでした means \"was not eaten\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that an action did not happen to the topic."
+  ],
+  "polite-passive-past": [
+    "What it means",
+    "The polite form of the past passive: \"was done\". 食べられました means \"was eaten\".",
+    "When to use it",
+    "Use it where you use the polite form, to tell what happened to someone or something."
+  ],
+  "polite-passive": [
+    "What it means",
+    "The polite form of the passive: \"is done\". 食べられます means \"is eaten\".",
+    "When to use it",
+    "Use it where you use the polite form, with a passive meaning."
+  ],
+  "polite-past-negative": [
+    "What it means",
+    "The polite form of the past negative: \"did not\". 食べませんでした means \"I did not eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that something did not happen."
+  ],
+  "polite-past": [
+    "What it means",
+    "The polite form of the past: \"did\". 食べました means \"I ate\".",
+    "When to use it",
+    "Use it where you use the polite form, to talk about the past."
+  ],
+  "polite-potential-negative": [
+    "What it means",
+    "The polite form of the negative potential: \"cannot\". 食べられません means \"I cannot eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that something is not possible."
+  ],
+  "polite-potential": [
+    "What it means",
+    "The polite form of the potential: \"can\". 食べられます means \"I can eat\".",
+    "When to use it",
+    "Use it where you use the polite form, to talk about ability."
+  ],
+  "polite-progressive-negative": [
+    "What it means",
+    "The polite form of the negative progressive: \"is not doing\". 食べていません means \"I am not eating\".",
+    "When to use it",
+    "Use it where you use the polite form. With まだ it means \"not yet\"."
+  ],
+  "polite-progressive-past-negative": [
+    "What it means",
+    "The polite form of the past negative progressive: \"was not doing\". 食べていませんでした means \"I was not eating\".",
+    "When to use it",
+    "Use it where you use the polite form, to say that an action was not in progress in the past."
+  ],
+  "polite-progressive-past": [
+    "What it means",
+    "The polite form of the past progressive: \"was doing\". 食べていました means \"I was eating\".",
+    "When to use it",
+    "Use it where you use the polite form, for an action in progress in the past."
+  ],
+  "polite-progressive": [
+    "What it means",
+    "The polite form of the progressive: \"is doing\". 食べています means \"I am eating\".",
+    "When to use it",
+    "Use it where you use the polite form, for an action in progress or a continuing state."
+  ],
+  "polite-prohibition": [
+    "What it means",
+    "The polite form of the prohibition form: \"must not do\". 食べてはいけません means \"you must not eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for rules and warnings."
+  ],
+  "polite-sonkeigo": [
+    "What it means",
+    "The polite form of the honorific keigo form (尊敬語). お書きになります means \"(a respected person) writes\", said politely.",
+    "When to use it",
+    "Use it when you speak directly to a customer, a teacher or a boss. This is the usual way to use honorific keigo: 先生はいらっしゃいますか, \"Is the teacher in?\". The irregular Words are the same as for the honorific keigo form, in the ます form: 召し上がります, おっしゃいます, ご覧になります."
+  ],
+  "polite-sou": [
+    "What it means",
+    "The polite form of the sou form: \"looks like\". 食べそうです means \"looks like they will eat\".",
+    "When to use it",
+    "Use it where you use the polite form, for what you guess from what you see."
+  ],
+  "polite-volitional": [
+    "What it means",
+    "The polite volitional: \"let's do\". 食べましょう means \"let's eat\".",
+    "When to use it",
+    "Use it to make a polite suggestion. As a question, 食べましょうか means \"shall we eat?\" or \"shall I…?\"."
+  ],
+  "polite": [
+    "What it means",
+    "The polite non-past (the masu form): \"do\" or \"will do\". 食べます means \"I eat\" or \"I will eat\".",
+    "When to use it",
+    "Use it with people you do not know well, at work, and in shops. It is the safe default for a learner."
+  ],
+  "potential-negative": [
+    "What it means",
+    "The negative potential: \"cannot\". 食べられない means \"I cannot eat\".",
+    "When to use it",
+    "Use it to say that something is not possible."
+  ],
+  "potential": [
+    "What it means",
+    "The potential: \"can\" or \"be able to\". 食べられる means \"I can eat\".",
+    "When to use it",
+    "Use it to talk about ability or possibility. The thing that you can do often takes が instead of を.",
+    "Verbs with no potential",
+    "Some verbs already mean \"can\", or nobody decides to do them. They have no potential:",
+    "できる, 分かる, 見える, 聞こえる",
+    "ある, 要る, かかる, 知る",
+    "降る, 咲く, 壊れる, 疲れる and other verbs for something that just happens"
+  ],
+  "progressive-negative": [
+    "What it means",
+    "The negative progressive: \"is not doing\", or \"has not done yet\". 食べていない means \"I am not eating\" or \"I have not eaten\".",
+    "When to use it",
+    "Use it with まだ to say that something has not happened yet."
+  ],
+  "progressive-past-negative": [
+    "What it means",
+    "The past negative of the progressive: \"was not doing\". 食べていなかった means \"I was not eating\".",
+    "When to use it",
+    "Use it to say that an action was not in progress at a time in the past."
+  ],
+  "progressive-past": [
+    "What it means",
+    "The past of the progressive: \"was doing\". 食べていた means \"I was eating\".",
+    "When to use it",
+    "Use it for an action that was in progress at a time in the past."
+  ],
+  "progressive": [
+    "What it means",
+    "The progressive (te-form + いる): \"is doing\", or a state that continues. 食べている means \"I am eating\".",
+    "When to use it",
+    "Use it for an action in progress, a habit, or the result of a change: 結婚している, \"is married\". ある and いる do not have this Form."
+  ],
+  "prohibition": [
+    "What it means",
+    "The prohibition form: \"must not do\". 食べてはいけない means \"you must not eat\".",
+    "When to use it",
+    "Use it for rules and warnings. In speech, people often shorten it to 食べちゃいけない. 食べちゃだめ, short for 食べてはだめ, means the same."
+  ],
+  "provisional-negative": [
+    "What it means",
+    "The negative ba conditional: \"if not\". 食べなければ means \"if I do not eat\".",
+    "When to use it",
+    "Use it for a condition that fails. It is also the first part of the obligation Form, なければならない."
+  ],
+  "provisional": [
+    "What it means",
+    "The ba conditional: \"if\". 食べれば means \"if I eat\".",
+    "When to use it",
+    "Use it for a condition and its natural result, and in advice: 早く寝れば, \"if you go to bed early…\"."
+  ],
+  "sonkeigo": [
+    "What it means",
+    "The honorific keigo form (尊敬語): it raises the person who does the action. お書きになる means \"(a respected person) writes\".",
+    "When to use it",
+    "Use it for the actions of a customer, a teacher or a boss, never for your own actions. The regular pattern is お + the ます stem + になる; a する verb takes なさる (勉強なさる).",
+    "A humble verb (申す, 拝見する) and a verb that is already honorific (いらっしゃる, なさる) do not take the pattern. A phrase such as 風邪をひく or 役に立つ does not take it either.",
+    "Irregular Words",
+    "Some Words have their own honorific verb, and the お〜になる pattern is wrong for them:",
+    "行く, 来る, いる (居る) → いらっしゃる, おいでになる (also お見えになる for 来る)",
+    "くれる → 下さる",
+    "食べる, 飲む → 召し上がる",
+    "言う → おっしゃる",
+    "見る → ご覧になる",
+    "死ぬ → お亡くなりになる",
+    "寝る → お休みになる",
+    "着る → お召しになる",
+    "知る → ご存じだ"
+  ],
+  "sou": [
+    "What it means",
+    "The sou form (appearance): \"looks like\" or \"seems about to\". 食べそう means \"looks like they will eat\"; 高そう means \"looks expensive\".",
+    "When to use it",
+    "Use it for what you guess from what you see. Do not confuse it with the dictionary form + そうだ, which means \"I hear that\".",
+    "Exceptions",
+    "いい and ない take さ before そう: よさそう, なさそう. A word that ends with the adjective ない does the same: 申し訳ない → 申し訳なさそう. When ない is only the end of another adjective, there is no さ: 少ない → 少なそう."
+  ],
+  "tari-negative": [
+    "What it means",
+    "The negative tari form: \"sometimes not, and so on\". 食べなかったり means \"sometimes I do not eat\".",
+    "When to use it",
+    "Use it with the tari form to say that something happens on some days and not on others."
+  ],
+  "tari": [
+    "What it means",
+    "The tari form lists example actions or states: \"do things such as…\". 食べたり飲んだりする means \"eat, drink, and so on\".",
+    "When to use it",
+    "Use it to give some actions from a longer list. The last tari usually takes する."
+  ],
+  "te-form-negative": [
+    "What it means",
+    "The negative te-form: \"without doing\" or \"do not, and…\". 食べないで means \"without eating\" or \"please do not eat\". An adjective has only 〜なくて: 高くなくて means \"is not expensive, and…\".",
+    "When to use it",
+    "Use it with ください to ask someone not to do something, or to say that one thing happens without another."
+  ],
+  "te-form": [
+    "What it means",
+    "The te-form joins a verb or an adjective to what comes next. It has no tense of its own. 食べて can mean \"eat and…\" or, as a request, \"eat, please\". 高くて means \"is expensive, and…\", and 静かで means \"is quiet, and…\".",
+    "When to use it",
+    "Use it to join actions in order, to make requests with ください, and to build many other Forms, such as the progressive. After an adjective, the te-form often gives a reason: 高くて買えない, \"it is so expensive that I cannot buy it\"."
+  ],
+  "volitional": [
+    "What it means",
+    "The plain volitional: \"let's do\" or \"I will do\". 食べよう means \"let's eat\".",
+    "When to use it",
+    "Use it to make a casual suggestion, and with と思う to say what you intend to do."
+  ],
+  "zu": [
+    "What it means",
+    "The zu form: a written or formal \"without doing\". 食べずに means \"without eating\".",
+    "When to use it",
+    "Use it as a more formal or written way to say ないで. する becomes せず, not しず."
+  ]
+}

@@ -1,97 +1,176 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { memo, useDeferredValue, useRef, type ReactNode } from 'react'
+import { InlineScript } from '@/components/ui/inline-script'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
-import { BLOCK_STYLES } from './blockStyles'
-import type { Level, StructureBlock } from './grammarData'
+import { JumpLink } from '@/components/ui/jump-link'
+import { MixedText } from '@/components/ui/mixed-text'
+import { searchUrl } from '@/hooks/searchUrl'
+import type { Level } from './grammarData'
+import type { GrammarRow, LevelRows } from './listRows'
+import { PatternName } from './PatternName'
+import { splitMeaning } from './patternText'
+import { searchRows } from './searchRows'
 
-/** One row of the Grammar list: what the client needs of a Grammar Pattern. */
-export interface GrammarRow {
-  slug: string
-  pattern: string
-  meaning: string
-  level: Level
-  /** The blocks of the first alternative of the formation. */
-  blocks: StructureBlock[]
-  moreAlternatives: number
-  /** The lower-case text that the search looks in. */
-  search: string
-}
+const PATH = '/grammar'
 
-/** The /grammar list: one JLPT Level at a time, and a search over every JLPT Level. */
-export function GrammarList({ rows, levels }: { rows: GrammarRow[]; levels: readonly Level[] }) {
-  const [level, setLevel] = useState<Level>(levels[0])
-  const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase()
-  const shown = q ? rows.filter((row) => row.search.includes(q)) : rows.filter((row) => row.level === level)
+/** The JLPT Level is in the hash (/grammar#n3, or #n3-ka for a kana row), so that every link opens the same static page. The search is in ?q=. */
+const LEVEL_IN_HASH = /^#(n[1-5])(-|$)/
+const list = searchUrl(PATH)
+
+/** Runs while the browser reads the HTML, so that the JLPT Level of the URL shows from the first paint. */
+const SHOW_LEVEL_OF_URL = `{const l=${LEVEL_IN_HASH}.exec(location.hash)?.[1],q=new URLSearchParams(location.search).get('q')?.trim();if(l||q){for(const s of document.querySelectorAll('[data-level]'))s.style.display=!q&&s.dataset.level===l?'':'none';for(const b of document.querySelectorAll('button[data-choose]'))b.ariaPressed=!q&&b.dataset.choose===l}}`
+
+/** The /grammar list: one JLPT Level at a time in kana order, and a search over every JLPT Level. */
+export function GrammarList({ levels }: { levels: LevelRows[] }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { query, hash } = list.useSearch(inputRef)
+  const linkedLevel = LEVEL_IN_HASH.exec(hash)?.[1] ?? levels[0].level.toLowerCase()
+  // One letter can find 500 Grammar Patterns. Deferred, so that a slow phone shows the letter first and drops the results of a text that has already changed.
+  const text = useDeferredValue(query).trim()
+  // A search shows every JLPT Level, so none is chosen while it runs.
+  const isShown = (level: Level) => !text && level.toLowerCase() === linkedLevel
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <>
+      <div data-needs-scripts className="mt-5.5 flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="JLPT Level" className="flex flex-wrap gap-2">
-          {levels.map((option) => (
+          {levels.map(({ level, count }) => (
             <button
-              key={option}
+              key={level}
               type="button"
-              // A search shows every JLPT Level, so no Level is chosen while it runs.
-              aria-pressed={!q && option === level}
-              onClick={() => {
-                setLevel(option)
-                setQuery('')
-              }}
-              className={cn(
-                'min-h-11 rounded-md border-2 px-4 text-sm font-bold',
-                !q && option === level ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground bg-background',
-              )}
+              data-choose={level.toLowerCase()}
+              aria-label={`${level}, ${count} Grammar Patterns`}
+              aria-pressed={isShown(level)}
+              suppressHydrationWarning
+              onClick={() => list.show('', `#${level.toLowerCase()}`)}
+              className="group text-15 bg-background shadow-raised-sm hover:border-blue-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground min-h-11 rounded-sm border-2 px-3.5 font-bold active:translate-y-0.75 active:shadow-none aria-pressed:translate-y-0 aria-pressed:shadow-none"
             >
-              {option} · {rows.filter((row) => row.level === option).length}
+              {level} <span className="text-muted-foreground group-aria-pressed:text-on-ink-soft font-medium">{count}</span>
             </button>
           ))}
         </div>
-        <Input
-          type="search"
-          aria-label="Search Grammar Patterns"
-          placeholder="Search もいい, after, te-form…"
-          autoComplete="off"
-          spellCheck={false}
-          className="h-11 sm:w-80"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        {/* A plain GET form until the scripts load. After that, the results are there without Enter. */}
+        <form role="search" action={PATH} className="w-full md:w-80" onSubmit={(e) => e.preventDefault()}>
+          <Input
+            ref={inputRef}
+            type="search"
+            name="q"
+            maxLength={100}
+            aria-label="Search Grammar Patterns"
+            placeholder="Search もいい, after, te-form…"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            className="px-3.5 md:text-base"
+            value={query}
+            onChange={(e) => list.show(e.target.value)}
+          />
+        </form>
       </div>
-      <p aria-live="polite" className="text-muted-foreground text-sm">
-        {q ? (shown.length ? `${shown.length} Grammar Patterns in every JLPT Level` : `No Grammar Pattern matches “${query.trim()}”.`) : `JLPT ${level} (est.)`}
+      {levels.map((rows) => (
+        <LevelSection key={rows.level} {...rows} shown={isShown(rows.level)} />
+      ))}
+      <InlineScript code={SHOW_LEVEL_OF_URL} />
+      <noscript>
+        <style>{'[data-level]{display:block!important}[data-needs-scripts]{display:none!important}'}</style>
+      </noscript>
+      <SearchResults levels={levels} text={text} />
+    </>
+  )
+}
+
+/** Every JLPT Level is in the HTML, for search engines and for a browser with scripts off. `display: none` keeps the hidden ones from the keyboard and from screen readers. */
+const LevelSection = memo(function LevelSection({ level, kanaRows, shown }: LevelRows & { shown: boolean }) {
+  const idOf = (key: string) => `${level.toLowerCase()}-${key}`
+  return (
+    <section aria-label={`JLPT ${level}`} data-level={level.toLowerCase()} style={shown ? undefined : { display: 'none' }} suppressHydrationWarning>
+      <noscript>
+        <h2 className="mt-11 text-xl font-extrabold">JLPT {level}</h2>
+      </noscript>
+      <nav aria-label="Jump to a kana row" className="text-muted-foreground mt-5 flex flex-wrap items-center gap-1 text-sm">
+        <span aria-hidden>Jump to</span>
+        {kanaRows.map(({ key, kana }) => (
+          <JumpLink
+            key={key}
+            to={idOf(key)}
+            lang="ja"
+            className="text-blue-ink hover:bg-slot inline-flex size-11 items-center justify-center rounded-sm text-lg font-bold"
+          >
+            {kana}
+          </JumpLink>
+        ))}
+      </nav>
+      {kanaRows.map(({ key, kana, patterns }) => (
+        <RowGroup key={key} id={idOf(key)} title={<span lang="ja">{kana}</span>} rows={patterns} />
+      ))}
+    </section>
+  )
+})
+
+/** The results of a search, by JLPT Level. */
+function SearchResults({ levels, text }: { levels: LevelRows[]; text: string }) {
+  const found = text ? searchRows(levels, text) : []
+  const count = found.reduce((sum, { rows }) => sum + rows.length, 0)
+  return (
+    <>
+      <p role="status" className="text-muted-foreground mt-5 empty:mt-0">
+        {text && (count ? `${count} Grammar ${count === 1 ? 'Pattern' : 'Patterns'} in all JLPT Levels` : `No Grammar Pattern matches “${text}”.`)}
       </p>
-      <ul aria-label="Grammar Patterns" className="space-y-3">
-        {shown.map((row) => (
-          <li key={row.slug}>
-            <Link
-              href={`/grammar/${row.slug}`}
-              // The blocks are a visual aid; the name and meaning make a short, clear link name.
-              aria-label={`${row.pattern}: ${row.meaning}`}
-              className="hover:border-blue-ink flex flex-wrap items-baseline gap-x-2.5 gap-y-2 rounded-lg border-2 px-4 py-3 shadow-[0_3px_0_var(--color-border)] hover:shadow-[0_3px_0_var(--color-blue-ink)]"
-            >
-              <span className="flex basis-full flex-wrap items-center gap-1.5">
-                {row.blocks.map((block, i) => (
-                  <span key={i} className="contents">
-                    {i > 0 && <span className="text-input font-bold"> + </span>}
-                    <span lang={block.kind === 'slot' ? undefined : 'ja'} className={cn('rounded-sm px-2 py-0.5 font-bold', BLOCK_STYLES[block.kind].className)}>
-                      {block.text}
-                    </span>
-                  </span>
-                ))}
-                {row.moreAlternatives > 0 && <span className="text-muted-foreground text-xs"> +{row.moreAlternatives} more</span>}
-              </span>{' '}
-              <span data-pattern lang="ja" className="text-muted-foreground">
-                {row.pattern}
-              </span>{' '}
-              <span>{row.meaning}</span>
-              {q && <span className="text-muted-foreground text-xs"> JLPT {row.level}</span>}
-            </Link>
-          </li>
+      {found.map(({ level, rows }) => (
+        <RowGroup key={level} id={`found-${level.toLowerCase()}`} title={level} rows={rows} />
+      ))}
+    </>
+  )
+}
+
+/** The patterns of one kana row, or of one JLPT Level in the results of a search. */
+function RowGroup({ id, title, rows }: { id: string; title: ReactNode; rows: GrammarRow[] }) {
+  return (
+    <section aria-labelledby={id} className="border-foreground mt-7 border-t-2 md:grid md:grid-cols-[56px_minmax(0,1fr)] md:gap-4">
+      <h2 id={id} className="text-26 self-start pt-2 leading-normal font-extrabold">
+        {title}
+      </h2>
+      <ul className="divide-y">
+        {rows.map((row) => (
+          <PatternRow key={row.slug} {...row} />
         ))}
       </ul>
-    </div>
+    </section>
+  )
+}
+
+function PatternRow({ slug, pattern, meaning, structure, more }: GrammarRow) {
+  const [first, rest] = splitMeaning(meaning)
+  return (
+    <li>
+      <Link
+        href={`/grammar/${slug}`}
+        className="hover:bg-row-hover grid items-baseline gap-x-6 rounded-sm px-2 py-2.75 leading-normal md:grid-cols-[minmax(0,230px)_minmax(0,1fr)_minmax(0,236px)]"
+      >
+        <b className="text-19 leading-normal">
+          <PatternName pattern={pattern} labelClassName="text-muted-foreground text-13 font-medium whitespace-nowrap" />
+        </b>{' '}
+        <span>
+          <MixedText text={first} />
+          {rest && (
+            <span className="text-muted-foreground">
+              <MixedText text={rest} />
+            </span>
+          )}
+        </span>{' '}
+        <span className="text-muted-foreground text-sm leading-[1.6] break-keep wrap-anywhere">
+          {structure.map(({ text, slot }, i) => (
+            <span key={i}>
+              {i > 0 && ' + '}
+              <b lang={slot ? undefined : 'ja'} className={slot ? 'text-blue-ink font-semibold' : 'text-pattern-words-foreground'}>
+                {text}
+              </b>
+            </span>
+          ))}
+          {more > 0 && ` ·\u00a0${more}\u00a0more`}
+        </span>
+      </Link>
+    </li>
   )
 }

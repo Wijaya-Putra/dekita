@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { QuizOptions, Transformation, WordConjugations, WordsMap } from './types'
 import { DEFAULT_OPTIONS } from './options'
-import { pickQuestionSpec } from './pickQuestion'
+import commonData from '@/data/jmdict-common.json'
+import rulesData from '@/data/rules.json'
+import wordsData from '@/data/words.json'
+import { calculateAllConjugations, getVerbForms } from './conjugate'
+import { countQuestions, drawQuestion, pickQuestionSpecs } from './pickQuestion'
+import { calculateTransformations } from './transformations'
+import type { Rules } from './types'
 
 // Deterministic RNG so pool-exhaustion / retry logic is reproducible in tests.
 function seededRng(seed: number) {
@@ -36,9 +42,9 @@ function options(overrides: Record<string, boolean> = {}): QuizOptions {
   return { ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, ...overrides } }
 }
 
-describe('pickQuestionSpec', () => {
+describe('drawQuestion', () => {
   it('returns a spec drawn from the pool with a matching stable id', () => {
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations,
@@ -54,7 +60,7 @@ describe('pickQuestionSpec', () => {
 
   it('never returns a spec disallowed by the active filters', () => {
     for (let seed = 0; seed < 50; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words,
         conjugations,
         transformations,
@@ -81,7 +87,7 @@ describe('pickQuestionSpec', () => {
     }
 
     for (let seed = 0; seed < 30; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words: wordsWithOneInvalid,
         conjugations: conjugationsWithOneInvalid,
         transformations,
@@ -96,7 +102,7 @@ describe('pickQuestionSpec', () => {
   })
 
   it('returns undefined when the question pool is empty', () => {
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations,
@@ -111,7 +117,7 @@ describe('pickQuestionSpec', () => {
     const trickTransformations: Transformation[] = [
       { from: 'negative', to: 'negative', phrase: 'negative', type: 'negative', from_tags: ['negative'], to_tags: ['negative'], tags: ['negative', 'trick'] },
     ]
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations: trickTransformations,
@@ -128,7 +134,7 @@ describe('pickQuestionSpec', () => {
     const trickTransformations: Transformation[] = [
       { from: 'negative', to: 'negative', phrase: 'negative', type: 'negative', from_tags: ['negative'], to_tags: ['negative'], tags: ['negative', 'trick'] },
     ]
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations: trickTransformations,
@@ -176,7 +182,7 @@ describe('pickQuestionSpec', () => {
     const narrowOptions: QuizOptions = { ...options(), questionFocus: 'negative' }
 
     for (let seed = 0; seed < 20; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words: bigWords,
         conjugations: bigConjugations,
         transformations: manyTransformations,
@@ -188,5 +194,65 @@ describe('pickQuestionSpec', () => {
       expect(spec).toBeDefined()
       expect(spec!.entry).toBe('word0')
     }
+  })
+})
+
+describe('pickQuestionSpecs (issue #190)', () => {
+  const rules = rulesData as unknown as Rules
+  const real = { ...(commonData as unknown as WordsMap), ...(wordsData as unknown as WordsMap) }
+  const realConjugations = calculateAllConjugations(real, rules)
+  const all = {
+    words: real,
+    conjugations: realConjugations,
+    formsByWord: Object.fromEntries(Object.keys(real).map((key) => [key, getVerbForms(realConjugations[key])])),
+    transformations: calculateTransformations(realConjugations),
+    questionPool: Object.keys(real),
+    options: options(),
+  }
+  const isTrick = (spec: { transformation: Transformation }) => spec.transformation.tags.includes('trick')
+
+  it('gives every question of a small pool once, and the trick questions only when there is nothing else', () => {
+    const deps = { ...all, questionPool: ['来る'] }
+    // 4 Forms: 8 changes and 4 trick questions.
+    expect(countQuestions(deps)).toBe(12)
+    for (let seed = 1; seed <= 30; seed++) {
+      const specs = pickQuestionSpecs({ ...deps, rng: seededRng(seed) }, 50)
+      expect(new Set(specs.map((spec) => spec.id)).size).toBe(12)
+      expect(specs.filter(isTrick)).toHaveLength(4)
+    }
+    const tricksAtEight = Array.from({ length: 30 }, (_, seed) => pickQuestionSpecs({ ...deps, rng: seededRng(seed + 1) }, 8).filter(isTrick).length)
+    expect(Math.max(...tricksAtEight)).toBeLessThan(4)
+  })
+
+  it('keeps trick questions rare in a large pool', () => {
+    const specs = pickQuestionSpecs({ ...all, rng: seededRng(3) }, 1000)
+    expect(specs).toHaveLength(1000)
+    expect(specs.filter(isTrick).length).toBeGreaterThan(5)
+    expect(specs.filter(isTrick).length).toBeLessThan(80)
+  })
+
+  it('gives nothing when the options allow nothing', () => {
+    expect(pickQuestionSpecs({ ...all, options: options({ plain: false }) }, 10)).toEqual([])
+  })
+})
+
+describe('The Question Focus "Godan て / た form" (issue #190)', () => {
+  const rules = rulesData as unknown as Rules
+
+  it('has the same Forms for 行く, 問う and くださる as for a godan verb', () => {
+    const tagged = (group: string) => Object.keys(rules[group]).filter((form) => rules[group][form].tetakei).sort()
+    expect(tagged('godan')).toContain('te-form')
+    for (const group of ['iku', 'tou', 'honorific']) expect(tagged(group)).toEqual(tagged('godan'))
+  })
+
+  it('asks 行く → 行って, but not 行く → 行かない', () => {
+    const words = { 行く: (wordsData as unknown as WordsMap).行く }
+    const conjugations = calculateAllConjugations(words, rules)
+    const options: QuizOptions = { ...DEFAULT_OPTIONS, questionFocus: 'tetakei', flags: { ...DEFAULT_OPTIONS.flags, 'te-form': true, trick: false } }
+    const specs = pickQuestionSpecs({ words, conjugations, transformations: calculateTransformations(conjugations), questionPool: ['行く'], options }, 500)
+    const ids = specs.map((spec) => spec.id)
+    expect(ids).toContain('行く::dictionary::te-form')
+    expect(ids).toContain('行く::dictionary::past')
+    expect(ids).not.toContain('行く::dictionary::negative')
   })
 })

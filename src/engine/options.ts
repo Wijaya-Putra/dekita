@@ -14,12 +14,10 @@ export const GROUP_OPTION_KEYS = [
 
 export const LEVEL_OPTION_KEYS = ['n5', 'n4', 'n3', 'n2', 'n1', 'nolevel'] as const
 
-export const MISC_OPTION_KEYS = ['trick', 'go_to_next_question', 'fill_in_blank', 'uncommon'] as const
-
 export const DISPLAY_MODE_OPTIONS: Array<{ value: DisplayMode; label: string }> = [
   { value: 'kanji', label: 'Kanji only' },
   { value: 'kana', label: 'Hiragana only' },
-  { value: 'kanji-paren', label: 'Kanji(hiragana)' },
+  { value: 'kanji-paren', label: 'Kanji with furigana' },
 ]
 
 export const DEFAULT_OPTIONS: QuizOptions = {
@@ -82,6 +80,9 @@ export const DEFAULT_OPTIONS: QuizOptions = {
   answerStyle: 'typed',
   jlpt: DEFAULT_JLPT_OPTIONS,
 }
+
+/** How many questions the learner asks for: at least 1, also while the field is empty. */
+export const questionCount = ({ numQuestions }: QuizOptions) => Math.max(1, parseInt(numQuestions, 10) || 0)
 
 export function buildQuestionPool(words: WordsMap, options: QuizOptions): string[] {
   return Object.keys(words).filter((word) => options.flags[words[word].group] === true && !words[word].unverified)

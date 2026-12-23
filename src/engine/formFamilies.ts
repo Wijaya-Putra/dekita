@@ -1,4 +1,4 @@
-// No data imports: the Word page and the Guide index both use this module.
+// No data imports: the Word page and the Forms list both use this module.
 
 export interface FormFamily {
   key: string
@@ -19,6 +19,11 @@ export const FORM_FAMILIES: FormFamily[] = [
   { key: 'keigo', label: 'Keigo (honorific and humble)', grid: null },
   { key: 'other', label: 'Connective and other', grid: null },
 ]
+
+/** The id of a Form Family in a page. The plain family has the empty key. */
+export const familyId = (key: string) => (key ? key.replaceAll(' ', '-') : 'plain')
+/** The name of a Form Family, and the note that its label has in brackets: "Desire (〜たい)". */
+export const familyName = ({ label }: FormFamily) => label.replace(/\)$/, '').split(' (')
 
 const GRID_KEYS = FORM_FAMILIES.filter((f) => f.grid).map((f) => f.key)
 
@@ -53,7 +58,7 @@ const LIST_GLOSSES: Record<string, string> = {
   'polite sou': 'looks like it will ~, polite',
 }
 
-export interface FormPlace {
+interface FormPlace {
   family: string
   /** The grid cell, or null for a Form in the family's list. */
   cell: { polite: boolean; negative: boolean; past: boolean } | null
@@ -87,7 +92,7 @@ const ADJECTIVE_GLOSSES: Record<string, string> = {
   'tari negative': 'is sometimes not ~',
   sou: 'looks ~',
 }
-const ADJECTIVE_GROUPS = ['i-adjective', 'ii', 'na-adjective', 'copula']
+export const ADJECTIVE_GROUPS = ['i-adjective', 'ii', 'na-adjective', 'copula']
 
 /** The Form Gloss: what a Form means for any Word of a Verb Group (for a verb when the group is not given). */
 export function formGloss(form: string, group?: string): string {

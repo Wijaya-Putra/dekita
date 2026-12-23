@@ -1,44 +1,29 @@
-import type { ReactNode } from 'react'
-import type { Mode } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
+import { MODES, type Mode } from './modes'
 
-const MODES: Array<[Mode, string, string]> = [
-  ['conjugation', 'Conjugation', 'Change a Word into the Form that the question asks for.'],
-  ['meaning', 'Meaning Quiz', 'See a Form such as 食べなかった. Pick its meaning.'],
-  ['particles', 'Particles', 'Fill the missing particle in a real sentence.'],
-  ['jlpt', 'JLPT Drill', 'Original questions in the style of the JLPT. Untimed. Choice only.'],
-]
-
-/** Step 1 of /practice: the selected mode. */
-export function ModePicker({ mode, onMode }: { mode: Mode; onMode: (mode: Mode) => void }) {
+/** The mode cards of /practice. No mode is selected while the page does not know it yet (null). */
+export function ModePicker({ mode, onMode }: { mode: Mode | null; onMode: (mode: Mode) => void }) {
   return (
-    <div role="group" aria-label="Mode" className="grid gap-2 sm:grid-cols-2">
-      {MODES.map(([id, label, description]) => (
-        <ModeItem key={id} id={id} pressed={mode === id} onClick={() => onMode(id)} description={description}>
-          {label}
-        </ModeItem>
+    <div role="group" aria-label="Mode" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+      {MODES.map(({ id, label, description }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={mode === id}
+          aria-describedby={`mode-${id}`}
+          onClick={() => onMode(id)}
+          className={cn(
+            'flex flex-col rounded-md border-2 px-3.5 py-3 text-left hover:border-blue-ink md:px-4 md:py-3.5',
+            mode === id ? 'border-blue-ink bg-slot' : 'bg-background shadow-raised',
+          )}
+        >
+          <span className={cn('font-extrabold md:text-lg md:leading-[1.4]', mode === id && 'text-blue-ink')}>{label}</span>
+          {/* Kept out of the button's name; read as its description, also on a phone, where it does not show. */}
+          <span id={`mode-${id}`} aria-hidden className={cn('text-15 mt-0.5 hidden leading-normal break-keep md:block', mode === id ? 'text-ink-soft' : 'text-muted-foreground')}>
+            {description}
+          </span>
+        </button>
       ))}
     </div>
-  )
-}
-
-function ModeItem({ id, pressed, onClick, description, children }: { id: string; pressed: boolean; onClick: () => void; description: string; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      aria-describedby={`mode-${id}`}
-      onClick={onClick}
-      className={cn(
-        'focus-visible:ring-ring rounded-md border px-4 py-3 text-left outline-none focus-visible:ring-2',
-        pressed ? 'border-foreground ring-foreground bg-background ring-1' : 'hover:bg-accent border-input bg-background',
-      )}
-    >
-      <span className="block font-semibold">{children}</span>
-      {/* Kept out of the button's name; read as its description. */}
-      <span id={`mode-${id}`} aria-hidden className="text-muted-foreground block text-sm">
-        {description}
-      </span>
-    </button>
   )
 }
