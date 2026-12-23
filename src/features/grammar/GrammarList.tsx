@@ -174,7 +174,7 @@ function SearchResults({ levels, text }: { levels: LevelRows[]; text: string }) 
 function RowGroup({ id, title, rows }: { id: string; title: ReactNode; rows: GrammarRow[] }) {
   return (
     <section aria-labelledby={id} className="border-foreground mt-7 border-t-2 md:grid md:grid-cols-[56px_minmax(0,1fr)] md:gap-4">
-      <h2 id={id} tabIndex={-1} className="text-26 pt-2 leading-normal font-extrabold">
+      <h2 id={id} tabIndex={-1} className="text-26 self-start pt-2 leading-normal font-extrabold">
         {title}
       </h2>
       <ul className="divide-y">
