@@ -1,6 +1,6 @@
-import { Breadcrumb } from '@/components/ui/breadcrumb'
-import { GrammarList, type GrammarRow } from '@/features/grammar/GrammarList'
-import { GRAMMAR_PATTERNS, LEVELS, structureRows } from '@/features/grammar/grammarData'
+import { ReadingPage, ReadingTitle } from '@/components/layout/ReadingPage'
+import { GrammarList } from '@/features/grammar/GrammarList'
+import { GRAMMAR_LIST, PATTERN_COUNT } from '@/features/grammar/listRows'
 import { pageMetadata, RESOURCES_CRUMB } from '@/lib/site'
 
 export const metadata = pageMetadata({
@@ -9,30 +9,14 @@ export const metadata = pageMetadata({
   path: '/grammar',
 })
 
-const ROWS: GrammarRow[] = GRAMMAR_PATTERNS.map((p) => {
-  const rows = structureRows(p.formation)
-  return {
-    slug: p.slug,
-    pattern: p.pattern,
-    meaning: p.meaning,
-    level: p.level,
-    blocks: rows[0],
-    moreAlternatives: rows.length - 1,
-    search: [p.pattern, p.romaji, p.meaning, p.formation, ...rows.flat().map((b) => b.text)].join('\n').toLowerCase(),
-  }
-})
-
 export default function GrammarPage() {
   return (
-    <main className="mx-auto max-w-page space-y-6 p-4 md:p-6">
-      <Breadcrumb trail={[RESOURCES_CRUMB, ['Grammar', '/grammar']]} />
-      <header className="space-y-1">
-        <h1 className="text-3xl font-black">Grammar</h1>
-        <p className="text-muted-foreground">
-          {GRAMMAR_PATTERNS.length} Grammar Patterns, sorted by JLPT Level. No official list exists since 2010, so each JLPT Level is an estimate.
-        </p>
-      </header>
-      <GrammarList rows={ROWS} levels={LEVELS} />
-    </main>
+    <ReadingPage trail={[RESOURCES_CRUMB, ['Grammar', '/grammar']]}>
+      <ReadingTitle>Grammar</ReadingTitle>
+      <p className="text-17 mt-1 leading-[1.65] text-pretty">
+        {PATTERN_COUNT} Grammar Patterns by JLPT Level. No official list exists since 2010, so each JLPT Level is an estimate.
+      </p>
+      <GrammarList levels={GRAMMAR_LIST} />
+    </ReadingPage>
   )
 }
