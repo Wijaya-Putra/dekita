@@ -436,10 +436,10 @@ describe('QuizScreen — accessibility', () => {
 })
 
 const CHOICES = [
-  { form: 'negative', text: '食べない', html: '食(た)べない', accepted: false },
-  { form: 'past negative', text: '食べなかった', html: '食(た)べなかった', accepted: true },
-  { form: 'polite past negative', text: '食べませんでした', html: '食(た)べませんでした', accepted: false },
-  { form: 'past', text: '食べた', html: '食(た)べた', accepted: false },
+  { form: 'negative', text: '食べない', html: '食(た)べない', accepted: false, note: 'plain negative' },
+  { form: 'past negative', text: '食べなかった', html: '食(た)べなかった', accepted: true, note: 'plain past negative' },
+  { form: 'polite past negative', text: '食べませんでした', html: '食(た)べませんでした', accepted: false, note: 'polite past negative' },
+  { form: 'past', text: '食べた', html: '食(た)べた', accepted: false, note: 'plain past' },
 ]
 /** The button of a choice; the text starts with its key number. */
 const choice = (text: string) => within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button').find((b) => b.textContent!.slice(1).startsWith(text))!
@@ -478,21 +478,62 @@ describe('QuizScreen — Choice style (issue #116)', () => {
     expect(engine.submitAnswer).toHaveBeenCalledTimes(1)
   })
 
-  it('after a wrong pick, marks the pick and the Accepted Answer, and names the Form of every choice', () => {
+  it('after a wrong pick, marks the pick and the Accepted Answer in words, and names the Form of every choice (issue #193)', () => {
     render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { correct: false, response: '食べた' } })} />)
-    expect(choice('食(た)べた')).toHaveTextContent('Your answer')
-    expect(choice('食(た)べなかった')).toHaveTextContent('Accepted Answer')
+    const rows = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')
+    expect(rows.map((row) => row.textContent)).toEqual([
+      '1食(た)べないplain negative',
+      '2食(た)べなかったplain past negativeAccepted Answer',
+      '3食(た)べませんでしたpolite past negative',
+      '4食(た)べたplain pastYour answer',
+    ])
+    // A screen reader hears the state, too, and no choice can be pressed now.
+    expect(screen.getByRole('button', { name: /plain past negative.*Accepted Answer$/ })).toBe(rows[1])
+    expect(screen.getByRole('button', { name: /plain past.*Your answer$/ })).toBe(rows[3])
+    for (const row of rows) expect(row).toBeDisabled()
     expect(result()).toHaveTextContent('Accepted Answer: 食(た)べなかった')
-    expect(document.body).toHaveTextContent(
-      '食(た)べなかった is the plain past negative. 食(た)べない is the plain negative, 食(た)べませんでした is the polite past negative and 食(た)べた is the plain past.',
-    )
     expect(screen.queryByText(/Your answer:/)).not.toBeInTheDocument()
+  })
+
+  it('names no Form before the answer: that would give the answer away (issue #193)', () => {
+    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion() })} />)
+    expect(screen.queryByText(/plain|polite/)).not.toBeInTheDocument()
+  })
+
+  it.each(['1', 'Enter'])('a held %s key does nothing extra (issue #193)', (key) => {
+    const engine = makeEngine({ questionData: choiceQuestion() })
+    const { rerender } = render(<QuizScreen {...engine} />)
+    fireEvent.keyDown(window, { key, repeat: true })
+    rerender(<QuizScreen {...engine} feedback={{ correct: false, response: '食べた' }} />)
+    fireEvent.keyDown(window, { key, repeat: true })
+    expect(engine.submitAnswer).not.toHaveBeenCalled()
+    expect(engine.proceed).not.toHaveBeenCalled()
+  })
+
+  it.each(['dialog', 'menu', 'listbox'])('the keys 1–4 and Enter do not act while the focus is in a %s (issue #193)', (role) => {
+    const engine = makeEngine({ questionData: choiceQuestion() })
+    const { rerender } = render(<QuizScreen {...engine} />)
+    const menu = document.body.appendChild(document.createElement('div'))
+    menu.setAttribute('role', role)
+    const item = menu.appendChild(document.createElement('div'))
+    fireEvent.keyDown(item, { key: '2' })
+    rerender(<QuizScreen {...engine} feedback={{ correct: false, response: '食べた' }} />)
+    fireEvent.keyDown(item, { key: 'Enter' })
+    menu.remove()
+    expect(engine.submitAnswer).not.toHaveBeenCalled()
+    expect(engine.proceed).not.toHaveBeenCalled()
+  })
+
+  it('a new question gets the focus, so that Tab goes to its first choice and a screen reader reads it (issue #193)', () => {
+    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion() })} />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
   it('after a right pick, says Correct, marks the pick and focuses Next', () => {
     render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { correct: true, response: '食べなかった' } })} />)
     expect(result()).toHaveTextContent(/^Correct$/)
-    expect(choice('食(た)べなかった')).toHaveTextContent('Your answer')
+    expect(choice('食(た)べなかった')).toHaveTextContent(/Your answer, correct$/)
+    expect(screen.queryByText('Accepted Answer')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus()
   })
 })

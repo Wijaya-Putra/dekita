@@ -1,13 +1,13 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AnswerList } from '@/features/practice/AnswerList'
-import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
+import { ChoiceButtons, OVERLAYS } from '@/features/practice/ChoiceButtons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { answerDiff, commaList, convertRomajiAtCursor, formName, MEANING, type Choice } from '@/engine'
+import { answerDiff, convertRomajiAtCursor, MEANING } from '@/engine'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { ResultBar } from '@/features/practice/ResultBar'
 import { FormWhy } from '@/features/practice/Why'
@@ -27,6 +27,7 @@ export function QuizScreen(engine: Engine) {
   const inputRef = useRef<HTMLInputElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
   const topRef = useRef<HTMLElement>(null)
+  const askRef = useRef<HTMLHeadingElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
   const choices = questionData?.choices ?? null
   const [inputError, setInputError] = useState(false)
@@ -37,8 +38,9 @@ export function QuizScreen(engine: Engine) {
   }, [questionData])
 
   useEffect(() => {
-    // A Choice question has no text box: after the answer, Enter or Space on the focused Next goes on.
-    if (choices && feedback) nextRef.current?.focus()
+    // A Choice question has no text box. Its heading gets the focus: a screen reader reads the question, and Tab goes to the first choice.
+    // After the answer, Enter or Space on the focused Next goes on.
+    if (choices) (feedback ? nextRef : askRef).current?.focus({ preventScroll: true })
     else inputRef.current?.focus()
   }, [choices, feedback, questionData, showHint])
 
@@ -65,7 +67,7 @@ export function QuizScreen(engine: Engine) {
       if (e.key !== 'Enter') return
       // A key that is still down from the answer must not press Next.
       if (e.repeat) return e.preventDefault()
-      if (e.target instanceof Element && e.target.closest('button, a')) return
+      if (e.target instanceof Element && e.target.closest(`button, a, ${OVERLAYS}`)) return
       e.preventDefault()
       engine.proceed()
     }
@@ -118,7 +120,8 @@ export function QuizScreen(engine: Engine) {
       )}
 
       <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
-        <h1 className="text-lg md:text-xl md:leading-normal">
+        {/* No focus ring: the heading is not a control. */}
+        <h1 ref={askRef} tabIndex={choices ? -1 : undefined} className="text-lg focus-visible:outline-none md:text-xl md:leading-normal">
           <HighlightedPhrase phrase={questionData.questionPhrase} highlight={questionData.questionHighlight} />
         </h1>
         <p lang="ja" className="text-38 mt-0.5 leading-[1.75] font-bold text-balance wrap-anywhere md:text-5xl md:leading-[1.75]">
@@ -151,7 +154,10 @@ export function QuizScreen(engine: Engine) {
             labels={choices.map((c) => (
               <RubyText key={c.text} text={c.html} />
             ))}
-            english={!!acceptedChoice!.jp}
+            notes={choices.map((c) => (
+              <RubyText key={c.text} text={c.note} />
+            ))}
+            english={questionData.spec.transformation.type === MEANING}
             accepted={acceptedChoice!.text}
             feedback={feedback}
             onPick={engine.submitAnswer}
@@ -211,11 +217,6 @@ export function QuizScreen(engine: Engine) {
         </div>
       </div>
 
-      {feedback && choices && (
-        <p className="mt-4 leading-[1.7]">
-          <RubyText text={choiceForms(choices, questionData.explanation.dictionaryHtml)} />
-        </p>
-      )}
       {feedback && <FormWhy explanation={questionData.explanation} isTrick={questionData.isTrick} />}
 
       <div className="text-muted-foreground text-15 mt-6.5 flex flex-wrap gap-x-6 gap-y-2">
@@ -256,15 +257,6 @@ function reportHref(questionData: QuestionData): string {
     'What is wrong:',
   ]
   return `${REPORT_URL}?${new URLSearchParams({ title: `Problem with question ${questionData.spec.id}`, body: lines.join('\n') })}`
-}
-
-/** Names the Form of each choice. An English choice of the Meaning Quiz is named by its Japanese Form instead. */
-function choiceForms(choices: Choice[], dictionaryHtml: string): string {
-  const answer = choices.find((c) => c.accepted)!
-  const distractors = choices.filter((c) => !c.accepted)
-  return answer.jp
-    ? `${answer.jp} is the ${formName(answer.form)} of ${dictionaryHtml}.${distractors.length > 0 ? ` ${commaList(distractors.map((c) => `"${c.html}" is ${c.jp}`))}.` : ''}`
-    : `${answer.html} is the ${formName(answer.form)}.${distractors.length > 0 ? ` ${commaList(distractors.map((c) => `${c.html} is the ${formName(c.form)}`))}.` : ''}`
 }
 
 /** Bolds the `highlight` substring within `phrase`, e.g. "Change to the **past**.". */
