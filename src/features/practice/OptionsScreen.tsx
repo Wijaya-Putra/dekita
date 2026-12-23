@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { CheckChip, ChipNote, Chips, RadioChip, RadioChips } from '@/components/ui/chip'
@@ -7,11 +7,12 @@ import { Label } from '@/components/ui/label'
 import { MixedText } from '@/components/ui/mixed-text'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
+import { currentSpec, DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
-import { MODES, modeOf } from './modes'
+import { MODES } from './modes'
 import { FORM_EXAMPLES, FORMS_BY_FAMILY, formOptionName, LABELS } from './optionLabels'
+import { modeOfSpec } from './savedQuiz'
 import { SessionSummary } from './SessionSummary'
 import { SetupFrame } from './SetupFrame'
 
@@ -28,7 +29,7 @@ export function OptionsScreen(engine: Engine) {
 
   return (
     <SetupFrame mode={mode} onMode={engine.setMode}>
-      {engine.unfinishedQuiz && <UnfinishedQuiz quiz={engine.unfinishedQuiz} onContinue={engine.continueQuiz} />}
+      {engine.unfinishedQuiz && <UnfinishedQuiz quiz={engine.unfinishedQuiz} drill={engine.offeredDrill} onContinue={engine.continueQuiz} />}
       {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
       <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
         <div className="flex-1 max-md:pb-6">
@@ -63,18 +64,51 @@ export function OptionsScreen(engine: Engine) {
   )
 }
 
-/** The way back to the quiz that the learner left. Outlined, because Start stays the main action. */
-function UnfinishedQuiz({ quiz: { session, options }, onContinue }: { quiz: NonNullable<Engine['unfinishedQuiz']>; onContinue: () => void }) {
+/** The way back to the quiz that the learner left, and beside it the drill that "Practise this Word" asked for. Outlined, because Start stays the main action. */
+function UnfinishedQuiz({ quiz: { session }, drill, onContinue }: { quiz: NonNullable<Engine['unfinishedQuiz']>; drill: Engine['offeredDrill']; onContinue: () => void }) {
   const id = useId()
+  const row = 'flex flex-wrap items-center gap-x-4 gap-y-2.5'
   return (
-    <div className="bg-panel mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg p-4">
-      <Button variant="outline" size="lg" aria-describedby={id} onClick={onContinue}>
-        Continue your quiz
-      </Button>
-      <p id={id}>
-        {MODES.find((m) => m.id === modeOf(options.flags))!.label}, {session.masteredCount} of {session.totalQuestions} done
-      </p>
+    <div className="bg-panel mt-4 grid gap-4 rounded-lg p-4">
+      {drill && <UnfinishedQuizHeading />}
+      <div className={row}>
+        <Button variant="outline" size="lg" aria-describedby={id} onClick={onContinue}>
+          Continue your quiz
+        </Button>
+        <p id={id}>
+          {MODES.find((m) => m.id === modeOfSpec(currentSpec(session)))!.label}, {session.masteredCount} of {session.totalQuestions} done
+        </p>
+      </div>
+      {drill && (
+        <div className={row}>
+          {drill.name ? (
+            <>
+              <Button variant="outline" size="lg" className="h-auto min-h-12 shrink py-2 wrap-anywhere whitespace-normal" aria-describedby={`${id}-drill`} onClick={drill.start}>
+                <span>
+                  Practise <span lang="ja">{drill.name}</span>
+                </span>
+              </Button>
+              <p id={`${id}-drill`}>A new quiz with only this Word. It replaces your unfinished quiz.</p>
+            </>
+          ) : (
+            <p role="status" className="text-muted-foreground flex min-h-12 items-center">
+              Loading the Word…
+            </p>
+          )}
+        </div>
+      )}
     </div>
+  )
+}
+
+/** It gets the focus when it opens: the learner pressed "Practise this Word" and gets a choice, which a screen reader must say. Not a control, so it shows no focus ring. */
+function UnfinishedQuizHeading() {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => ref.current!.focus({ preventScroll: true }), [])
+  return (
+    <h2 ref={ref} tabIndex={-1} className="text-lg font-extrabold outline-none">
+      You have an unfinished quiz
+    </h2>
   )
 }
 

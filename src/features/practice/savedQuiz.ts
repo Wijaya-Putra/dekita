@@ -46,7 +46,8 @@ export function loadStoredOptions(): QuizOptions {
   }
 }
 
-const modeOfSpec = (spec?: QuestionSpec): Mode => (spec?.jlpt ? 'jlpt' : spec?.particle ? 'particles' : spec?.transformation.type === MEANING ? 'meaning' : 'conjugation')
+/** The mode of a question. The option flags can name another one: a drill of one Word ignores them. */
+export const modeOfSpec = (spec?: QuestionSpec): Mode => (spec?.jlpt ? 'jlpt' : spec?.particle ? 'particles' : spec?.transformation.type === MEANING ? 'meaning' : 'conjugation')
 
 /** A saved quiz, or null when there is none or it no longer fits the data (e.g. a Form was removed). stored: the options for a quiz that was saved without its own. */
 function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | null {

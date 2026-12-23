@@ -215,6 +215,100 @@ describe('a mode link while a quiz is unfinished (issue #190)', () => {
   })
 })
 
+describe('"Practise this Word" with an unfinished quiz (issue #205)', () => {
+  const wordLink = (word: string) => `?word=${encodeURIComponent(word)}`
+  const continueButton = () => screen.queryByRole('button', { name: 'Continue your quiz' })
+  const drillButton = (name = '食べる') => screen.queryByRole('button', { name: `Practise ${name}` })
+  const savedWords = () => [...new Set((JSON.parse(localStorage.getItem('conjugationDrillSession')!).queue as QuestionSpec[]).map(({ entry }) => entry))]
+
+  it('asks first: the setup names both quizzes, and nothing changes until the learner picks one', () => {
+    save({ ...TWO, queue: TWO.queue.slice(1), masteredCount: 1 })
+    const saved = savedWords()
+    // A reload, or Forward from the Word page, asks again.
+    for (let i = 0; i < 2; i++) {
+      open(wordLink('食べる'))
+      onSetup()
+      expect(screen.getByRole('heading', { level: 2, name: 'You have an unfinished quiz' })).toHaveFocus()
+      expect(continueButton()).toHaveAccessibleDescription('Conjugation, 1 of 2 done')
+      expect(drillButton()).toHaveAccessibleDescription('A new quiz with only this Word. It replaces your unfinished quiz.')
+      expect(window.location.search).toBe(wordLink('食べる'))
+      expect(savedWords()).toEqual(saved)
+    }
+    press('Clear all Forms')
+    press('Particles')
+    expect(drillButton()).toBeInTheDocument()
+    expect(savedWords()).toEqual(saved)
+  })
+
+  it('"Practise 食べる" starts the drill, which is the unfinished quiz from then on', () => {
+    save(TWO)
+    open(wordLink('食べる'))
+    press('Practise 食べる')
+    expect(screen.getByText('0 of 10 done')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveFocus()
+    expect(savedWords()).toEqual(['食べる'])
+    expect(window.location.search).toBe('')
+  })
+
+  it('"Continue your quiz" opens the old question, and a reload does not ask again', () => {
+    save(TWO)
+    open(wordLink('来る'))
+    press('Continue your quiz')
+    expect(heading()).toHaveTextContent('Change to the negative.')
+    expect(window.location.search).toBe('')
+    expect(savedWords()).toEqual(['食べる', '飲む'])
+    press('End session')
+    press('New session')
+    expect(continueButton()).not.toBeInTheDocument()
+    expect(drillButton('来る')).not.toBeInTheDocument()
+  })
+
+  it('Start in the setup also answers the question', () => {
+    save(TWO)
+    open(wordLink('来る'))
+    press('Start')
+    expect(screen.getByText('0 of 10 done')).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
+  it('loads a rare Word first, and the unfinished quiz can go on in the meantime', async () => {
+    save(TWO)
+    open(wordLink('あどけない'))
+    expect(screen.getByText('Loading the Word…')).toBeInTheDocument()
+    expect(continueButton()).toBeInTheDocument()
+    await waitFor(() => expect(drillButton('あどけない')).toBeInTheDocument(), { timeout: 15_000 })
+    onSetup()
+    expect(savedWords()).toEqual(['食べる', '飲む'])
+    press('Practise あどけない')
+    expect(savedWords()).toEqual(['あどけない'])
+  })
+
+  it.each([
+    ['__no_such_word__', /has no Word/],
+    ['禁ず', /No questions for/],
+  ])('offers only the unfinished quiz for %s, which has no drill', async (word, message) => {
+    save(TWO)
+    open(wordLink(word))
+    expect(await screen.findByRole('alert', undefined, { timeout: 15_000 })).toHaveTextContent(message)
+    expect(continueButton()).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Practise / })).not.toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
+  it.each([
+    ['meaning', 'Meaning Quiz'],
+    ['particles', 'Particles'],
+    ['jlpt', 'JLPT Drill'],
+  ] as const)('names an unfinished %s quiz by its own mode, and then the drill by Conjugation', (mode, label) => {
+    save(savedSessions[mode].main, {}, mode)
+    open(wordLink('食べる'))
+    expect(continueButton()).toHaveAccessibleDescription(new RegExp(`^${label}, 1 of \\d done$`))
+    press('Practise 食べる')
+    open('?mode=conjugation')
+    expect(continueButton()).toHaveAccessibleDescription('Conjugation, 0 of 10 done')
+  })
+})
+
 describe('the focus after "New session" (issue #195)', () => {
   it('goes to the heading of the setup, but not when the page opens', () => {
     save(TWO)

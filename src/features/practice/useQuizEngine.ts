@@ -15,6 +15,7 @@ import {
   getVerbForms,
   groupLogByQuestion,
   isSessionComplete,
+  kanjiForm,
   JLPT_LEVELS,
   JLPT_SECTIONS,
   JLPT_TYPES,
@@ -386,26 +387,39 @@ export function useQuizEngine(search: string = window.location.search) {
     beginRandomSession(fillInBlankSpecs(words, sentences, questionPool, formsByWord, options))
   }
 
-  /** A quiz with only one Word: random Forms of that Word, whatever the filters say. */
-  function startWordDrill(entry: string) {
+  /** Why a Word has no drill, if so. */
+  function wordDrillError(entry: string): string | null {
     const forms = ownValue(formsByWord, entry)
-    if (!forms || words[entry].unverified) {
-      setStartError(`The Dictionary has no Word "${entry}".`)
-      return
-    }
-    const specs = randomPart(drillTransformations(forms, transformations)).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
-    if (specs.length > 0) beginSession(specs)
-    else setStartError(`No questions for "${entry}".`)
+    if (!forms || words[entry].unverified) return `The Dictionary has no Word "${entry}".`
+    return drillTransformations(forms, transformations).length ? null : `No questions for "${entry}".`
   }
 
-  // Starts the drill once its Word is found. The key leaves the URL, so that a reload does not start it again.
-  useEffect(() => {
-    if (!drillWord || !drillWords) return
+  /** A quiz with only one Word: random Forms of that Word, whatever the filters say. */
+  function startWordDrill(entry: string) {
+    const specs = randomPart(drillTransformations(formsByWord[entry], transformations)).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
+    beginSession(specs)
+  }
+
+  /** The link to a drill is done. Its key leaves the URL, so that a reload does not start or offer it again. */
+  function forgetDrillWord() {
+    if (!drillWord) return
     setDrillWord(null)
     window.history.replaceState(null, '', window.location.pathname)
-    startWordDrill(drillWord)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- startWordDrill reads the current render's Words
+  }
+
+  const drillError = drillWord && drillWords ? wordDrillError(drillWord) : null
+  // Starts the drill once its Word is found. With an unfinished quiz the learner chooses first, and until then the key stays in the URL for a reload.
+  useEffect(() => {
+    if (!drillWord || !drillWords) return
+    if (drillError) {
+      forgetDrillWord()
+      setStartError(drillError)
+    } else if (!unfinishedQuiz) startWordDrill(drillWord)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions read the current render's Words
   }, [drillWord, drillWords])
+  /** The drill that the setup offers beside the unfinished quiz. name: the dictionary form, or null while the Word loads. */
+  const offeredDrill =
+    drillWord && unfinishedQuiz && !drillError ? { name: drillWords && kanjiForm(words[drillWord].dictionary), start: () => startWordDrill(drillWord) } : null
 
   /** A Conjugation quiz. A pool smaller than the requested length gives a shorter quiz, never a repeated question. */
   function startConjugationQuiz() {
@@ -419,7 +433,7 @@ export function useQuizEngine(search: string = window.location.search) {
 
   function showSession(next: SessionState, opts: QuizOptions) {
     setStartError(null)
-    setDrillWord(null)
+    forgetDrillWord()
     setUnfinishedQuiz(null)
     setSession(next)
     setScreen('quiz')
@@ -577,6 +591,7 @@ export function useQuizEngine(search: string = window.location.search) {
     endSession,
     practiseAgain,
     unfinishedQuiz,
+    offeredDrill,
     continueQuiz,
     toggleHint,
     backToStart,
