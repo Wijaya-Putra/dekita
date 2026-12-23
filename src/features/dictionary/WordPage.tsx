@@ -19,12 +19,14 @@ const MAX_TOP_MEANINGS = 5
 export interface WordPageProps {
   wordKey: string
   word: Word
-  /** Every JMdict meaning, one per sense; falls back to the short meaning. */
+  /** Every JMdict meaning, one per sense, with the usual one first; falls back to the short meaning. */
   meanings: string[]
   /** The curated sentence first, then the Tatoeba sentences, each once. */
   sentences: Array<Pick<ExampleSentence, 'jp' | 'en' | 'id'>>
   /** What a learner must know about the Word beside its Verb Group. */
   note?: string
+  /** False for a Word with only one Form: no question can ask it. */
+  canPractise: boolean
   forms: FormRow[]
 }
 
@@ -68,7 +70,7 @@ function KeyForms({ group, forms, note }: Pick<WordPageProps, 'forms' | 'note'> 
 }
 
 /** One Dictionary page: everything about one Word, with a table of every Form. */
-export function WordPage({ wordKey, word, meanings: [meaning, ...others], sentences, note, forms }: WordPageProps) {
+export function WordPage({ wordKey, word, meanings: [meaning, ...others], sentences, note, canPractise, forms }: WordPageProps) {
   const spelling = kanjiForm(word.dictionary)
   const othersOnTop = others.length <= MAX_TOP_MEANINGS
   return (
@@ -91,9 +93,11 @@ export function WordPage({ wordKey, word, meanings: [meaning, ...others], senten
           <p className={cn('mt-2 leading-[1.4] font-bold text-pretty', meaning.length > 80 ? 'text-lg md:text-xl' : 'text-xl md:text-2xl')}>{meaning}</p>
           {others.length > 0 && othersOnTop && <MoreMeanings meanings={others} className="mt-1" />}
         </div>
-        <Button asChild size="lg" className="md:mt-9">
-          <Link href={`/practice?word=${encodeURIComponent(wordKey)}`}>Practise this Word</Link>
-        </Button>
+        {canPractise && (
+          <Button asChild size="lg" className="md:mt-9">
+            <Link href={`/practice?word=${encodeURIComponent(wordKey)}`}>Practise this Word</Link>
+          </Button>
+        )}
       </header>
       {!othersOnTop && <MoreMeanings meanings={others} className="mt-6 gap-x-10 pl-8 md:mt-3 md:columns-2 [&>li]:break-inside-avoid" />}
       <KeyForms group={word.group} forms={forms} note={note} />

@@ -1,4 +1,4 @@
-import type { Transformation, WordConjugations } from './types'
+import type { Transformation, VerbFormSet, WordConjugations } from './types'
 
 export function arrayDifference<T>(a: T[], b: T[]): T[] {
   return a.filter((x) => !b.includes(x))
@@ -98,6 +98,10 @@ function calculateTags(tagString: string): string[] {
   if (dictionaryIndex !== -1) tags.splice(dictionaryIndex, 1)
   return tags
 }
+
+/** What a drill of one Word can ask: every change between two Forms that the Word has. */
+export const drillTransformations = (forms: VerbFormSet, transformations: Transformation[]) =>
+  transformations.filter((t) => !t.tags.includes('trick') && forms.furigana[t.from]?.length && forms.furigana[t.to]?.length)
 
 /**
  * Builds the full graph of question transformations (e.g. "plain" -> "negative")

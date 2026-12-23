@@ -340,8 +340,9 @@ describe('useQuizEngine', () => {
       expect(hook.result.current.session!.queue.every((spec) => spec.entry === '明白だ')).toBe(true)
     })
 
-    it('says so when the Word does not exist', async () => {
-      window.history.replaceState(null, '', '/practice?word=__no_such_word__')
+    // Every object has a "constructor", so a plain lookup would find one.
+    it.each(['__no_such_word__', 'constructor', '__proto__'])('says so when the Word does not exist: %s (issues #23 and #205)', async (word) => {
+      window.history.replaceState(null, '', '/practice?word=' + word)
       const hook = renderHook(() => useQuizEngine())
       await waitFor(() => expect(hook.result.current.startError).toMatch(/no Word/), { timeout: 15000 })
       expect(hook.result.current.screen).toBe('options')

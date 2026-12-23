@@ -14,7 +14,8 @@ function Spelling({ kanji, kana }: { kanji: string; kana: string }) {
   if (text !== kanji || toHiragana(kanji) === toHiragana(kana)) return <RubyText text={text} />
   let end = 0
   while (kanji.at(-end - 1) === kana.at(-end - 1)) end++
-  return <RubyText text={[{ text: kanji.slice(0, -end), ruby: kana.slice(0, -end) }, { text: kanji.slice(-end) }]} />
+  // A Stem can have no shared ending, and slice(0, -0) is empty.
+  return <RubyText text={[{ text: kanji.slice(0, kanji.length - end), ruby: kana.slice(0, kana.length - end) }, { text: kanji.slice(kanji.length - end) }]} />
 }
 
 /** Every spelling of a Form, each on its own line. */

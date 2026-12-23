@@ -10,6 +10,7 @@ import {
   countQuestions,
   currentSpec,
   DEFAULT_OPTIONS,
+  drillTransformations,
   fillInBlankSpecs,
   getVerbForms,
   groupLogByQuestion,
@@ -43,6 +44,7 @@ import {
   type VerbFormSet,
   type WordsMap,
 } from '@/engine'
+import { ownValue } from '@/lib/utils'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
 import { isWordSpec, loadScore, loadStoredOptions, loadUnfinishedQuiz, quizToSave, saveScore, saveUnfinishedQuiz } from './savedQuiz'
 import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
@@ -112,13 +114,13 @@ export function useQuizEngine(search: string = window.location.search) {
   // "Practise this Word" on a Dictionary page links to /practice?word=<Word key>.
   const [drillWord, setDrillWord] = useState(() => new URLSearchParams(search).get('word'))
   // Only the one drill Word joins the quiz Words: conjugating a whole JMdict file takes seconds. null: still looking for it.
-  const [drillWords, setDrillWords] = useState<WordsMap | null>(() => (drillWord && !curatedWords[drillWord] ? null : {}))
+  const [drillWords, setDrillWords] = useState<WordsMap | null>(() => (drillWord && !ownValue(curatedWords, drillWord) ? null : {}))
   useEffect(() => {
     if (!drillWord || drillWords) return
     let cancelled = false
     const find = async () => {
       for (const load of [() => import('@/data/jmdict-common.json'), () => import('@/data/jmdict-uncommon.json')]) {
-        const word = ((await load()).default as unknown as WordsMap)[drillWord]
+        const word = ownValue((await load()).default as unknown as WordsMap, drillWord)
         if (word) return { [drillWord]: word }
       }
       return {}
@@ -386,13 +388,12 @@ export function useQuizEngine(search: string = window.location.search) {
 
   /** A quiz with only one Word: random Forms of that Word, whatever the filters say. */
   function startWordDrill(entry: string) {
-    const forms = formsByWord[entry]
-    if (!forms || words[entry]?.unverified) {
+    const forms = ownValue(formsByWord, entry)
+    if (!forms || words[entry].unverified) {
       setStartError(`The Dictionary has no Word "${entry}".`)
       return
     }
-    const candidates = transformations.filter((t) => !t.tags.includes('trick') && forms.furigana[t.from]?.length && forms.furigana[t.to]?.length)
-    const specs = randomPart(candidates).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
+    const specs = randomPart(drillTransformations(forms, transformations)).map((transformation) => ({ entry, transformation, id: entry + '::' + transformation.from + '::' + transformation.to }))
     if (specs.length > 0) beginSession(specs)
     else setStartError(`No questions for "${entry}".`)
   }

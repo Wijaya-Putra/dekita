@@ -6,7 +6,7 @@ import { wordWithParenReading } from './furigana'
 import { buildMeaningChoices } from './meaningQuiz'
 import { getLevelLabels } from './options'
 import { changeWording, fillInWording, formName, MEANING_QUESTION } from './questionWording'
-import { explainRule, groupLabel as labelOf, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
+import { explainRule, groupLabel as labelOf, noteBeyondGroup, type GivenForm, type RuleExplanation, type RuleWord } from './ruleExplanation'
 import { MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Word, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
@@ -119,8 +119,6 @@ export function buildQuestionData(
           { words: [firstWord], caption: `${capitalized(formName(firstForm))}, ${groupLabel}` },
           { words: answerReadingHtml, caption: askedName },
         ]
-  const note = word.notes[0] ?? ''
-  const noteRepeatsGroup = / is an? (.*)\.$/.exec(note)?.[1] === groupLabel
 
   // The Accepted Answer choice keeps the spelling that the question shows: the blank of the sentence, or the given Word of a trick question.
   const blankIndex = spec.sentence ? Math.max(0, answerKanji.indexOf(spec.sentence.blank), answerKana.indexOf(spec.sentence.blank)) : 0
@@ -156,7 +154,7 @@ export function buildQuestionData(
       meaning: isMeaning ? '' : word.meaning,
       sentenceJp: word.sentences[0],
       sentenceEn: word.sentences[1],
-      notes: noteRepeatsGroup ? '' : note,
+      notes: noteBeyondGroup(word) ?? '',
       groupLabel,
       hintGroup: hintGroup(ruleWord, transformation.to),
       conversionHint: ownRules ? getConversionHint(ruleWord, transformation.to, ownRules, given) : '',

@@ -4,7 +4,7 @@ import moved from '@/data/moved-words.json'
 import { FORM_FAMILIES, formGloss, formPlace, toHiragana, type FormRow } from '@/engine'
 import DictionaryWordPage, { generateMetadata, generateStaticParams } from '../../../app/dictionary/[word]/page'
 import { formFromSlug, guideFromSlug } from '../guide/guideData'
-import { ALL_WORDS, PRERENDERED_KEYS } from './data'
+import { ALL_WORDS, MEANINGS, PRERENDERED_KEYS } from './data'
 import { wordPageProps } from './wordPageData'
 
 afterEach(cleanup)
@@ -63,12 +63,39 @@ describe('/dictionary/[word]', () => {
     expect(button.compareDocumentPosition(screen.getByRole('list', { name: 'More meanings' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it('shows what the data says about a Verb Group beyond its name (issue #205)', async () => {
-    await open('信ずる')
-    expect(screen.getByText(/It conjugates like the ichidan verb/)).toBeInTheDocument()
-    cleanup()
-    await open('食べる')
-    expect(screen.queryByText(/is an ichidan verb/)).not.toBeInTheDocument()
+  it.each([
+    ['信ずる', '信ずる is a 〜ずる verb. It conjugates like the ichidan verb 〜じる (信ずる → 信じない).'],
+    ['行く', '行く is a godan verb with irregular て and た forms (行って, 行った).'],
+    ['問う', '問う is a godan verb with irregular て and た forms (問うて, 問うた).'],
+    ['愛する', '愛する is a suru verb, but its negative is 愛さない.'],
+  ])('shows what the data says about %s beyond the name of its Verb Group (issue #205)', async (key, note) => {
+    await open(key)
+    expect(screen.getByText((_, element) => element!.tagName === 'P' && element!.textContent === note)).toBeInTheDocument()
+  })
+
+  it.each(['食べる', '来る', 'いる'])('shows no note that only names the kind of %s (issue #205)', async (key) => {
+    await open(key)
+    expect(screen.queryByText(/ is an? /)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['いる', 'to be (of animate objects); to exist', 'to shoot (arrow, bolt, dart)'],
+    ['あげる', 'to give', 'to raise; to elevate'],
+    ['差す', 'to hold up (an umbrella, etc.); to put up; to raise', 'to shine'],
+    // The noun "sign" is not the verb "to sign", so nothing changes.
+    ['サイン', 'autograph; signature', 'sign; signal; indication'],
+    ['低い', 'low (rank, degree, value, content, quality, etc.)', 'low (position); close to the ground'],
+  ])('opens %s with its usual meaning and keeps the order of the others, also in the meta description (issue #205)', async (key, first, second) => {
+    await open(key)
+    expect(screen.getByRole('heading', { name: 'Meanings' }).nextElementSibling).toHaveTextContent(first)
+    expect(meanings()[0]).toBe(second)
+    expect(new Set([first, ...meanings()])).toEqual(new Set(MEANINGS[key]))
+    expect((await generateMetadata(params(key))).description).toContain(`means "${first.split(/[;(]/)[0].trim()}`)
+  })
+
+  it.each(['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty'])('gives the Not found page for /dictionary/%s, a name that every object has (issue #205)', async (word) => {
+    await expect(DictionaryWordPage(params(word))).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' })
+    expect((await generateMetadata(params(word))).title).toBe('Page not found | Dekita')
   })
 
   it('shows at most 10 Example Sentences with their sources (issue #205)', async () => {
@@ -111,6 +138,8 @@ describe('/dictionary/[word]', () => {
     cleanup()
     await open('ネ申だ')
     expect(row(/^Plain non-past/)).toHaveTextContent('ネ申(かみ)だネ申(かみ)ではないor ネ申(かみ)じゃない')
+    // The stem has no ending that the spelling and the reading share.
+    expect(facts()).toContain('Stem: ネ申(かみ)')
   })
 
   it('names the columns, and links each Form name to its Form page (issue #205)', async () => {
@@ -149,6 +178,11 @@ describe('/dictionary/[word]', () => {
   it('links "Practise this Word" to a quiz with only this Word', async () => {
     await open('爽快だ')
     expect(screen.getByRole('link', { name: 'Practise this Word' })).toHaveAttribute('href', '/practice?word=' + encodeURIComponent('爽快だ'))
+  })
+
+  it.each(['禁ず', 'ウザイ'])('has no "Practise this Word" for %s, because no question can ask it (issue #205)', async (key) => {
+    await open(key)
+    expect(screen.queryByRole('link', { name: 'Practise this Word' })).not.toBeInTheDocument()
   })
 
   it('gives each Word its own title and meta description', async () => {

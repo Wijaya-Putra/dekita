@@ -25,6 +25,9 @@ export const GROUP_LABELS: Record<string, string> = {
 
 export const groupLabel = (group: string) => GROUP_LABELS[group] ?? group
 
+/** The note of a Word, unless it only names the kind of the Word ("食べる is an ichidan verb."), as the Verb Group beside it does. */
+export const noteBeyondGroup = ({ notes }: Pick<Word, 'notes'>) => notes.find((note) => !/^\S+ is an? (\S+ )?(verb|[いな]-adjective)\.$/.test(note))
+
 /** "a" or "an" in front of a Verb Group: "a godan verb", "an い-adjective". The h of "honorific" is silent. */
 export const articleOf = (label: string) => (/^([aeiouい愛]|hono)/.test(label) ? 'an' : 'a')
 
