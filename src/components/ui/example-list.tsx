@@ -26,7 +26,7 @@ export function ExampleList({ items, furigana = false }: { items: ExampleItem[];
           <li key={i} className="grid grid-cols-[24px_minmax(0,1fr)] items-baseline gap-x-2 gap-y-0.5 border-b py-3.5 md:grid-cols-[28px_minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-3">
             <span className="text-muted-foreground text-sm tabular-nums">{i + 1}</span>{' '}
             <div>
-              <p lang="ja" className={cn('text-xl font-medium text-pretty wrap-anywhere [word-break:auto-phrase]', furigana ? 'leading-[2.1]' : 'leading-[1.7]')}>
+              <p lang="ja" className={cn('text-xl font-medium text-pretty wrap-anywhere [word-break:auto-phrase]', furigana ? 'leading-[2.3]' : 'leading-[1.7]')}>
                 {ja}
               </p>
               {below}
