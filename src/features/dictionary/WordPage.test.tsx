@@ -1,7 +1,9 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import moved from '@/data/moved-words.json'
+import { FORM_FAMILIES, formGloss, formPlace, toHiragana, type FormRow } from '@/engine'
 import DictionaryWordPage, { generateMetadata, generateStaticParams } from '../../../app/dictionary/[word]/page'
+import { formFromSlug, guideFromSlug } from '../guide/guideData'
 import { ALL_WORDS, PRERENDERED_KEYS } from './data'
 import { wordPageProps } from './wordPageData'
 
@@ -9,54 +11,140 @@ afterEach(cleanup)
 
 const params = (word: string) => ({ params: Promise.resolve({ word }) })
 
+const open = async (word: string) => render(await DictionaryWordPage(params(encodeURIComponent(word))))
+
+/** The meanings after the first one. */
+const meanings = () => [...(screen.queryByRole('list', { name: 'More meanings' })?.children ?? [])].map((li) => li.textContent)
+const facts = () => [...screen.getByRole('region', { name: 'Key Forms' }).querySelectorAll('dt')].map((dt) => `${dt.textContent}: ${dt.nextElementSibling!.textContent}`)
+
+/** The spellings in a cell, each with its reading in hiragana: "来ない こない". */
+const spellings = (cell: HTMLElement) =>
+  (cell.querySelector('p') ? [...cell.querySelectorAll('p')] : [cell])
+    .map((spelling) => {
+      const [kanji, kana] = ['rt, rp, .sr-only', 'rp, .sr-only'].map((hidden) => {
+        const copy = spelling.cloneNode(true) as HTMLElement
+        copy.querySelectorAll(hidden).forEach((e) => e.remove())
+        return copy
+      })
+      kana.querySelectorAll('ruby').forEach((ruby) => ruby.replaceWith(ruby.querySelector('rt')!.textContent!))
+      return kanji.textContent && `${kanji.textContent} ${toHiragana(kana.textContent!)}`
+    })
+    .filter(Boolean)
+
 describe('/dictionary/[word]', () => {
-  it('shows the spelling, reading, every meaning, Verb Group, JLPT Level and a table of every Form', async () => {
-    render(await DictionaryWordPage(params('食べる')))
+  it('shows the spelling, reading, JLPT Level, Common Word mark, every meaning and the Verb Group at the top (issue #205)', async () => {
+    await open('食べる')
     expect(screen.getByRole('heading', { level: 1, name: '食べる' })).toBeInTheDocument()
-    expect(within(screen.getByRole('banner')).getByText('たべる')).toBeInTheDocument()
-    const meanings = within(screen.getByRole('heading', { name: 'Meanings' }).parentElement!).getAllByRole('listitem')
-    expect(meanings.map((li) => li.textContent)).toContain('to eat')
-    expect(meanings.length).toBeGreaterThan(1)
-    expect(screen.getByText('ichidan verb')).toBeInTheDocument()
-    expect(screen.getByText('JLPT N5 (est.)')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Example Sentences' })).toBeInTheDocument()
+    const top = within(screen.getByRole('banner'))
+    expect(top.getByText('たべる')).toBeInTheDocument()
+    expect(top.getByText('N5 (est.)')).toBeInTheDocument()
+    expect(top.getByText('Common Word')).toBeInTheDocument()
+    expect(top.getByRole('heading', { level: 2, name: 'Meanings' })).toBeInTheDocument()
+    expect(top.getByText('to eat')).toBeInTheDocument()
+    expect(meanings()).toEqual(['to live on (e.g. a salary); to live off; to subsist on'])
+    expect(screen.getByRole('list', { name: 'More meanings' })).toHaveAttribute('start', '2')
+    expect(facts()).toEqual(['Verb Group: ichidan verb', 'Stem: 食(た)べ', 'Te-form: 食(た)べて'])
   })
 
-  it('shows a summary, then every Form in one table with Positive and Negative columns (issue #75)', async () => {
-    render(await DictionaryWordPage(params('食べる')))
-    const summary = within(screen.getByRole('region', { name: 'Summary' }))
-    expect(summary.getByText('ichidan verb')).toBeInTheDocument()
-    expect(summary.getByText('Stem').nextElementSibling).toHaveTextContent('食べ')
-    expect(summary.getByText('Te-form').nextElementSibling).toHaveTextContent('食べて')
-
-    const table = within(screen.getByRole('table', { name: 'Every Form' }))
-    expect(table.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Positive', 'Negative'])
-    expect(table.getByRole('heading', { level: 3, name: /^Progressive/ })).toBeInTheDocument()
-    expect(table.getByRole('link', { name: 'Progressive (〜ている) in Forms' })).toHaveAttribute('href', '/forms/progressive')
-    const politePast = table.getAllByRole('rowheader', { name: /^Polite past/ })[0].closest('tr')!
-    expect(politePast).toHaveTextContent('食べました')
-    expect(politePast).toHaveTextContent('食べませんでした')
-    expect(politePast).toHaveTextContent('did ~')
-    expect(table.getAllByRole('rowheader', { name: /^Te-form/ })[0].closest('tr')).toHaveTextContent('食べて')
+  it('shows a Word with one meaning, no JLPT Level, no Example Sentences and a kana spelling without empty parts (issue #205)', async () => {
+    await open('あどけない') // an uncommon Word
+    expect(screen.getByText('No JLPT Level')).toBeInTheDocument()
+    expect(screen.queryByText('Common Word')).not.toBeInTheDocument()
+    expect(meanings()).toEqual([])
+    expect(screen.queryByRole('heading', { name: 'Example Sentences' })).not.toBeInTheDocument()
+    // The reading is the spelling, so it does not show twice.
+    expect(screen.getAllByText('あどけない')).toHaveLength(2) // the heading and the plain non-past
   })
 
-  it('takes the stem of an adjective from its dictionary form, not from 無さそう (issue #178)', async () => {
-    render(await DictionaryWordPage(params('無い')))
-    const stem = within(screen.getByRole('region', { name: 'Summary' })).getByText('Stem').nextElementSibling
-    expect(stem).toHaveTextContent('無')
-    expect(stem).not.toHaveTextContent('さ')
+  it('keeps "Practise this Word" near the top when a Word has very many meanings (issue #205)', async () => {
+    await open('立てる')
+    expect(meanings()).toHaveLength(26)
+    const button = screen.getByRole('link', { name: 'Practise this Word' })
+    expect(button.compareDocumentPosition(screen.getByRole('list', { name: 'More meanings' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it('still shows every Form of the Word (issue #75)', async () => {
-    const props = wordPageProps('来る')!
-    render(await DictionaryWordPage(params('来る')))
-    const table = screen.getByRole('table', { name: 'Every Form' })
-    for (const row of props.forms) for (const kanji of row.kanji) expect(table).toHaveTextContent(kanji)
+  it('shows what the data says about a Verb Group beyond its name (issue #205)', async () => {
+    await open('信ずる')
+    expect(screen.getByText(/It conjugates like the ichidan verb/)).toBeInTheDocument()
+    cleanup()
+    await open('食べる')
+    expect(screen.queryByText(/is an ichidan verb/)).not.toBeInTheDocument()
   })
 
-  it('says "No level" for a Word with no JLPT Level, and links "Practise this Word" to a quiz with only this Word', async () => {
-    render(await DictionaryWordPage(params(encodeURIComponent('爽快だ'))))
-    expect(screen.getByText('No level')).toBeInTheDocument()
+  it('shows at most 10 Example Sentences with their sources (issue #205)', async () => {
+    await open('食べる')
+    const list = within(screen.getByRole('region', { name: 'Example Sentences' }))
+    expect(list.getAllByRole('listitem')).toHaveLength(10)
+    expect(list.getByText('猫は魚を食べる。')).toBeInTheDocument()
+    expect(list.getByText(/written for this site/)).toBeInTheDocument()
+    expect(list.getByRole('link', { name: 'Tatoeba #5160' })).toHaveAttribute('href', 'https://tatoeba.org/sentences/show/5160')
+  })
+
+  // One Word of every Verb Group, the Words with blocked Forms, and one whose kanji do not have the reading (ネ申だ is かみだ).
+  it.each(['書く', '食べる', '勉強', '来る', '行く', 'ある', 'いる', 'おる', '知る', 'いらっしゃる', '愛する', '演ずる', '問う', '大きい', 'いい', '静かだ', '学生だ', '夏バテ', '禁ず', 'ウザイ', 'ネ申だ'])(
+    'has every Form of %s in the table of its Form Family, with its Form Gloss, furigana and every alternative (issue #205)',
+    async (key) => {
+      await open(key)
+      const { word, forms } = wordPageProps(key)!
+      const spellingsOf = (row: FormRow) => row.kanji.map((kanji, i) => `${kanji} ${toHiragana(row.kana[i])}`)
+      for (const row of forms) {
+        const { family, cell } = formPlace(row.form)
+        const { label } = FORM_FAMILIES.find((f) => f.key === family)!
+        const table = within(screen.getByRole('table', { name: cell ? label : `${label}: list` }))
+        const name = cell ? `${cell.polite ? 'Polite' : 'Plain'} ${cell.past ? 'past' : 'non-past'}` : row.label
+        const header = table.getAllByRole('rowheader').find((th) => th.firstElementChild!.textContent === name)!
+        const cells = within(header.closest('tr')!).getAllByRole('cell')
+        expect(spellings(cells[cell?.negative ? 1 : 0]), row.form).toEqual(spellingsOf(row))
+        if (!cell?.negative) expect(header, row.form).toHaveTextContent(formGloss(row.form, word.group))
+      }
+      // Nothing more than these Forms.
+      const shown = screen.getAllByRole('table').flatMap((table) => within(table).getAllByRole('cell').flatMap(spellings))
+      expect(shown).toHaveLength(forms.flatMap((row) => row.kanji).length)
+    },
+  )
+
+  it('puts the furigana of a changed reading above the kanji (issue #205)', async () => {
+    await open('来る')
+    const row = (name: RegExp) => within(screen.getByRole('table', { name: 'Plain and polite' })).getByRole('row', { name })
+    expect(row(/^Plain non-past/)).toHaveTextContent('来(く)る来(こ)ない')
+    expect(row(/^Polite non-past/)).toHaveTextContent('来(き)ます来(き)ません')
+  })
+
+  it('names the columns, and links each Form name to its Form page (issue #205)', async () => {
+    await open('食べる')
+    const plain = within(screen.getByRole('table', { name: 'Plain and polite' }))
+    expect(plain.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Form', 'Positive', 'Negative'])
+    expect(plain.queryByRole('link', { name: 'Plain non-past' })).not.toBeInTheDocument() // the dictionary form has no page
+    expect(plain.getByRole('link', { name: 'Polite past' })).toHaveAttribute('href', '/forms/polite-past')
+    const other = within(screen.getByRole('table', { name: 'Connective and other: list' }))
+    expect(other.getByRole('link', { name: 'Te-form negative' })).toHaveAttribute('href', '/forms/te-form-negative')
+    for (const link of screen.getAllByRole<HTMLAnchorElement>('link').filter((a) => a.pathname.startsWith('/forms/'))) {
+      const slug = link.pathname.replace('/forms/', '')
+      expect(formFromSlug(slug) ?? guideFromSlug(slug), slug).toBeTruthy()
+    }
+  })
+
+  it('jumps to each Form Family that the Word has, and "How it works" opens the page that explains it (issue #205)', async () => {
+    await open('静かだ')
+    const links = within(screen.getByRole('navigation', { name: 'Form Families' })).getAllByRole<HTMLAnchorElement>('link')
+    expect(links.map((a) => [a.textContent, document.querySelector(a.hash)?.textContent])).toEqual([
+      ['Plain and polite', 'Plain and polite'],
+      ['Connective and other', 'Connective and other'],
+    ])
+    expect(screen.getByRole('link', { name: 'How it works: Plain and polite' })).toHaveAttribute('href', '/forms/adjectives#na-adjectives')
+    expect(screen.getByRole('link', { name: 'How it works: Connective and other' })).toHaveAttribute('href', '/forms/adjectives#endings')
+    cleanup()
+    await open('食べる')
+    expect(within(screen.getByRole('navigation', { name: 'Form Families' })).getAllByRole('link')).toHaveLength(9)
+    expect(screen.getByRole('link', { name: 'How it works: Desire (〜たい)' })).toHaveAttribute('href', '/forms/desire')
+    cleanup()
+    // One Form Family needs no links to it.
+    await open('禁ず')
+    expect(screen.queryByRole('navigation', { name: 'Form Families' })).not.toBeInTheDocument()
+  })
+
+  it('links "Practise this Word" to a quiz with only this Word', async () => {
+    await open('爽快だ')
     expect(screen.getByRole('link', { name: 'Practise this Word' })).toHaveAttribute('href', '/practice?word=' + encodeURIComponent('爽快だ'))
   })
 

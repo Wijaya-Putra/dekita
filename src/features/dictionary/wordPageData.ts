@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { formTable, GROUP_LABELS, kanjiForm } from '@/engine'
+import { formTable, GROUP_LABELS, kanjiForm, type Word } from '@/engine'
 import { pageMetadata, pageTitle, wordPath } from '@/lib/site'
 import { ALL_WORDS, MEANINGS, MOVED, RULES, SENTENCES } from './data'
 import type { WordPageProps } from './WordPage'
@@ -13,6 +13,9 @@ function keyOf(segment: string): string {
   }
 }
 
+/** The note of a Word, when it says more than the name of the Verb Group ("食べる is an ichidan verb."). */
+const noteOf = ({ notes = [] }: Word) => notes.find((note) => !/^\S+ is an? [^.]*\.$/.test(note))
+
 /** Everything the page for one Word shows, or null when no Word has this key. */
 export function wordPageProps(segment: string): WordPageProps | null {
   const wordKey = keyOf(segment)
@@ -21,7 +24,7 @@ export function wordPageProps(segment: string): WordPageProps | null {
   // A curated Word can repeat one of its Tatoeba sentences, so keep each sentence once.
   const handSentence = word.sentences[0] ? [{ jp: word.sentences[0], en: word.sentences[1] }] : []
   const sentences = [...handSentence, ...(SENTENCES[wordKey] ?? [])].filter((s, i, all) => all.findIndex((t) => t.jp === s.jp) === i)
-  return { wordKey, word, meanings: MEANINGS[wordKey] ?? [word.meaning], sentences, forms: formTable(word, RULES, wordKey) }
+  return { wordKey, word, meanings: MEANINGS[wordKey] ?? [word.meaning], sentences, note: noteOf(word), forms: formTable(word, RULES, wordKey) }
 }
 
 /** The new key of a Word that had this key before, if any. */
