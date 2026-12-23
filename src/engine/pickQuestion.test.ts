@@ -235,3 +235,24 @@ describe('pickQuestionSpecs (issue #190)', () => {
     expect(pickQuestionSpecs({ ...all, options: options({ plain: false }) }, 10)).toEqual([])
   })
 })
+
+describe('The Question Focus "Godan て / た form" (issue #190)', () => {
+  const rules = rulesData as unknown as Rules
+
+  it('has the same Forms for 行く, 問う and くださる as for a godan verb', () => {
+    const tagged = (group: string) => Object.keys(rules[group]).filter((form) => rules[group][form].tetakei).sort()
+    expect(tagged('godan')).toContain('te-form')
+    for (const group of ['iku', 'tou', 'honorific']) expect(tagged(group)).toEqual(tagged('godan'))
+  })
+
+  it('asks 行く → 行って, but not 行く → 行かない', () => {
+    const words = { 行く: (wordsData as unknown as WordsMap).行く }
+    const conjugations = calculateAllConjugations(words, rules)
+    const options: QuizOptions = { ...DEFAULT_OPTIONS, questionFocus: 'tetakei', flags: { ...DEFAULT_OPTIONS.flags, 'te-form': true, trick: false } }
+    const specs = pickQuestionSpecs({ words, conjugations, transformations: calculateTransformations(conjugations), questionPool: ['行く'], options }, 500)
+    const ids = specs.map((spec) => spec.id)
+    expect(ids).toContain('行く::dictionary::te-form')
+    expect(ids).toContain('行く::dictionary::past')
+    expect(ids).not.toContain('行く::dictionary::negative')
+  })
+})

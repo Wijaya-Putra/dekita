@@ -4525,7 +4525,8 @@
                 {
                     "result": "行[い]った"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "past negative": {
             "forms": [
@@ -4553,7 +4554,8 @@
                 {
                     "result": "行[い]って"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "te-form negative": {
             "forms": [
@@ -4771,56 +4773,64 @@
                 {
                     "result": "行[い]っている"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "progressive negative": {
             "forms": [
                 {
                     "result": "行[い]っていない"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "polite progressive": {
             "forms": [
                 {
                     "result": "行[い]っています"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "polite progressive negative": {
             "forms": [
                 {
                     "result": "行[い]っていません"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "progressive past": {
             "forms": [
                 {
                     "result": "行[い]っていた"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "progressive past negative": {
             "forms": [
                 {
                     "result": "行[い]っていなかった"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "polite progressive past": {
             "forms": [
                 {
                     "result": "行[い]っていました"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "polite progressive past negative": {
             "forms": [
                 {
                     "result": "行[い]っていませんでした"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "desire": {
             "forms": [
@@ -4917,7 +4927,8 @@
                 {
                     "result": "行[い]ったり"
                 }
-            ]
+            ],
+            "tetakei": true
         },
         "tari negative": {
             "forms": [
