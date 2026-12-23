@@ -57,7 +57,7 @@ describe('convertRomajiAtCursor', () => {
     expect(convertRomajiAtCursor('kaXka', 5)).toEqual({ value: 'kaXか', cursorPos: 4 })
   })
 
-  describe('with the Accepted Answers of a loanword verb', () => {
+  describe('with the Accepted Answers of a loanword verb (issue #192)', () => {
     it('types katakana where the answer has katakana, and hiragana where it has hiragana', () => {
       expect(convertRomajiAtCursor('ka', 2, ['カバーする'])).toEqual({ value: 'カ', cursorPos: 1 })
       expect(romajiToKana('kontoro-rushitakunakatta', ['コントロールしたくなかった'])).toBe('コントロールしたくなかった')
@@ -93,7 +93,7 @@ describe('romajiToKana', () => {
   })
 })
 
-describe('typing a loanword Word in romaji', () => {
+describe('typing a loanword Word in romaji (issue #192)', () => {
   const ROWS = { '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ', g: 'がぎぐげご', z: 'ざじずぜぞ', d: 'だぢづでど', b: 'ばびぶべぼ', p: 'ぱぴぷぺぽ', x: 'ぁぃぅぇぉ' }
   const LETTERS: Record<string, string> = { や: 'ya', ゆ: 'yu', よ: 'yo', わ: 'wa', を: 'wo', ん: 'nn', ー: '-', ヴ: 'vu' }
   for (const [consonant, row] of Object.entries(ROWS)) Array.from(row).forEach((kana, i) => (LETTERS[kana] = consonant + 'aiueo'[i]))

@@ -146,7 +146,7 @@ describe('QuizScreen — before answering', () => {
     expect(screen.getByText('some unmapped phrase')).toBeInTheDocument()
   })
 
-  it('types each kana in the script of the Accepted Answer: サボ in katakana, った in hiragana', () => {
+  it('types each kana in the script of the Accepted Answer: サボ in katakana, った in hiragana (issue #192)', () => {
     const engine = makeEngine({ questionData: makeQuestionData({ answerKanji: ['サボった'], answerKana: ['サボった'] }) })
     render(<QuizScreen {...engine} />)
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your answer' })
@@ -214,7 +214,7 @@ describe('QuizScreen — before answering', () => {
     expect(engine.submitAnswer).toHaveBeenCalledWith('なりません')
   })
 
-  it('turns a final romaji "n" of a loanword verb into the ん of its ending', () => {
+  it('turns a final romaji "n" of a loanword verb into the ん of its ending (issue #192)', () => {
     const engine = makeEngine({ questionData: makeQuestionData({ answerKanji: ['サボりません'], answerKana: ['サボりません'] }) })
     render(<QuizScreen {...engine} />)
     fireEvent.input(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: 'サボりませn' } })
