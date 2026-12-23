@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { JlptQuizScreen } from './JlptQuizScreen'
 import type { Mode } from './modes'
 import { OptionsScreen } from './OptionsScreen'
@@ -11,6 +11,16 @@ const screens = { quiz: QuizScreen, score: ScoreScreen, options: OptionsScreen }
 
 /** The screen for the engine's state; a Particle Question and a JLPT Drill question have their own question screens. */
 export function PracticeScreen(engine: ReturnType<typeof useQuizEngine>) {
+  // "New session" takes its own button away. The heading gets the focus, as on the score screen, but not when the page opens.
+  const shown = useRef(engine.screen)
+  useEffect(() => {
+    if (shown.current === engine.screen) return
+    shown.current = engine.screen
+    if (engine.screen !== 'options') return
+    window.scrollTo?.(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+  }, [engine.screen])
+
   const quiz = engine.screen === 'quiz'
   const Screen = quiz && engine.jlptQuestion ? JlptQuizScreen : quiz && engine.particleQuestion ? ParticleQuizScreen : screens[engine.screen]
   return <Screen {...engine} />
