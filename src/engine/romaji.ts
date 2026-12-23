@@ -65,7 +65,7 @@ const REPLACE_3: Record<string, string> = {
   tsu: 'つ',
 }
 
-export interface RomajiConversion {
+interface RomajiConversion {
   value: string
   cursorPos: number
 }

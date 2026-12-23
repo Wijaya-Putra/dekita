@@ -23,7 +23,6 @@
   --background: var(--sheet);
   --foreground: var(--ink);
   --card: var(--sheet);
-  --card-foreground: var(--ink);
   --popover: var(--sheet);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
@@ -37,8 +36,6 @@
   --accent-foreground: var(--ink);
   /* Red pen: 7.4:1 on white and 6.5:1 on --wrong-tint */
   --destructive: var(--wrong);
-  /* The darker bottom edge under a Red pen button */
-  --destructive-edge: #6f1c16;
   --border: #dce6ee;
   /* 3.4:1 on white, the minimum for a form control boundary */
   --input: #7d8da6;
@@ -112,7 +109,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -129,7 +125,6 @@
   --color-ring: var(--ring);
   --color-blue-ink: var(--blue-ink);
   --color-blue-ink-edge: var(--blue-ink-edge);
-  --color-destructive-edge: var(--destructive-edge);
   --color-slot: var(--slot);
   --color-pattern-words: var(--pattern-words);
   --color-pattern-words-foreground: var(--pattern-words-foreground);

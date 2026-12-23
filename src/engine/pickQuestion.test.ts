@@ -5,7 +5,7 @@ import commonData from '@/data/jmdict-common.json'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateAllConjugations, getVerbForms } from './conjugate'
-import { countQuestions, pickQuestionSpec, pickQuestionSpecs } from './pickQuestion'
+import { countQuestions, drawQuestion, pickQuestionSpecs } from './pickQuestion'
 import { calculateTransformations } from './transformations'
 import type { Rules } from './types'
 
@@ -42,9 +42,9 @@ function options(overrides: Record<string, boolean> = {}): QuizOptions {
   return { ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, ...overrides } }
 }
 
-describe('pickQuestionSpec', () => {
+describe('drawQuestion', () => {
   it('returns a spec drawn from the pool with a matching stable id', () => {
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations,
@@ -60,7 +60,7 @@ describe('pickQuestionSpec', () => {
 
   it('never returns a spec disallowed by the active filters', () => {
     for (let seed = 0; seed < 50; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words,
         conjugations,
         transformations,
@@ -87,7 +87,7 @@ describe('pickQuestionSpec', () => {
     }
 
     for (let seed = 0; seed < 30; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words: wordsWithOneInvalid,
         conjugations: conjugationsWithOneInvalid,
         transformations,
@@ -102,7 +102,7 @@ describe('pickQuestionSpec', () => {
   })
 
   it('returns undefined when the question pool is empty', () => {
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations,
@@ -117,7 +117,7 @@ describe('pickQuestionSpec', () => {
     const trickTransformations: Transformation[] = [
       { from: 'negative', to: 'negative', phrase: 'negative', type: 'negative', from_tags: ['negative'], to_tags: ['negative'], tags: ['negative', 'trick'] },
     ]
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations: trickTransformations,
@@ -134,7 +134,7 @@ describe('pickQuestionSpec', () => {
     const trickTransformations: Transformation[] = [
       { from: 'negative', to: 'negative', phrase: 'negative', type: 'negative', from_tags: ['negative'], to_tags: ['negative'], tags: ['negative', 'trick'] },
     ]
-    const spec = pickQuestionSpec({
+    const spec = drawQuestion({
       words,
       conjugations,
       transformations: trickTransformations,
@@ -182,7 +182,7 @@ describe('pickQuestionSpec', () => {
     const narrowOptions: QuizOptions = { ...options(), questionFocus: 'negative' }
 
     for (let seed = 0; seed < 20; seed++) {
-      const spec = pickQuestionSpec({
+      const spec = drawQuestion({
         words: bigWords,
         conjugations: bigConjugations,
         transformations: manyTransformations,

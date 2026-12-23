@@ -21,7 +21,7 @@ export interface ParticleSentence {
 /** Particle slug → its sentences. A Particle that is not offered has too few sentences for the Particles mode. */
 export type ParticleQuestionsMap = Record<string, { particle: string; offered: boolean; sentences: ParticleSentence[] }>
 
-export const PARTICLE = 'particle'
+const PARTICLE = 'particle'
 const PARTICLE_TRANSFORMATION: Transformation = { from: PARTICLE, to: PARTICLE, phrase: PARTICLE, type: PARTICLE, from_tags: [], to_tags: [], tags: [] }
 
 /** The Particles that the Particles mode checks by default. */

@@ -74,7 +74,7 @@ export function changedTag(phrase: string): { tag: string; added: boolean } | nu
   return added ? { tag: added, added: true } : taken ? { tag: taken, added: false } : null
 }
 
-export const FILL_IN_BLANK = 'fill-in-blank'
+const FILL_IN_BLANK = 'fill-in-blank'
 
 /** The transformation type of a Meaning Quiz question: one Word in one Form, asked for its English meaning. */
 export const MEANING = 'meaning'

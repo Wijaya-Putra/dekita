@@ -3,7 +3,7 @@ import { getVerbForms } from './conjugate'
 import type { QuestionSpec, QuizOptions, Transformation, VerbFormSet, WordConjugations, WordsMap } from './types'
 import { transformationPassesFilters, wordHasQuestion, wordPassesFilters } from './validQuestion'
 
-export interface PickQuestionDeps {
+interface PickQuestionDeps {
   words: WordsMap
   conjugations: Record<string, WordConjugations>
   readingConjugations?: Record<string, WordConjugations>
@@ -87,15 +87,8 @@ export function pickQuestionSpecs(deps: PickQuestionDeps, count: number): Questi
   return shuffled([...picked.values(), ...tricksLast.slice(0, count - picked.size)], rng)
 }
 
-/**
- * Picks a random (word, transformation) pair that satisfies the current
- * filters. Returns undefined if no valid pair is found within maxAttempts.
- */
-export function pickQuestionSpec(deps: PickQuestionDeps): QuestionSpec | undefined {
-  return drawQuestion(deps, filtered(deps))
-}
-
-function drawQuestion(deps: PickQuestionDeps, { pool: filteredPool, transformations: filteredTransformations }: ReturnType<typeof filtered>): QuestionSpec | undefined {
+/** One random question that the options allow, or undefined when maxAttempts draws find none. */
+export function drawQuestion(deps: PickQuestionDeps, { pool: filteredPool, transformations: filteredTransformations } = filtered(deps)): QuestionSpec | undefined {
   const { conjugations, options, rng = Math.random, trickKeepChance = 0.033, maxAttempts = 800 } = deps
 
   let wordSelection = filteredPool.slice()

@@ -21,7 +21,7 @@ describe('the score of a session, and "Practise these again" (issue #195)', () =
   const rightAnswer = ({ jlptQuestion: q, particleQuestion, questionData }: Current) => (q ? q.choices[q.answer] : (particleQuestion?.particle ?? questionData!.answerKanji[0]))
   const wrongAnswer = ({ jlptQuestion: q }: Current) => (q ? q.choices[(q.answer + 1) % 4] : 'まちがい')
 
-  // The samples were saved by the main branch and by dekita-redesign before this change, so their log has none of the new fields.
+  // The samples are from before the redesign ("main") and from its first steps, so their log has none of the fields for the score page.
   describe.each(['conjugation', 'meaning', 'particles', 'jlpt'] as const)('%s', (mode) => {
     it.each(['main', 'redesign'] as const)('a quiz saved by %s loads, and practises its missed question again', (version) => {
       const hook = openSaved(mode, version)

@@ -52,7 +52,7 @@ import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './
 
 const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
-export type Screen = 'options' | 'quiz' | 'score'
+type Screen = 'options' | 'quiz' | 'score'
 
 /** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode or a Word always opens the setup or its own quiz, and ends the score. */
 function openPractice(search: string) {

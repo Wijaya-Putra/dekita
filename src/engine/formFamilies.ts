@@ -58,7 +58,7 @@ const LIST_GLOSSES: Record<string, string> = {
   'polite sou': 'looks like it will ~, polite',
 }
 
-export interface FormPlace {
+interface FormPlace {
   family: string
   /** The grid cell, or null for a Form in the family's list. */
   cell: { polite: boolean; negative: boolean; past: boolean } | null

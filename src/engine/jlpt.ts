@@ -93,7 +93,7 @@ export interface JlptOptions {
 export const DEFAULT_JLPT_OPTIONS: JlptOptions = { level: 'N5', section: 'vocabulary', off: [] }
 
 /** What a 表記 question says about one of its choices. */
-export interface KanjiNote {
+interface KanjiNote {
   /** The kanji that make the choice wrong, with their meaning. */
   kanji: Array<{ kanji: string; meaning: string }>
   wrongOkurigana: boolean

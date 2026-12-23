@@ -13,7 +13,7 @@ export function FormWhy({ explanation, isTrick }: { explanation: QuestionData['e
       <div className="flex flex-wrap items-center gap-3">
         <FormSteps steps={steps} />
         {voice && (
-          <Button type="button" variant="outline" size="icon-lg" className="size-11" onClick={() => speak(reading, voice)} aria-label="Play pronunciation" title="Play pronunciation">
+          <Button type="button" variant="outline" size="icon-lg" onClick={() => speak(reading, voice)} aria-label="Play pronunciation" title="Play pronunciation">
             <Volume2 />
           </Button>
         )}

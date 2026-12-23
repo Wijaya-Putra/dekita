@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_FORMS } from '@/features/guide/guideData'
 import { defaultMatch, grammarFile } from '../../../scripts/import-grammar.mjs'
+import { formationAlternatives } from './formation'
 import { GRAMMAR_PATTERNS, grammarPattern, libraryProblems, parseGrammarFile, patternsUsingForm, readFormation, structureBlocks, structureRows, type GrammarPattern } from './grammarData'
 
 const good = (): GrammarPattern =>
@@ -66,30 +67,28 @@ describe('libraryProblems', () => {
 })
 
 describe('readFormation', () => {
-  it('splits the alternatives by word type and finds the Forms', () => {
-    expect(readFormation('Noun + です / na-Adj + です / i-Adj + です')).toEqual({
-      connections: { noun: ['Noun + です'], 'na-adjective': ['na-Adj + です'], 'i-adjective': ['i-Adj + です'] },
-      forms: [],
-      unknownTokens: [],
-    })
+  it('finds the Forms and the unknown tokens', () => {
+    expect(readFormation('Noun + です / na-Adj + です / i-Adj + です')).toEqual({ forms: [], unknownTokens: [] })
     expect(readFormation('Verb-nai stem + なければならない / Verb-ta + ら').forms).toEqual(['negative', 'past'])
     expect(readFormation('Verb-zzz + よ').unknownTokens).toEqual(['Verb-zzz'])
   })
+})
 
+describe('formationAlternatives', () => {
   it('gives the shared ending to each word type, without the の or な that only a Noun or na-Adj needs', () => {
-    expect(readFormation('Verb-plain / i-Adj / Noun + でしょう').connections).toEqual({ verb: ['Verb-plain + でしょう'], 'i-adjective': ['i-Adj + でしょう'], noun: ['Noun + でしょう'] })
-    expect(readFormation('Verb-dict / Noun + の + 間（に）').connections.verb).toEqual(['Verb-dict + 間（に）'])
-    expect(readFormation('まるで + Verb-plain / Noun + の + ようだ').connections.verb).toEqual(['まるで + Verb-plain + ようだ'])
+    expect(formationAlternatives('Verb-plain / i-Adj / Noun + でしょう')).toEqual(['Verb-plain + でしょう', 'i-Adj + でしょう', 'Noun + でしょう'])
+    expect(formationAlternatives('Verb-dict / Noun + の + 間（に）')).toEqual(['Verb-dict + 間（に）', 'Noun + の + 間（に）'])
+    expect(formationAlternatives('まるで + Verb-plain / Noun + の + ようだ')).toEqual(['まるで + Verb-plain + ようだ', 'まるで + Noun + の + ようだ'])
     // Complete alternatives keep their own end: the Noun that the pattern modifies, and 〜さえ〜ば.
-    expect(readFormation('Noun + に基づく + Noun / Noun + に基づいた + Noun').connections.noun).toEqual(['Noun + に基づく + Noun', 'Noun + に基づいた + Noun'])
-    expect(readFormation('Noun + さえ + Verb-ba / Verb-stem + さえ + すれば').connections.noun).toEqual(['Noun + さえ + Verb-ba'])
+    expect(formationAlternatives('Noun + に基づく + Noun / Noun + に基づいた + Noun')).toEqual(['Noun + に基づく + Noun', 'Noun + に基づいた + Noun'])
+    expect(formationAlternatives('Noun + さえ + Verb-ba / Verb-stem + さえ + すれば')).toEqual(['Noun + さえ + Verb-ba', 'Verb-stem + さえ + すれば'])
   })
 
-  it('takes the word type from the first token, and keeps a part with no token in the alternative before it', () => {
-    expect(readFormation('あまり + Verb-nai / あまり + i-Adj-ku + ない').connections).toEqual({ verb: ['あまり + Verb-nai'], 'i-adjective': ['あまり + i-Adj-ku + ない'] })
-    expect(readFormation('Noun + に + 行く / 来る / 帰る').connections).toEqual({ noun: ['Noun + に + 行く / 来る / 帰る'] })
-    expect(readFormation('これ / それ / あれ').connections).toEqual({ other: ['これ / それ / あれ'] })
-    expect(readFormation('この / その / あの / どの + Noun').connections).toEqual({ noun: ['この / その / あの / どの + Noun'] })
+  it('keeps a part with no token in the alternative before it', () => {
+    expect(formationAlternatives('あまり + Verb-nai / あまり + i-Adj-ku + ない')).toEqual(['あまり + Verb-nai', 'あまり + i-Adj-ku + ない'])
+    expect(formationAlternatives('Noun + に + 行く / 来る / 帰る')).toEqual(['Noun + に + 行く / 来る / 帰る'])
+    expect(formationAlternatives('これ / それ / あれ')).toEqual(['これ / それ / あれ'])
+    expect(formationAlternatives('この / その / あの / どの + Noun')).toEqual(['この / その / あの / どの + Noun'])
   })
 })
 

@@ -4,7 +4,7 @@ import { GRAMMAR_PATTERNS, LEVELS } from '@/features/grammar/grammarData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { ALL_FORMS, formLabel } from './guideData'
 
-export interface ResourceCard {
+interface ResourceCard {
   href: string
   title: string
   count: number

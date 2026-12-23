@@ -8,7 +8,7 @@ interface SentenceSource {
 }
 
 /** One Example Sentence of the list. `ja` is the sentence with its marks, and maybe its furigana; `below` stands under it, such as the romaji. */
-export interface ExampleItem extends SentenceSource {
+interface ExampleItem extends SentenceSource {
   ja: ReactNode
   below?: ReactNode
   en: string

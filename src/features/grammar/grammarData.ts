@@ -7,7 +7,7 @@ import tatoeba from '@/data/grammar-sentences.json'
 import { pageMetadata, pageTitle } from '@/lib/site'
 import { formationAlternatives, TOKEN } from './formation'
 
-export const GRAMMAR_DIR = path.join(process.cwd(), 'content', 'grammar')
+const GRAMMAR_DIR = path.join(process.cwd(), 'content', 'grammar')
 export const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
 export type Level = (typeof LEVELS)[number]
 
@@ -22,8 +22,6 @@ export interface GrammarSentence {
   romaji?: string
 }
 
-export type WordType = 'verb' | 'i-adjective' | 'na-adjective' | 'noun' | 'other'
-
 export interface GrammarPattern {
   slug: string
   pattern: string
@@ -32,8 +30,6 @@ export interface GrammarPattern {
   meaning: string
   /** The OpenJLPT formation, such as "Verb-te + もいい": alternatives joined with " / ". */
   formation: string
-  /** The alternatives of the formation for each word type. */
-  connections: Partial<Record<WordType, string[]>>
   /** The Forms that the formation uses. */
   forms: string[]
   related: string[]
@@ -59,30 +55,19 @@ const VERB_TOKEN_FORMS: Record<string, string> = {
   'Verb-ba': 'provisional',
   'Verb-volitional': 'volitional',
 }
-const TYPE_OF: Array<[RegExp, WordType]> = [
-  [/^Verb-/, 'verb'],
-  [/^i-Adj/, 'i-adjective'],
-  [/^na-Adj/, 'na-adjective'],
-  [/^Noun/, 'noun'],
-]
 
-/** The connections, Forms and unknown tokens of a formation. */
+/** The Forms and the unknown tokens of a formation. */
 export function readFormation(formation: string) {
-  const connections: Partial<Record<WordType, string[]>> = {}
   const forms = new Set<string>()
   const unknownTokens = new Set<string>()
   for (const alternative of formationAlternatives(formation)) {
-    // The first token decides the word type: "あまり + Verb-nai" connects to a verb.
-    const first = alternative.match(TOKEN)?.[0] ?? ''
-    const type = TYPE_OF.find(([re]) => re.test(first))?.[1] ?? 'other'
-    ;(connections[type] ??= []).push(alternative)
     for (const [token] of alternative.matchAll(TOKEN)) {
       if (!token.startsWith('Verb-')) continue
       if (VERB_TOKEN_FORMS[token]) forms.add(VERB_TOKEN_FORMS[token])
       else unknownTokens.add(token)
     }
   }
-  return { connections, forms: [...forms], unknownTokens: [...unknownTokens] }
+  return { forms: [...forms], unknownTokens: [...unknownTokens] }
 }
 
 export type BlockKind = 'slot' | 'fixed' | 'particle'

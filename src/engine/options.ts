@@ -14,8 +14,6 @@ export const GROUP_OPTION_KEYS = [
 
 export const LEVEL_OPTION_KEYS = ['n5', 'n4', 'n3', 'n2', 'n1', 'nolevel'] as const
 
-export const MISC_OPTION_KEYS = ['trick', 'go_to_next_question', 'fill_in_blank', 'uncommon'] as const
-
 export const DISPLAY_MODE_OPTIONS: Array<{ value: DisplayMode; label: string }> = [
   { value: 'kanji', label: 'Kanji only' },
   { value: 'kana', label: 'Hiragana only' },

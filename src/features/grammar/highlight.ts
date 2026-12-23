@@ -11,7 +11,7 @@ import { AFTER, CHANGES, CONJUGATED, NAMES, NEGATIVES, SPELLINGS, VERB_ENDINGS }
 import { nameParts } from './patternText'
 
 /** The start and the end of a marked part, in characters of the sentence. */
-export type Range = [number, number]
+type Range = [number, number]
 
 const rules = rulesData as unknown as Rules
 

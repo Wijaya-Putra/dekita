@@ -11,7 +11,7 @@ export const pageUrl = (path: string) => (path === '/' ? SITE_URL : SITE_URL + p
 export const wordPath = (wordKey: string) => `/dictionary/${encodeURIComponent(wordKey)}`
 
 /** The picture of a shared link: public/share-image.png. */
-export const SHARE_IMAGE = { url: pageUrl('/share-image.png'), width: 1200, height: 630, alt: 'Dekita: conjugate every Form until it feels natural.' }
+const SHARE_IMAGE = { url: pageUrl('/share-image.png'), width: 1200, height: 630, alt: 'Dekita: conjugate every Form until it feels natural.' }
 
 export const pageTitle = (title: string) => `${title} | ${SITE_NAME}`
 

@@ -59,7 +59,7 @@ export function parentForm(form: string): string {
 /** The Forms that build directly on a Form. */
 export const childForms = (form: string) => ALL_FORMS.filter((f) => parentForm(f) === form)
 
-export interface RuleExample {
+interface RuleExample {
   key: string
   dictionary: string
   result: MarkedPart[]

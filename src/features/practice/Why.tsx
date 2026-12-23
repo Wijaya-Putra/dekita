@@ -52,7 +52,7 @@ export function RuleText({ rule, picture }: { rule: RuleExplanation; picture?: b
   return (
     <p className="text-17 max-w-[64ch] leading-[1.7] text-pretty">
       {rule.exception && (
-        <Badge variant="secondary" className="mr-1.5 align-middle">
+        <Badge className="mr-1.5 align-middle">
           Exception
         </Badge>
       )}

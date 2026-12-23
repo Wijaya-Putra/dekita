@@ -259,7 +259,7 @@ function MoreOptions({ engine, meaning }: { engine: Engine; meaning: boolean }) 
   const label = (key: string) => LABELS[key]
   return (
     <Accordion type="multiple">
-      <AccordionItem value="filters" className="last:border-b">
+      <AccordionItem value="filters">
         <AccordionTrigger className={trigger}>Word filters</AccordionTrigger>
         <AccordionContent>
           <FlagGroup title="Verbs" keys={VERB_KEYS} engine={engine}>
@@ -274,7 +274,7 @@ function MoreOptions({ engine, meaning }: { engine: Engine; meaning: boolean }) 
           <SwitchRow id="uncommon" label="Include uncommon Words (JMdict gives them no common-priority tag)" engine={engine} />
         </AccordionContent>
       </AccordionItem>
-      <AccordionItem value="display" className="last:border-b">
+      <AccordionItem value="display">
         <AccordionTrigger className={trigger}>Display</AccordionTrigger>
         <AccordionContent>
           {!meaning && (

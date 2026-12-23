@@ -2,7 +2,7 @@ import { changedTag, commaList, MEANING } from './transformations'
 import type { Transformation } from './types'
 
 /** The text of a question, and the part of it that the screen puts in bold. */
-export interface Wording {
+interface Wording {
   text: string
   highlight: string
 }

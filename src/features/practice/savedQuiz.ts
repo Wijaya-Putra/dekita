@@ -7,7 +7,7 @@ const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
 
 /** A session with what it needs to go on after a reload. */
-export interface SavedQuiz {
+interface SavedQuiz {
   session: SessionState
   /** The options that it started with: they cannot change during a session. */
   options: QuizOptions
