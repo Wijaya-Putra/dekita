@@ -1,9 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
+import { OVERLAYS } from '@/features/practice/QuestionScreen'
 import type { Feedback } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
-
-/** What opens over the page, such as the sound settings: its keys are its own, not the quiz's. */
-export const OVERLAYS = '[role=dialog], [role=menu], [role=listbox]'
 
 interface ChoiceButtonsProps {
   choices: string[]

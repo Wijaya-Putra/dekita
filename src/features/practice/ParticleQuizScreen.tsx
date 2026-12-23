@@ -3,13 +3,11 @@ import { RubyText } from '@/components/ui/ruby-text'
 import { particleFurigana } from '@/engine'
 import { AnswerList } from '@/features/practice/AnswerList'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
-import { Gap, LastAnswer, NextButton, QuizHeader, REPORT_URL } from '@/features/practice/QuizScreen'
-import { ResultBar } from '@/features/practice/ResultBar'
+import { AnswerResult, Gap, QuestionScreen } from '@/features/practice/QuestionScreen'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import { Why } from '@/features/practice/Why'
-import { cn } from '@/lib/utils'
 
 type Engine = ReturnType<typeof useQuizEngine>
 type Question = NonNullable<Engine['particleQuestion']>
@@ -24,10 +22,7 @@ export function ParticleQuizScreen(engine: Engine) {
   const [before, after] = particleFurigana(question)
 
   return (
-    <main ref={topRef} className="max-w-quiz mx-auto w-full px-4 pt-3 md:px-6 md:pt-6">
-      <QuizHeader session={session} onEnd={engine.endSession} />
-      <LastAnswer engine={engine} />
-
+    <QuestionScreen engine={engine} ref={topRef} report={{ subject: `Particle sentence ${question.id}`, lines: reportLines(question) }}>
       <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
         {/* No focus ring: the heading is not a control. */}
         <h1 ref={askRef} tabIndex={choices ? -1 : undefined} aria-describedby="particle-sentence" className="text-lg focus-visible:outline-none md:text-xl md:leading-normal">
@@ -66,11 +61,7 @@ export function ParticleQuizScreen(engine: Engine) {
             )}
           </>
         )}
-        <div ref={resultRef} className={cn(choices && feedback && 'mt-4.5')}>
-          <ResultBar correct={feedback?.correct ?? null} accepted={<AnswerList answers={[question.particle]} />}>
-            <NextButton ref={nextRef} onClick={engine.proceed} />
-          </ResultBar>
-        </div>
+        <AnswerResult engine={engine} ref={resultRef} nextRef={nextRef} belowChoices={!!choices} accepted={<AnswerList answers={[question.particle]} />} />
       </div>
 
       {feedback && (
@@ -86,26 +77,17 @@ export function ParticleQuizScreen(engine: Engine) {
           </p>
         </Why>
       )}
-
-      <div className="text-muted-foreground text-15 mt-6.5">
-        <a href={reportHref(question)} target="_blank" rel="noreferrer" className="inline-block py-2 underline underline-offset-4">
-          Report a problem
-        </a>
-      </div>
-    </main>
+    </QuestionScreen>
   )
 }
 
-/** A new GitHub issue that names the exact sentence and, in Choice style, its choices. */
-function reportHref(question: Question): string {
-  const lines = [
+/** The exact sentence and, in Choice style, its choices, for a report. */
+function reportLines(question: Question): string[] {
+  return [
     `Particle: ${question.particle}`,
     `Tatoeba sentence: https://tatoeba.org/sentences/show/${question.id}`,
     `Sentence: ${question.ja}`,
     `Translation: ${question.en}`,
     ...(question.choices ? [`Choices: ${question.choices.join(' / ')}`] : []),
-    '',
-    'What is wrong:',
   ]
-  return `${REPORT_URL}?${new URLSearchParams({ title: `Problem with Particle sentence ${question.id}`, body: lines.join('\n') })}`
 }

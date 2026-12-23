@@ -4,8 +4,7 @@ import wordsData from '@/data/words.json'
 import { kanjiNotes, kanjiWritingWord, type JlptQuestion, type LogEntry, type WordsMap } from '@/engine'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { JlptText } from '@/features/practice/JlptText'
-import { LastAnswer, NextButton, QuizHeader, REPORT_URL } from '@/features/practice/QuizScreen'
-import { ResultBar } from '@/features/practice/ResultBar'
+import { AnswerResult, QuestionScreen } from '@/features/practice/QuestionScreen'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import { Why } from '@/features/practice/Why'
@@ -46,18 +45,17 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
         feedback={feedback}
         onPick={engine.submitAnswer}
       />
-      <div ref={resultRef} className={cn(feedback && 'mt-4.5')}>
-        <ResultBar
-          correct={feedback?.correct ?? null}
-          accepted={
-            <span lang="ja" className={cn('inline-block', long && `text-lg ${WHOLE_WORDS}`)}>
-              {labels?.[answer] ?? choices[answer]}
-            </span>
-          }
-        >
-          <NextButton ref={nextRef} onClick={engine.proceed} />
-        </ResultBar>
-      </div>
+      <AnswerResult
+        engine={engine}
+        ref={resultRef}
+        nextRef={nextRef}
+        belowChoices
+        accepted={
+          <span lang="ja" className={cn('inline-block', long && `text-lg ${WHOLE_WORDS}`)}>
+            {labels?.[answer] ?? choices[answer]}
+          </span>
+        }
+      />
       {feedback && (
         <Why>
           <p className="text-17 max-w-[64ch] leading-[1.7] text-pretty">
@@ -69,10 +67,7 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
   )
 
   return (
-    <main ref={topRef} className={cn('mx-auto w-full px-4 pt-3 md:px-6 md:pt-6', passage ? 'max-w-page' : 'max-w-quiz')}>
-      <QuizHeader session={session} onEnd={engine.endSession} />
-      <LastAnswer engine={engine} />
-
+    <QuestionScreen engine={engine} ref={topRef} wide={!!passage} report={{ subject: `JLPT question ${question.id}`, lines: reportLines(question) }}>
       {passage ? (
         // A Reading question (issue #130): the passage left and the question right on wide screens, stacked on a phone.
         <div className="mt-5 grid grid-cols-1 items-start gap-5 md:mt-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-9">
@@ -108,13 +103,7 @@ export function JlptQuizScreen(engine: ReturnType<typeof useQuizEngine>) {
           {choicesAndResult}
         </>
       )}
-
-      <div className="text-muted-foreground text-15 mt-6.5">
-        <a href={reportHref(question)} target="_blank" rel="noreferrer" className="inline-block py-2 underline underline-offset-4">
-          Report a problem
-        </a>
-      </div>
-    </main>
+    </QuestionScreen>
   )
 }
 
@@ -199,16 +188,13 @@ const Meaning = ({ ja, en }: { ja: string; en: string }) => (
   </span>
 )
 
-/** A new GitHub issue that names the exact question. */
-function reportHref(question: JlptQuestion): string {
-  const lines = [
+/** The exact question, for a report. */
+function reportLines(question: JlptQuestion): string[] {
+  return [
     `JLPT question: ${question.id}`,
     ...(question.tatoeba ? [`Tatoeba sentence: https://tatoeba.org/sentences/show/${question.tatoeba}`] : []),
     ...(question.passage ? [`Passage: ${question.passage.map((p) => p.text).join('')}`] : []),
     `Sentence: ${question.stem.map((p) => p.text).join('')}`,
     `Choices: ${question.choices.join(' / ')}`,
-    '',
-    'What is wrong:',
   ]
-  return `${REPORT_URL}?${new URLSearchParams({ title: `Problem with JLPT question ${question.id}`, body: lines.join('\n') })}`
 }

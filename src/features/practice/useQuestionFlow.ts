@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { OVERLAYS } from '@/features/practice/ChoiceButtons'
+import { OVERLAYS } from '@/features/practice/QuestionScreen'
 import type { Feedback } from '@/features/practice/useQuizEngine'
 import { playCorrectSfx, playWrongSfx } from '@/lib/sfx'
 
