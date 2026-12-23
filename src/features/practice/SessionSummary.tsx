@@ -41,7 +41,7 @@ export function SessionSummary({ engine, unit, selected }: { engine: Engine; uni
   return (
     <section
       aria-labelledby="your-session"
-      className="bg-background md:bg-panel sticky bottom-(--tab-bar-height) z-10 -mx-4 grid grid-cols-[minmax(0,1fr)_auto_7.5rem] items-center gap-x-3 gap-y-1 border-t px-4 py-3 md:top-17 md:bottom-auto md:mx-0 md:mt-5 md:block md:rounded-lg md:border-0 md:p-5"
+      className="bg-background md:bg-panel sticky bottom-(--tab-bar-height) z-10 -mx-4 grid grid-cols-[minmax(0,1fr)_auto_clamp(5rem,100vw-15rem,8.75rem)] items-center gap-x-3 gap-y-1 border-t px-4 py-3 md:top-17 md:bottom-auto md:mx-0 md:mt-5 md:block md:rounded-lg md:border-0 md:p-5"
     >
       <h2 id="your-session" className="text-lg font-extrabold max-md:sr-only md:mb-2">
         Your session

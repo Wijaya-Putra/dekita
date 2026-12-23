@@ -8,11 +8,11 @@ import { SetupFrame } from './SetupFrame'
 // The quiz code holds all the Words and rules, so it loads after the page.
 const PracticeApp = lazy(() => import('./PracticeApp').then((m) => ({ default: m.PracticeApp })))
 
-/** The setup until its options are there. As high as the screen, so that no scrollbar appears later and moves the page. */
+/** The setup until its options are there. */
 function SetupLoading({ mode, onMode }: { mode: Mode | null; onMode: (mode: Mode) => void }) {
   return (
     <SetupFrame mode={mode} onMode={onMode}>
-      <p role="status" className="text-muted-foreground min-h-svh pt-8">
+      <p role="status" className="text-muted-foreground pt-8">
         Loading the options…
       </p>
     </SetupFrame>

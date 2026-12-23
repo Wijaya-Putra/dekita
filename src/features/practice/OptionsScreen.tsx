@@ -26,8 +26,8 @@ export function OptionsScreen(engine: Engine) {
   return (
     <SetupFrame mode={mode} onMode={engine.setMode}>
       {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
-      <div className="mt-3 md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
-        <div className="max-md:pb-6">
+      <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
+        <div className="flex-1 max-md:pb-6">
           {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : <AnswerStyleOption engine={engine} />}
           <OptionRow label={unit} htmlFor="numQuestions">
             <Input id="numQuestions" type="number" inputMode="numeric" min={1} className="text-17 md:text-17 w-24" value={options.numQuestions} onChange={(e) => engine.setNumQuestions(e.target.value)} />
