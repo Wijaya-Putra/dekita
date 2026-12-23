@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { JumpLink } from './jump-link'
 
-it('goes to a part of the page and moves the focus to its heading, so that the next Tab is there', () => {
+it('goes to a part of the page and moves the focus to its heading, so that the next Tab is there (issues #197, #199 and #203)', () => {
   render(
     <>
       <JumpLink to="keigo">Keigo</JumpLink>

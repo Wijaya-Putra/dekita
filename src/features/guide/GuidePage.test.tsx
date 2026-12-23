@@ -6,6 +6,8 @@ import { SITE_URL } from '@/lib/site'
 import { ALL_FORMS, formSlug, GUIDES, parentForm } from './guideData'
 // The sentences and links of the 4 Guides before the redesign, when they were plain prose and lists.
 import before from './guideTextBefore197.json'
+// The sentences that the redesign wrote in another way, most of them as a table row, with their text now.
+import reworded from './guideTextReworded197.json'
 
 vi.mock('../../../content/guide/how-to-read.mdx', async () => (await import('@/test/mdx')).loadMdx('guide/how-to-read.mdx'))
 vi.mock('../../../content/guide/verb-groups.mdx', async () => (await import('@/test/mdx')).loadMdx('guide/verb-groups.mdx'))
@@ -24,43 +26,34 @@ const row = (tableName: string, header: RegExp | string) => {
   return [...cells].map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim())
 }
 
-const BLOCKS = /<\/?(?:p|div|section|header|h1|h2|ul|ol|li|table|thead|tbody|tr|th|td|br)\b[^>]*>/g
-/** The text of an element with a space between its blocks, so that the words of two table cells stay apart. */
-const textOf = (element: Element) => new DOMParser().parseFromString(element.innerHTML.replace(BLOCKS, ' '), 'text/html').body.textContent!
-const JAPANESE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー〜]+/gu
-const latinWords = (text: string) => text.toLowerCase().match(/[\p{sc=Latin}]+/gu) ?? []
-/** The words of a sentence that a table says with its columns: "If the verb ends in る, it is godan". */
-const SAID_BY_THE_TABLE = new Set('a an and as becomes build builds but for form has if in is it its on some such the they to when'.split(' '))
-/** This sentence became two links that name what to read. */
-const NOW_LINKS = 'Read Verb Groups to learn how to tell the groups apart, and Adjectives for the い- and な-adjective patterns.'
+/** Spaces do not count, nor the end of a sentence: a table cell has no full stop. */
+const flat = (text: string) => text.replace(/\s+/g, '').replace(/[.:]$/, '')
 
 describe('The 4 Guides (issue #197)', () => {
+  const pages = new Set(sitemap().map(({ url }) => decodeURIComponent(url.replace(SITE_URL, '') || '/')))
+
   it('has the old text of every Guide', () => {
     expect(SLUGS.sort()).toEqual(GUIDES.map(({ slug }) => slug).sort())
     expect(SLUGS.flatMap((slug) => before[slug].sentences).length).toBeGreaterThan(95)
   })
 
-  it.each(SLUGS)('%s keeps every sentence of its text, in one section or paragraph', async (slug) => {
+  it.each(SLUGS)('%s keeps every sentence of its text, word for word or as the redesign wrote it', async (slug) => {
     const { container } = await open(slug)
-    const places = [...container.querySelectorAll('section, p')].map(textOf)
-    const lost = before[slug].sentences.map((s) => (s === NOW_LINKS ? s.replace(/Read|to learn/g, '') : s)).flatMap((sentence) => {
-      const missingIn = (place: string) => {
-        const words = new Set(latinWords(place))
-        return [...latinWords(sentence).filter((word) => !words.has(word) && !SAID_BY_THE_TABLE.has(word)), ...(sentence.match(JAPANESE) ?? []).filter((word) => !place.includes(word))]
-      }
-      const missing = places.map(missingIn).sort((a, b) => a.length - b.length)[0]
-      return missing.length ? [`${sentence} — without: ${missing.join(', ')}`] : []
-    })
-    expect(lost).toEqual([])
+    const places = [...container.querySelectorAll('section, p')].map((element) => flat(element.textContent!))
+    const isThere = (sentence: string) => places.some((place) => place.includes(flat(sentence)))
+    for (const sentence of before[slug].sentences) {
+      const now = (reworded as Record<string, string | string[]>)[sentence]
+      expect(isThere(sentence), `${sentence} — word for word`).toBe(!now)
+      for (const text of [now ?? []].flat()) expect(isThere(text), text).toBe(true)
+    }
   })
 
   it.each(SLUGS)('%s keeps its links, and every link opens a page or a place that exists', async (slug) => {
     const { container } = await open(slug)
     const links = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')!)
     expect(before[slug].links.filter((href) => !links.includes(href))).toEqual([])
-    const pages = new Set(sitemap().map(({ url }) => decodeURIComponent(url.replace(SITE_URL, '') || '/')))
     expect(links.filter((href) => (href.startsWith('#') ? !container.querySelector(href) : !pages.has(decodeURIComponent(href))))).toEqual([])
-  }, 60_000)
+  })
 
   it.each(SLUGS)('%s has one title, a breadcrumb, and only real tables with named columns and rows', async (slug) => {
     await open(slug)

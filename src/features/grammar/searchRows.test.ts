@@ -16,7 +16,7 @@ it.each(['もいい', '〜て', 'は', '一方', 'te mo ii', 'TE MO II', 'ippou'
   },
 )
 
-it('finds the same for ～ (the full-width tilde of a Windows keyboard) as for 〜', () => {
+it('finds the same for ～ (the full-width tilde of a Windows keyboard) as for 〜 (issue #203)', () => {
   const slugs = (text: string) => searchRows(GRAMMAR_LIST, text).flatMap(({ rows }) => rows.map((row) => row.slug))
   expect(slugs('〜て')).not.toEqual([])
   expect(slugs('\uff5eて')).toEqual(slugs('\u301cて'))
