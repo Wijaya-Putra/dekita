@@ -108,6 +108,9 @@ describe('/dictionary/[word]', () => {
     const row = (name: RegExp) => within(screen.getByRole('table', { name: 'Plain and polite' })).getByRole('row', { name })
     expect(row(/^Plain non-past/)).toHaveTextContent('来(く)る来(こ)ない')
     expect(row(/^Polite non-past/)).toHaveTextContent('来(き)ます来(き)ません')
+    cleanup()
+    await open('ネ申だ')
+    expect(row(/^Plain non-past/)).toHaveTextContent('ネ申(かみ)だネ申(かみ)ではないor ネ申(かみ)じゃない')
   })
 
   it('names the columns, and links each Form name to its Form page (issue #205)', async () => {

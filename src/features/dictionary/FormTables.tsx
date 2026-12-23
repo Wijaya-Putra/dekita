@@ -8,10 +8,13 @@ import { FormLink } from '@/features/guide/FormLink'
 import { cn } from '@/lib/utils'
 import { howItWorks } from './keyForms'
 
-/** One spelling with its furigana. A reading that does not fit the kanji (ネ申だ is かみだ) stands above the whole Word. */
+/** One spelling with its furigana. A reading that does not fit the kanji (ネ申だ is かみだ) stands above all that comes before the shared ending. */
 function Spelling({ kanji, kana }: { kanji: string; kana: string }) {
   const text = wordWithParenReading(kanji, kana)
-  return <RubyText text={text === kanji && toHiragana(kanji) !== toHiragana(kana) ? [{ text: kanji, ruby: kana }] : text} />
+  if (text !== kanji || toHiragana(kanji) === toHiragana(kana)) return <RubyText text={text} />
+  let end = 0
+  while (kanji.at(-end - 1) === kana.at(-end - 1)) end++
+  return <RubyText text={[{ text: kanji.slice(0, -end), ruby: kana.slice(0, -end) }, { text: kanji.slice(-end) }]} />
 }
 
 /** Every spelling of a Form, each on its own line. */
