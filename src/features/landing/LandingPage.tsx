@@ -85,7 +85,7 @@ const LARGE = 'h-13 text-lg'
 export function LandingPage() {
   return (
     <main>
-      <section aria-labelledby="hero" className={cn(PAGE, 'grid items-center gap-8 pt-8 pb-11 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-16 md:pb-18')}>
+      <section aria-labelledby="hero" className={cn(PAGE, 'grid items-center gap-8 pt-8 pb-11 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-22 md:pb-18')}>
         <div>
           <h1 id="hero" className="md:text-50 text-4xl leading-[1.14] font-black tracking-[-0.02em] text-balance md:leading-[1.14]">
             Conjugate every Form until it feels natural.
