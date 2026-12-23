@@ -3,6 +3,7 @@ import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import { calculateAllConjugations, calculateAllReadingConjugations, getVerbForms } from './conjugate'
 import { buildMeaningChoices, glossedMeaning, ingForm, meaningQuizSpecs, pastForm } from './meaningQuiz'
+import { wordWithParenReading } from './furigana'
 import { buildQuestionPool, DEFAULT_OPTIONS } from './options'
 import type { Rules, VerbFormSet, WordsMap } from './types'
 
@@ -87,6 +88,9 @@ describe('the English meaning of a Word in a Form (issue #118)', () => {
 })
 
 describe('buildMeaningChoices (issue #118)', () => {
+  /** The Japanese Form with its reading. */
+  const noteOf = (key: string, form: string) => wordWithParenReading(formsOf(key).kanji[form][0], formsOf(key).hiragana[form][0])
+
   it('for many Words and Forms gives 4 different English choices: the answer, 2 other Forms of the same Word and the same Form of another Word', () => {
     const rng = seeded(1)
     const keys = Object.keys(words).filter((key) => !words[key].unverified && words[key].group !== 'copula')
@@ -98,12 +102,12 @@ describe('buildMeaningChoices (issue #118)', () => {
         checked++
         const texts = choices.map((c) => c.text)
         const right = choices.filter((c) => c.accepted)
-        const sameWord = choices.filter((c) => !c.accepted && formsOf(key).kanji[c.form]?.includes(c.jp!))
-        const otherWord = choices.filter((c) => !c.accepted && c.form === form && !formsOf(key).kanji[form].includes(c.jp!))
+        const sameWord = choices.filter((c) => !c.accepted && !c.note.endsWith(', another Word') && c.note === noteOf(key, c.form))
+        const otherWord = choices.filter((c) => !c.accepted && c.form === form && c.note.endsWith(', another Word') && !c.note.startsWith(`${noteOf(key, form)},`))
         const problems = [
           choices.length !== 4 && `${choices.length} choices`,
           new Set(texts).size !== 4 && 'same English twice',
-          (right.length !== 1 || right[0].text !== glossedMeaning(words[key], form) || right[0].jp !== formsOf(key).kanji[form][0]) && 'no single answer',
+          (right.length !== 1 || right[0].text !== glossedMeaning(words[key], form) || right[0].note !== noteOf(key, form)) && 'no single answer',
           (sameWord.length !== 2 || otherWord.length !== 1) && `mix ${sameWord.length} + ${otherWord.length}`,
         ].filter(Boolean)
         if (problems.length) bad.push(`${key} ${form}: ${problems.join(', ')}`)
@@ -116,10 +120,27 @@ describe('buildMeaningChoices (issue #118)', () => {
   it('takes the 2 Forms of the same Word from the Form Family of the asked Form first', () => {
     for (let seed = 1; seed < 20; seed++) {
       const choices = buildMeaningChoices('飲む', 'past negative', words, formsOf, seeded(seed))
-      expect(choices.find((c) => c.accepted)).toMatchObject({ text: 'did not drink', jp: '飲まなかった' })
+      expect(choices.find((c) => c.accepted)).toMatchObject({ text: 'did not drink', note: '飲(の)まなかった' })
       const sameWord = choices.filter((c) => !c.accepted && c.form !== 'past negative')
       expect(sameWord.map((c) => c.form).every((f) => ['dictionary', 'polite', 'negative', 'polite negative', 'past', 'polite past'].includes(f))).toBe(true)
     }
+  })
+})
+
+describe('the other Word of a Meaning Quiz question (issue #193)', () => {
+  const pick = (...keys: string[]): WordsMap => Object.fromEntries(keys.map((key) => [key, words[key]]))
+
+  it('is named as another Word, with its Japanese Form', () => {
+    const choices = buildMeaningChoices('飲む', 'past', pick('飲む', '書く'), formsOf, seeded(1))
+    expect(choices.map((c) => c.note)).toContain('書(か)いた, another Word')
+  })
+
+  it('never has the spelling of the given Word: 弾いた can be ひいた or はじいた, so both meanings would be right', () => {
+    const other = '弾く(はじく)'
+    expect(formsOf(other).kanji.past[0]).toBe(formsOf('弾く').kanji.past[0])
+    const choices = buildMeaningChoices('弾く', 'past', pick('弾く', other), formsOf, seeded(1))
+    expect(choices).toHaveLength(4)
+    expect(choices.filter((c) => c.note.endsWith('another Word'))).toEqual([])
   })
 })
 

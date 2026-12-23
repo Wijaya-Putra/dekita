@@ -22,6 +22,46 @@ function seeded(seed: number) {
   }
 }
 
+describe('the note of a choice (issue #193)', () => {
+  const noteOf = (key: string, asked: string, spelling: string, mode: DisplayMode = 'kanji') => {
+    for (let seed = 1; seed < 400; seed++) {
+      const found = buildChoices(asked, formsOf(key), mode, seeded(seed)).find((c) => c.text === spelling)
+      if (found) return found.note
+    }
+  }
+
+  it('names the Form of the choice', () => {
+    expect(noteOf('食べる', 'past negative', '食べなかった')).toBe('plain past negative')
+    expect(noteOf('食べる', 'past negative', '食べます')).toBe('polite form')
+    expect(noteOf('食べる', 'past negative', '食べる')).toBe('dictionary form')
+  })
+
+  it.each([
+    ['kanji', '食べられる'],
+    ['kana', 'たべられる'],
+  ] as const)('names both Forms when they have the same spelling, in %s: 食べられる is the potential and the passive', (mode, spelling) => {
+    expect(noteOf('食べる', 'potential', spelling, mode)).toBe('potential or passive')
+    expect(noteOf('食べる', 'passive', spelling, mode)).toBe('passive or potential')
+    expect(noteOf('食べる', 'passive past', spelling, mode)).toMatch(/^(potential or passive|passive or potential)$/)
+  })
+
+  it('names one Form when the spellings differ: 書ける and 書かれる', () => {
+    expect(noteOf('書く', 'potential', '書ける')).toBe('potential')
+    expect(noteOf('書く', 'passive', '書かれる')).toBe('passive')
+  })
+
+  it('is different for each of the 4 choices, for many Words and Forms', () => {
+    const rng = seeded(2)
+    const same: string[] = []
+    for (const key of Object.keys(words).filter((k, i) => i % 40 === 0 && !words[k].unverified))
+      for (const form of Object.keys(formsOf(key).kanji).filter((f) => formsOf(key).kanji[f].length)) {
+        const notes = buildChoices(form, formsOf(key), 'kanji', rng).map((c) => c.note)
+        if (new Set(notes).size !== notes.length || notes.some((n) => !n)) same.push(`${key} ${form}: ${notes.join(' / ')}`)
+      }
+    expect(same).toEqual([])
+  })
+})
+
 describe('buildChoices (issue #116)', () => {
   it('for many Words and Forms gives 4 different choices: the Accepted Answer and 3 real Forms of the same Word that are not Accepted Answers', () => {
     const rng = seeded(1)

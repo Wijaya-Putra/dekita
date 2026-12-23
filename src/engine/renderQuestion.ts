@@ -114,7 +114,7 @@ export function buildQuestionData(
   const dictionaryFormKana = readingConjugations?.[entry]?.dictionary.forms[0] ?? kanaForm(dictionaryFormKanji)
   const dictionaryHtml = renderWord(dictionaryFormKanji, kanjiForm(dictionaryFormKanji), dictionaryFormKana, mode)
 
-  const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: 'What does this mean?', highlight: '' } : changeWording(transformation, word.group)
+  const wording = spec.sentence ? fillInWording(transformation.to) : isMeaning ? { text: 'What does this mean?', highlight: 'mean' } : changeWording(transformation, word.group)
 
   const groupLabel = GROUP_LABELS[word.group] ?? word.group
   // A Meaning Quiz question gives and asks the same Form, so its explanation starts at the dictionary form.
