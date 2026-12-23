@@ -81,17 +81,37 @@ function hiraganaToKatakana(text: string): string {
     .join('')
 }
 
+/** Katakana as hiragana, to compare two texts by sound. */
+const toHiragana = (text: string) => text.replace(/[ァ-ヶ]/g, (char) => String.fromCodePoint(char.codePointAt(0)! - 0x60))
+
+function sharedStart(a: string, b: string): number {
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return i
+}
+
+/**
+ * New kana after `before`, each in the script that the answer has at that place: katakana for コントロール, hiragana for したい.
+ * Of several answers, the one that starts like the typed text counts.
+ */
+function inScriptOfAnswer(kana: string, before: string, answers: string[]): string {
+  const typed = toHiragana(before + kana)
+  const shared = answers.map((answer) => sharedStart(typed, toHiragana(answer)))
+  const answer = answers[shared.indexOf(Math.max(...shared))] ?? ''
+  return Array.from(kana, (char, i) => (/[゠-ヿ]/.test(answer[before.length + i] ?? '') ? hiraganaToKatakana(char) : char)).join('')
+}
+
 /**
  * Given the full input value and the cursor position, checks the 3/2/1
  * characters immediately before the cursor for a romaji match (longest
  * match wins) and returns the replaced value + new cursor position, or null
  * if nothing before the cursor matches.
  *
- * `useKatakana` converts to katakana instead of hiragana - for loanword verbs
- * (サボる, コメントする, ...) whose reading is itself katakana, so romaji-assist
- * typing can actually produce a matching answer instead of only ever hiragana.
+ * `answers` are the Accepted Answers. Each kana gets the script that they have
+ * at its place, so that the answer of a loanword verb (サボった, コントロールしたい)
+ * can be typed in romaji. Without them, everything becomes hiragana.
  */
-export function convertRomajiAtCursor(value: string, pos: number, useKatakana = false): RomajiConversion | null {
+export function convertRomajiAtCursor(value: string, pos: number, answers: string[] = []): RomajiConversion | null {
   const last1 = value.slice(pos - 1, pos)
   const last2 = value.slice(pos - 2, pos)
   const last3 = value.slice(pos - 3, pos)
@@ -101,21 +121,27 @@ export function convertRomajiAtCursor(value: string, pos: number, useKatakana = 
 
   if (!replacement) return null
 
-  const finalReplacement = useKatakana ? hiraganaToKatakana(replacement) : replacement
+  const before = value.slice(0, pos - matchLength)
+  const finalReplacement = inScriptOfAnswer(replacement, before, answers)
 
   return {
-    value: value.slice(0, pos - matchLength) + finalReplacement + value.slice(pos),
-    cursorPos: pos - matchLength + finalReplacement.length,
+    value: before + finalReplacement + value.slice(pos),
+    cursorPos: before.length + finalReplacement.length,
   }
 }
 
-/** A whole romaji string as hiragana, as if typed one letter at a time with romaji-assist. A final "n" becomes ん. */
-export function romajiToKana(text: string): string {
+/** Typing turns "n" into ん only when the next letter arrives, so a final "n" is still romaji. */
+export function convertFinalN(value: string, answers: string[] = []): string {
+  return value.endsWith('n') ? value.slice(0, -1) + inScriptOfAnswer('ん', value.slice(0, -1), answers) : value
+}
+
+/** A whole romaji string as kana, as if typed one letter at a time with romaji-assist. A final "n" becomes ん. */
+export function romajiToKana(text: string, answers: string[] = []): string {
   let value = ''
   for (const ch of text) {
     value += ch
-    const result = convertRomajiAtCursor(value, value.length)
+    const result = convertRomajiAtCursor(value, value.length, answers)
     if (result) value = result.value
   }
-  return value.replace(/n$/, 'ん')
+  return convertFinalN(value, answers)
 }

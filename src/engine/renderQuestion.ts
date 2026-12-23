@@ -11,7 +11,6 @@ import { MEANING } from './transformations'
 import type { DisplayMode, QuestionSpec, QuizOptions, Rules, Word, WordConjugations, WordsMap } from './types'
 import { wordRules } from './wordRules'
 
-const KATAKANA_PATTERN = /[゠-ヿ]/
 
 function renderWord(kanjiRaw: string, kanjiPlain: string, kana: string, mode: DisplayMode): string {
   if (mode === 'kana') return kana
@@ -42,9 +41,6 @@ export interface QuestionData {
   /** Same forms as answerPlain, but always annotated with the hiragana reading (kanji(かな)) so the
    * "correct answer" feedback is legible regardless of the player's kanji/kana display preference. */
   answerReadingHtml: string[]
-  /** True for loanword verbs (サボる, コメントする, ...) whose reading is itself katakana, not
-   * hiragana - lets the UI's romaji-assist typing target the right script automatically. */
-  isKatakana: boolean
   isTrick: boolean
   levelLabels: string[]
   /** The kana reading of the given Word in a Meaning Quiz question, when it differs from the Word; null otherwise. */
@@ -155,7 +151,6 @@ export function buildQuestionData(
     answerKana: meaningAnswer ?? answerKana,
     answerPlain: meaningAnswer ?? answerPlain,
     answerReadingHtml: meaningAnswer ?? answerReadingHtml,
-    isKatakana: KATAKANA_PATTERN.test(word.reading),
     isTrick: transformation.tags.includes('trick'),
     levelLabels: getLevelLabels(word),
     choices: meaningChoices ?? (options.answerStyle === 'choice' ? buildChoices(transformation.to, forms, mode, rng, answerIndex) : null),

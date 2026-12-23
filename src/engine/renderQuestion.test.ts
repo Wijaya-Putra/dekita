@@ -199,22 +199,6 @@ describe('buildQuestionData', () => {
     })
   })
 
-  describe('isKatakana', () => {
-    it('is true for a loanword verb whose reading is katakana, so the UI can romaji-assist into the matching script', () => {
-      const spec: QuestionSpec = { entry: 'サボる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.isKatakana).toBe(true)
-      // and the actual accepted answers are indeed katakana-scripted, confirming this isn't a false positive
-      expect(data.answerKana[0]).toMatch(/[゠-ヿ]/)
-    })
-
-    it('is false for an ordinary hiragana-reading word', () => {
-      const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
-      const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)
-      expect(data.isKatakana).toBe(false)
-    })
-  })
-
   it('carries the reading of the dictionary form, so that the browser can speak it', () => {
     const spec: QuestionSpec = { entry: 'なる', transformation: negativeTransformation(), id: 'x' }
     const data = buildQuestionData(spec, words, conjugations, DEFAULT_OPTIONS, () => 0)

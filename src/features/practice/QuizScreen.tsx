@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { answerDiff, convertRomajiAtCursor, MEANING } from '@/engine'
+import { answerDiff, convertFinalN, convertRomajiAtCursor, MEANING } from '@/engine'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { ResultBar } from '@/features/practice/ResultBar'
 import { FormWhy } from '@/features/practice/Why'
@@ -77,14 +77,15 @@ export function QuizScreen(engine: Engine) {
 
   if (!session || !questionData) return null
 
+  const acceptedSpellings = [...questionData.answerKana, ...questionData.answerKanji]
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (feedback) {
       engine.proceed()
       return
     }
-    // romaji-assist only turns "n" into ん once the next letter arrives, so a final "n" is still raw
-    const value = (inputRef.current?.value.trim() ?? '').replace(/n$/, questionData!.isKatakana ? 'ン' : 'ん')
+    const value = convertFinalN(inputRef.current?.value.trim() ?? '', acceptedSpellings)
     if (!value) return
     if (!JAPANESE_TEXT_PATTERN.test(value)) {
       setInputError(true)
@@ -100,7 +101,7 @@ export function QuizScreen(engine: Engine) {
     setInputError(false)
     const el = e.currentTarget
     const pos = el.selectionStart ?? el.value.length
-    const result = convertRomajiAtCursor(el.value, pos, questionData!.isKatakana)
+    const result = convertRomajiAtCursor(el.value, pos, acceptedSpellings)
     if (result) {
       el.value = result.value
       el.setSelectionRange(result.cursorPos, result.cursorPos)
