@@ -81,6 +81,7 @@
   --text-22: 1.375rem;
   --text-26: 1.625rem;
   --text-34: 2.125rem;
+  --text-38: 2.375rem;
   --text-44: 2.75rem;
   --text-50: 3.125rem;
   /* The raised edge: only on things that can be pressed. A color utility such as shadow-blue-ink-edge changes its color. */
@@ -162,6 +163,13 @@
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Furigana, never under 12px */
+  rt {
+    color: var(--muted-foreground);
+    font-size: max(12px, 0.36em);
+    font-weight: 400;
+    line-height: 1.2;
   }
 }
 
