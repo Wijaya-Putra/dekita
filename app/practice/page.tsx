@@ -1,4 +1,4 @@
-import { PracticeApp } from '@/features/practice/PracticeApp'
+import { PracticePage } from '@/features/practice/PracticePage'
 import { pageMetadata } from '@/lib/site'
 
 export const metadata = pageMetadata({
@@ -7,6 +7,6 @@ export const metadata = pageMetadata({
   path: '/practice',
 })
 
-export default function PracticePage() {
-  return <PracticeApp />
+export default function Page() {
+  return <PracticePage />
 }

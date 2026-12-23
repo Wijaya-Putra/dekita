@@ -277,9 +277,9 @@ describe('useQuizEngine', () => {
     async function fillInBlankHook() {
       const hook = renderHook(() => useQuizEngine())
       act(() => hook.result.current.setFlag('fill_in_blank', true))
-      expect(hook.result.current.sentencesLoading).toBe(true)
+      expect(hook.result.current.loading).toBe(true)
       // The first import of the sentence data compiles a large JSON file, so it can take longer than the 1 s default.
-      await waitFor(() => expect(hook.result.current.sentencesLoading).toBe(false), { timeout: 10000 })
+      await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
       return hook
     }
 
@@ -395,6 +395,21 @@ describe('useQuizEngine', () => {
       act(() => reloaded.result.current.endSession())
       reloaded.unmount()
       expect(renderHook(() => useQuizEngine()).result.current.screen).toBe('options')
+    })
+
+    it.each(['conjugation', 'meaning', 'particles', 'jlpt'] as const)('/practice?mode=%s selects that mode like a click, also over a saved mode (issue #190)', (mode) => {
+      const saved = renderHook(() => useQuizEngine(''))
+      act(() => saved.result.current.setMode(mode === 'particles' ? 'jlpt' : 'particles'))
+      saved.unmount()
+
+      window.history.replaceState(null, '', `/practice?mode=${mode}`)
+      const linked = renderHook(() => useQuizEngine())
+      expect(linked.result.current.screen).toBe('options')
+      expect(linked.result.current.mode).toBe(mode)
+      linked.unmount()
+      // The mode leaves the URL, so that a reload keeps the learner's next choice.
+      expect(window.location.search).toBe('')
+      expect(renderHook(() => useQuizEngine()).result.current.mode).toBe(mode)
     })
 
     it.each(['scenes', 'review'])('/practice?mode=%s opens the normal options screen (issue #115)', (mode) => {

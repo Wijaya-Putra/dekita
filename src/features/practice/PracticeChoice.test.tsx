@@ -100,14 +100,14 @@ describe('Conjugation settings in Choice style (issue #117)', () => {
 describe('the Meaning Quiz (issue #118)', () => {
   const meaningQuestion = (word: string, form: string): QuestionSpec => ({ entry: word, transformation: meaningTransformation(form), id: `${word}::meaning::${form}` })
 
-  it('is Choice only: the Typed button is off with a note, and the Conjugation-only options are hidden', () => {
+  it('is Choice only: there is no Typed style but a note, and the Conjugation-only options are hidden', () => {
     localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, answerStyle: 'typed' }))
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'Meaning Quiz' }))
-    expect(screen.getByRole('button', { name: 'Typed' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Choice (4 choices)' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('This mode is Choice only.')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Typed' })).not.toBeInTheDocument()
+    expect(screen.getByText('This mode always gives you 4 choices.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Question Focus')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Display' }))
     expect(screen.queryByText('Word display')).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: /Trick questions/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: /Fill-in-the-Blank/ })).not.toBeInTheDocument()
@@ -120,9 +120,9 @@ describe('the Meaning Quiz (issue #118)', () => {
   it('the Forms filters change which questions are asked', () => {
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'Meaning Quiz' }))
-    const size = () => Number(screen.getByText(/Quiz Pool size/).textContent!.match(/\d+/)![0])
+    const size = () => Number(screen.getByText('To draw from').nextElementSibling!.textContent!.replace(',', ''))
     const before = size()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Progressive' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Progressive 食べている' }))
     expect(size()).toBeGreaterThan(before)
   })
 

@@ -86,13 +86,15 @@ const askable = (word: Word) => word.group !== 'copula' && !word.unverified
 
 /** One Meaning Quiz question for each Word of the Quiz Pool and each enabled Form of it that has an English meaning. */
 export function meaningQuizSpecs(words: WordsMap, pool: string[], formsByWord: Record<string, VerbFormSet>, options: QuizOptions): QuestionSpec[] {
+  // The question focus is an option of the Conjugation mode only.
+  const anyFocus = { ...options, questionFocus: 'none' }
   const specs: QuestionSpec[] = []
   for (const entry of pool) {
     const word = words[entry]
     if (!askable(word) || !wordPassesFilters(word, options)) continue
     for (const form of Object.keys(formsByWord[entry]?.kanji ?? {})) {
       const transformation = meaningTransformation(form)
-      if (!formsByWord[entry].kanji[form].length || !transformationPassesFilters(transformation, options) || !glossedMeaning(word, form)) continue
+      if (!formsByWord[entry].kanji[form].length || !transformationPassesFilters(transformation, anyFocus) || !glossedMeaning(word, form)) continue
       specs.push({ entry, transformation, id: `${entry}::${MEANING}::${form}` })
     }
   }
