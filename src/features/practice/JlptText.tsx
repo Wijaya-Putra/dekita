@@ -1,8 +1,8 @@
 import { RubyText } from '@/components/ui/ruby-text'
 import type { JlptStemPart } from '@/engine'
 
-/** The marks of the JLPT in a text: （　）, ＿★＿ and ＿＿＿. */
-const MARKS = /(（[\s　]*）|＿+★?＿*)/
+/** The marks of the JLPT in a text: （ ）, ＿★＿ and ＿＿＿. */
+const MARKS = /(（\s*）|＿+★?＿*)/
 /** What a screen reader says for a mark. */
 const markName = (mark: string) => (mark.includes('★') ? '★ blank' : mark.startsWith('（') ? 'blank' : 'the underlined part')
 
