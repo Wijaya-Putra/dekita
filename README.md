@@ -32,6 +32,7 @@ Other useful commands:
 - `npm run lint` — lint with oxlint
 - `npm run build` — production build; `npx next start` then serves it
 - `npm run forms -- <Word>` — print every Form of a Word
+- `npm run translator-files` — fetch the translator of "How do I say…?" (38 MB) for `npm run dev`; the production build does this by itself
 
 # How to use
 
@@ -72,10 +73,11 @@ Terms: see `GLOSSARY.md`. Decisions: see `docs/adr/`.
 
 - `app/` — Next.js routes only. A page file holds no logic: it renders a component from `src/features/`.
 - `src/engine/` — pure, unit-tested conjugation/quiz logic. It imports nothing from React or Next.js.
-- `src/features/<feature>/` — the components and hooks of one feature (`landing`, `practice`, `guide` for the Forms and the Guides, `particles`, `grammar`, `dictionary`).
+- `src/features/<feature>/` — the components and hooks of one feature (`landing`, `practice`, `guide` for the Forms and the Guides, `particles`, `grammar`, `dictionary`, `how-do-i-say`).
 - `src/components/ui/` — shadcn/ui components and the shared parts of the design, with the theme in `app/globals.css`. `src/components/layout/` — the parts that every page shares. `src/components/seo/` — structured data for search engines; `src/lib/site.ts` holds the address, the name and the metadata of the site.
 - `content/` — the Guides (`guide/`), the Form page prose (`guide/forms/`), Grammar Patterns (`grammar/`), the highlights of Example Sentences that are set by hand (`grammar-highlights.yaml`) and Particles (`particles/`).
 - `data/` — the Word data (`words.json`), the conjugation rules (`rules.json`) and the Example Sentences (`sentences.json`), and every JMdict meaning of each Word (`jmdict-meanings.json`, for the Dictionary only). Also the sentences of the Particles (`particle-sentences.json`, `particle-questions.json`) and the JLPT Drill questions (`jlpt/<level>/`). Import it as `@/data/...`.
+- `scripts/translator-files.mjs` — fetches the translator of "How do I say…?" from Mozilla into `public/translator/<version>/` (not in git), checks each SHA-256, and skips a file that is already right. `npm run build` runs it first and stops on a wrong file. The files are pinned in `src/features/how-do-i-say/translatorFiles.json`; a new file needs a new `version` there
 - `scripts/check-words.mjs` — `npm run check-words` checks every Word against JMdict and writes `scripts/word-check-report.md`; `scripts/suru-meanings.json` holds the "to do X" meanings of the suru verbs
 - `scripts/build-words.mjs` — `npm run build-words` builds the JMdict Words (`data/jmdict-common.json`, `data/jmdict-uncommon.json`) and the meanings (`data/jmdict-meanings.json`) from the pinned JMdict, sets `common`, `sasou` (さ before そう: 申し訳なさそう) and `phrase` (no お〜になる: 風邪をひく) on the curated Words in `data/words.json`, keeps the old keys of Words that got a new key (`data/moved-words.json`, for old Dictionary links) and writes `scripts/word-build-report.md`. Never edit the JMdict files by hand; `data/words.json` holds the hand-curated Words and wins over JMdict
 - `scripts/jlpt-words.mjs` — `node scripts/jlpt-words.mjs` sorts the entries of the JLPT word lists that can be な-adjectives or する verbs: which of them are, by JMdict, IPADIC and Tatoeba. It writes `scripts/jlpt-word-report.md`, with the entries that are left out and the ones that `data/words.json` still lacks
@@ -91,3 +93,5 @@ Verb Groups, readings and English meanings are checked against and taken from [J
 The JLPT Levels of the Words are estimates (no official list exists since 2010). They come from [Jonathan Waller's JLPT lists](https://www.tanos.co.uk/jlpt/), under a Creative Commons Attribution licence (CC BY), through [OpenJLPT](https://github.com/evanclan/OpenJLPT) (CC BY-SA 4.0).
 
 The Grammar Patterns are based on the grammar dataset of [OpenJLPT](https://github.com/evanclan/OpenJLPT) (`data/grammar/`), under the Creative Commons Attribution-ShareAlike 4.0 licence ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The site's changes to them are shared under the same licence.
+
+The translator of "How do I say…?" is Mozilla's open English-to-Japanese translation model with its engine, [Bergamot](https://github.com/mozilla/translations), under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The site serves both unchanged, at one pinned version (`src/features/how-do-i-say/translatorFiles.json`), and they run in the learner's browser. The source of the engine is in that repository; the files come from [Firefox](https://github.com/mozilla-firefox/firefox/tree/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator).

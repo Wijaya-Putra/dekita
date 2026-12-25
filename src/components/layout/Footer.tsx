@@ -41,6 +41,10 @@ export function Footer() {
             <A href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</A>.
           </li>
           <li>
+            Translator of How do I say…?: <A href="https://github.com/mozilla/translations">Mozilla&apos;s English-to-Japanese model and its engine, Bergamot</A>, under the{' '}
+            <A href="https://www.mozilla.org/MPL/2.0/">Mozilla Public License 2.0</A>.
+          </li>
+          <li>
             Interface components: <A href="https://ui.shadcn.com/">shadcn/ui</A>.
           </li>
         </ul>
