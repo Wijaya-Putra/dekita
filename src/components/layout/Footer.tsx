@@ -24,7 +24,7 @@ export function Footer() {
             <A href="https://github.com/wkdonc/wkdonc.github.io">Don&apos;s Japanese Conjugation Drill</A>.
           </li>
           <li>
-            Words, readings and meanings: <A href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project">JMdict</A>, the property of the{' '}
+            Words, nouns and adverbs, with their readings and meanings: <A href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project">JMdict</A>, the property of the{' '}
             <A href="https://www.edrdg.org/">Electronic Dictionary Research and Development Group</A>, used under its{' '}
             <A href="https://www.edrdg.org/edrdg/licence.html">licence</A> (CC BY-SA 4.0).
           </li>

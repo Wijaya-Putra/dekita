@@ -18,6 +18,8 @@ export interface SayItRecord {
   ja: string
   /** Every other known translation of the same English. */
   others: string[]
+  /** The main words with the meaning that each has in this sentence: ["自転車(じてんしゃ)", "bike"]. A session saved before issue #215 has none. */
+  words?: Array<[word: string, meaning: string]>
 }
 
 export interface SayItQuestion extends SayItRecord {
@@ -30,9 +32,11 @@ export interface SayItQuestion extends SayItRecord {
 export interface SayItOptions {
   /** The JLPT Levels that the learner turned off. */
   off: JlptLevel[]
+  /** How each question starts. The learner can show and hide the main words on any question. */
+  words: 'hidden' | 'shown'
 }
 
-export const DEFAULT_SAY_IT_OPTIONS: SayItOptions = { off: [] }
+export const DEFAULT_SAY_IT_OPTIONS: SayItOptions = { off: [], words: 'hidden' }
 
 /** The content file of one JLPT Level. */
 export interface SayItFile {

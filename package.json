@@ -19,6 +19,7 @@
     "import-grammar": "node scripts/import-grammar.mjs",
     "build-grammar-sentences": "node scripts/build-grammar-sentences.mjs",
     "build-say-it": "node scripts/build-say-it.mjs",
+    "build-nouns": "node scripts/build-nouns.mjs",
     "build-jlpt": "node scripts/build-jlpt.mjs && node scripts/kanji-writing.mjs && node scripts/grammar-form.mjs && node scripts/sentence-building.mjs"
   },
   "dependencies": {
