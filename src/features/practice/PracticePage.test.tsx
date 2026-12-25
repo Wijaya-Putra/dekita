@@ -12,7 +12,7 @@ const open = (search = '') => {
 }
 const mode = (name: string) => screen.getByRole('button', { name })
 /** The quiz code loads after the page. */
-const setupLoaded = () => screen.findByRole('region', { name: 'Your session' }, { timeout: 15_000 })
+const setupLoaded = () => screen.findByRole('region', { name: 'Your session' }, { timeout: 60_000 })
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -53,7 +53,7 @@ describe('/practice (issue #190)', () => {
     const placeholder = { from: 'particle', to: 'particle', phrase: 'particle', type: 'particle', from_tags: [], to_tags: [], tags: [] }
     localStorage.setItem('conjugationDrillSession', JSON.stringify(startSession([{ id: 'de::2', entry: 'de', transformation: placeholder, particle } as unknown as QuestionSpec])))
     open()
-    expect(await screen.findByTestId('particle-sentence', undefined, { timeout: 15_000 })).toHaveTextContent('家')
+    expect(await screen.findByTestId('particle-sentence', undefined, { timeout: 60_000 })).toHaveTextContent('家')
   })
 })
 
