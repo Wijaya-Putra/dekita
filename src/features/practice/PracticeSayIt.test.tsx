@@ -1,0 +1,282 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_OPTIONS, startSession, type QuestionSpec, type SayItQuestion } from '@/engine'
+import { furigana } from '@/test/furigana'
+import { PracticeScreen } from './PracticeApp'
+import * as content from './sayItContent'
+import { useQuizEngine } from './useQuizEngine'
+
+/** The Practice page without the Next.js router. */
+function Practice({ search = '' }: { search?: string }) {
+  return <PracticeScreen {...useQuizEngine(search)} />
+}
+
+const BIKE: SayItQuestion = {
+  tatoeba: 221549,
+  pattern: 'te-mo-ii',
+  patternName: '〜てもいい',
+  patternMeaning: "may; it's okay to",
+  level: 'N5',
+  style: 'polite',
+  en: 'Can I use this bike?',
+  ja: 'この自転車(じてんしゃ)を【使(つか)ってもいい】ですか。',
+  others: ['この自転車(じてんしゃ)、借(か)りられますか。', 'このチャリ使(つか)っていい？'],
+}
+const COFFEE: SayItQuestion = {
+  tatoeba: 2,
+  pattern: 'ta',
+  patternName: '〜た',
+  patternMeaning: 'did',
+  level: 'N5',
+  style: 'casual',
+  en: 'I drank coffee at a shop yesterday.',
+  ja: '昨日(きのう)は(わ)店(みせ)でコーヒーを【飲(の)んだ】。',
+  others: [],
+}
+const placeholder = { from: 'say-it', to: 'say-it', phrase: 'say-it', type: 'say-it', from_tags: [], to_tags: [], tags: [] }
+const spec = (q: SayItQuestion, i: number): QuestionSpec => ({ id: `say-it-${i}`, entry: q.pattern, transformation: placeholder, sayIt: q })
+
+/** Opens the Practice page on a saved Say It session with these questions. */
+function openSession(questions: SayItQuestion[], flags: Record<string, boolean> = {}) {
+  localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, say_it: true, ...flags } }))
+  localStorage.setItem('conjugationDrillSession', JSON.stringify(startSession(questions.map(spec))))
+  render(<Practice />)
+}
+
+const input = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Your sentence' })
+const result = () => screen.getAllByRole('status').at(-1)!
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+
+/** Types as a keyboard does, one letter at a time, so that romaji turns into kana. */
+function type(text: string) {
+  for (const letter of text) {
+    input().value += letter
+    input().setSelectionRange(input().value.length, input().value.length)
+    fireEvent.input(input())
+  }
+}
+/** Enter in the element with the focus. As in a browser, it submits the form unless the page handled the key. */
+function pressEnter() {
+  const target = document.activeElement!
+  const form = target.closest('form')
+  if (fireEvent.keyDown(target, { key: 'Enter' }) && form) fireEvent.submit(form)
+}
+function reply(text: string) {
+  type(text)
+  pressEnter()
+}
+
+/** The result of each reply, in one session that asks a question for each of them: to open the page takes most of the time of a test. */
+function resultsOf(cases: ReadonlyArray<readonly [SayItQuestion, string]>) {
+  openSession(cases.map(([question]) => question))
+  return cases.map(([, text]) => {
+    reply(text)
+    const said = result().textContent
+    if (cases.length > 1) pressEnter()
+    return said
+  })
+}
+
+const REAL = 'Correct It matches the real sentence.'
+const GRAMMAR = 'Correct The grammar is correct. The other words differ from the real sentence.'
+const UNKNOWN = "We can't check this one The site does not know this way to say it. It can still be correct, so it does not count as a mistake. Compare it with the real sentence below."
+
+beforeEach(() => localStorage.clear())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('a Say It question (issue #213)', () => {
+  it('shows the English and the style, and takes the whole sentence', () => {
+    openSession([BIKE])
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say this in polite Japanese.')
+    expect(input()).toHaveAccessibleDescription('Say this in polite Japanese. Can I use this bike?')
+    expect(input()).toHaveFocus()
+    expect(screen.queryByText(/自転車/)).not.toBeInTheDocument()
+  })
+
+  it('the real sentence is Correct in romaji, kana and kanji, with any spaces, punctuation and width', () => {
+    const replies = [
+      'konojitenshaotsukattemoiidesuka',
+      'Kono jitensha wo tsukatte mo ii desu ka?',
+      'このじてんしゃをつかってもいいですか',
+      'この自転車を使ってもいいですか。',
+      'この自転車を つかっても良いですか？',
+      'この自転車をｔｓｕｋａｔｔｅｍｏｉｉｄｅｓｕｋａ',
+    ]
+    expect(resultsOf(replies.map((text) => [BIKE, text]))).toEqual(replies.map(() => REAL))
+  })
+
+  it('reads Hepburn romaji: は as wa, long vowels, and n before a space, a consonant and another n', () => {
+    const book = { ...COFFEE, ja: 'あんな本(ほん)は(わ)【読(よ)まなかった】。' }
+    expect(
+      resultsOf([
+        [COFFEE, 'kinou wa mise de ko-hi- wo nonda'],
+        [COFFEE, 'Kinou wa mise de koohii o nonda.'],
+        [COFFEE, '昨日は店でｺｰﾋｰを飲んだ'],
+        [book, 'anna hon wa yomanakatta'],
+      ]),
+    ).toEqual([REAL, REAL, REAL, REAL])
+  })
+
+  it('another known translation is Correct, and the note names another style', () => {
+    expect(resultsOf([[BIKE, 'この自転車、借りられますか'], [BIKE, 'このチャリ使っていい']])).toEqual([
+      'Correct It matches another translation of the same English.',
+      'Correct It matches another translation of the same English. It is casual; the real sentence is polite.',
+    ])
+  })
+
+  it('the Target Pattern in the right Form with other words is Correct, with a note', () => {
+    const replies = ['使ってもいいですか', 'kono baiku wo tsukattemo iidesuka', 'この自転車、使ってもいいですかね']
+    expect(resultsOf(replies.map((text) => [BIKE, text]))).toEqual(replies.map(() => GRAMMAR))
+  })
+
+  it('any other reply is one that the site cannot check, and never a mistake', () => {
+    expect(
+      resultsOf([
+        // No Target Pattern.
+        [BIKE, 'この自転車いいですか'],
+        // The pattern in another Form, and in another style.
+        [BIKE, 'この自転車を使うもいいですか'],
+        [BIKE, 'この自転車を使ってもいい？'],
+        // A short Target Pattern in a sentence that says something else.
+        [{ ...COFFEE, ja: '彼(かれ)も【それ】を見(み)た。' }, 'それは私の本だ'],
+        // 食べた inside 食べたかった.
+        [{ ...COFFEE, ja: '昨日(きのう)は(わ)たくさん【食(た)べた】。' }, '昨日はたくさん食べたかった'],
+      ]),
+    ).toEqual(Array(5).fill(UNKNOWN))
+  })
+
+  it('every result shows the real sentence with furigana, its Target Pattern, its translation and its source', () => {
+    openSession([BIKE])
+    reply('わからない')
+    const real = screen.getByRole('region', { name: 'The real sentence' })
+    expect(furigana(real)).toEqual(['自転車=じてんしゃ', '使=つか'])
+    expect(real.querySelector('mark')).toHaveTextContent('使(つか)ってもいい')
+    expect(real).toHaveTextContent('Can I use this bike?')
+    expect(within(real).getByRole('link', { name: 'Tatoeba 221549' })).toHaveAttribute('href', 'https://tatoeba.org/sentences/show/221549')
+    expect(screen.getByRole('link', { name: 'See this pattern' })).toHaveAttribute('href', '/grammar/te-mo-ii')
+  })
+
+  it('asks again for a typing mistake that is no Japanese, and keeps the text', () => {
+    openSession([BIKE])
+    reply('konojitensmha')
+    expect(screen.getByRole('alert')).toHaveTextContent('Type the sentence in Japanese')
+    expect(input()).toHaveValue('このじてんsmは')
+    expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
+  })
+
+  it('stays on the result also when the learner chose automatic next in another mode', () => {
+    openSession([BIKE, COFFEE], { go_to_next_question: true })
+    reply('この自転車を使ってもいいですか')
+    expect(screen.getByRole('region', { name: 'The real sentence' })).toBeInTheDocument()
+  })
+})
+
+describe('a Say It session (issue #213)', () => {
+  it('goes on after a reply that the site cannot check: it does not come back, and the score does not count it', () => {
+    openSession([BIKE, COFFEE])
+    reply('わからない')
+    expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
+    pressEnter()
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    reply('昨日は店でコーヒーを飲んだ')
+    expect(screen.getByText('2 of 2 done')).toBeInTheDocument()
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 1 completed, in 1 attempt')
+    expect(screen.getByRole('main')).toHaveTextContent('The site could not check 1 other sentence. It does not count.')
+    expect(screen.queryByRole('table', { name: 'To review' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Practise/ })).not.toBeInTheDocument()
+  })
+
+  it('with no reply that the site can check, the score says so', () => {
+    openSession([BIKE])
+    reply('わからない')
+    pressEnter()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Session complete')
+    expect(screen.getByRole('main')).toHaveTextContent('The site could not check 1 sentence. It does not count.')
+  })
+
+  it('goes on after a reload', () => {
+    openSession([BIKE, COFFEE])
+    reply('わからない')
+    cleanup()
+    render(<Practice />)
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
+  })
+})
+
+describe('the Say It setup (issue #213)', () => {
+  const level = (name: string) => screen.getByRole('checkbox', { name })
+  const session = () => within(screen.getByRole('region', { name: 'Your session' }))
+  const row = (label: string) => session().getByText(label, { selector: 'dt' }).nextElementSibling!.textContent
+
+  it('opens by its link only, with all levels on and no list of Grammar Patterns', () => {
+    render(<Practice search="mode=say-it" />)
+    expect(within(screen.getByRole('group', { name: 'Mode' })).getAllByRole('button').map((b) => b.textContent)).not.toContainEqual(expect.stringContaining('Say It'))
+    expect(row('Mode')).toBe('Say It')
+    expect(row('Levels')).toBe('All')
+    expect(within(screen.getByRole('group', { name: 'JLPT Level' })).getAllByRole('checkbox').map((b) => b.textContent)).toEqual(['N5', 'N4', 'N3', 'N2', 'N1'])
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5)
+    expect(screen.queryByRole('radiogroup', { name: 'Answer Style' })).not.toBeInTheDocument()
+  })
+
+  it('with no level on, says why the session cannot start', () => {
+    render(<Practice search="mode=say-it" />)
+    for (const name of ['N5', 'N4', 'N3', 'N2', 'N1']) fireEvent.click(level(name))
+    expect(row('Levels')).toBe('None')
+    expect(session().getByRole('alert')).toHaveTextContent('Choose at least one level.')
+    press('Start')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Practice')
+    fireEvent.click(level('N4'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('loads only the levels that are on, and only at Start', async () => {
+    const load = vi.spyOn(content, 'loadSayItLevel')
+    render(<Practice search="mode=say-it" />)
+    for (const name of ['N5', 'N4', 'N3']) fireEvent.click(level(name))
+    fireEvent.change(screen.getByLabelText('Questions'), { target: { value: '3' } })
+    expect(load).not.toHaveBeenCalled()
+    press('Start')
+    expect(session().getByText('Loading the sentences…')).toBeInTheDocument()
+    expect(await screen.findByText('0 of 3 done', {}, { timeout: 10_000 })).toBeInTheDocument()
+    expect(load.mock.calls.map(([l]) => l)).toEqual(['N2', 'N1'])
+    expect(screen.getByText(/^JLPT N[12] \(est\.\)$/)).toBeInTheDocument()
+  })
+
+  it('says so when the sentences do not load, and Start tries again', async () => {
+    const load = vi.spyOn(content, 'loadSayItLevel').mockRejectedValue(new Error('offline'))
+    render(<Practice search="mode=say-it" />)
+    press('Start')
+    expect(await session().findByRole('alert')).toHaveTextContent('The sentences did not load.')
+    load.mockResolvedValue([BIKE])
+    press('Start')
+    expect(await screen.findByText(BIKE.en)).toBeInTheDocument()
+  })
+
+  it('a change of the setup stops the start', async () => {
+    let done: (questions: SayItQuestion[]) => void = () => {}
+    vi.spyOn(content, 'loadSayItLevel').mockReturnValue(new Promise((resolve) => (done = resolve)))
+    render(<Practice search="mode=say-it" />)
+    press('Start')
+    press('Particles')
+    done([BIKE])
+    await Promise.resolve()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Practice')
+    expect(screen.queryByText('Loading the sentences…')).not.toBeInTheDocument()
+  })
+
+  it('remembers the levels, and options from before Say It have all levels on', () => {
+    localStorage.setItem('conjugationDrillOptions', '{"flags":{"plain":true},"questionFocus":"none","numQuestions":"7","displayMode":"kanji","answerStyle":"typed"}')
+    render(<Practice search="mode=say-it" />)
+    expect(row('Levels')).toBe('All')
+    fireEvent.click(level('N1'))
+    cleanup()
+    render(<Practice search="mode=say-it" />)
+    expect(row('Levels')).toBe('N5, N4, N3, N2')
+    expect(row('Questions')).toBe('7')
+  })
+})

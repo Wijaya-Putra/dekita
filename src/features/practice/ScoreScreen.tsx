@@ -27,11 +27,14 @@ export function ScoreScreen(engine: Engine) {
 
   // A question is completed when its last answer was right. One that the session never got to is in neither list.
   const completed = history.filter((attempts) => attempts.at(-1)!.correct)
-  const toReview = history.filter((attempts) => !attempts.at(-1)!.correct).map((attempts) => attempts.at(-1)!)
+  const neutral = history.filter((attempts) => attempts.at(-1)!.neutral).length
+  const toReview = history.filter((attempts) => !attempts.at(-1)!.correct && !attempts.at(-1)!.neutral).map((attempts) => attempts.at(-1)!)
   const asked = new Set(history.map(([{ id }]) => id))
   const notAsked = new Set(session.queue.map((spec) => spec.id).filter((id) => !asked.has(id))).size
-  const attempts = session.log.length
-  const score = `${completed.length} of ${history.length}`
+  // A neutral answer is neither an attempt nor a question of the score.
+  const attempts = session.log.filter((entry) => !entry.neutral).length
+  const scored = history.length - neutral
+  const score = `${completed.length} of ${scored}`
 
   return (
     <main className="mx-auto w-full max-w-page px-4 pt-5 pb-12 md:px-6 md:pt-8">
@@ -39,15 +42,22 @@ export function ScoreScreen(engine: Engine) {
         <div>
           {/* Not a control, so it shows no focus ring. */}
           <h1 ref={headingRef} tabIndex={-1} className="text-34 leading-[1.3] font-black text-balance outline-none">
-            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions)}
+            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions - neutral)}
           </h1>
           {history.length === 0 ? (
             <p className="text-muted-foreground mt-1 text-xl">No questions were attempted.</p>
           ) : (
             <>
-              <p className="mt-1 text-xl">
-                <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
-              </p>
+              {scored > 0 && (
+                <p className="mt-1 text-xl">
+                  <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
+                </p>
+              )}
+              {neutral > 0 && (
+                <p className="text-muted-foreground mt-1">
+                  The site could not check {count(neutral, scored > 0 ? 'other sentence' : 'sentence')}. {neutral === 1 ? 'It does' : 'They do'} not count.
+                </p>
+              )}
               {notAsked > 0 && <p className="text-muted-foreground mt-1">You did not get to the other {notAsked === 1 ? 'question' : `${notAsked} questions`}.</p>}
             </>
           )}
@@ -63,9 +73,9 @@ export function ScoreScreen(engine: Engine) {
           </Button>
         </div>
       </div>
-      {history.length > 0 && (
+      {scored > 0 && (
         <Progress
-          value={(completed.length / history.length) * 100}
+          value={(completed.length / scored) * 100}
           aria-label="Score"
           aria-valuetext={`${score} completed`}
           className="mt-5.5 h-3.5 [&_[data-slot=progress-indicator]]:bg-correct-edge"
@@ -83,6 +93,8 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 function getPerformanceTitle(attemptedCount: number, completedNaturally: boolean, totalAttempts: number, totalQuestions: number): string {
   if (attemptedCount === 0) return 'Session ended'
   if (!completedNaturally) return 'Session ended early'
+
+  if (totalQuestions === 0) return 'Session complete'
 
   const retryRate = totalAttempts / totalQuestions
   if (retryRate <= 1) return 'Perfect run — no retries needed!'

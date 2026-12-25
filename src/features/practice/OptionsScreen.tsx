@@ -7,10 +7,10 @@ import { Label } from '@/components/ui/label'
 import { MixedText } from '@/components/ui/mixed-text'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { currentSpec, DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
+import { currentSpec, DISPLAY_MODE_OPTIONS, doneCount, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, JLPT_LEVELS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
-import { MODES } from './modes'
+import { modeLabel } from './modes'
 import { FORM_EXAMPLES, FORMS_BY_FAMILY, formOptionName, LABELS } from './optionLabels'
 import { modeOfSpec } from './savedQuiz'
 import { SessionSummary } from './SessionSummary'
@@ -33,13 +33,14 @@ export function OptionsScreen(engine: Engine) {
       {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
       <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
         <div className="flex-1 max-md:pb-6">
-          {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : <AnswerStyleOption engine={engine} />}
+          {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : mode !== 'say-it' && <AnswerStyleOption engine={engine} />}
           <OptionRow label={unit} htmlFor="numQuestions">
             <Input id="numQuestions" type="number" inputMode="numeric" min={1} className="text-17 md:text-17 w-24" value={options.numQuestions} onChange={(e) => engine.setNumQuestions(e.target.value)} />
           </OptionRow>
           {mode === 'conjugation' && <QuestionFocusOption engine={engine} />}
 
           {mode === 'jlpt' && <JlptTypes engine={engine} />}
+          {mode === 'say-it' && <SayItLevels engine={engine} />}
           {mode === 'particles' && <Particles levels={particles} engine={engine} />}
           {(mode === 'conjugation' || mode === 'meaning') && (
             <>
@@ -52,7 +53,9 @@ export function OptionsScreen(engine: Engine) {
           engine={engine}
           unit={unit}
           selected={
-            mode === 'jlpt'
+            mode === 'say-it'
+              ? ['Levels', levelsText(options.sayIt.off)]
+              : mode === 'jlpt'
               ? ['Question types', engine.jlptTypes.filter((t) => !options.jlpt.off.includes(t.id)).length]
               : mode === 'particles'
                 ? ['Particles', particles.flatMap((l) => l.keys).filter((key) => options.flags[key]).length]
@@ -76,7 +79,7 @@ function UnfinishedQuiz({ quiz: { session }, drill, onContinue }: { quiz: NonNul
           Continue your quiz
         </Button>
         <p id={id}>
-          {MODES.find((m) => m.id === modeOfSpec(currentSpec(session)))!.label}, {session.masteredCount} of {session.totalQuestions} done
+          {modeLabel(modeOfSpec(currentSpec(session)))}, {doneCount(session)} of {session.totalQuestions} done
         </p>
       </div>
       {drill && (
@@ -197,6 +200,29 @@ function JlptTestOptions({ engine }: { engine: Engine }) {
         </RadioChips>
       </OptionRow>
     </>
+  )
+}
+
+/** "All", or the levels that are on. */
+const levelsText = (off: readonly JlptLevel[]) => (off.length === 0 ? 'All' : JLPT_LEVELS.filter((level) => !off.includes(level)).join(', ') || 'None')
+
+/** Say It (issue #213): its levels. It has no list of Grammar Patterns, because 526 are too many to look through. */
+function SayItLevels({ engine }: { engine: Engine }) {
+  const id = useId()
+  const { off } = engine.options.sayIt
+  return (
+    <OptionRow label="JLPT Level" id={id}>
+      <Chips role="group" aria-labelledby={id} aria-describedby={`${id}-note`}>
+        {JLPT_LEVELS.map((level) => (
+          <CheckChip key={level} checked={!off.includes(level)} onCheckedChange={(on) => engine.setSayIt({ off: on === true ? off.filter((l) => l !== level) : [...off, level] })}>
+            {level}
+          </CheckChip>
+        ))}
+      </Chips>
+      <p id={`${id}-note`} className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+        Any pattern from these levels can come up. Turn a level off to leave it out.
+      </p>
+    </OptionRow>
   )
 }
 

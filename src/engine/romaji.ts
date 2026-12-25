@@ -144,3 +144,25 @@ export function romajiToKana(text: string, answers: string[] = []): string {
   }
   return convertFinalN(value, answers)
 }
+
+/**
+ * convertRomajiAtCursor for a whole sentence, which has spaces, capitals and Hepburn spelling: "hon " → ほん, "Kono" → この, "onna" → おんな.
+ * In a single Word "nn" is ん, as in a Japanese keyboard; here the second n starts the next kana.
+ */
+export function convertSentenceAtCursor(value: string, pos: number): RomajiConversion | null {
+  const before = value.slice(0, pos)
+  const pair = before.slice(-2).toLowerCase()
+  const kana = { nn: 'んn', 'n ': 'ん ', tc: 'っc' }[pair]
+  if (kana) return { value: before.slice(0, -2) + kana + value.slice(pos), cursorPos: pos - 2 + kana.length }
+  return convertRomajiAtCursor(before.slice(0, -3) + before.slice(-3).toLowerCase() + value.slice(pos), pos)
+}
+
+/** A whole typed sentence with its romaji as kana, whatever the width of the letters. An n that no vowel follows is ん. */
+export function sentenceToKana(text: string): string {
+  let value = ''
+  for (const ch of text.replace(/[Ａ-Ｚａ-ｚ＇－]/g, (c) => c.normalize('NFKC'))) {
+    value += ch
+    value = convertSentenceAtCursor(value, value.length)?.value ?? value
+  }
+  return value.replace(/n(?![a-z'])/gi, 'ん').replace(/んん+/g, 'ん')
+}
