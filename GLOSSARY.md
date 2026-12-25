@@ -48,7 +48,7 @@ The set of Words that a quiz can ask about, after the learner's filters.
 _Avoid_: Word list, deck
 
 **Answer Style**:
-How the learner answers in one session: **Typed** (the learner types the answer) or **Choice** (the learner picks one of 4 choices; the site labels it "4 choices"). The learner picks it before the session starts. The Meaning Quiz is Choice only.
+How the learner answers in one session: **Typed** (the learner types the answer) or **Choice** (the learner picks one of 4 choices; the site labels it "4 choices"). The learner picks it before the session starts. The Meaning Quiz is Choice only, and Say It is Typed only.
 _Avoid_: Input mode, answer mode, quiz type
 
 **Distractor**:
@@ -78,10 +78,22 @@ _Avoid_: Particle quiz item, cloze
 A quiz mode that shows one Word in one Form, such as 食べなかった; the learner picks its English meaning, such as "did not eat", from 4 choices.
 _Avoid_: Translation mode, reverse quiz
 
+**Say It**:
+The practice mode that shows the English of an Example Sentence; the learner types the whole Japanese sentence.
+_Avoid_: Sentence quiz, translation quiz, sentence builder
+
+**Target Pattern**:
+The one Grammar Pattern that a Say It question tests, found in its Example Sentence.
+_Avoid_: Target Form, answer pattern
+
+**Interchangeable Patterns**:
+Grammar Patterns that say the same thing in the same sentence, such as 〜なければならない and 〜ないといけない, so that Say It counts each of them as correct.
+_Avoid_: Synonyms, related patterns
+
 ### Reference
 
 **Resources**:
-The part of the site where a learner reads how Japanese works: the Form pages, the Guides, the Grammar Patterns and the Particles. The Dictionary is not part of Resources.
+The part of the site where a learner reads how Japanese works: the Form pages, the Guides, the Grammar Patterns, the Particles and How do I say…?. The Dictionary is not part of Resources.
 _Avoid_: Study, learn, lessons
 
 **Form page**:
@@ -107,3 +119,11 @@ _Avoid_: Principal parts, basic forms
 **Grammar Pattern**:
 One Japanese sentence structure, such as "Noun は Noun です" or "Verb te-form + もいい", with its meaning, its JLPT Level, the Forms that it uses, and Example Sentences.
 _Avoid_: Structure, grammar point, rule
+
+**How do I say…?**:
+The page where a learner types their own English sentence and gets a Machine Translation, how it is built, its Grammar Patterns, and Example Sentences like it.
+_Avoid_: Translator, finder, sentence maker
+
+**Machine Translation**:
+Japanese that a translation model writes for the sentence a learner typed. It can be wrong, and it is never an Example Sentence.
+_Avoid_: Answer, correct sentence, AI answer

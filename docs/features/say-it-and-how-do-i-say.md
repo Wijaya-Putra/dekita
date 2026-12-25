@@ -1,0 +1,144 @@
+# Say It and "How do I say…?"
+
+The agreed design of two features, as input for the spec and the tickets. Terms are in [GLOSSARY.md](../../GLOSSARY.md). Screens: [design canvas](https://claude.ai/artifact/HxVrXAa6uPG1PiH9jPtfeD), rows "New: Say It" and "New: How do I say…?". The canvas shows sample answers; it is not working code.
+
+## Problem
+
+A learner who can conjugate still cannot go from a sentence in their head to the right Japanese grammar. The Conjugation mode names the Form to use. In real life nobody does.
+
+- **Say It** trains this: see English, type the Japanese, get the grammar corrected.
+- **How do I say…?** helps at the moment of need: type your own English, get the Japanese and learn how it is built.
+
+## Rules for both
+
+- No AI API and no backend (ADR 0004).
+- They cover all Forms, all 526 Grammar Patterns and all JLPT Levels. Do not limit the feature to a few patterns.
+- Never tell a learner that something is wrong without a reason the site can explain.
+
+## Say It
+
+The fifth Practice mode.
+
+### Setup
+
+| Option | Choices | Default |
+|---|---|---|
+| Questions | a number | 10 |
+| Words | Hidden, Shown | Hidden |
+| JLPT Level | N5 to N1, each on or off | all on |
+
+There is no list to pick single Grammar Patterns: 526 are too many to look through.
+
+### Question
+
+- Shows the English sentence and asks for **polite** or **casual** Japanese, to match the Example Sentence.
+- The learner types the whole sentence, in romaji, kana or kanji.
+- There is one kind of question. Forms and Grammar Patterns are not separate question types.
+
+Help, from least to most:
+
+1. **Show words**: the main words with reading and meaning. Can be shown or hidden on any question, because it counts as a hint.
+2. **Hint**: 4 patterns to choose from. Their meanings show after the choice.
+3. **Show answer**: shows the real sentence and the explanation in a neutral box, not a red one. The question counts as missed and comes back later in the session.
+
+### Results
+
+The site compares the reply with the known Example Sentence and its Target Pattern.
+
+| Reply | Result |
+|---|---|
+| Has the Target Pattern in the right Form | **Correct** |
+| Same, but other words differ | **Correct**, with a note on what is different from the real sentence |
+| Matches another translation of the same English | **Correct** |
+| Uses an Interchangeable Pattern | **Correct**, with a note |
+| Has the Target Pattern with the wrong Form | **Wrong**: marks the wrong part, names the Form that was used and the Form that is needed |
+| Uses real grammar that is not the Target Pattern | **Different grammar**: not a mistake; shows the real sentence |
+| Cannot be recognised | **We can't check this one**: not a mistake; shows the real sentence |
+
+"Different grammar" and "We can't check this one" move on to the next question. They count neither as correct nor as missed. A wrong answer comes back later in the session, as in the other modes.
+
+Every result shows the real sentence with its Tatoeba source, why the Form is right, step by step, and a link to the Grammar Pattern.
+
+Example: for "Can I use this bike?" (この自転車を使ってもいいですか。), the reply この自転車を使うもいいですか is wrong: it has the dictionary form 使う, and 〜てもいい needs the te-form 使って.
+
+Known limit: the site can miss a mistake outside the Target Pattern.
+
+### Sentences
+
+- Source: Tatoeba pairs that pass ADR 0006. About 101,000 pairs of 8 to 40 characters pass today; 11,736 of their English sentences have two or more Japanese versions.
+- Filter them with scripts. Then check a few hundred random ones with AI, and use the result to decide whether all need the check.
+- The browser must not download all sentences at once.
+- Patterns are not covered equally:
+
+| Level | Patterns | With 30 or more sentences | With fewer than 10 |
+|---|---|---|---|
+| N5 | 81 | 68 | 1 |
+| N4 | 98 | 80 | 8 |
+| N3 | 101 | 38 | 27 |
+| N2 | 123 | 2 | 97 |
+| N1 | 123 | 2 | 117 |
+
+- For the rare patterns, write sentences with AI in advance and ship only those that pass the AI check of ADR 0006. This comes last.
+- The list of Interchangeable Patterns is new content and needs the AI check too. Some expressions that say the same thing, such as 〜てもかまわない, are not among the 526 Grammar Patterns; the list must decide what to do with them.
+
+## How do I say…?
+
+A page of its own under Resources. The Say It setup links to it.
+
+1. The learner types an English sentence, or a part of one.
+2. The page shows the **Machine Translation** with furigana, and a line that says it can be wrong.
+3. **Choose the meaning**: when an English word has several meanings, the learner picks one and the sentence changes.
+4. **Style**: polite or casual.
+5. **How it is built**: each part, its meaning, and why it has that Form or Particle.
+6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. This line is not on the canvas yet.
+7. **Real sentences like yours**: Example Sentences with similar words or the same pattern.
+
+There is no "nothing found" page: the page always gives a sentence to work from.
+
+Example: "I like pretty older woman" gives 綺麗な年上の女性が好きです。 "pretty" can be 綺麗な (beautiful), 可愛い (cute) or かなり (quite, so "much older"). The page explains why 綺麗 takes な, 年上 takes の and 好き takes が. The model alone picked かなり, so this step matters.
+
+The site should also use the English to catch lost grammar. If the learner types "should have" and the Japanese has no 〜べきだった or 〜ばよかった, the page says so and shows the pattern.
+
+Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.md).
+
+## What exists and what is new
+
+| Part | Status |
+|---|---|
+| Conjugation engine, all Forms | exists |
+| 526 Grammar Patterns, with the text search that finds each one in a sentence | exists for 506; 20 have no search yet |
+| Romaji input, furigana, marking the wrong part of an answer | exists for single Words; whole sentences are new |
+| Practice setup, session, result bar and score | exists; needs a fifth mode |
+| Verbs and adjectives with meanings | exists |
+| **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | **new**: the site ships only verbs and adjectives; JMdict has the rest |
+| Sentence data for Say It | new |
+| Comparing a reply with a sentence | new |
+| Interchangeable Patterns | new |
+| English phrases for each Grammar Pattern ("have to", "should have") | new; starts from the pattern meanings |
+| Translation model in the browser | new; tried in Chrome and Edge |
+| Splitting Japanese into explained parts | new; the hardest part of this page |
+
+## Suggested order
+
+1. **Say It** with the sentences that exist, for all levels.
+2. **Sentence filter and check**, which Say It needs before it goes live.
+3. **How do I say…?**
+4. **Sentences for the rare patterns.**
+
+Try the two unknowns early, before the work that depends on them: the translation model in Firefox, Safari and on a phone, and splitting Japanese into parts.
+
+## Tests
+
+- **Say It**: through the Practice page, as the Typed quiz tests do: open a saved session, type a reply, read the result.
+- **How do I say…?**: through its page, with a stand-in for the translation model.
+- The data scripts and shipped data keep their own tests, as the sentence and JLPT scripts do.
+
+## Still open
+
+**Splitting Japanese into parts.** The tool that the build scripts use (kuromoji) would add about 17 MB to the 38 MB download. Try the splitter that browsers have built in, with the site's own Words and Forms, first. The owner decides on the extra download only if that is not good enough.
+
+## Out of scope
+
+- Correcting a free Japanese sentence that has no known English. That needs an AI service.
+- Japanese to English.
+- Accounts or saved sentences.
