@@ -195,9 +195,9 @@ describe('the main words of a Say It question (issue #215)', () => {
     expect(input()).toHaveValue('このじてんしゃ')
   })
 
-  it('stay on the result when they were shown, and the next question starts with them hidden again', () => {
+  it('are on every result, and the next question starts with them hidden again', () => {
     openSession([BIKE, COFFEE])
-    press('Show words')
+    expect(words()).not.toBeInTheDocument()
     reply('わからない')
     expect(words()).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /words$/ })).not.toBeInTheDocument()
@@ -210,8 +210,8 @@ describe('the main words of a Say It question (issue #215)', () => {
     openSession([BIKE, COFFEE], {}, { words: 'shown' })
     expect(words()).toHaveTextContent('bike')
     press('Hide words')
-    reply('わからない')
     expect(words()).not.toBeInTheDocument()
+    reply('わからない')
     pressEnter()
     expect(words()).toHaveTextContent('shop')
   })
