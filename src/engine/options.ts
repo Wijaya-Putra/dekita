@@ -1,5 +1,6 @@
 import { DEFAULT_JLPT_OPTIONS } from './jlpt'
 import { DEFAULT_PARTICLES, particleFlag } from './particles'
+import { DEFAULT_SAY_IT_OPTIONS } from './sayIt'
 import type { DisplayMode, QuizOptions, Word, WordsMap } from './types'
 
 export const FORM_OPTION_KEYS = [
@@ -65,6 +66,7 @@ export const DEFAULT_OPTIONS: QuizOptions = {
     meaning_quiz: false,
     particle_quiz: false,
     jlpt_drill: false,
+    say_it: false,
     ...Object.fromEntries(DEFAULT_PARTICLES.map((slug) => [particleFlag(slug), true])),
     n5: true,
     n4: true,
@@ -79,6 +81,7 @@ export const DEFAULT_OPTIONS: QuizOptions = {
   displayMode: 'kanji-paren',
   answerStyle: 'typed',
   jlpt: DEFAULT_JLPT_OPTIONS,
+  sayIt: DEFAULT_SAY_IT_OPTIONS,
 }
 
 /** How many questions the learner asks for: at least 1, also while the field is empty. */

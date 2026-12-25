@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
 import {
   buildQuestionData,
   buildQuestionPool,
+  checkSayIt,
   calculateAllConjugations,
   calculateAllReadingConjugations,
   calculateTransformations,
@@ -25,8 +26,10 @@ import {
   particleChoices,
   particleQuizSpecs,
   pickQuestionSpecs,
+  pickSayItQuestions,
   questionCount,
   recordAnswer,
+  sayItText,
   shortWording,
   shuffled,
   startSession,
@@ -40,6 +43,8 @@ import {
   type QuestionSpec,
   type QuizOptions,
   type Rules,
+  type SayItOptions,
+  type SayItQuestion,
   type SentencesMap,
   type SessionState,
   type VerbFormSet,
@@ -47,6 +52,7 @@ import {
 } from '@/engine'
 import { ownValue } from '@/lib/utils'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
+import { loadSayItLevel } from './sayItContent'
 import { isWordSpec, loadScore, loadStoredOptions, loadUnfinishedQuiz, quizToSave, saveScore, saveUnfinishedQuiz } from './savedQuiz'
 import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
 
@@ -82,16 +88,25 @@ const LOADING_ERROR = 'The questions are still loading. Try again in a moment.'
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-/** A JLPT Drill question as a session spec; it asks no Form change, so its transformation is a placeholder. */
+/** A question that asks no Form change has a placeholder for its transformation. */
+const noTransformation = (name: string) => ({ from: name, to: name, phrase: name, type: name, from_tags: [], to_tags: [], tags: [] })
+
+const sayItSpec = (q: SayItQuestion): QuestionSpec => ({ id: `say-it-${q.tatoeba}-${q.pattern}`, entry: q.pattern, transformation: noTransformation('say-it'), sayIt: q })
+
+/** A JLPT Drill question as a session spec. */
 const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
   id: q.id,
   entry: q.type,
-  transformation: { from: 'jlpt', to: 'jlpt', phrase: 'jlpt', type: 'jlpt', from_tags: [], to_tags: [], tags: [] },
+  transformation: noTransformation('jlpt'),
   jlpt: q,
 })
 
 export interface Feedback {
   correct: boolean
+  /** Neither correct nor wrong: the site could not check the answer. */
+  neutral?: boolean
+  /** What the result says about the answer. */
+  note?: string
   response: string
 }
 
@@ -161,6 +176,11 @@ export function useQuizEngine(search: string = window.location.search) {
   // The question on screen: it stays until Next, though a correct answer already takes it off the queue.
   const [particleQuestion, setParticleQuestion] = useState(() => firstSpec && particleOnScreen(firstSpec, options))
   const [jlptQuestion, setJlptQuestion] = useState<JlptQuestion | null>(firstSpec?.jlpt ?? null)
+  const [sayItQuestion, setSayItQuestion] = useState<SayItQuestion | null>(firstSpec?.sayIt ?? null)
+  /** The start that waits for its sentences. Another choice in the setup cancels it. */
+  const pendingStart = useRef<object | null>(null)
+  const [starting, setStarting] = useState(false)
+  useEffect(() => () => void (pendingStart.current = null), [])
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
@@ -207,6 +227,7 @@ export function useQuizEngine(search: string = window.location.search) {
   // The Meaning Quiz and the Particles mode win over Fill-in-the-Blank, a Conjugation setting.
   const mode = modeOf(options.flags)
   const jlptMode = mode === 'jlpt'
+  const sayItMode = mode === 'say-it'
   const particleMode = mode === 'particles'
   const meaningMode = mode === 'meaning'
   const fillMode = mode === 'conjugation' && options.flags.fill_in_blank === true
@@ -291,9 +312,15 @@ export function useQuizEngine(search: string = window.location.search) {
     [words, jlptMode, jlptPool, particleMode, particleData, meaningMode, fillMode, sentences, questionPool, transformations, formsByWord, conjugations, options.flags, options.questionFocus, options.answerStyle],
   )
 
+  function cancelStart() {
+    pendingStart.current = null
+    setStarting(false)
+  }
+
   /** Changes the options. The last start error was about the old ones. */
   function changeOptions(change: (prev: QuizOptions) => QuizOptions) {
     setStartError(null)
+    cancelStart()
     setOptions(change)
   }
 
@@ -317,6 +344,10 @@ export function useQuizEngine(search: string = window.location.search) {
 
   function setJlpt(change: Partial<JlptOptions>) {
     changeOptions((prev) => ({ ...prev, jlpt: { ...prev.jlpt, ...change } }))
+  }
+
+  function setSayIt(change: Partial<SayItOptions>) {
+    changeOptions((prev) => ({ ...prev, sayIt: { ...prev.sayIt, ...change } }))
   }
 
   function setQuestionFocus(value: string) {
@@ -345,12 +376,14 @@ export function useQuizEngine(search: string = window.location.search) {
     setQuestionData(!isWordSpec(spec) ? null : buildQuestionData(spec, words, conjugations, opts, Math.random, readingConjugations, rules))
     setParticleQuestion(particleOnScreen(spec, opts))
     setJlptQuestion(spec.jlpt ?? null)
+    setSayItQuestion(spec.sayIt ?? null)
     setFeedback(null)
     setShowHint(false)
   }
 
   function startQuiz() {
-    if (loading) setStartError(LOADING_ERROR)
+    if (sayItMode) startSayIt()
+    else if (loading) setStartError(LOADING_ERROR)
     else if (jlptMode) startJlptDrill()
     else if (particleMode) startParticleQuiz()
     else if (meaningMode) startMeaningQuiz()
@@ -373,6 +406,26 @@ export function useQuizEngine(search: string = window.location.search) {
   function startJlptDrill() {
     // The number counts units: questions, or in Reading passages, so that a passage is never cut off.
     beginSession(randomPart(jlptPool).flat().map(jlptSpec))
+  }
+
+  /** A Say It session. Its sentences load now, and only for the levels that are on. */
+  async function startSayIt() {
+    const levels = JLPT_LEVELS.filter((level) => !options.sayIt.off.includes(level))
+    if (levels.length === 0 || pendingStart.current) return
+    const start = (pendingStart.current = {})
+    setStartError(null)
+    setStarting(true)
+    let questions: SayItQuestion[] = []
+    let failed = false
+    try {
+      questions = (await Promise.all(levels.map(loadSayItLevel))).flat()
+    } catch {
+      failed = true
+    }
+    if (pendingStart.current !== start) return
+    cancelStart()
+    if (failed) setStartError('The sentences did not load. Check your internet connection, then press Start again.')
+    else beginSession(pickSayItQuestions(shuffled(questions, Math.random), questionCount(options)).map(sayItSpec))
   }
 
   /** As many random items as the learner asks for, or all when there are fewer. */
@@ -432,6 +485,7 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function showSession(next: SessionState, opts: QuizOptions) {
+    cancelStart()
     setStartError(null)
     forgetDrillWord()
     setUnfinishedQuiz(null)
@@ -448,6 +502,7 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function submitAnswer(response: string) {
+    if (session && sayItQuestion) return submitSayIt(response, sayItQuestion)
     if (session && jlptQuestion) return submitJlptAnswer(response, jlptQuestion)
     if (session && particleQuestion) return submitParticleAnswer(response.trim(), particleQuestion)
     if (!session || !questionData) return
@@ -508,6 +563,16 @@ export function useQuizEngine(search: string = window.location.search) {
     finishAnswer(nextSession, response === answer, response)
   }
 
+  function submitSayIt(response: string, q: SayItQuestion) {
+    const spec = currentSpec(session!)!
+    const { result, note } = checkSayIt(response, q)
+    const correct = result === 'correct'
+    const real = sayItText(q.ja)
+    setSession(recordAnswer(session!, spec, { id: spec.id, question: q.en, givenWordHtml: escapeHtml(real), response, answer: [real], correct, neutral: !correct, page: { href: `/grammar/${q.pattern}`, name: q.patternName } }))
+    // The result always stays until Next, also with automatic next: it shows the real sentence.
+    setFeedback({ correct, neutral: !correct, response, note })
+  }
+
   function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {
     setSession(nextSession)
     setFeedback({ correct, response })
@@ -550,6 +615,7 @@ export function useQuizEngine(search: string = window.location.search) {
     setQuestionData(null)
     setParticleQuestion(null)
     setJlptQuestion(null)
+    setSayItQuestion(null)
     setStartError(null)
     setScreen('options')
   }
@@ -571,6 +637,8 @@ export function useQuizEngine(search: string = window.location.search) {
     particleData,
     particleQuestion,
     jlptQuestion,
+    sayItQuestion,
+    starting,
     jlptLevels,
     jlptSections,
     jlptSection,
@@ -580,6 +648,7 @@ export function useQuizEngine(search: string = window.location.search) {
     setFlags,
     setMode,
     setJlpt,
+    setSayIt,
     setQuestionFocus,
     setNumQuestions,
     setDisplayMode,

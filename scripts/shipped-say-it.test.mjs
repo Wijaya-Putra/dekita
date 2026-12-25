@@ -1,0 +1,68 @@
+// The content check of ADR 0006 over the shipped Say It questions: fast, no AI, runs in `npm run check`.
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { checkSayIt, isSayItReply, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
+import { readDir } from './build-grammar-sentences.mjs'
+import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const patterns = Object.fromEntries(readPatterns(readDir(join(root, 'content', 'grammar'))).map((p) => [p.slug, p]))
+const questions = LEVELS.flatMap((level) => sayItQuestions(JSON.parse(readFileSync(join(root, 'data', 'say-it', `${level.toLowerCase()}.json`), 'utf8')), level))
+
+/** The places of the marked parts in the plain sentence. */
+function targetsOf(ja) {
+  let at = 0
+  return sayItParts(ja).flatMap(({ target, parts }) => {
+    const start = at
+    at += parts.map((p) => p.text).join('').length
+    return target ? [[start, at]] : []
+  })
+}
+
+/** "slug: sentence (why)" for each bad question. */
+function problems(list) {
+  return list.flatMap((q) => {
+    const ja = sayItText(q.ja)
+    const pattern = patterns[q.pattern]
+    const match = pattern?.re?.exec(ja)
+    const targets = targetsOf(q.ja)
+    const why = []
+    if (pattern?.level !== q.level || pattern.pattern !== q.patternName) why.push('unknown Grammar Pattern')
+    else if (!match || !targets.some(([start, end]) => start < match.index + match[0].length && end > match.index)) why.push('the Target Pattern is not in the sentence')
+    if (!Number.isInteger(q.tatoeba)) why.push('no source')
+    if (!q.en?.trim()) why.push('no English')
+    if (!['polite', 'casual'].includes(q.style)) why.push('no style')
+    if (sayItParts(q.ja).some(({ parts }) => parts.some((p) => !p.ruby && /[\p{Script=Han}\d]/u.test(p.text)))) why.push('no reading')
+    return why.map((reason) => `${q.pattern}: ${ja} (${reason})`)
+  })
+}
+
+describe('the shipped Say It questions (issue #213)', () => {
+  it('each have their Target Pattern in the sentence, a reading, a style, their English and a source', () => {
+    expect(problems(questions)).toEqual([])
+  })
+
+  it('cover every JLPT Level, and each question has its own sentence and pattern', () => {
+    expect(LEVELS.filter((level) => !questions.some((q) => q.level === level))).toEqual([])
+    const keys = questions.map((q) => `${q.pattern} ${q.tatoeba}`)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('accept each known translation, in kanji and in kana', () => {
+    const kana = (ja) => sayItParts(ja).flatMap(({ parts }) => parts.map((p) => p.ruby ?? p.text)).join('')
+    const refused = questions.flatMap((q) => [q.ja, ...q.others].flatMap((ja) => [sayItText(ja), kana(ja)]).filter((reply) => !isSayItReply(reply, q) || !/matches/.test(checkSayIt(reply, q).note)))
+    expect(refused).toEqual([])
+  })
+
+  it('fail the check without the Target Pattern, a source or a reading', () => {
+    const good = { tatoeba: 1, pattern: 'te-mo-ii', patternName: '〜てもいい', level: 'N5', style: 'polite', en: 'x', ja: '【見(み)てもいい】ですか。', others: [] }
+    expect(problems([good, { ...good, ja: '【見(み)て】ください。' }, { ...good, ja: '【これ】、見(み)てもいいですか。' }, { ...good, tatoeba: undefined }, { ...good, ja: '【見てもいい】ですか。' }])).toEqual([
+      'te-mo-ii: 見てください。 (the Target Pattern is not in the sentence)',
+      'te-mo-ii: これ、見てもいいですか。 (the Target Pattern is not in the sentence)',
+      'te-mo-ii: 見てもいいですか。 (no source)',
+      'te-mo-ii: 見てもいいですか。 (no reading)',
+    ])
+  })
+})
