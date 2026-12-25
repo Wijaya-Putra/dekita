@@ -38,7 +38,7 @@ There is no list to pick single Grammar Patterns: 526 are too many to look throu
 Help, from least to most:
 
 1. **Show words**: the main words with reading and meaning. Can be shown or hidden on any question, because it counts as a hint.
-   The meaning is the one that the word has in this sentence, proved by the English. A word without a proof is left out (`scripts/main-words.mjs`). In a random sample of 300 words, 295 had the right meaning; an AI agent judged them, not a native speaker.
+   The meaning is the one that the word has in this sentence, proved by the English. A word without a proof is left out (`scripts/main-words.mjs`). In a random sample of 300 words, 4 had a clearly wrong meaning and 5 more were debatable; an AI agent judged them, not a native speaker.
 2. **Hint**: 4 patterns to choose from. Their meanings show after the choice.
 3. **Show answer**: shows the real sentence and the explanation in a neutral box, not a red one. The question counts as missed and comes back later in the session.
 

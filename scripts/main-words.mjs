@@ -5,7 +5,7 @@
 // 1. A gloss of the word is in the English: 時計 in "She has a watch" is "watch", not "clock".
 // 2. Its other sentences agree: when the English of a word nearly always has the same sense, that sense also counts here.
 // 3. JMdict has one sense only.
-// In a random sample of 300 shipped words, 295 had the right meaning (98%, issue #215). An AI agent judged them, not a native speaker. Measure again after a change here.
+// In a random sample of 300 shipped words, 4 had a clearly wrong meaning and 5 more were debatable: 97% to 99% right (issue #215). An AI agent judged them, not a native speaker. Measure again after a change here.
 import { goodSpelling } from './build-words.mjs'
 import { toHiragana } from './reading.mjs'
 
