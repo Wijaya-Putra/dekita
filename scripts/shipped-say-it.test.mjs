@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { checkSayIt, isSayItReply, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
+import { checkSayIt, isSayItReply, rubyParts, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
 import { readDir } from './build-grammar-sentences.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 
@@ -54,6 +54,23 @@ describe('the shipped Say It questions (issue #213)', () => {
     const kana = (ja) => sayItParts(ja).flatMap(({ parts }) => parts.map((p) => p.ruby ?? p.text)).join('')
     const refused = questions.flatMap((q) => [q.ja, ...q.others].flatMap((ja) => [sayItText(ja), kana(ja)]).filter((reply) => !isSayItReply(reply, q) || !/matches/.test(checkSayIt(reply, q).note)))
     expect(refused).toEqual([])
+  })
+
+  it('have main words with a reading and a meaning, and none of them is the Target Pattern (issue #215)', () => {
+    const wrong = questions.flatMap((q) => {
+      // 〜が好き / 〜が嫌い → が好き, が嫌い, 好き, 嫌い.
+      const names = q.patternName.replace(/（[^）]*）|\([^)]*\)/g, '').split(/[〜\s/…]+/).flatMap((name) => [name, name.replace(/^[がをにではもの]/, '')])
+      return q.words.flatMap(([word, meaning]) => {
+        const text = sayItText(word)
+        const why = []
+        if (rubyParts(word).some((p) => !p.ruby && /\p{Script=Han}/u.test(p.text))) why.push('no reading')
+        if (!meaning?.trim()) why.push('no meaning')
+        if (names.includes(text)) why.push('is the Target Pattern')
+        return why.map((reason) => `${q.pattern}: ${text} (${reason})`)
+      })
+    })
+    expect(wrong).toEqual([])
+    expect(questions.filter((q) => q.words.length).length / questions.length).toBeGreaterThan(0.9)
   })
 
   it('fail the check without the Target Pattern, a source or a reading', () => {

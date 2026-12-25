@@ -5,6 +5,7 @@ import { RubyText } from '@/components/ui/ruby-text'
 import { isSayItReply, sayItParts, sayItText, type SayItQuestion } from '@/engine'
 import { QuestionScreen } from '@/features/practice/QuestionScreen'
 import { AnswerResult } from '@/features/practice/ResultBar'
+import { SayItWords } from '@/features/practice/SayItWords'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
@@ -26,6 +27,8 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
         <p id="say-it-english" className="text-28 md:text-34 mt-2.5 leading-[1.35] font-extrabold text-balance wrap-anywhere md:leading-[1.35]">
           {question.en}
         </p>
+        {/* The key: each question starts with the choice of the setup, also when it comes back. */}
+        {question.words && <SayItWords key={session.log.length - (feedback ? 1 : 0)} words={question.words} startOpen={engine.options.sayIt.words === 'shown'} answered={!!feedback} />}
       </div>
 
       <div className="group/answer relative">

@@ -86,6 +86,10 @@ _Avoid_: Sentence quiz, translation quiz, sentence builder
 The one Grammar Pattern that a Say It question tests, found in its Example Sentence.
 _Avoid_: Target Form, answer pattern
 
+**Main words**:
+The nouns, adverbs, verbs and adjectives of the Example Sentence of a Say It question, in their dictionary form, with their reading and the meaning that each has in that sentence. They never show the Target Pattern. A noun or an adverb is not a Word.
+_Avoid_: Vocabulary, word list, hint words
+
 **Interchangeable Patterns**:
 Grammar Patterns that say the same thing in the same sentence, such as 〜なければならない and 〜ないといけない, so that Say It counts each of them as correct.
 _Avoid_: Synonyms, related patterns

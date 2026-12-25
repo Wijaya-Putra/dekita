@@ -10,6 +10,8 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N2 | 123 | 90 | 105 | 512 |
 | N1 | 123 | 59 | 118 | 217 |
 
+Main words (main-words.mjs): 12739 in 7037 questions. 580 questions have none, because no meaning could be proved or the only word is the answer.
+
 Sentences that the build left out, counted once for each pattern that wanted them:
 
 - 487: the sentence has a number that kuromoji misreads
