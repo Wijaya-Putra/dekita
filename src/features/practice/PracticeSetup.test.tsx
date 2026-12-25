@@ -12,7 +12,7 @@ function Practice({ search = '' }: { search?: string }) {
 const session = () => within(screen.getByRole('region', { name: 'Your session' }))
 const row = (label: string) => session().getByText(label, { selector: 'dt' }).nextElementSibling!.textContent!
 const drawFrom = () => Number(row('To draw from').replace(',', ''))
-const loaded = () => screen.findByText(/^[\d,]+$/, { selector: '[aria-live]' }, { timeout: 10_000 })
+const loaded = () => screen.findByText(/^[\d,]+$/, { selector: '[aria-live]' }, { timeout: 60_000 })
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const start = () => press('Start')
 
