@@ -27,7 +27,9 @@ export function ScoreScreen(engine: Engine) {
 
   // A question is completed when its last answer was right. One that the session never got to is in neither list.
   const completed = history.filter((attempts) => attempts.at(-1)!.correct)
+  const different = history.filter((attempts) => attempts.at(-1)!.grade?.result === 'different').length
   const neutral = history.filter((attempts) => attempts.at(-1)!.neutral).length
+  const unchecked = neutral - different
   const toReview = history.filter((attempts) => !attempts.at(-1)!.correct && !attempts.at(-1)!.neutral).map((attempts) => attempts.at(-1)!)
   const asked = new Set(history.map(([{ id }]) => id))
   const notAsked = new Set(session.queue.map((spec) => spec.id).filter((id) => !asked.has(id))).size
@@ -53,9 +55,14 @@ export function ScoreScreen(engine: Engine) {
                   <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
                 </p>
               )}
-              {neutral > 0 && (
+              {different > 0 && (
                 <p className="text-muted-foreground mt-1">
-                  The site could not check {count(neutral, scored > 0 ? 'other sentence' : 'sentence')}. {neutral === 1 ? 'It does' : 'They do'} not count.
+                  {count(different, scored > 0 ? 'other sentence' : 'sentence')} had different grammar. {different === 1 ? 'It does' : 'They do'} not count.
+                </p>
+              )}
+              {unchecked > 0 && (
+                <p className="text-muted-foreground mt-1">
+                  The site could not check {count(unchecked, scored > 0 ? 'other sentence' : 'sentence')}. {unchecked === 1 ? 'It does' : 'They do'} not count.
                 </p>
               )}
               {notAsked > 0 && <p className="text-muted-foreground mt-1">You did not get to the other {notAsked === 1 ? 'question' : `${notAsked} questions`}.</p>}

@@ -1,14 +1,16 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { ChangedPart } from '@/components/ui/changed-part'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
 import { isSayItReply, sayItParts, sayItText, type SayItQuestion } from '@/engine'
 import { QuestionScreen } from '@/features/practice/QuestionScreen'
+import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { AnswerResult } from '@/features/practice/ResultBar'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
-import { Why } from '@/features/practice/Why'
+import { FormSteps, Why } from '@/features/practice/Why'
 
 /** A Say It question (issue #213): an English sentence and the style to say it in. The learner types the whole Japanese sentence. */
 export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
@@ -16,6 +18,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
   const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: false, proceed: engine.proceed })
 
   if (!session || !question) return null
+  const marked = feedback?.grade?.marked
 
   return (
     <QuestionScreen engine={engine} ref={topRef} note={<span className="py-2">JLPT {question.level} (est.)</span>} report={{ subject: `Say It sentence ${question.tatoeba}`, lines: reportLines(question) }}>
@@ -44,17 +47,31 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
           <p className="text-ink-soft text-17 mb-3 wrap-anywhere">
             Your sentence:{' '}
             <span lang="ja" className="text-foreground text-2xl font-semibold">
-              {feedback.response}
+              {marked ? <MarkedAnswer start={marked.start} marked={marked.wrong} end={marked.end} tone="wrong" /> : feedback.response}
             </span>
           </p>
         )}
-        <AnswerResult feedback={feedback} proceed={engine.proceed} ref={resultRef} nextRef={nextRef} neutral="We can't check this one" />
+        <AnswerResult
+          feedback={feedback}
+          proceed={engine.proceed}
+          ref={resultRef}
+          nextRef={nextRef}
+          acceptedLabel={
+            <>
+              {/* "Correct grammar" alone sounds like a right answer. */}
+              <span className="sr-only">Wrong. </span>Correct grammar
+            </>
+          }
+          accepted={<TargetPattern ja={question.ja} />}
+          neutral={feedback?.grade?.result === 'different' ? 'Different grammar' : "We can't check this one"}
+        />
       </div>
 
       {feedback && (
         <>
           <RealSentence question={question} />
           <Why>
+            {feedback.steps && feedback.steps.length > 1 && <FormSteps steps={feedback.steps} />}
             <p className="text-17 max-w-[64ch] leading-[1.7] text-pretty">
               <MixedText text={question.patternName} /> means “<MixedText text={question.patternMeaning} />”.{' '}
               <Link href={`/grammar/${question.pattern}`} className="underline underline-offset-4">
@@ -67,6 +84,20 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
     </QuestionScreen>
   )
 }
+
+/** The words of the Target Pattern in their right Form. */
+const TargetPattern = ({ ja }: { ja: string }) => (
+  <span lang="ja">
+    {sayItParts(ja)
+      .filter(({ target }) => target)
+      .map(({ parts }, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' … '}
+          <RubyText text={parts} />
+        </Fragment>
+      ))}
+  </span>
+)
 
 /** The Example Sentence with its furigana, its Target Pattern marked, its translation and its source. */
 function RealSentence({ question }: { question: SayItQuestion }) {

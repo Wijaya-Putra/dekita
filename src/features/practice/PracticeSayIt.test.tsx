@@ -137,15 +137,10 @@ describe('a Say It question (issue #213)', () => {
       resultsOf([
         // No Target Pattern.
         [BIKE, 'この自転車いいですか'],
-        // The pattern in another Form, and in another style.
-        [BIKE, 'この自転車を使うもいいですか'],
-        [BIKE, 'この自転車を使ってもいい？'],
         // A short Target Pattern in a sentence that says something else.
         [{ ...COFFEE, ja: '彼(かれ)も【それ】を見(み)た。' }, 'それは私の本だ'],
-        // 食べた inside 食べたかった.
-        [{ ...COFFEE, ja: '昨日(きのう)は(わ)たくさん【食(た)べた】。' }, '昨日はたくさん食べたかった'],
       ]),
-    ).toEqual(Array(5).fill(UNKNOWN))
+    ).toEqual(Array(2).fill(UNKNOWN))
   })
 
   it('every result shows the real sentence with furigana, its Target Pattern, its translation and its source', () => {
@@ -205,6 +200,115 @@ describe('a Say It session (issue #213)', () => {
     render(<Practice />)
     expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
     expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
+  })
+})
+
+const NEUTRAL = 'It can also be correct, so it does not count as a mistake.'
+const STOLEN: SayItQuestion = { ...BIKE, tatoeba: 3, pattern: 'reru-rareru-passive', patternName: '〜れる / 〜られる（passive）', patternMeaning: 'is done to', en: 'My bicycle was stolen.', ja: '自転車(じてんしゃ)を【盗(ぬす)まれました】。', others: [] }
+const marked = () => screen.getByText('Your sentence:', { selector: 'p' }).querySelector('mark')
+
+describe('the grammar of a Say It reply (issue #214)', () => {
+  it('the rest of the Target Pattern after the wrong Form is Wrong: it marks the Word and names both Forms', () => {
+    openSession([BIKE])
+    reply('この自転車を使うもいいですか')
+    expect(result()).toHaveTextContent('Wrong. Correct grammar: 使(つか)ってもいい')
+    expect(result()).toHaveTextContent('You used the dictionary form 使う. 〜てもいい needs the te-form 使って.')
+    expect(marked()).toHaveTextContent(/^使う$/)
+    expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
+  })
+
+  it('names the Form of a reply in romaji too, and marks it as the learner typed it', () => {
+    openSession([BIKE])
+    reply('kono jitensha wo tsukau mo ii desu ka')
+    expect(result()).toHaveTextContent('You used the dictionary form 使う. 〜てもいい needs the te-form 使って.')
+    expect(marked()).toHaveTextContent(/^つかう$/)
+  })
+
+  it('an ending on the wrong stem is Wrong', () => {
+    const want = { ...BIKE, pattern: 'tai', patternName: '〜たい', en: 'I want to drink some water.', ja: '水(みず)が【飲(の)みたい】です。' }
+    const said = resultsOf([
+      [want, '水が飲むたいです'],
+      [BIKE, 'この自転車を使いてもいいですか'],
+    ])
+    expect(said[0]).toContain('You put たい after the dictionary form 飲む. 〜たい needs the desire form 飲みたい.')
+    expect(said[1]).toContain('You put て after the ます stem 使い. 〜てもいい needs the te-form 使って.')
+  })
+
+  it('the Word of the Target Pattern without the pattern is Wrong, with what the reply says', () => {
+    openSession([STOLEN])
+    reply('自転車を盗みました')
+    expect(result()).toHaveTextContent('You used the polite past 盗みました, “stole”.')
+    expect(result()).toHaveTextContent('the polite passive past 盗まれました.')
+    expect(marked()).toHaveTextContent(/^盗みました$/)
+  })
+
+  it('a reply in the wrong style is Wrong, and says so', () => {
+    const said = resultsOf([
+      [BIKE, 'この自転車を使ってもいい？'],
+      [STOLEN, '自転車を盗まれた'],
+      [COFFEE, '昨日は店でコーヒーを飲みました'],
+    ])
+    expect(said[0]).toContain('The pattern is right, but your sentence ends in casual Japanese. The question asks for polite.')
+    expect(said[1]).toContain('The pattern is right, but this is casual Japanese. You used the passive past 盗まれた. The question asks for polite, so it needs the polite passive past 盗まれました.')
+    expect(said[2]).toContain('The pattern is right, but this is polite Japanese. You used the polite past 飲みました. The question asks for casual, so it needs the past 飲んだ.')
+  })
+
+  it('different grammar is not a mistake, and the note names it', () => {
+    const said = resultsOf([
+      [BIKE, 'この自転車を使えますか'],
+      [BIKE, 'この自転車を使いたいです'],
+      [{ ...COFFEE, ja: '昨日(きのう)は(わ)たくさん【食(た)べた】。' }, '昨日はたくさん食べたかった'],
+      [{ ...COFFEE, pattern: 'o', patternName: '〜を', ja: '私(わたし)は(わ)【野菜(やさい)を】食(た)べる。' }, '私は野菜も食べる'],
+    ])
+    expect(said[0]).toMatch(/^Different grammar You used the polite potential form 使えます/)
+    expect(said[1]).toMatch(/^Different grammar You used the polite desire form 使いたいです/)
+    expect(said[2]).toMatch(/^Different grammar /)
+    expect(said[3]).toMatch(/^Different grammar You used も after 野菜\./)
+    for (const text of said) expect(text).toContain(NEUTRAL)
+  })
+
+  it('another Word in the Target Pattern is different grammar too', () => {
+    const said = resultsOf([
+      [BIKE, 'この自転車を借りてもいいですか'],
+      [STOLEN, '自転車を取られました'],
+    ])
+    expect(said[0]).toMatch(/^Different grammar You used another Word with 〜てもいい: 借りて\./)
+    expect(said[1]).toMatch(/^Different grammar You used another Word with 〜れる \/ 〜られる: 取られました\./)
+  })
+
+  it('every result explains the Target Pattern step by step, and links to its page', () => {
+    openSession([BIKE, BIKE, BIKE, BIKE])
+    for (const text of ['この自転車を使ってもいいですか', 'この自転車を使うもいいですか', 'この自転車を使えますか', 'わからない']) {
+      reply(text)
+      const why = screen.getByRole('region', { name: 'Why' })
+      expect(within(why).getAllByRole('listitem').map((step) => step.textContent)).toEqual(['使(つか)うDictionary form', '→使(つか)ってTe-form', '→使(つか)ってもいいTe-form + もいい'])
+      expect(within(why).getByRole('link', { name: 'See this pattern' })).toHaveAttribute('href', '/grammar/te-mo-ii')
+      pressEnter()
+    }
+  })
+
+  it('a wrong reply comes back later in the session, and different grammar does not', () => {
+    openSession([BIKE, COFFEE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    reply('昨日は店でコーヒーを飲みたかった')
+    expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
+    pressEnter()
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    reply('この自転車を使ってもいいですか')
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 1 completed, in 2 attempts')
+    expect(screen.getByRole('main')).toHaveTextContent('1 other sentence had different grammar. It does not count.')
+    expect(screen.queryByRole('table', { name: 'To review' })).not.toBeInTheDocument()
+  })
+
+  it('the session keeps what was wrong with each reply', () => {
+    openSession([BIKE])
+    reply('この自転車を使うもいいですか')
+    const { log } = JSON.parse(localStorage.getItem('conjugationDrillSession')!)
+    expect(log[0].grade).toMatchObject({ result: 'wrong', marked: { start: 'この自転車を', wrong: '使う', end: 'もいいですか' } })
+    expect(log[0].grade.note).toContain('dictionary form')
   })
 })
 

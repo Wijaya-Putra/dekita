@@ -58,7 +58,7 @@ export function pickSayItQuestions(shuffled: SayItQuestion[], count: number): Sa
     .map(({ question }) => question)
 }
 
-const PARTICLE = /([はへ])\([わえ]\)/g
+export const PARTICLE = /([はへ])\([わえ]\)/g
 
 /** The sentence for the screen: its parts with furigana, and which of them show the Target Pattern. */
 export const sayItParts = (ja: string): Array<{ target: boolean; parts: RubyPart[] }> =>
@@ -84,7 +84,7 @@ const vowelOf = (kana: string) => 'あいうえお'[VOWEL_ROWS.findIndex((row) =
  * A text without the differences that never matter: romaji, width, katakana, spaces and punctuation. を and お, づ and ず, ぢ and じ are
  * one, because romaji writes them the same.
  */
-function plain(text: string): string {
+export function plain(text: string): string {
   return toHiragana(sentenceToKana(text.normalize('NFKC').toLowerCase()))
     .replace(/(.)ー+/gu, (all, kana) => kana + (vowelOf(kana) ?? '').repeat(all.length - 1))
     .replace(/[\s\p{P}\p{S}]/gu, '')
@@ -108,7 +108,7 @@ const DIGITS = '一二三四五六七八九'
 /** RegExp source for one text of a sentence, in kanji or in kana. A known sentence has no RegExp characters left after plain(). */
 const kanaSource = (text: string) => plain(text).replace(KANA_WORDS, (word) => `(?:${[word, ...IN_KANJI[word]].join('|')})`)
 
-function source(ja: string): string {
+export function source(ja: string): string {
   const marked = ja.replace(PARTICLE, (_, particle) => (particle === 'は' ? WA : HE))
   return rubyParts(marked)
     .map(({ text, ruby }) => {
@@ -126,7 +126,7 @@ function source(ja: string): string {
 const matchesAll = (reply: string, ja: string) => new RegExp(`^${source(ja.replace(/[【】]/g, ''))}$`, 'u').test(reply)
 
 /** Text after a word that makes it another Form: 食べた is not in 食べたい, and 使って is not in 使っている. */
-const GOES_ON: Array<[ending: RegExp, next: RegExp]> = [
+export const GOES_ON: Array<[ending: RegExp, next: RegExp]> = [
   [/[ただ]$/, /^(?:い|く|かっ|がっ|がら|がり|ら|り|っ|ろう)/],
   [/(?:て|[んい]で)$/, /^(?:い[るたまてな]|[るたなはも]|ます|まし|くれ|くだ|しま|ほし|欲し|から|み[るたま]|お[くいき])/],
   [/ない$/, /^で(?!す|し)/],
@@ -151,9 +151,9 @@ function hasTarget(reply: string, ja: string): boolean {
 }
 
 const POLITE_END = /(?:です|ます|でした|ました|ません|でしょう|ましょう|ください|下さい)$/
-const ENDINGS = /(?:けれど|けど|から|もん|[かねよなわさぞのがし])+$/
+const ENDINGS = /(?:けれど|けど|から|もん|って|っけ|ので|のに|[かねよなわさぞのがし])+$/
 /** The style of a sentence by its end, without か, よ and けど. */
-const styleOf = (text: string): SayItStyle => (POLITE_END.test(text) || POLITE_END.test(text.replace(ENDINGS, '')) ? 'polite' : 'casual')
+export const styleOf = (text: string): SayItStyle => (POLITE_END.test(text) || POLITE_END.test(text.replace(ENDINGS, '')) ? 'polite' : 'casual')
 
 /** The length of the longest common subsequence. */
 function shared(a: string, b: string): number {
@@ -167,7 +167,7 @@ function shared(a: string, b: string): number {
 }
 
 /** True when the reply shares at least half of the sentence. A short pattern such as それ is also in sentences that say something else. */
-function isClose(reply: string, ja: string): boolean {
+export function isClose(reply: string, ja: string): boolean {
   const kana = ja.replace(PARTICLE, '$1').replace(/[【】]/g, '')
   const reading = rubyParts(kana).map(({ text, ruby }) => ruby ?? text).join('')
   return [plain(sayItText(ja)), plain(reading)].some((text) => shared(reply, text) * 2 >= text.length)
