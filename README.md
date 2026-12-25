@@ -1,5 +1,14 @@
 # Dekita
 
+Dekita (できた, "I did it!") is a free website to practise Japanese verb and adjective conjugation until it feels natural. Type real answers, see why an answer is wrong, and meet each mistake again until you get it right.
+
+**Try it: [dekita-verb-conjugation.vercel.app](https://dekita-verb-conjugation.vercel.app)**
+
+- **Four ways to practise**: Conjugation, Meaning Quiz, Particles and JLPT Drill
+- **Thousands of Words**, from JLPT N5 to N1, with filters for level and Verb Group
+- **A reason after each answer**: the rule, with a link to its page
+- **A reference**: a Dictionary, and pages for every Form, Particle and Grammar Pattern
+
 # About
 
 Forked from [LanDon's Extended version](https://github.com/LandonJPGinn/jp-verb-quiz), itself a fork of the original [Don's Japanese Conjugation Drill](https://github.com/wkdonc/wkdonc.github.io). LanDon's Extended version brings a bit more features to help you level up your practice sessions.
