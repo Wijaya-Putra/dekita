@@ -5,19 +5,20 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | Level | Patterns | With a question | With fewer than 10 | Questions |
 |---|---|---|---|---|
 | N5 | 81 | 71 | 12 | 2047 |
-| N4 | 98 | 98 | 11 | 2544 |
-| N3 | 101 | 93 | 35 | 1723 |
+| N4 | 98 | 98 | 11 | 2542 |
+| N3 | 101 | 93 | 36 | 1719 |
 | N2 | 123 | 90 | 105 | 512 |
 | N1 | 123 | 59 | 118 | 217 |
 
 Sentences that the build left out, counted once for each pattern that wanted them:
 
-- 485: the sentence has a number that kuromoji misreads
-- 134: the sentence is more than one sentence
+- 487: the sentence has a number that kuromoji misreads
+- 136: the sentence is more than one sentence
 - 106: the sentence has quotes
+- 84: the sentence has the pattern only inside another word
 - 25: the sentence mixes polite and casual
 - 11: the sentence has Latin letters
-- 6: the sentence has a word that kuromoji does not know
+- 7: the sentence has a word that kuromoji does not know
 
 ## No text search
 
@@ -127,10 +128,10 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜でございます | de-gozaimasu | 4 | 3 |
 | 〜ても構わない | te-mo-kamawanai | 3 | 3 |
 | 〜ことにする | koto-ni-suru | 6 | 4 |
+| 〜おきに | oki-ni | 27 | 4 |
 | 〜など | nado | 6 | 5 |
 | 〜てくださる / 〜ていただく | te-kudasaru-te-itadaku | 6 | 5 |
 | 〜ことがある | koto-ga-aru | 8 | 6 |
-| 〜おきに | oki-ni | 27 | 6 |
 | 〜ようにする | you-ni-suru | 6 | 6 |
 | 〜目 | me | 57 | 7 |
 | 〜ないで | naide | 8 | 7 |
@@ -252,12 +253,12 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜に比べて | ni-kurabete | 7 | 7 |
 | 〜てたまらない | te-tamaranai | 7 | 7 |
 | 〜わけにはいかない | wake-ni-wa-ikanai | 9 | 7 |
+| 〜気味 | gimi | 10 | 8 |
 | 〜らしい（typical of） | rashii-typical-of | 9 | 8 |
 | 〜最中に | saichuu-ni | 8 | 8 |
 | 〜とおりに / 〜どおりに | toori-ni-doori-ni | 9 | 8 |
 | 〜くせに | kuse-ni | 15 | 9 |
 | 〜ようとする | you-to-suru | 10 | 9 |
-| 〜気味 | gimi | 10 | 10 |
 | 〜というより | to-iu-yori | 10 | 10 |
 | 〜切る / 〜切れない | kiru-kirenai | 12 | 11 |
 | 〜に従って | ni-shitagatte | 11 | 11 |
@@ -275,11 +276,11 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜ば〜ほど | ba-hodo | 19 | 17 |
 | 〜そうにない / 〜そうもない | sou-ni-nai-sou-mo-nai | 20 | 17 |
 | 〜だけでなく | dake-de-naku | 20 | 20 |
+| 〜こそ | koso | 39 | 20 |
 | 〜ことにしている | koto-ni-shite-iru | 20 | 20 |
 | 〜というのは | to-iu-no-wa | 27 | 20 |
 | 〜ところに / 〜ところへ / 〜ところを | tokoro-ni-tokoro-e-tokoro-o | 22 | 21 |
 | 〜がち | gachi | 22 | 22 |
-| 〜こそ | koso | 39 | 22 |
 | 〜たびに | tabi-ni | 23 | 22 |
 | 〜とすれば / 〜としたら | to-sureba-to-shitara | 27 | 22 |
 | 〜おかげで | okage-de | 29 | 24 |

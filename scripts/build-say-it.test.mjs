@@ -59,6 +59,11 @@ describe('a question of Say It (issue #213)', () => {
     ['三時に会おう。', null],
   ])('%s is left out: %s', (ja, reason) => expect(dropReason(ja, tokens(ja))).toBe(reason))
 
+  it('leaves out a sentence that has the pattern only inside another word', () => {
+    expect(build('〜だけ', 'だけ', '鍵をいただけますか。')).toBeNull()
+    expect(build('〜だけ', 'だけ', '見るだけです。').ja).toContain('だけ】')
+  })
+
   it('a pattern with no better sentence takes one with quotes', () => {
     const ja = '彼は「はい」と言った。'
     expect(dropReason(ja, tokens(ja), true)).toBeNull()

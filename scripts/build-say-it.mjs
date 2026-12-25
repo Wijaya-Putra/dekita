@@ -163,7 +163,7 @@ export function dropReason(ja, tokens, lastResort = false) {
   if (!lastResort && ja.search(BRACKETS) >= 0) return 'has quotes'
   if (!lastResort && /[。！？!?…].*[\p{L}\p{N}]/u.test(ja)) return 'is more than one sentence'
   if (/[\d０-９]{2}|[一二三四五六七八九]十|十[一二三四五六七八九]/.test(ja) || tokens.some((t) => t.isCounter && !EVEN_COUNTERS.includes(t.surface))) return 'has a number that kuromoji misreads'
-  if (tokens.some((t) => KANJI.test(t.kana))) return 'has a word that kuromoji does not know'
+  if (tokens.some((t) => KANJI.test(t.kana) || (t.basic === '*' && /^\p{Script=Hiragana}{4,}$/u.test(t.surface)))) return 'has a word that kuromoji does not know'
   if (/[A-Za-zＡ-Ｚａ-ｚ]/.test(ja)) return 'has Latin letters'
   if (!styleOf(tokens)) return 'mixes polite and casual'
   return null
@@ -271,6 +271,9 @@ export async function loadSite() {
   return { highlightOf, align: wordWithParenReading }
 }
 
+/** Words that have the text of a Grammar Pattern by chance, such as だけ in いただける. */
+const NOT_THE_PATTERN = new Set(['素晴らしい', 'すばらしい', '可愛らしい', 'いやらしい', '愛らしい', 'かわいらしい', 'いただける', 'やけど', 'ごめんなさい', 'さえずる', 'さえずり', 'さえぎる', 'おさえる', 'おおきに', 'だいたい', '何時の間にか', 'こそこそ', '根こそぎ', '気味が悪い', '頑として', '時として', 'できるだけ'])
+
 /** build(pattern, sentence) → a question, or null; the reasons are counted in `drops`. */
 export function makeBuilder({ tokenize, highlightOf, align, drops = {} }) {
   const cache = new Map()
@@ -284,6 +287,10 @@ export function makeBuilder({ tokenize, highlightOf, align, drops = {} }) {
     }
     const match = pattern.re.exec(ja)
     const whole = [match.index, match.index + match[0].length]
+    if (tokens.some((t) => NOT_THE_PATTERN.has(t.basic) && t.start <= whole[0] && t.end >= whole[1] && t.surface !== match[0])) {
+      drops['has the pattern only inside another word'] = (drops['has the pattern only inside another word'] ?? 0) + 1
+      return null
+    }
     // The match proves that the pattern is there; the highlight names its words. One outside the match is another word.
     const words = highlightOf(pattern, ja).filter(([start, end]) => start < whole[1] && end > whole[0])
     const targets = targetsOf(tokens, words.length ? words : [whole])
