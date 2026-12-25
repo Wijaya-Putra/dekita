@@ -15,7 +15,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    // The first test that mounts the quiz engine conjugates every Word; under a full parallel run that alone can pass 5 s.
-    testTimeout: 20_000,
+    // From Node 25, Node has its own localStorage, which hides the one of jsdom.
+    execArgv: ['--no-experimental-webstorage'],
+    // Some tests go through every Word or Grammar Pattern: 16 s with 5 workers on a busy computer, and more under a full parallel run.
+    testTimeout: 60_000,
   },
 })
