@@ -9,6 +9,8 @@ export interface LogEntry {
   response: string
   answer: string[]
   correct: boolean
+  /** The site could not check the answer: it counts neither as correct nor as missed (issue #213). */
+  neutral?: boolean
   // For the score screen. A session that was saved before issue #195 has none of these.
   /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
   answerKanji?: string[]
@@ -34,6 +36,9 @@ export function currentSpec(session: SessionState): QuestionSpec | undefined {
   return session.queue[0]
 }
 
+/** The questions that do not come back: the completed ones and the neutral ones. */
+export const doneCount = (session: SessionState): number => session.masteredCount + session.log.filter((entry) => entry.neutral).length
+
 export function isSessionComplete(session: SessionState): boolean {
   return session.queue.length === 0
 }
@@ -41,7 +46,7 @@ export function isSessionComplete(session: SessionState): boolean {
 /**
  * Records one answer attempt. A wrong answer requeues the same spec to the
  * back of the queue so it comes back later in the session; a correct answer
- * simply advances (and counts toward mastered).
+ * simply advances (and counts toward mastered). A neutral one advances and does not count.
  */
 export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: LogEntry): SessionState {
   const log = [...session.log, entry]
@@ -50,6 +55,8 @@ export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: L
   if (entry.correct) {
     return { ...session, queue: rest, masteredCount: session.masteredCount + 1, log }
   }
+
+  if (entry.neutral) return { ...session, queue: rest, log }
 
   return { ...session, queue: [...rest, spec], log }
 }

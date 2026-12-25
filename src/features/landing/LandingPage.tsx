@@ -15,7 +15,7 @@ import { ALL_WORDS } from '@/features/dictionary/data'
 import { taberuForm } from '@/features/guide/guideData'
 import { ResourceCardLinks } from '@/features/guide/ResourceCardLinks'
 import { JlptText } from '@/features/practice/JlptText'
-import { MODES, type Mode } from '@/features/practice/modes'
+import { MODES, type OfferedMode } from '@/features/practice/modes'
 import { Gap } from '@/features/practice/QuestionParts'
 import { cn } from '@/lib/utils'
 import { AnswerPicture } from './AnswerPicture'
@@ -41,7 +41,7 @@ const Arrow = () => (
 )
 
 /** What each mode asks, and its answer. */
-const MODE_EXAMPLES: Record<Mode, ReactNode> = {
+const MODE_EXAMPLES: Record<OfferedMode, ReactNode> = {
   conjugation: (
     <>
       <span lang="ja">食べる</span>

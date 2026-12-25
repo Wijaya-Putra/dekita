@@ -5,11 +5,12 @@ import { OptionsScreen } from './OptionsScreen'
 import { ParticleQuizScreen } from './ParticleQuizScreen'
 import { QuizScreen } from './QuizScreen'
 import { ScoreScreen } from './ScoreScreen'
+import { SayItScreen } from './SayItScreen'
 import { useQuizEngine } from './useQuizEngine'
 
 const screens = { quiz: QuizScreen, score: ScoreScreen, options: OptionsScreen }
 
-/** The screen for the engine's state; a Particle Question and a JLPT Drill question have their own question screens. */
+/** The screen for the engine's state; a Particle Question, a JLPT Drill question and a Say It question have their own question screens. */
 export function PracticeScreen(engine: ReturnType<typeof useQuizEngine>) {
   // "New session" takes its own button away. The heading gets the focus, as on the score screen, but not when the page opens.
   const shown = useRef(engine.screen)
@@ -22,7 +23,7 @@ export function PracticeScreen(engine: ReturnType<typeof useQuizEngine>) {
   }, [engine.screen])
 
   const quiz = engine.screen === 'quiz'
-  const Screen = quiz && engine.jlptQuestion ? JlptQuizScreen : quiz && engine.particleQuestion ? ParticleQuizScreen : screens[engine.screen]
+  const Screen = quiz && engine.sayItQuestion ? SayItScreen : quiz && engine.jlptQuestion ? JlptQuizScreen : quiz && engine.particleQuestion ? ParticleQuizScreen : screens[engine.screen]
   return <Screen {...engine} />
 }
 
