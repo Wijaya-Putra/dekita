@@ -135,7 +135,7 @@ Try the two unknowns early, before the work that depends on them: the translatio
 
 ## Still open
 
-**Splitting Japanese into parts.** The tool that the build scripts use (kuromoji) would add about 17 MB to the 38 MB download. Try the splitter that browsers have built in, with the site's own Words and Forms, first. The owner decides on the extra download only if that is not good enough.
+**Splitting Japanese into parts.** The tool that the build scripts use (kuromoji) would add about 17 MB to the 38 MB download. Try the splitter that browsers have built in, with the site's own Words and Forms, first. The owner decides on the extra download only if that is not good enough. Both were tried on 66 Machine Translations: see the [findings and the owner's choice](../research/translator-and-splitter-trial.md).
 
 ## Out of scope
 
