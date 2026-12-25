@@ -42,7 +42,9 @@ export function addReadings(text: string, data: ReadingData, split: Splitter): R
   for (const token of tokens) cuts.add([...cuts].at(-1)! + token.length)
   const matches = findMatches(text, data)
 
-  const newWord = (at: number) => TIME.has(text.slice(at - 2, at)) && !SUFFIX.test(text.slice(at))
+  /** Whether a known word stands across this place, so that the cut can be wrong: 今|日本, not 今日|本. */
+  const inWord = (at: number) => [...matches.found.keys()].some((word) => text.slice(Math.max(0, at - word.length + 1), at + word.length - 1).includes(word))
+  const newWord = (at: number) => TIME.has(text.slice(at - 2, at)) && !SUFFIX.test(text.slice(at)) && !inWord(at)
   const startsWord = (at: number, first: string, noun: boolean) => {
     const before = text[at - 1] ?? ''
     if (JOINS.test(before) && HAN.test(first)) return cuts.has(at) && newWord(at)

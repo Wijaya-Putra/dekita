@@ -20,6 +20,8 @@ describe('The shipped readings on Machine Translations of the trial (issue #221)
     ['来月彼女が結婚すると聞きました。', '来月彼女(かのじょ)が結婚(けっこん)すると聞(き)きました。', '来月'],
     ['7時に駅の前で会いましょう。', '7時に駅(えき)の前(まえ)で会(あ)いましょう。', '7時'],
     ['誰も来なかったので紙に書きました。', '誰(だれ)も来(こ)なかったので紙(かみ)に書(か)きました。', ''],
+    // 今日|本 for the splitter, but 今|日本 is right.
+    ['母は今日本にいます。', '母(はは)は今日本にいます。', '今日本'],
     ['入り口は今日中に開く。', '入り口は今日中に開く。', '入り口, 今日中, 開く あく ひらく'],
   ])('%s', (text, furigana, unsure) => {
     expect(read(text)).toEqual([furigana, unsure])
