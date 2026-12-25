@@ -105,6 +105,8 @@ export interface Feedback {
   correct: boolean
   /** Neither correct nor wrong: the site could not check the answer. */
   neutral?: boolean
+  /** The learner opened the answer (issue #216): missed, but not wrong. */
+  shown?: boolean
   /** What the result says about the answer. */
   note?: string
   response: string
@@ -573,6 +575,15 @@ export function useQuizEngine(search: string = window.location.search) {
     setFeedback({ correct, neutral: !correct, response, note })
   }
 
+  /** Show answer: the question is missed and comes back later in the session. */
+  function showSayItAnswer() {
+    if (!session || !sayItQuestion || feedback) return
+    const spec = currentSpec(session)!
+    const real = sayItText(sayItQuestion.ja)
+    setSession(recordAnswer(session, spec, { id: spec.id, question: sayItQuestion.en, givenWordHtml: escapeHtml(real), response: '', answer: [real], correct: false, shown: true, page: { href: `/grammar/${sayItQuestion.pattern}`, name: sayItQuestion.patternName } }))
+    setFeedback({ correct: false, shown: true, response: '', note: 'This question comes back later in the session.' })
+  }
+
   function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {
     setSession(nextSession)
     setFeedback({ correct, response })
@@ -663,6 +674,7 @@ export function useQuizEngine(search: string = window.location.search) {
     offeredDrill,
     continueQuiz,
     toggleHint,
+    showSayItAnswer,
     backToStart,
   }
 }

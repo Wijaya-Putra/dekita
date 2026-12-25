@@ -137,8 +137,8 @@ function ToReview({ entries }: { entries: LogEntry[] }) {
                 <Question entry={entry} />
               </StackedCell>
               <StackedCell label="Your answer">
-                <span className={cn('text-wrong font-medium', sizeOf(entry))}>
-                  {diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
+                <span className={cn(entry.shown ? 'text-ink-soft' : 'text-wrong', 'font-medium', sizeOf(entry))}>
+                  {entry.shown ? 'Answer shown' : diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
                 </span>
               </StackedCell>
               <StackedCell label="Accepted Answer">

@@ -1,4 +1,4 @@
-import { sayItQuestions, type JlptLevel, type SayItFile, type SayItQuestion } from '@/engine'
+import { sayItQuestions, type JlptLevel, type SayItFile, type SayItHintsFile, type SayItQuestion } from '@/engine'
 
 /** The Say It questions, one file for each JLPT Level. Each loads only when a session needs its level. */
 const FILES: Record<JlptLevel, () => Promise<{ default: unknown }>> = {
@@ -9,4 +9,16 @@ const FILES: Record<JlptLevel, () => Promise<{ default: unknown }>> = {
   N1: () => import('@/data/say-it/n1.json'),
 }
 
-export const loadSayItLevel = async (level: JlptLevel): Promise<SayItQuestion[]> => sayItQuestions((await FILES[level]()).default as SayItFile, level)
+/** Their hints (issue #216). */
+const HINTS: typeof FILES = {
+  N5: () => import('@/data/say-it/hints/n5.json'),
+  N4: () => import('@/data/say-it/hints/n4.json'),
+  N3: () => import('@/data/say-it/hints/n3.json'),
+  N2: () => import('@/data/say-it/hints/n2.json'),
+  N1: () => import('@/data/say-it/hints/n1.json'),
+}
+
+export async function loadSayItLevel(level: JlptLevel): Promise<SayItQuestion[]> {
+  const [questions, hints] = await Promise.all([FILES[level](), HINTS[level]()])
+  return sayItQuestions(questions.default as SayItFile, level, hints.default as SayItHintsFile)
+}

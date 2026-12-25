@@ -11,6 +11,8 @@ export interface LogEntry {
   correct: boolean
   /** The site could not check the answer: it counts neither as correct nor as missed (issue #213). */
   neutral?: boolean
+  /** The learner opened the answer: the question is missed and comes back, but nothing was wrong (issue #216). The response is empty then. */
+  shown?: boolean
   // For the score screen. A session that was saved before issue #195 has none of these.
   /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
   answerKanji?: string[]
