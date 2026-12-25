@@ -24,6 +24,9 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/', useSearchParams: () 
 // The framework replaces the font call at build time.
 vi.mock('next/font/google', () => ({ Noto_Sans_JP: () => ({ variable: 'font' }) }))
 
+/** Pages that only their link opens for now: How do I say…? joins Resources and the sitemap in issue #226. */
+const UNLISTED = ['/how-do-i-say']
+
 const ADDRESS = 'https://dekita-verb-conjugation.vercel.app'
 
 interface PageModule {
@@ -103,10 +106,10 @@ describe('Metadata of every page (issue #189)', () => {
 })
 
 describe('Sitemap and robots file (issue #189)', () => {
-  it('lists the canonical URL of each page that the build makes, once, and nothing else', () => {
+  it('lists the canonical URL of each page that the build makes, once, and nothing else but an unlisted page', () => {
     const urls = sitemap().map((entry) => entry.url)
     expect(new Set(urls).size).toBe(urls.length)
-    expect(new Set(urls)).toEqual(new Set(built.map(canonicalOf)))
+    expect(new Set(urls)).toEqual(new Set(built.filter(({ path }) => !UNLISTED.includes(path)).map(canonicalOf)))
   })
 
   it('leaves out the rare Words, which can still be indexed, and the old addresses that redirect', () => {
