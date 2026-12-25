@@ -94,7 +94,7 @@ export const SENSES = {
   until: sense(String.raw`until|till|by|to|up to|as far as|from|through|over|all|end|even|before|not|no later`, 'made made-ni kara-ni-kakete ni-watatte ni-itaru-ni-itatte-ni-itatte-wa e o-kagiri-ni'),
   change: sense(
     String.raw`become\w*|became|becoming|gets?|got|getting|gotten|turn\w*|gr[eo]w\w*|comes?|came|coming|change\w*|more|less|increas\w*|decreas\w*|differ\w*|var(?:y|ies|ied)|gradual\w*|\w+er|learn\w*|make|made|began|begun|begin\w*|start\w*|used to|now|will be|worse|better|\w+en(?:s|ed)?|went|go(?:es|ing)?|as`,
-    'ku-naru-ni-naru you-ni-naru ippou-da bakari-da ni-tsurete ni-shitagatte ni-tomonatte tsutsu-aru te-iku te-kuru ku-suru-ni-suru meku to-tomo-ni ba-hodo koto-ni-naru',
+    'ku-naru-ni-naru you-ni-naru ippou-da bakari-da ni-tsurete ni-shitagatte ni-tomonatte tsutsu-aru te-iku te-kuru ku-suru-ni-suru meku to-tomo-ni ba-hodo koto-ni-naru goto-ni tabi-ni',
   ),
   degree: sense(
     String.raw`too|so|such|very|extremely|much|enough|excessive\w*|over\w*|terribl\w*|awful\w*|really|badly|incredibl\w*|unbearabl\w*|dying|can['’]t|how|what an?|that|deeply|\w+ly|at all|help|most|best|beyond|as|extent|to|completely|limit|even|worth|enough|sufficient`,
