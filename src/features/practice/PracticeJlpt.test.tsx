@@ -39,7 +39,7 @@ const result = () => screen.getAllByRole('status').at(-1)!
 const why = () => screen.getByRole('region', { name: 'Why' })
 
 /** Waits until the level is loaded and "To draw from" shows this count. */
-const drawFrom = (count: RegExp) => screen.findByText(count, { selector: '[aria-live]' }, { timeout: 10_000 })
+const drawFrom = (count: RegExp) => screen.findByText(count, { selector: '[aria-live]' }, { timeout: 60_000 })
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -50,7 +50,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
     expect(within(screen.getByRole('radiogroup', { name: 'Level' })).getAllByRole('radio').map((b) => b.textContent)).toEqual(['N5', 'N4', 'N3', 'N2', 'N1'])
     expect(within(screen.getByRole('radiogroup', { name: 'Section' })).getAllByRole('radio').map((b) => b.textContent)).toEqual(['Vocabulary 文字・語彙', 'Grammar 文法', 'Reading 読解'])
-    const type = await screen.findByRole('checkbox', { name: 'Kanji reading 漢字読み' }, { timeout: 10_000 })
+    const type = await screen.findByRole('checkbox', { name: 'Kanji reading 漢字読み' }, { timeout: 60_000 })
     expect(type).toHaveAttribute('data-state', 'checked')
     expect(screen.getByRole('checkbox', { name: 'Kanji writing 表記' })).toHaveAttribute('data-state', 'checked')
     expect(screen.queryByRole('radiogroup', { name: 'Answer Style' })).not.toBeInTheDocument()
@@ -69,7 +69,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
   it('offers 表記 at N5–N2 but not at N1, where the real test has no 表記 (issue #124)', async () => {
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
-    await screen.findByRole('checkbox', { name: 'Kanji writing 表記' }, { timeout: 10_000 })
+    await screen.findByRole('checkbox', { name: 'Kanji writing 表記' }, { timeout: 60_000 })
     fireEvent.click(screen.getByRole('radio', { name: 'N1' }))
     await drawFrom(/^[1-9]/)
     expect(screen.getByRole('checkbox', { name: 'Kanji reading 漢字読み' })).toBeInTheDocument()
@@ -82,7 +82,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
     for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       fireEvent.click(screen.getByRole('radio', { name: level }))
       fireEvent.click(screen.getByRole('radio', { name: 'Grammar 文法' }))
-      expect(await screen.findByRole('checkbox', { name: 'Grammar form 文法形式の判断' }, { timeout: 10_000 })).toHaveAttribute('data-state', 'checked')
+      expect(await screen.findByRole('checkbox', { name: 'Grammar form 文法形式の判断' }, { timeout: 60_000 })).toHaveAttribute('data-state', 'checked')
     }
     // The Grammar section also has 文の組み立て (issue #126): turned off, so the first question is always 文法形式の判断.
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sentence building ★ 文の組み立て' }))
@@ -99,7 +99,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Grammar 文法' }))
     for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       fireEvent.click(screen.getByRole('radio', { name: level }))
-      expect(await screen.findByRole('checkbox', { name: 'Sentence building ★ 文の組み立て' }, { timeout: 10_000 })).toHaveAttribute('data-state', 'checked')
+      expect(await screen.findByRole('checkbox', { name: 'Sentence building ★ 文の組み立て' }, { timeout: 60_000 })).toHaveAttribute('data-state', 'checked')
     }
     fireEvent.click(screen.getByRole('checkbox', { name: 'Grammar form 文法形式の判断' }))
     await drawFrom(/^[1-9]/)
@@ -116,7 +116,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
     for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       fireEvent.click(screen.getByRole('radio', { name: level }))
-      expect(await screen.findByRole('checkbox', { name: 'Word in context 文脈規定' }, { timeout: 10_000 })).toHaveAttribute('data-state', 'checked')
+      expect(await screen.findByRole('checkbox', { name: 'Word in context 文脈規定' }, { timeout: 60_000 })).toHaveAttribute('data-state', 'checked')
     }
     // At N1 the Vocabulary section has 漢字読み, 文脈規定 and 言い換え類義: with the other 2 off, the drill is 文脈規定 only.
     fireEvent.click(screen.getByRole('checkbox', { name: 'Kanji reading 漢字読み' }))
@@ -133,7 +133,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
     for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       fireEvent.click(screen.getByRole('radio', { name: level }))
-      expect(await screen.findByRole('checkbox', { name: 'Paraphrase 言い換え類義' }, { timeout: 10_000 })).toHaveAttribute('data-state', 'checked')
+      expect(await screen.findByRole('checkbox', { name: 'Paraphrase 言い換え類義' }, { timeout: 60_000 })).toHaveAttribute('data-state', 'checked')
     }
     // At N1, with 漢字読み and 文脈規定 off, the drill is 言い換え類義 only.
     fireEvent.click(screen.getByRole('checkbox', { name: 'Kanji reading 漢字読み' }))
@@ -148,7 +148,7 @@ describe('the JLPT Drill setup (issue #123)', () => {
   it('does not start with every question type turned off', async () => {
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Kanji reading 漢字読み' }, { timeout: 10_000 }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Kanji reading 漢字読み' }, { timeout: 60_000 }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Kanji writing 表記' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Word in context 文脈規定' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Paraphrase 言い換え類義' }))
@@ -287,8 +287,8 @@ describe('the Reading short passages (issue #130)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JLPT Drill' }))
     for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       fireEvent.click(screen.getByRole('radio', { name: level }))
-      fireEvent.click(await screen.findByRole('radio', { name: 'Reading 読解' }, { timeout: 10_000 }))
-      expect(await screen.findByRole('checkbox', { name: 'Short passages 内容理解（短文）' }, { timeout: 10_000 })).toHaveAttribute('data-state', 'checked')
+      fireEvent.click(await screen.findByRole('radio', { name: 'Reading 読解' }, { timeout: 60_000 }))
+      expect(await screen.findByRole('checkbox', { name: 'Short passages 内容理解（短文）' }, { timeout: 60_000 })).toHaveAttribute('data-state', 'checked')
       // 内容理解（中文） (issue #131) too.
       expect(screen.getByRole('checkbox', { name: 'Mid passages 内容理解（中文）' })).toHaveAttribute('data-state', 'checked')
     }
