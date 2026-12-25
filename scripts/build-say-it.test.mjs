@@ -20,6 +20,7 @@ describe('a question of Say It (issue #213)', () => {
       en: 'English.',
       ja: 'この自転車(じてんしゃ)を【使(つか)ってもいい】ですか。',
       others: ['この自転車(じてんしゃ)、借(か)りてもいい？'],
+      words: [],
     })
   })
 
@@ -39,6 +40,9 @@ describe('a question of Say It (issue #213)', () => {
     ['七時に', '七(しち)時(じ)に'],
     ['一人で', '一人(ひとり)で'],
     ['私は', '私(わたし)は(わ)'],
+    ['金を', '金(かね)を'],
+    ['お米を', 'お米(こめ)を'],
+    ['日本人と', '日本人(にほんじん)と'],
   ])('reads %s right', (text, notation) => {
     const ja = text === '行って' ? '駅に行って' : text
     expect(build('x', '^.', `${ja}寝た。`).ja.replace(/[【】]/g, '')).toBe(`${notation}寝(ね)た。`)

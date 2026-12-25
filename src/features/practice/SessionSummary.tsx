@@ -39,7 +39,7 @@ export function SessionSummary({ engine, unit, selected }: { engine: Engine; uni
     ['Mode', modeLabel(mode), false],
     // Say It loads its sentences at Start, so the setup does not know their number.
     [unit, loading || sayIt ? asked : Math.min(asked, poolSize), true],
-    ...(sayIt ? [] : [['Answer Style', mode === 'meaning' || mode === 'jlpt' || options.answerStyle === 'choice' ? '4 choices' : 'Typed', false] satisfies Row]),
+    ...(sayIt ? [['Words', options.sayIt.words === 'shown' ? 'Shown' : 'Hidden', false] satisfies Row] : [['Answer Style', mode === 'meaning' || mode === 'jlpt' || options.answerStyle === 'choice' ? '4 choices' : 'Typed', false] satisfies Row]),
     [...selected, true],
     ...(sayIt ? [] : [['To draw from', loading ? 'Loading…' : poolSize.toLocaleString('en'), true] satisfies Row]),
   ]

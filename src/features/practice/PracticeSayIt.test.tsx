@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_OPTIONS, startSession, type QuestionSpec, type SayItQuestion } from '@/engine'
+import { DEFAULT_OPTIONS, startSession, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
 import { furigana } from '@/test/furigana'
 import { PracticeScreen } from './PracticeApp'
 import * as content from './sayItContent'
@@ -21,6 +21,7 @@ const BIKE: SayItQuestion = {
   en: 'Can I use this bike?',
   ja: 'この自転車(じてんしゃ)を【使(つか)ってもいい】ですか。',
   others: ['この自転車(じてんしゃ)、借(か)りられますか。', 'このチャリ使(つか)っていい？'],
+  words: [['自転車(じてんしゃ)', 'bike'], ['使(つか)う', 'to use']],
 }
 const COFFEE: SayItQuestion = {
   tatoeba: 2,
@@ -32,13 +33,14 @@ const COFFEE: SayItQuestion = {
   en: 'I drank coffee at a shop yesterday.',
   ja: '昨日(きのう)は(わ)店(みせ)でコーヒーを【飲(の)んだ】。',
   others: [],
+  words: [['店(みせ)', 'shop']],
 }
 const placeholder = { from: 'say-it', to: 'say-it', phrase: 'say-it', type: 'say-it', from_tags: [], to_tags: [], tags: [] }
 const spec = (q: SayItQuestion, i: number): QuestionSpec => ({ id: `say-it-${i}`, entry: q.pattern, transformation: placeholder, sayIt: q })
 
 /** Opens the Practice page on a saved Say It session with these questions. */
-function openSession(questions: SayItQuestion[], flags: Record<string, boolean> = {}) {
-  localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, flags: { ...DEFAULT_OPTIONS.flags, say_it: true, ...flags } }))
+function openSession(questions: SayItQuestion[], flags: Record<string, boolean> = {}, sayIt: Partial<SayItOptions> = {}) {
+  localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, sayIt: { ...DEFAULT_OPTIONS.sayIt, ...sayIt }, flags: { ...DEFAULT_OPTIONS.flags, say_it: true, ...flags } }))
   localStorage.setItem('conjugationDrillSession', JSON.stringify(startSession(questions.map(spec))))
   render(<Practice />)
 }
@@ -166,6 +168,56 @@ describe('a Say It question (issue #213)', () => {
     openSession([BIKE, COFFEE], { go_to_next_question: true })
     reply('この自転車を使ってもいいですか')
     expect(screen.getByRole('region', { name: 'The real sentence' })).toBeInTheDocument()
+  })
+})
+
+describe('the main words of a Say It question (issue #215)', () => {
+  const words = () => screen.queryByRole('list', { name: 'Words' })
+  const toggle = (name: string) => screen.getByRole('button', { name })
+
+  it('are hidden at the start; the learner shows and hides them, and the typed text stays', () => {
+    openSession([BIKE])
+    expect(words()).not.toBeInTheDocument()
+    type('konojitensha')
+    expect(toggle('Show words')).toHaveAttribute('aria-expanded', 'false')
+    press('Show words')
+    expect(within(words()!).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['自転車(じてんしゃ) bike', '使(つか)う to use'])
+    expect(furigana(words()!)).toEqual(['自転車=じてんしゃ', '使=つか'])
+    expect(toggle('Hide words')).toHaveAttribute('aria-expanded', 'true')
+    expect(input()).toHaveValue('このじてんしゃ')
+    press('Hide words')
+    expect(words()).not.toBeInTheDocument()
+    expect(input()).toHaveValue('このじてんしゃ')
+  })
+
+  it('are on every result, and the next question starts with them hidden again', () => {
+    openSession([BIKE, COFFEE])
+    expect(words()).not.toBeInTheDocument()
+    reply('わからない')
+    expect(words()).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /words$/ })).not.toBeInTheDocument()
+    pressEnter()
+    expect(words()).not.toBeInTheDocument()
+    expect(toggle('Show words')).toBeInTheDocument()
+  })
+
+  it('are open on every question when the learner chose Shown', () => {
+    openSession([BIKE, COFFEE], {}, { words: 'shown' })
+    expect(words()).toHaveTextContent('bike')
+    press('Hide words')
+    expect(words()).not.toBeInTheDocument()
+    reply('わからない')
+    pressEnter()
+    expect(words()).toHaveTextContent('shop')
+  })
+
+  it('a question without words says so, and a session from before the words has no button', () => {
+    openSession([{ ...BIKE, words: [] }, { ...COFFEE, words: undefined }])
+    expect(screen.getByText('No words to show for this sentence.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /words$/ })).not.toBeInTheDocument()
+    reply('わからない')
+    pressEnter()
+    expect(screen.queryByText(/words/)).not.toBeInTheDocument()
   })
 })
 
@@ -325,6 +377,24 @@ describe('the Say It setup (issue #213)', () => {
     expect(within(screen.getByRole('group', { name: 'JLPT Level' })).getAllByRole('checkbox').map((b) => b.textContent)).toEqual(['N5', 'N4', 'N3', 'N2', 'N1'])
     expect(screen.getAllByRole('checkbox')).toHaveLength(5)
     expect(screen.queryByRole('radiogroup', { name: 'Answer Style' })).not.toBeInTheDocument()
+  })
+
+  it('hides the words by default, and remembers the choice (issue #215)', () => {
+    const open = () => {
+      cleanup()
+      render(<Practice search="mode=say-it" />)
+    }
+    // Options from before the words.
+    localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, sayIt: { off: ['N1'] } }))
+    open()
+    const choice = (name: string) => within(screen.getByRole('radiogroup', { name: 'Words' })).getByRole('radio', { name })
+    expect(choice('Hidden')).toBeChecked()
+    expect(row('Words')).toBe('Hidden')
+    fireEvent.click(choice('Shown'))
+    expect(row('Words')).toBe('Shown')
+    open()
+    expect(choice('Shown')).toBeChecked()
+    expect(row('Levels')).toBe('N5, N4, N3, N2')
   })
 
   it('with no level on, says why the session cannot start', () => {

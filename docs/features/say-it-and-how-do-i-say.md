@@ -38,6 +38,7 @@ There is no list to pick single Grammar Patterns: 526 are too many to look throu
 Help, from least to most:
 
 1. **Show words**: the main words with reading and meaning. Can be shown or hidden on any question, because it counts as a hint.
+   The meaning is the one that the word has in this sentence, proved by the English. A word without a proof is left out (`scripts/main-words.mjs`). In a random sample of 300 words, 4 had a clearly wrong meaning and 5 more were debatable; an AI agent judged them, not a native speaker.
 2. **Hint**: 4 patterns to choose from. Their meanings show after the choice.
 3. **Show answer**: shows the real sentence and the explanation in a neutral box, not a red one. The question counts as missed and comes back later in the session.
 
@@ -110,7 +111,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Romaji input, furigana, marking the wrong part of an answer | exists for single Words; whole sentences are new |
 | Practice setup, session, result bar and score | exists; needs a fifth mode |
 | Verbs and adjectives with meanings | exists |
-| **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | **new**: the site ships only verbs and adjectives; JMdict has the rest |
+| **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | exists: `data/nouns/`, read with `loadNouns` in `src/lib/nouns.ts` (issue #215) |
 | Sentence data for Say It | new |
 | Comparing a reply with a sentence | new |
 | Interchangeable Patterns | new |
