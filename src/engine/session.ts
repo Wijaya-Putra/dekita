@@ -1,4 +1,5 @@
 import type { JlptStemPart } from './jlpt'
+import type { SayItGrade } from './sayItGrade'
 import type { QuestionSpec } from './types'
 
 export interface LogEntry {
@@ -9,8 +10,10 @@ export interface LogEntry {
   response: string
   answer: string[]
   correct: boolean
-  /** The site could not check the answer: it counts neither as correct nor as missed (issue #213). */
+  /** The answer has different grammar, or the site could not check it: it counts neither as correct nor as missed (issues #213 and #214). */
   neutral?: boolean
+  /** The grade of a Say It reply: what was wrong, and where. A session that was saved before issue #214 has none. */
+  grade?: SayItGrade
   // For the score screen. A session that was saved before issue #195 has none of these.
   /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
   answerKanji?: string[]
