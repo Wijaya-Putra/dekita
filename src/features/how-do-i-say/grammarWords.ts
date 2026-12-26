@@ -251,3 +251,7 @@ export const PRONOUNS = new Set('私 僕 俺 彼 彼女 あなた 君 誰 これ
 export const NOT_NOUNS = new Set('いるか よりも までも とかく それな たので ことに ともに'.split(' '))
 /** Kana nouns and adverbs of 1 or 2 letters that are common. Any other short kana text is more often a part of something else: はか, かに, ない. */
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
+/** Nouns whose first JMdict meaning is a rare one. */
+export const NOUN_MEANINGS: Record<string, string> = {
+  前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
+}
