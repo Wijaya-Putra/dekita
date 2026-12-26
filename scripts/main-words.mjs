@@ -51,6 +51,13 @@ const SYNONYMS = `movie film|picture photo photograph|ill sick|shop store|mom mu
 /** These adverbs mean something else than their adjective: "too bad" does not prove "badly off". */
 const OWN_MEANING = new Set(['badly', 'hardly', 'lately', 'nearly', 'barely', 'shortly', 'fairly', 'only'])
 
+/** Glosses that share a word with many sentences but are not what the word means there: 言う "to go" is for a bell that goes "ping". */
+const NOT_MEANT = {
+  言う: ['to go'], いう: ['to go'], 出る: ['to get', 'to play in', 'to come to', 'to pick up'], 取る: ['to give'], 貸す: ['to give'], 使う: ['to speak'], 分かる: ['to get', 'to be found out'], わかる: ['to get', 'to be found out'],
+  見える: ['to be found'], 知る: ["to be one's concern"], 暑い: ['heated'], 人: ['nature', 'grown-up'], 口: ['speaking', 'talk'], 風: ['likeness'], 外: ['the open'], 親: ['owner'], 今日: ['this day'], 他: ['something else', 'someone else'],
+  お手伝い: ['helper', 'maid'], 勉強: ['working hard'], 時間: ['class'], 来る: ['to become'], いい: ['OK'], いくら: ['no matter how'], 潰す: ['to use up'], 開ける: ['to come to'],
+}
+
 /** The base forms that an English word can have: studied → study, running → run, making → make. */
 function basesOf(word) {
   const out = new Set([word, ...(IRREGULAR.get(word) ?? [])])
@@ -147,7 +154,11 @@ function sensesOf(index, text, reading, kind) {
   const kanaWords = inKanji ? [] : found.filter((s) => s.usuallyKana)
   const common = found.filter((s) => s.common)
   const inUse = common.length ? common : found
-  return (kanaWords.length ? kanaWords : inUse).map(({ id, sense }) => ({ id, only: total === 1, glosses: sense.glosses, proofs: (sense.proofs ??= sense.glosses.map(proofsOf)) }))
+  return (kanaWords.length ? kanaWords : inUse).flatMap(({ id, sense }) => {
+    const proofs = (sense.proofs ??= sense.glosses.map(proofsOf))
+    const meant = sense.glosses.flatMap((gloss, i) => (NOT_MEANT[text]?.includes(shorten(gloss)) ? [] : [i]))
+    return meant.length ? [{ id, only: total === 1, glosses: meant.map((i) => sense.glosses[i]), proofs: meant.map((i) => proofs[i]) }] : []
+  })
 }
 
 // ---- The words of a sentence ----

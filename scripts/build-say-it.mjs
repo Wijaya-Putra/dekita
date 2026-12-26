@@ -54,7 +54,7 @@ function kanaOf(ja, tokens, i, surface) {
   const start = t.word_position - 1
   const [before, after] = [ja.slice(0, start), ja.slice(start + surface.length)]
   const next = tokens[i + 1]?.surface_form ?? ''
-  if (surface === '何' && /^(?:だ|です|でし|の)/.test(after)) return 'なん'
+  if (surface === '何' && /^(?:だ|です|でし|の|と(?!何))/.test(after)) return 'なん'
   // As in readTokens of build-sentences.mjs: 会を行って is おこなって, 駅に行って is いって.
   if (surface === '行っ') return /[^道]を$/.test(before) && !after.startsWith('たり') ? 'おこなっ' : 'いっ'
   // 専門家 is one token, so 家 alone is a house, except after a noun such as 努力.
@@ -65,6 +65,10 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '金' && (t.pos_detail_1 === '一般' || t.reading === 'キム')) return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
   // そんな風に is ふう; the wind is かぜ.
   if (surface === '風' && /(?:[こそあど]んな|という|[こそあど]ういう)$/.test(before)) return 'ふう'
+  // 晴れ後曇り.
+  if (surface === '後' && /(?:晴れ|雨|曇り|雪)$/.test(before)) return 'のち'
+  // kuromoji splits 今夜遊びに into 今 and 夜遊び.
+  if (surface === '夜遊び' && before.endsWith('今')) return 'やあそび'
   // その後 is そのご, but その後で is そのあとで.
   if (surface === '後' && (t.reading === 'ノチ' || /^[でにはかを]/.test(after))) return 'あと'
   if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'

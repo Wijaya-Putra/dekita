@@ -34,6 +34,7 @@ const ENTRIES = [
   entry('ひずみ', 'ひずみ', [['n', ['strain', 'stress']]]),
   entry('上手', 'じょうず', [['adj-na', ['skilful']]]),
   entry('困る', 'こまる', [['v5r', ['to be troubled']], ['v5r', ['to be badly off']]]),
+  entry('言う', 'いう', [['v5u', ['to say']], ['v5u', ['to go (e.g. "the alarm went ping")']]]),
   entry('出る', 'でる', [['v1', ['to leave', 'to get out']], ['v1', ['to appear']]]),
 ]
 
@@ -86,6 +87,11 @@ describe('the main words of a sentence (issue #215)', () => {
 
   it('does not take "bad" as a proof of "badly off" (issue #219)', () => {
     expect(words('それは困ったね。', "That's too bad.")).toEqual([])
+  })
+
+  it('leaves out a meaning that only shares its English word with the sentence (issue #219)', () => {
+    expect(words('行くと言った。', 'He said he would go.')).toContainEqual(['言(い)う', 'to say'])
+    expect(words('言うね。', 'Here I go.')).toEqual([])
   })
 
   it('takes the only sense of a word, and the sense that a word has in nearly all other sentences', () => {

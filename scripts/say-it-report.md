@@ -6,19 +6,20 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 |---|---|---|---|---|
 | N5 | 81 | 81 | 2 | 2347 |
 | N4 | 98 | 98 | 11 | 2541 |
-| N3 | 101 | 98 | 35 | 1753 |
-| N2 | 123 | 90 | 105 | 512 |
-| N1 | 123 | 59 | 118 | 213 |
+| N3 | 101 | 98 | 35 | 1749 |
+| N2 | 123 | 90 | 105 | 510 |
+| N1 | 123 | 58 | 118 | 209 |
 
-Main words (main-words.mjs): 13362 in 7366 questions. 601 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 13336 in 7356 questions. 597 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them:
 
-- 499: the sentence has a number that kuromoji misreads
-- 136: the sentence is more than one sentence
+- 502: the sentence has a number that kuromoji misreads
+- 137: the sentence is more than one sentence
 - 106: the sentence has quotes
 - 84: the sentence has the pattern only inside another word
 - 25: the sentence mixes polite and casual
+- 24: the sentence failed the AI check
 - 16: the sentence is not suited for every learner
 - 12: the sentence has Latin letters
 - 7: the sentence has a word that kuromoji does not know
@@ -70,7 +71,7 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜前に | mae-ni | 352 | 30 |
 | 〜ませんでした | masen-deshita | 189 | 30 |
 | 〜ませんか | masen-ka | 535 | 30 |
-| 〜ません | masen | 1504 | 30 |
+| 〜ません | masen | 1456 | 30 |
 | 〜ました | mashita | 3368 | 30 |
 | 〜ましょうか | mashou-ka | 84 | 30 |
 | 〜ましょう | mashou | 400 | 30 |
@@ -79,7 +80,7 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | もう〜た | mou-ta | 102 | 30 |
 | 〜な（na-adjective） | na-na-adjective | 1033 | 30 |
 | 〜ながら（while） | nagara | 122 | 30 |
-| 〜ない | nai | 4057 | 30 |
+| 〜ない | nai | 3632 | 30 |
 | 〜ないでください | naide-kudasai | 145 | 30 |
 | 〜なければならない / 〜なくてはいけない | nakereba-naranai-nakute-wa-ikenai | 225 | 30 |
 | 〜なくてもいい | nakute-mo-ii | 56 | 30 |
@@ -197,7 +198,7 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜てあげる | te-ageru | 110 | 30 |
 | 〜てある | te-aru | 109 | 30 |
 | 〜てほしい | te-hoshii | 82 | 30 |
-| 〜ていく | te-iku | 190 | 30 |
+| 〜ていく | te-iku | 189 | 30 |
 | 〜てくれませんか / 〜ていただけませんか | te-kuremasen-ka-te-itadakemasen-ka | 107 | 30 |
 | 〜てくれる | te-kureru | 329 | 30 |
 | 〜てくる | te-kuru | 305 | 30 |
@@ -261,14 +262,14 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜に従って | ni-shitagatte | 11 | 11 |
 | 〜につれて | ni-tsurete | 11 | 11 |
 | 〜てばかりいる | te-bakari-iru | 12 | 11 |
+| 〜からといって | kara-to-itte | 14 | 12 |
 | 〜とともに | to-tomo-ni | 12 | 12 |
-| 〜からといって | kara-to-itte | 14 | 13 |
 | 〜にしては | ni-shite-wa | 20 | 14 |
 | 〜によると / 〜によれば | ni-yoru-to-ni-yoreba | 16 | 14 |
 | 〜ごとに | goto-ni | 28 | 15 |
 | 〜ますように | masu-you-ni | 17 | 15 |
+| 〜しかない | shika-nai-no-choice | 17 | 15 |
 | 〜ということだ | to-iu-koto-da | 19 | 15 |
-| 〜しかない | shika-nai-no-choice | 17 | 16 |
 | 〜てしょうがない / 〜てしかたがない | te-shou-ga-nai-te-shikata-ga-nai | 20 | 16 |
 | 〜ば〜ほど | ba-hodo | 19 | 17 |
 | 〜そうにない / 〜そうもない | sou-ni-nai-sou-mo-nai | 20 | 17 |
@@ -281,10 +282,10 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜がち | gachi | 22 | 22 |
 | 〜とすれば / 〜としたら | to-sureba-to-shitara | 27 | 22 |
 | 〜こと（instruction） | koto-instruction | 26 | 24 |
+| 〜ことになっている | koto-ni-natte-iru | 28 | 24 |
 | 〜おかげで | okage-de | 29 | 24 |
 | 〜さえ〜ば | sae-ba | 27 | 24 |
-| 〜ことになっている | koto-ni-natte-iru | 28 | 25 |
-| 〜だらけ | darake | 32 | 26 |
+| 〜だらけ | darake | 32 | 25 |
 | 〜くらい / 〜ぐらい（extent） | kurai-gurai-extent | 50 | 26 |
 | 〜っぽい | ppoi | 31 | 27 |
 | 〜たとたん / 〜たとたんに | ta-totan-ta-totan-ni | 28 | 27 |
@@ -314,7 +315,7 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜さえ | sae | 57 | 30 |
 | 〜せいで | sei-de | 55 | 30 |
 | 〜的 | teki | 337 | 30 |
-| 〜として | to-shite | 217 | 30 |
+| 〜として | to-shite | 194 | 30 |
 | 〜ところだった | tokoro-datta | 63 | 30 |
 | 〜って | tte | 148 | 30 |
 | 〜うちに | uchi-ni | 75 | 30 |
@@ -414,12 +415,12 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜を通じて / 〜を通して | o-tsuujite-o-tooshite | 4 | 4 |
 | 〜あまり（に） | amari-ni | 5 | 5 |
 | 〜どころか | dokoro-ka | 6 | 5 |
+| 〜ものの | mono-no | 6 | 5 |
 | 〜次第 | shidai | 5 | 5 |
 | 〜たところで | ta-tokoro-de | 7 | 5 |
 | 〜て以来 | te-irai | 8 | 5 |
 | 〜はもちろん / 〜はもとより | wa-mochiron-wa-motoyori | 6 | 5 |
 | 〜（よ）うではないか | you-de-wa-nai-ka | 8 | 5 |
-| 〜ものの | mono-no | 6 | 6 |
 | 〜に限って | ni-kagitte | 6 | 6 |
 | 〜に応じて | ni-oujite | 6 | 6 |
 | 〜に過ぎない | ni-suginai | 6 | 6 |
@@ -432,8 +433,8 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜ことなく | koto-naku | 10 | 9 |
 | 〜を除いて | o-nozoite | 11 | 9 |
 | 〜ずにはいられない | zu-ni-wa-irarenai | 9 | 9 |
+| 〜に限る | ni-kagiru | 11 | 10 |
 | 〜ことに（は） | koto-ni-wa | 12 | 11 |
-| 〜に限る | ni-kagiru | 11 | 11 |
 | 〜抜きで / 〜抜きに | nuki-de-nuki-ni | 11 | 11 |
 | 〜ものか | mono-ka | 14 | 12 |
 | 〜に沿って | ni-sotte | 12 | 12 |
@@ -482,6 +483,7 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜なり〜なり | nari-nari | 0 | 0 |
 | 〜にあって | ni-atte | 0 | 0 |
 | 〜にひきかえ | ni-hikikae | 0 | 0 |
+| 〜にかこつけて | ni-kakotsukete | 1 | 0 |
 | 〜にかまけて | ni-kamakete | 0 | 0 |
 | 〜にもまして | ni-mo-mashite | 0 | 0 |
 | 〜に則って | ni-nottotte | 0 | 0 |
@@ -528,7 +530,6 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜めく | meku | 1 | 1 |
 | 〜もさることながら | mo-saru-koto-nagara | 1 | 1 |
 | 〜に至る / 〜に至って / 〜に至っては | ni-itaru-ni-itatte-ni-itatte-wa | 1 | 1 |
-| 〜にかこつけて | ni-kakotsukete | 1 | 1 |
 | 〜に難くない | ni-kataku-nai | 1 | 1 |
 | 〜にもほどがある | ni-mo-hodo-ga-aru | 1 | 1 |
 | 〜に堪える / 〜に堪えない | ni-taeru-ni-taenai | 1 | 1 |
@@ -575,6 +576,6 @@ Sentences that the build left out, counted once for each pattern that wanted the
 | 〜まみれ | mamire | 10 | 9 |
 | 〜すら | sura | 13 | 10 |
 | 〜かれ〜かれ | kare-kare | 14 | 13 |
-| 〜なりに / 〜なりの | nari-ni-nari-no | 17 | 16 |
+| 〜なりに / 〜なりの | nari-ni-nari-no | 17 | 15 |
 | 〜(よ)うが / 〜(よ)うと | you-ga-you-to | 31 | 27 |
-| 〜とは | to-wa | 35 | 30 |
+| 〜とは | to-wa | 35 | 28 |
