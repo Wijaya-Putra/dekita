@@ -8,6 +8,7 @@
 //    so that a rare pattern does not lose its only sentence to a common one.
 // 3. Marks the Target Pattern together with the word it stands on, and adds the readings and the style.
 // 4. Adds the main words with the meaning that each has in the sentence (main-words.mjs), from JMdict.
+// 5. Leaves out each question that failed the AI check (say-it-check.mjs), and takes the next sentence for it.
 // Writes data/say-it/<level>.json and scripts/say-it-report.md. The same export gives the same output.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -18,6 +19,7 @@ import { loadJmdict } from './check-words.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { makeWordsOf } from './main-words.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
+import { dropper, readStore } from './say-it-check.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'data', 'say-it')
@@ -37,7 +39,7 @@ const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
 const READ_AS = {
   日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
-  仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
+  目と: 'めと', 仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
 }
 /** What a learner plays, not flicks: 弾く is ひく. */
 const INSTRUMENT = /ギター|ピアノ|バイオリン|ヴァイオリン|チェロ|オルガン|楽器|曲|ショパン|ベートーベン|モーツァルト|三味線|琴/
@@ -68,7 +70,6 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'
   if (surface === '方' && /どんな$/.test(before)) return 'かた'
   if (surface === '行' && t.pos === '名詞') return 'ぎょう'
-  if (surface === '目' && t.reading === 'モク') return 'め'
   if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
   if (surface === '次' && t.reading === 'ジ' && !/^[\p{Script=Han}]/u.test(after)) return 'つぎ'
   if (surface === '実' && /^(?:を言う|は)/.test(after)) return 'じつ'
@@ -314,7 +315,7 @@ export async function loadSite() {
 const NOT_THE_PATTERN = new Set(['素晴らしい', 'すばらしい', '可愛らしい', 'いやらしい', '愛らしい', 'かわいらしい', 'いただける', 'やけど', 'ごめんなさい', 'さえずる', 'さえずり', 'さえぎる', 'おさえる', 'おおきに', 'だいたい', '何時の間にか', 'こそこそ', '根こそぎ', '気味が悪い', '頑として', '時として', 'できるだけ'])
 
 /** build(pattern, sentence) → a question, or null; the reasons are counted in `drops`. */
-export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], drops = {} }) {
+export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], isDropped = () => false, drops = {} }) {
   const cache = new Map()
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
   return (pattern, { id, ja, en, others }, lastResort) => {
@@ -334,7 +335,7 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
     const words = highlightOf(pattern, ja).filter(([start, end]) => start < whole[1] && end > whole[0])
     const marked = words.length ? words : [whole]
     const targets = targetsOf(tokens, marked)
-    return {
+    const question = {
       tatoeba: id,
       pattern: pattern.slug,
       style: styleOf(tokens),
@@ -343,6 +344,11 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
       others: others.map((text) => notate(tokensFor(text), [], align)),
       words: wordsOf(tokens, en, marked),
     }
+    if (isDropped(question)) {
+      drops['failed the AI check'] = (drops['failed the AI check'] ?? 0) + 1
+      return null
+    }
+    return question
   }
 }
 
@@ -394,7 +400,7 @@ async function main() {
   const drops = {}
   const suruWords = Object.assign({}, ...['jmdict-common', 'words'].map((file) => JSON.parse(readFileSync(join(root, 'data', `${file}.json`), 'utf8'))))
   const wordsOf = makeWordsOf({ entries: loadJmdict().words, suruWords, pairs: pairs.map(({ ja, en }) => ({ tokens: tokensOf(ja, tokenize), en })), align: site.align })
-  const build = makeBuilder({ ...site, tokenize, wordsOf, drops })
+  const build = makeBuilder({ ...site, tokenize, wordsOf, isDropped: dropper(readStore()), drops })
   const questions = shareOut(found, (slug, sentence, lastResort) => build(bySlug[slug], sentence, lastResort), (s) => [s.ja, s.en])
 
   if (only) {

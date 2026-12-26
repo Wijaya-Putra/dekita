@@ -94,6 +94,11 @@ describe('a question of Say It (issue #213)', () => {
     expect([['生理がありません。', "I don't menstruate."], ['彼は亡くなった。', 'He committed suicide.'], ['生理学を勉強した。', 'I studied physiology.'], ['男女は平等だ。', 'The sexes are equal.']].map((s) => isUnsuited(...s))).toEqual([true, true, false, false])
   })
 
+  it('leaves out a question that failed the AI check (issue #219)', async () => {
+    const make = (isDropped) => makeBuilder({ tokenize, highlightOf: () => [], align: (text) => text, isDropped })({ slug: 'x', pattern: '〜た', re: /た/ }, { id: 7, ja: '本を読んだり見た。', en: 'E.', others: [] })
+    expect([make((q) => q.tatoeba === 7), make((q) => q.tatoeba === 8)?.tatoeba]).toEqual([null, 7])
+  })
+
   it('a pattern with no better sentence takes one with quotes', () => {
     const ja = '彼は「はい」と言った。'
     expect(dropReason(ja, tokens(ja), true)).toBeNull()
