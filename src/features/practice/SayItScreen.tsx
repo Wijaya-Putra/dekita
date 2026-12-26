@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Fragment, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { ChangedPart } from '@/components/ui/changed-part'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
 import { isSayItReply, sayItParts, sayItText, type SayItQuestion } from '@/engine'
@@ -9,6 +8,8 @@ import { QuestionScreen } from '@/features/practice/QuestionScreen'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { AnswerResult } from '@/features/practice/ResultBar'
+import { DIFFERENT, UNKNOWN } from '@/features/practice/SayItReview'
+import { SayItSentence } from '@/features/practice/SayItSentence'
 import { SayItWords } from '@/features/practice/SayItWords'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
@@ -106,7 +107,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
             )
           }
           accepted={wrongStyle ? `use ${question.style} Japanese` : <TargetPattern ja={question.ja} />}
-          neutral={feedback?.grade?.result === 'different' ? 'Different grammar' : "We can't check this one"}
+          neutral={feedback?.grade?.result === 'different' ? DIFFERENT : UNKNOWN}
           shown={<TargetPattern ja={question.ja} />}
         />
       </div>
@@ -151,15 +152,7 @@ function RealSentence({ question }: { question: SayItQuestion }) {
         The real sentence
       </h2>
       <p lang="ja" className="text-28 mt-2 leading-[1.9] font-semibold wrap-anywhere">
-        {sayItParts(question.ja).map(({ target, parts }, i) =>
-          target ? (
-            <ChangedPart key={i}>
-              <RubyText text={parts} />
-            </ChangedPart>
-          ) : (
-            <RubyText key={i} text={parts} />
-          ),
-        )}
+        <SayItSentence ja={question.ja} />
       </p>
       <p className="text-ink-soft text-15">
         {question.en}{' '}
