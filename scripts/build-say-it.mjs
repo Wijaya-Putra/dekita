@@ -149,7 +149,7 @@ export function tokensOf(ja, tokenize) {
   })
 }
 
-const POLITE = ['です', 'ます', 'くださる', '下さる']
+const POLITE = ['です', 'ます', 'すみません', 'すいません']
 const isPolite = (t) => POLITE.includes(t.basic) || ['ください', '下さい'].includes(t.surface)
 /** A word that only ends the word before it, or joins it to the next one. */
 const isDependent = (t) => ['助詞', '助動詞'].includes(t.pos) || ['接尾', '非自立'].includes(t.detail)

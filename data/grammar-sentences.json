@@ -19,19 +19,19 @@
  ],
  "aida-aida-ni": [
   {
-   "ja": "夜の間に雨が降った。",
-   "en": "It rained during the night.",
-   "id": 79727
-  },
-  {
    "ja": "嵐の間ずっと寝ていた。",
    "en": "I slept through the storm.",
    "id": 2104777
   },
   {
-   "ja": "夜の間に火事が起こった。",
-   "en": "A fire broke out during the night.",
-   "id": 79723
+   "ja": "夏休みの間にそれをした。",
+   "en": "I did that during the summer holidays.",
+   "id": 8720976
+  },
+  {
+   "ja": "私は少しの間、席を外した。",
+   "en": "I excused myself for a minute.",
+   "id": 9165483
   }
  ],
  "amari-nai": [
@@ -504,14 +504,14 @@
    "id": 103742
   },
   {
-   "ja": "公園で散歩なう。",
-   "en": "I'm taking a walk in a park.",
-   "id": 2313071
-  },
-  {
    "ja": "門の前で待つよ。",
    "en": "I'll wait for you at the front gate.",
    "id": 8572349
+  },
+  {
+   "ja": "外で待ってるね。",
+   "en": "I'll be waiting outside.",
+   "id": 8634234
   }
  ],
  "de-wa-arimasen-ja-nai": [
@@ -1034,14 +1034,14 @@
    "id": 1614179
   },
   {
-   "ja": "昔ほどお金はないんだ。",
-   "en": "I don't have as much money as I used to have.",
-   "id": 10517494
-  },
-  {
    "ja": "時間ほど大切な物はない。",
    "en": "Nothing is more important than time.",
    "id": 150565
+  },
+  {
+   "ja": "健康ほど貴重な物はない。",
+   "en": "Nothing is so precious as health.",
+   "id": 175463
   }
  ],
  "hoka-nai": [
@@ -1169,14 +1169,14 @@
    "id": 4636745
   },
   {
-   "ja": "私が誰かわかる？",
-   "en": "Do you know who I am?",
-   "id": 10037930
-  },
-  {
    "ja": "何の日か分かる？",
    "en": "Do you know what day it is?",
    "id": 11588808
+  },
+  {
+   "ja": "どうやるか教えて。",
+   "en": "Tell me how you solved the problem.",
+   "id": 201122
   }
  ],
  "ka-nai-ka-no-uchi-ni": [],
@@ -1386,9 +1386,9 @@
    "id": 218920
   },
   {
-   "ja": "警察を呼んだから。",
-   "en": "I called the police.",
-   "id": 8974454
+   "ja": "眠いから、寝るね。",
+   "en": "I'm sleepy, so I'm going to bed.",
+   "id": 9199895
   }
  ],
  "kara-shite": [
@@ -2493,9 +2493,9 @@
    "id": 138519
   },
   {
-   "ja": "哲学は６ヶ月で学べるものではない。",
-   "en": "Philosophy is not a thing one can learn in six months.",
-   "id": 125260
+   "ja": "ひとの別れ話なんて聞くもんじゃないな。",
+   "en": "I beg of you not to listen to people's breakup stories.",
+   "id": 10989326
   }
  ],
  "mono-ga-aru": [],
@@ -3502,14 +3502,14 @@
    "id": 217070
   },
   {
-   "ja": "看護婦の指示に従ってください。",
-   "en": "Please follow the nurse's directions.",
-   "id": 183856
+   "ja": "私たちは時間割に従って勉強する。",
+   "en": "We study according to the schedule.",
+   "id": 165707
   },
   {
-   "ja": "君は彼に従ってさえいればいい。",
-   "en": "You only have to follow him.",
-   "id": 2226031
+   "ja": "私はあなたの助言に従って行動するつもりです。",
+   "en": "I will act on your advice.",
+   "id": 161662
   }
  ],
  "ni-shite": [],
@@ -4614,11 +4614,6 @@
  ],
  "ta": [
   {
-   "ja": "誰も来なかった。",
-   "en": "Nobody came.",
-   "id": 5093
-  },
-  {
    "ja": "学校に遅刻した。",
    "en": "I was late to school.",
    "id": 5249
@@ -4627,6 +4622,11 @@
    "ja": "休みは終わった。",
    "en": "The vacation is over now.",
    "id": 48301
+  },
+  {
+   "ja": "自分でも負けた。",
+   "en": "Even I was defeated.",
+   "id": 76057
   }
  ],
  "ta-bakari": [
@@ -5856,14 +5856,14 @@
    "id": 183598
   },
   {
-   "ja": "車に撥ねられるところだった。",
-   "en": "I was nearly hit by a car.",
-   "id": 149072
+   "ja": "もう少しで忘れるところだった。",
+   "en": "I almost forgot it.",
+   "id": 194134
   },
   {
-   "ja": "彼女は家を出るところだった。",
-   "en": "She was about to leave the house.",
-   "id": 9257693
+   "ja": "彼女は危うく溺れるところだった。",
+   "en": "She came near to drowning.",
+   "id": 90622
   }
  ],
  "tokoro-ni-tokoro-e-tokoro-o": [

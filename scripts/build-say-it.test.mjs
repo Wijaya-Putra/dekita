@@ -92,6 +92,8 @@ describe('a question of Say It (issue #213)', () => {
   it.each([
     ['水をください。', 'polite'],
     ['行きませんでしたよね？', 'polite'],
+    ['遅れてすみません。', 'polite'],
+    ['先生が教えてくださる。', 'casual'],
     ['雨が降るだろう。', 'casual'],
     ['いい日ですね、今日は。', null],
   ])('%s is %s', (ja, style) => expect(styleOf(tokens(ja))).toBe(style))
