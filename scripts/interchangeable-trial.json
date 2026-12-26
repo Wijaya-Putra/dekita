@@ -1,0 +1,241 @@
+[
+ {
+  "pair": "〜かもしれない = 〜に違いない",
+  "good": false,
+  "key": "kamo-shirenai 〜かもしれない = 〜に違いない",
+  "by": "opus",
+  "faults": [
+   "english"
+  ],
+  "why": "彼女は来るかもしれない→来るに違いない, an uncertain guess (may) becomes a near-certain conclusion (must), and the reverse."
+ },
+ {
+  "pair": "〜によると = 〜によれば",
+  "good": true,
+  "key": "ni-yoru-to-ni-yoreba 〜によると = 〜によれば",
+  "by": "opus"
+ },
+ {
+  "pair": "〜おかげで = 〜せいで",
+  "good": false,
+  "key": "okage-de 〜おかげで = 〜せいで",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "あなたのおかげでうまく行きました→あなたのせいでうまく行きました, せいで blames for a bad result and cannot go with a good one, so thanks and blame are swapped."
+ },
+ {
+  "pair": "〜までに = 〜まで（until）",
+  "good": false,
+  "key": "made-ni 〜までに = 〜まで（until）",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "明日までに返却してください→明日まで返却してください, までに is a deadline but まで is a continuing span, and 駅までに歩いた is ungrammatical for a destination."
+ },
+ {
+  "pair": "〜なければならない = 〜ないといけない",
+  "good": true,
+  "key": "nakereba-naranai-nakute-wa-ikenai 〜なければならない = 〜ないといけない",
+  "by": "opus"
+ },
+ {
+  "pair": "〜ことができる = 〜てもいい",
+  "good": false,
+  "key": "koto-ga-dekiru 〜ことができる = 〜てもいい",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "ハエは天井を歩くことができる→歩いてもいい, ability becomes permission, and 寝てもいいですか→寝ることができますか turns a permission request into a question about ability."
+ },
+ {
+  "pair": "〜ながら（while） = 〜てから",
+  "good": false,
+  "key": "nagara 〜ながら（while） = 〜てから",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "お風呂に入ってから寝る→お風呂に入りながら寝る, 'after' becomes 'at the same time', and 駅に着きながら is unnatural with an instantaneous verb."
+ },
+ {
+  "pair": "〜のに（although） = 〜ので",
+  "good": false,
+  "key": "noni-although 〜のに（although） = 〜ので",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "熱があるので休みます→熱があるのに休みます, a reason becomes a contrast, and こんなに寒いので、なんで休校にならないんだろう is illogical."
+ },
+ {
+  "pair": "〜はずがない = 〜わけがない",
+  "good": true,
+  "key": "hazu-ga-nai 〜はずがない = 〜わけがない",
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "そんな映画見るわけがない→見るはずがない, はずがない is an inference from evidence and is unnatural for the speaker's own firm refusal."
+ },
+ {
+  "pair": "〜たばかり = 〜たところ",
+  "good": false,
+  "key": "ta-bakari 〜たばかり = 〜たところ",
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "買ったばかりの車→買ったところの車, たところ cannot modify a noun this way, and it also fails for things that are only felt to be recent, such as 先月来たばかり."
+ },
+ {
+  "pair": "〜ごとに = 〜おきに",
+  "good": false,
+  "key": "goto-ni 〜ごとに = 〜おきに",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "一行おきに書きなさい→一行ごとに書きなさい, 'every other line' becomes 'every line', and 社会おきに and 話をするおきに are ungrammatical."
+ },
+ {
+  "pair": "〜ようだ = 〜はずだ",
+  "good": false,
+  "key": "you-da 〜ようだ = 〜はずだ",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "彼は疲れているようだ→疲れているはずだ, an impression from what is seen becomes a logical expectation, and 興味はないと言ったようだが is wrong for the speaker's own act."
+ },
+ {
+  "pair": "〜つもり = 〜予定",
+  "good": false,
+  "key": "tsumori 〜つもり = 〜予定",
+  "by": "opus",
+  "faults": [
+   "english"
+  ],
+  "why": "「諦める予定なの？」「彼は歩く予定だ」 — 予定 is a fixed schedule or arrangement, while つもり is a personal intention, so the meaning changes; also 「彼女は大分に行くつもりです」 turns her schedule into her intention."
+ },
+ {
+  "pair": "〜てしまう = 〜ちゃう",
+  "good": true,
+  "key": "te-shimau-chau 〜てしまう = 〜ちゃう",
+  "by": "opus"
+ },
+ {
+  "pair": "〜てください = 〜てくれませんか",
+  "good": false,
+  "key": "te-kudasai 〜てください = 〜てくれませんか",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「ロックでくれませんか」「友達になってください？」「安心してくれませんか」 — these are unnatural or ungrammatical, and a request or instruction with ください becomes a question asking whether the listener will do it, or the reverse."
+ },
+ {
+  "pair": "〜ために = 〜おかげで",
+  "good": false,
+  "key": "tame-ni 〜ために = 〜おかげで",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「家を買うおかげでお金を貯めています」「私のおかげでこれをやって」「彼のために、仕事が見つかりました」 — おかげで cannot express purpose or benefit, and ために loses the sense of thanks or reads as 'for his sake'."
+ },
+ {
+  "pair": "〜を通じて = 〜を通して",
+  "good": true,
+  "key": "o-tsuujite-o-tooshite 〜を通じて = 〜を通して",
+  "by": "opus"
+ },
+ {
+  "pair": "〜すぎる = 〜やすい",
+  "good": false,
+  "key": "sugiru 〜すぎる = 〜やすい",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「寒やすい」「大きやすい」「彼は疲れすぎる」 — やすい cannot attach to adjectives, and 'too much' is a different meaning from 'easily'."
+ },
+ {
+  "pair": "〜ほうがいい = 〜ないといけない",
+  "good": false,
+  "key": "hou-ga-ii 〜ほうがいい = 〜ないといけない",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「弁護士を呼ばないといけない」「この薬を飲まなかったほうがいいんです」 — advice becomes obligation, and the reverse change gives an ungrammatical form that suggests not doing it."
+ },
+ {
+  "pair": "〜たら = 〜ば",
+  "good": false,
+  "key": "tara 〜たら = 〜ば",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「終われば、電話して」「彼女が戻ってくれば、出発します」「もし幽霊を見れば、どうしますか」 — ば is unnatural before a request or volition after an action verb, and it turns 'when' into 'if'."
+ },
+ {
+  "pair": "〜や否や = 〜次第",
+  "good": false,
+  "key": "ya-ina-ya 〜や否や = 〜次第",
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "「座り次第、眠り込んでしまった」「駅に着くや否や、電話します」 — 次第 cannot be used for past or uncontrolled events, and や否や cannot be used for future intentions."
+ },
+ {
+  "pair": "〜きり = 〜まま",
+  "good": false,
+  "key": "kiri 〜きり = 〜まま",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「二人ままだった」「人生は一度ままなんだぞ」「昔のきりだ」「口にものを入れたきり話してはいけません」 — きり meaning 'only' cannot be まま, and まま for an unchanged state cannot be きり."
+ },
+ {
+  "pair": "〜あげく = 〜末（に）",
+  "good": true,
+  "key": "ageku 〜あげく = 〜末（に）",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「試行錯誤のあげくに完成したのが、この新しいエンジンだ」 — あげく needs a bad or regrettable result, so it is wrong with a successful outcome, while 末に is neutral."
+ },
+ {
+  "pair": "〜っぱなし = 〜てある",
+  "good": false,
+  "key": "ppanashi 〜っぱなし = 〜てある",
+  "by": "opus",
+  "faults": [
+   "japanese",
+   "english"
+  ],
+  "why": "「水を出してあるにしないで」「もう救急車は呼びっぱなしの？」「顔に嘘って書きっぱなしよ」 — the forms are ungrammatical, and っぱなし is careless neglect while てある is a deliberate resulting state."
+ }
+]
