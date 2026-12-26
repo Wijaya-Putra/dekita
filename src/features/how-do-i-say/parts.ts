@@ -182,7 +182,8 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
         const best = known.length ? known : uses
         const onlyStem = best.every((use) => use.forms.every((form) => isStem(form.kind)))
         // The noun 泳ぎ, not the stem of 泳ぐ, when nothing after it needs the stem.
-        const asNoun = nouns.length && onlyStem && !AFTER_STEM.test(next)
+        const isOneOf = (kind: string) => best.every((use) => use.forms.every((form) => form.kind === kind))
+        const asNoun = nouns.length && ((onlyStem && !AFTER_STEM.test(next)) || (isOneOf('く form') && /^(?:に|まで|から|の|は|が|を|で)/.test(next)))
         add(start, spelled, (known.length ? 1 : isOwn(spelled) ? 1.45 : 1.7) + (onlyStem && !asNoun ? 0.2 : 0), asNoun ? 'noun' : 'word', { uses: best, nouns, unsure: !known.length })
       } else if (nouns.length) {
         // One kanji beside another is more often a part of a longer word.
@@ -285,7 +286,7 @@ function joinSuru(tokens: Token[]): Token[] {
   for (const token of tokens) {
     const last = out.at(-1)
     const suru = token.uses.find(({ word }) => word.dictionary === 'する')
-    if (suru && last?.kind === 'noun' && last.text.length > 1 && !/\p{sc=Hiragana}$/u.test(last.text)) {
+    if (suru && last?.kind === 'noun' && last.text.length > 1 && (!/\p{sc=Hiragana}$/u.test(last.text) || /\p{sc=Han}.*\p{sc=Han}/u.test(last.text))) {
       const noun = last.text
       const kana = last.nouns[0].readings[0]
       const word: Word = { ...suru.word, dictionary: `${noun}する`, reading: `${kana}する`, word: noun, meaning: `${last.nouns[0].meanings[0]} (as a verb)`, level: undefined }

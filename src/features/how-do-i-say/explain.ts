@@ -90,6 +90,7 @@ function usesOf(token: Token, before: Token | undefined, english: string): WordU
   const uses = token.uses.filter((use, i) => token.uses.findIndex((one) => one.word.dictionary === use.word.dictionary && one.word.reading === use.word.reading) === i)
   if (uses.length < 2) return uses
   // 開けます is 開ける before it is the potential of 開く, and 見える is a verb of its own before it is a respectful 来る.
+  if (uses.every((use) => use.word.meaning === uses[0].word.meaning || use.word.reading.replace('よい', 'いい') === uses[0].word.reading.replace('よい', 'いい'))) return [uses[0]]
   const direct = uses.filter((use) => use.forms.some((form) => !form.aux && !/gou$/.test(form.kind)))
   if (direct.length && direct.length < uses.length) return usesOf({ ...token, uses: direct }, before, english)
   const afterTe = isTe(before) && uses.find((use) => AFTER_TE[use.word.reading])
@@ -432,6 +433,7 @@ class Reader {
     if (form.kind === 'volitional' && form.polite) return 'mashou'
     if (form.kind === 'zu') return isParticle(next, 'に') ? 'zu-ni' : undefined
     if (isAdjective(use)) {
+      if (form.polite && !form.kind) this.found(form.negative || form.past ? undefined : 'desu')
       if (form.kind === 'な form') return 'na-na-adjective'
       if (['conditional', 'provisional', 'sou'].includes(form.kind)) return PATTERN_OF_KIND[form.kind]
       if (!form.kind && !form.polite && use.word.group !== 'na-adjective' && (form.past || form.negative)) return 'ku-nai-katta-ku-nakatta'
@@ -452,7 +454,10 @@ class Reader {
     const { group } = use.word
     if (!next) return ''
     if (form.kind === 'te-form') {
-      if (/^[、,]/.test(next.text)) return 'The te-form joins it to the next part: “~ and…”. It can also give the reason.'
+      if (/^[、,]/.test(next.text)) {
+        this.found('te')
+        return 'The te-form joins it to the next part: “~ and…”. It can also give the reason.'
+      }
       if (isWord(next) && AFTER_TE[readingOf(next)]) return `The verb before ${baseOf(next)} goes in the te-form.`
       return ''
     }
@@ -467,7 +472,7 @@ class Reader {
       const target = tokens.slice(i + 1).find((t) => isWord(t) && !isBare(t))
       if (form.kind === 'く form' && isWord(next) && readingOf(next) === 'なる') this.found('ku-naru-ni-naru')
       const what = form.kind === 'に form' ? 'A な-adjective takes に' : 'An い-adjective changes い to く'
-      return next.kind === 'mark' || !target ? '' : `${what} to go with a verb${target === next ? ` (${baseOf(target)})` : ''}.`
+      return next.kind === 'mark' || !target || isParticle(next) ? '' : `${what} to go with a verb${target === next ? ` (${baseOf(target)})` : ''}.`
     }
     if (form.kind || form.polite) return ''
     // Plain Forms.
@@ -512,7 +517,8 @@ class Reader {
       case 'も':
         if (isTe(before)) return say('even if', 'も after the te-form means “even if”.', 'te-mo-de-mo')
         if (QUESTION_WORDS.test(noun) && pred && has(pred, (f) => f.negative)) return say('(not) any', `も after ${noun}, with a negative, means “nothing”, “nobody” or “nowhere”.`, 'nani-mo-nai-dare-mo-nai')
-        return say('also; even', 'も means “also” or “even”. After a noun it stands in the place of は, が or を.', 'mo')
+        if (/^一/.test(noun) && pred && has(pred, (f) => f.negative)) return say('not even', `も after ${noun}, with a negative, means “not even one”.`)
+        return say('also; even', 'も means “also” or “even”.', 'mo')
       case 'が': {
         if (!noun && !isParticle(before)) return isPredicate(before) ? say('but', 'が after a whole sentence means “but”, or leads to the next one.', 'ga-but') : NO_REASON
         const slug = 'ga-subject'
@@ -601,6 +607,9 @@ class Reader {
     const forms = formsOf(pred)
     if (forms.every((f) => f.aux === 'passive') && !this.isPlace(before!)) return say('by', `With the passive ${pred.text}, に marks who or what does it.`, 'reru-rareru-passive')
     if (forms.some((f) => ['causative', 'causative passive', 'passive'].includes(f.aux))) return none
+    // With a second に on the way, the sentence does not tell which one belongs to the verb.
+    const between = tokens.slice(i + 1, tokens.indexOf(pred))
+    if (between.some((t) => isParticle(t, 'に') || isParticle(t, 'へ') || has(t, (f) => f.kind === 'に form')) || (between.length && readingOf(pred) === 'なる')) return none
     const found = NI_VERBS.find(([words]) => words.includes(readingOf(pred)))
     if (!found) return none
     // A place does not answer or give: 学校に電話する is fine, but the text speaks of a person.
@@ -624,7 +633,7 @@ class Reader {
     if (TOOLS.has(noun)) return say('with; in', 'で marks the tool, the language or the way to do it.', 'de-means')
     if (CAUSES.has(noun)) return say('because of', 'で marks the cause.')
     if (/^(?:人|ひとり|一人|二人|みんな|皆|全部)$/.test(noun) || (before!.kind === 'number' && noun.endsWith('人'))) return say('(how many)', 'で after a number of people says how many do it together.')
-    if (this.isPlace(before!)) return say('at; in', `で marks the place where it happens${pred ? `: where ${pred.text} takes place` : ''}.`.replace(/: where .*/, '.'), 'de-place')
+    if (this.isPlace(before!) && !/^(?:中|内|間)$/.test(noun)) return say('at; in', `で marks the place where it happens${pred ? `: where ${pred.text} takes place` : ''}.`.replace(/: where .*/, '.'), 'de-place')
     return none
   }
 }
@@ -646,14 +655,17 @@ function standsAlone(start: number, end: number, text: string, tokens: Token[]):
   return startsWell && endsWell && first.kind !== 'broken' && last.kind !== 'broken' && first.kind !== 'unknown'
 }
 
+const NEEDS_PROOF = new Set([...BASIC, ...Object.values(PATTERN_OF_AUX), ...Object.values(PATTERN_OF_KIND)])
+for (const slug of ['kono-sono-ano-dono', 'kore-sore-are-dore', 'koko-soko-asoko-doko']) NEEDS_PROOF.delete(slug)
+
 const regexes = new Map<string, RegExp>()
 const regexOf = (match: string) => regexes.get(match) ?? regexes.set(match, new RegExp(match, 'g')).get(match)!
 
-/** The Grammar Patterns that the parts prove, and those that the text search of the site finds at whole words. */
+/** The Grammar Patterns that the parts prove, and those that the text search of the site finds at whole words. は in ではない is no topic, so a basic one needs a proof. */
 function patternsIn(text: string, tokens: Token[], proved: string[], patterns: PatternInfo[]): PatternInfo[] {
   const found = new Set(proved)
   for (const { slug, match } of patterns) {
-    if (!match || found.has(slug)) continue
+    if (!match || NEEDS_PROOF.has(slug)) continue
     for (const hit of text.matchAll(regexOf(match))) {
       if (hit[0] && standsAlone(hit.index, hit.index + hit[0].length, text, tokens)) found.add(slug)
     }

@@ -108,7 +108,7 @@ export const FIXED: Record<string, FixedWord> = {
   はじめて: { meaning: 'for the first time' },
   わたし: { meaning: 'I; me' },
   あと: { meaning: 'after; the rest' },
-  のみ: { meaning: 'only', slug: 'nomi' },
+  のみ: { meaning: 'only' },
   すら: particle('even', 'すら is a strong “even”, in written Japanese.', 'sura'),
   すぐに: { meaning: 'at once; soon' },
   さあ: { meaning: 'well; come on' },
@@ -117,6 +117,7 @@ export const FIXED: Record<string, FixedWord> = {
   であった: { meaning: 'was', why: 'であった is the written word for だった.' },
   としたら: { meaning: 'if; supposing', slug: 'to-sureba-to-shitara' },
   とすれば: { meaning: 'if; supposing', slug: 'to-sureba-to-shitara' },
+  あまりにも: { meaning: 'too; so much' },
   ぜひ: { meaning: 'by all means; really' },
   それに: { meaning: 'besides; also' },
   そこで: { meaning: 'so; then; there' },
@@ -236,7 +237,7 @@ export const TAKES_GA: Record<string, string> = { すきだ: 'you like', だい�
 
 /** Counters and what they count. 三匹 is one part. */
 export const COUNTERS: Record<string, string> = {
-  時: 'o’clock', 時間: 'hours', 分: 'minutes', 秒: 'seconds', 日: 'day; days', 日間: 'days', 週間: 'weeks', か月: 'months', ヶ月: 'months', カ月: 'months', ヵ月: 'months', か月間: 'months', ヶ月間: 'months', 月: 'month', 年: 'year; years', 年間: 'years', 人: 'people', 匹: 'small animals', 頭: 'large animals', 羽: 'birds', 本: 'long things', 枚: 'flat things', 冊: 'books', 台: 'machines and vehicles', 個: 'small things', 杯: 'cups and glasses', 回: 'times', 度: 'times; degrees', 歳: 'years old', 才: 'years old', 階: 'floors', 番: 'number', 円: 'yen', ドル: 'dollars', つ: 'things', キロ: 'kilometres; kilograms', メートル: 'metres', 倍: 'times as much', 足: 'pairs of shoes or socks', 軒: 'houses', か国: 'countries', カ国: 'countries', ヶ国: 'countries', か国語: 'languages', カ国語: 'languages', ヶ国語: 'languages', パーセント: 'percent', '%': 'percent', 番目: 'place in an order', つ目: 'place in an order', 回目: 'time in an order',
+  時: 'o’clock', 時間: 'hours', 分: 'minutes', 秒: 'seconds', 日: 'day; days', 日間: 'days', 週間: 'weeks', か月: 'months', ヶ月: 'months', カ月: 'months', ヵ月: 'months', か月間: 'months', ヶ月間: 'months', 月: 'month', 年: 'year; years', 年間: 'years', 人: 'people', 人分: 'portions, for so many people', 匹: 'small animals', 頭: 'large animals', 羽: 'birds', 本: 'long things', 枚: 'flat things', 冊: 'books', 台: 'machines and vehicles', 個: 'small things', 杯: 'cups and glasses', 回: 'times', 度: 'times; degrees', 歳: 'years old', 才: 'years old', 階: 'floors', 番: 'number', 円: 'yen', ドル: 'dollars', つ: 'things', キロ: 'kilometres; kilograms', メートル: 'metres', 倍: 'times as much', 足: 'pairs of shoes or socks', 軒: 'houses', か国: 'countries', カ国: 'countries', ヶ国: 'countries', か国語: 'languages', カ国語: 'languages', ヶ国語: 'languages', パーセント: 'percent', '%': 'percent', 番目: 'place in an order', つ目: 'place in an order', 回目: 'time in an order',
 }
 
 /** Verbs that decide what に means, by reading. */
@@ -285,5 +286,5 @@ export const VARIANTS: Record<string, string> = {
 /** A verb whose meaning depends on its noun, as “noun reading”. */
 export const PAIRS: Record<string, string> = {
   '電話 かける': 'to make (a phone call)', '鍵 かける': 'to lock', '眼鏡 かける': 'to wear (glasses)', 'メガネ かける': 'to wear (glasses)', '時間 かかる': 'to take (time)', 'お金 かかる': 'to cost (money)',
-  '電話 かかる': 'to come in (a phone call)', '傘 さす': 'to put up (an umbrella)', '風邪 ひく': 'to catch (a cold)', '薬 のむ': 'to take (medicine)', '年 とる': 'to get older', '電気 つける': 'to turn on', '気 つける': 'to be careful', '窓 わる': 'to break', '窓ガラス わる': 'to break', 'ガラス わる': 'to break', 'お腹 すく': 'to get hungry', 'おなか すく': 'to get hungry', '夢 みる': 'to have (a dream)',
+  '電話 かかる': 'to come in (a phone call)', '傘 さす': 'to put up (an umbrella)', '風邪 ひく': 'to catch (a cold)', '薬 のむ': 'to take (medicine)', '年 とる': 'to get older', '電気 つける': 'to turn on', '電気 けす': 'to turn off', 'テレビ つける': 'to turn on', 'テレビ けす': 'to turn off', '明かり けす': 'to turn off', 'エアコン つける': 'to turn on', 'エアコン けす': 'to turn off', '気 つける': 'to be careful', '窓 わる': 'to break', '窓ガラス わる': 'to break', 'ガラス わる': 'to break', 'お腹 すく': 'to get hungry', 'おなか すく': 'to get hungry', '夢 みる': 'to have (a dream)',
 }
