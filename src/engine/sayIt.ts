@@ -59,6 +59,19 @@ export interface SayItFile {
 export const sayItQuestions = ({ patterns, questions }: SayItFile, level: JlptLevel): SayItQuestion[] =>
   questions.map((q) => ({ ...q, level, patternName: patterns[q.pattern].pattern, patternMeaning: patterns[q.pattern].meaning }))
 
+/** The Interchangeable Patterns of one JLPT Level (issue #218): for each Target Pattern and Tatoeba ID, the way that the sentence has, then the other ways with their sentences. */
+export interface SayItWaysFile {
+  ways: Array<[pattern: string | null, name: string]>
+  questions: Record<string, Record<string, [from: number, ...others: Array<[way: number, ja: string]>]>>
+}
+
+export const withWays = (questions: SayItQuestion[], { ways, questions: known }: SayItWaysFile): SayItQuestion[] =>
+  questions.map((q) => {
+    const [from, ...others] = known[q.pattern]?.[q.tatoeba] ?? []
+    if (from === undefined) return q
+    return { ...q, same: { name: ways[from][1], ways: others.map(([way, ja]) => ({ pattern: ways[way][0], name: ways[way][1], ja })) } }
+  })
+
 /** Random questions, each of another Grammar Pattern while there are enough of them: a common pattern must not fill the session. */
 export function pickSayItQuestions(shuffled: SayItQuestion[], count: number): SayItQuestion[] {
   const turns = new Map<string, number>()

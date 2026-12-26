@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { readDir } from './build-grammar-sentences.mjs'
 import { download, lines, loadTrust } from './build-sentences.mjs'
 import { loadJmdict } from './check-words.mjs'
+import { loadSwap, writeWays } from './interchangeable.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { makeWordsOf } from './main-words.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
@@ -449,6 +450,7 @@ async function main() {
     console.log(`${level}: ${list.length} questions for ${used.length} Grammar Patterns.`)
   }
   writeReport(patterns, questions, found, drops)
+  writeWays(await loadSwap())
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

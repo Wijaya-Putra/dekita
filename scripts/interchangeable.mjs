@@ -298,6 +298,24 @@ function writeReport(pairs, store) {
   )
 }
 
+/** The pairs that ship. */
+export const passedPairs = () => {
+  const store = readStore()
+  return pairsOf(GROUPS).filter((pair) => passed(pair, store))
+}
+
+/** The slugs of every two Grammar Patterns that can stand for each other in some sentence: a hint must not offer one for the other. */
+export const interchangeableSlugs = () => passedPairs().map(({ ways }) => ways.map((way) => way.pattern)).filter(([a, b]) => a && b && a !== b)
+
+export const loadSwap = async () => makeSwap(await loadEngine(), readGrammar())
+
+/** Writes data/say-it/interchangeable/ for the questions of data/say-it/. */
+export function writeWays(swap) {
+  mkdirSync(join(dataDir, 'interchangeable'), { recursive: true })
+  const pairs = passedPairs()
+  for (const level of LEVELS) writeFileSync(join(dataDir, 'interchangeable', `${level.toLowerCase()}.json`), levelFile(readLevel(level), pairs, swap))
+}
+
 async function main(args) {
   const engine = await loadEngine()
   const swap = makeSwap(engine, readGrammar())
@@ -333,9 +351,7 @@ async function main(args) {
     if (run.left) process.exitCode = 1
   }
   writeReport(pairs, store)
-  mkdirSync(join(dataDir, 'interchangeable'), { recursive: true })
-  const good = pairs.filter((pair) => passed(pair, store))
-  for (const level of LEVELS) writeFileSync(join(dataDir, 'interchangeable', `${level.toLowerCase()}.json`), levelFile(readLevel(level), good, swap))
+  writeWays(swap)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main(process.argv.slice(2))
