@@ -1,6 +1,7 @@
 import { CircleCheck } from 'lucide-react'
 import type { ReactNode, Ref } from 'react'
 import { Button } from '@/components/ui/button'
+import { MixedText } from '@/components/ui/mixed-text'
 import type { Feedback } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 
@@ -9,6 +10,8 @@ interface ResultBarProps {
   correct: boolean | null
   /** The Accepted Answer, shown after a wrong answer. */
   accepted?: ReactNode
+  /** What stands in front of it, when it is not a whole answer. */
+  acceptedLabel?: ReactNode
   /** For an answer that is neither correct nor wrong (`correct` is false then): what the bar says in place of the Accepted Answer. */
   neutral?: string
   /** The answer that the learner opened (`correct` is false then): not a mistake, so the bar is not red. */
@@ -20,7 +23,7 @@ interface ResultBarProps {
 }
 
 /** The result of an answer: green with "Correct", red with the Accepted Answer, or blue when it is neither, and the button that goes on. */
-export function ResultBar({ correct, accepted, neutral, shown, note, children }: ResultBarProps) {
+export function ResultBar({ correct, accepted, acceptedLabel = 'Accepted Answer', neutral, shown, note, children }: ResultBarProps) {
   const answered = correct !== null
   return (
     <div className={cn(answered && 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg px-4.5 py-4', correct ? 'bg-correct-tint' : neutral ? 'bg-slot' : shown ? 'bg-panel' : answered && 'bg-wrong-tint')}>
@@ -35,10 +38,10 @@ export function ResultBar({ correct, accepted, neutral, shown, note, children }:
         )}
         {correct === false && !neutral && !shown && (
           <span className="text-wrong [&_rt]:text-wrong [&_[data-slot=badge]]:text-wrong [&_[data-slot=badge]]:bg-card">
-            Accepted Answer: <span className="text-2xl">{accepted}</span>
+            {acceptedLabel}: <span className="text-2xl">{accepted}</span>
           </span>
         )}
-        {note && <span className="text-ink-soft text-15 block leading-normal font-normal"> {note}</span>}
+        {note && <span className="text-ink-soft text-15 block leading-normal font-normal"> <MixedText text={note} /></span>}
       </div>
       {answered && children}
     </div>
@@ -53,6 +56,7 @@ interface AnswerResultProps {
   /** The result stands below 4 choices, not in the place of the text field. */
   belowChoices?: boolean
   accepted?: ReactNode
+  acceptedLabel?: ReactNode
   /** The result of an answer that is neither correct nor wrong. */
   neutral?: string
   /** The answer, for a learner who opened it. */
@@ -60,10 +64,10 @@ interface AnswerResultProps {
 }
 
 /** The result bar with Next. While the hidden text field of a Typed question has the focus, Enter means Next, so Next shows the focus ring. */
-export function AnswerResult({ feedback, proceed, ref, nextRef, belowChoices, accepted, neutral, shown }: AnswerResultProps) {
+export function AnswerResult({ feedback, proceed, ref, nextRef, belowChoices, accepted, acceptedLabel, neutral, shown }: AnswerResultProps) {
   return (
     <div ref={ref} className={cn(belowChoices && feedback && 'mt-4.5')}>
-      <ResultBar correct={feedback?.correct ?? null} accepted={accepted} neutral={feedback?.neutral ? neutral : undefined} shown={feedback?.shown ? shown : undefined} note={feedback?.note}>
+      <ResultBar correct={feedback?.correct ?? null} accepted={accepted} acceptedLabel={acceptedLabel} neutral={feedback?.neutral ? neutral : undefined} shown={feedback?.shown ? shown : undefined} note={feedback?.note}>
         <Button
           ref={nextRef}
           type="button"
