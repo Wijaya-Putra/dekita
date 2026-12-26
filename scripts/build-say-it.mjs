@@ -21,6 +21,7 @@ import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { makeWordsOf } from './main-words.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
 import { dropper, readStore } from './say-it-check.mjs'
+import { writeHints } from './say-it-hints.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'data', 'say-it')
@@ -451,6 +452,7 @@ async function main() {
   }
   writeReport(patterns, questions, found, drops)
   writeWays(await loadSwap())
+  writeHints(patterns)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

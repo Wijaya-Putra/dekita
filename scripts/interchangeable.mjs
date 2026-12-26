@@ -304,8 +304,8 @@ export const passedPairs = () => {
   return pairsOf(GROUPS).filter((pair) => passed(pair, store))
 }
 
-/** The slugs of every two Grammar Patterns that can stand for each other in some sentence: a hint must not offer one for the other. */
-export const interchangeableSlugs = () => passedPairs().map(({ ways }) => ways.map((way) => way.pattern)).filter(([a, b]) => a && b && a !== b)
+/** The slugs of every two Grammar Patterns of the list, for the hint, which must not offer one for the other. With those that failed: they can still be right in some sentence. */
+export const interchangeableSlugs = () => pairsOf(GROUPS).map(({ ways }) => ways.map((way) => way.pattern)).filter(([a, b]) => a && b && a !== b)
 
 export const loadSwap = async () => makeSwap(await loadEngine(), readGrammar())
 

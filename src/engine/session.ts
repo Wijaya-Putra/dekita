@@ -12,6 +12,8 @@ export interface LogEntry {
   correct: boolean
   /** The answer has different grammar, or the site could not check it: it counts neither as correct nor as missed (issues #213 and #214). */
   neutral?: boolean
+  /** The learner opened the answer: the question is missed and comes back, but nothing was wrong (issue #216). The response is empty then. */
+  shown?: boolean
   /** The grade of a Say It reply: what was wrong, and where. A session that was saved before issue #214 has none. */
   grade?: SayItGrade
   // For the score screen. A session that was saved before issue #195 has none of these.

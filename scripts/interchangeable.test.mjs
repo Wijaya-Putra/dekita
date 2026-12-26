@@ -64,6 +64,9 @@ describe('the list of Interchangeable Patterns', () => {
     const slugs = interchangeableSlugs().map((pair) => [...pair].sort().join(' '))
     expect(slugs).toContain('nai-to-ikenai-nakucha nakereba-naranai-nakute-wa-ikenai')
     expect(slugs).toContain('te-mo-ii te-mo-kamawanai')
+    const offered = LEVELS.flatMap((level) => Object.entries(read('hints', `${level.toLowerCase()}.json`).hints).flatMap(([slug, of]) => [...new Set(Object.values(of).flat())].map((other) => [slug, other].sort().join(' '))))
+    expect(offered.length).toBeGreaterThan(1000)
+    expect(offered.filter((pair) => slugs.includes(pair))).toEqual([])
   })
 })
 

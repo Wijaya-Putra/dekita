@@ -14,6 +14,8 @@ interface ResultBarProps {
   acceptedLabel?: ReactNode
   /** For an answer that is neither correct nor wrong (`correct` is false then): what the bar says in place of the Accepted Answer. */
   neutral?: string
+  /** The answer that the learner opened (`correct` is false then): not a mistake, so the bar is not red. */
+  shown?: ReactNode
   /** A line below the result. */
   note?: string
   /** What goes on: the Next button, or a link. A picture of the bar has none, and is no live region. */
@@ -21,15 +23,20 @@ interface ResultBarProps {
 }
 
 /** The result of an answer: green with "Correct", red with the Accepted Answer, or blue when it is neither, and the button that goes on. */
-export function ResultBar({ correct, accepted, acceptedLabel = 'Accepted Answer', neutral, note, children }: ResultBarProps) {
+export function ResultBar({ correct, accepted, acceptedLabel = 'Accepted Answer', neutral, shown, note, children }: ResultBarProps) {
   const answered = correct !== null
   return (
-    <div className={cn(answered && 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg px-4.5 py-4', correct ? 'bg-correct-tint' : neutral ? 'bg-slot' : answered && 'bg-wrong-tint')}>
+    <div className={cn(answered && 'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg px-4.5 py-4', correct ? 'bg-correct-tint' : neutral ? 'bg-slot' : shown ? 'bg-panel' : answered && 'bg-wrong-tint')}>
       {correct && <CircleCheck aria-hidden="true" className="text-correct-edge size-8 shrink-0" />}
       <div role={children ? 'status' : undefined} className={cn(answered && 'min-w-0 text-xl leading-snug font-extrabold', answered && (note ? 'flex-[1_1_12rem]' : 'flex-[1_1_8rem]'))}>
         {correct && 'Correct'}
         {neutral}
-        {correct === false && !neutral && (
+        {shown && (
+          <>
+            Answer: <span className="text-2xl">{shown}</span>
+          </>
+        )}
+        {correct === false && !neutral && !shown && (
           <span className="text-wrong [&_rt]:text-wrong [&_[data-slot=badge]]:text-wrong [&_[data-slot=badge]]:bg-card">
             {acceptedLabel}: <span className="text-2xl">{accepted}</span>
           </span>
@@ -52,13 +59,15 @@ interface AnswerResultProps {
   acceptedLabel?: ReactNode
   /** The result of an answer that is neither correct nor wrong. */
   neutral?: string
+  /** The answer, for a learner who opened it. */
+  shown?: ReactNode
 }
 
 /** The result bar with Next. While the hidden text field of a Typed question has the focus, Enter means Next, so Next shows the focus ring. */
-export function AnswerResult({ feedback, proceed, ref, nextRef, belowChoices, accepted, acceptedLabel, neutral }: AnswerResultProps) {
+export function AnswerResult({ feedback, proceed, ref, nextRef, belowChoices, accepted, acceptedLabel, neutral, shown }: AnswerResultProps) {
   return (
     <div ref={ref} className={cn(belowChoices && feedback && 'mt-4.5')}>
-      <ResultBar correct={feedback?.correct ?? null} accepted={accepted} acceptedLabel={acceptedLabel} neutral={feedback?.neutral ? neutral : undefined} note={feedback?.note}>
+      <ResultBar correct={feedback?.correct ?? null} accepted={accepted} acceptedLabel={acceptedLabel} neutral={feedback?.neutral ? neutral : undefined} shown={feedback?.shown ? shown : undefined} note={feedback?.note}>
         <Button
           ref={nextRef}
           type="button"
