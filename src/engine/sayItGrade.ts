@@ -12,6 +12,8 @@ export interface SayItGrade {
   /** 'different': real grammar that is not the Target Pattern. 'unknown': the site cannot check the reply. Neither is a mistake. */
   result: 'correct' | 'wrong' | 'different' | 'unknown'
   note: string
+  /** A wrong reply whose only mistake is the style: its pattern is right (issue #217). */
+  style?: true
   /** The wrong part of the reply, for a wrong one. */
   marked?: { start: string; wrong: string; end: string }
 }
@@ -475,8 +477,8 @@ export function gradeSayIt(response: string, asked: Asked, grammar: SayItGrammar
     const last = verdicts.at(-1)!
     const other = asked.style === 'polite' ? 'casual' : 'polite'
     // The pattern ends the sentence, so its Form is the reason.
-    if (last.style && END.test(reply.slice(last.end))) return { result: 'wrong', note: `The pattern is right, but this is ${other} Japanese. ${last.style}`, marked: markedAt(response, last.start!, last.end!) }
-    return { result: 'wrong', note: `The pattern is right, but your sentence ends in ${other} Japanese. The question asks for ${asked.style}.`, marked: markedAt(response, style.start, style.end) }
+    if (last.style && END.test(reply.slice(last.end))) return { result: 'wrong', style: true, note: `The pattern is right, but this is ${other} Japanese. ${last.style}`, marked: markedAt(response, last.start!, last.end!) }
+    return { result: 'wrong', style: true, note: `The pattern is right, but your sentence ends in ${other} Japanese. The question asks for ${asked.style}.`, marked: markedAt(response, style.start, style.end) }
   }
   const another = targets.length === 1 && verdicts[0] === null && targets[0] && otherWord(reply, targets[0], asked, grammar)
   return another ? { result: 'different', note: another } : check

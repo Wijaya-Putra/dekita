@@ -27,6 +27,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
   const attempt = session.log.length
   const picked = pick?.attempt === attempt ? pick.slug : null
   const marked = feedback?.grade?.marked
+  const wrongStyle = feedback?.grade?.style
 
   return (
     <QuestionScreen engine={engine} ref={topRef} note={<span className="py-2">JLPT {question.level} (est.)</span>} report={{ subject: `Say It sentence ${question.tatoeba}`, lines: reportLines(question) }}>
@@ -95,12 +96,16 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
           ref={resultRef}
           nextRef={nextRef}
           acceptedLabel={
-            <>
-              {/* "Correct grammar" alone sounds like a right answer. */}
-              <span className="sr-only">Wrong. </span>Correct grammar
-            </>
+            wrongStyle ? (
+              'Wrong style'
+            ) : (
+              <>
+                {/* "Correct grammar" alone sounds like a right answer. */}
+                <span className="sr-only">Wrong. </span>Correct grammar
+              </>
+            )
           }
-          accepted={<TargetPattern ja={question.ja} />}
+          accepted={wrongStyle ? `use ${question.style} Japanese` : <TargetPattern ja={question.ja} />}
           neutral={feedback?.grade?.result === 'different' ? 'Different grammar' : "We can't check this one"}
           shown={<TargetPattern ja={question.ja} />}
         />

@@ -422,6 +422,19 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(said[2]).toContain('The pattern is right, but this is polite Japanese. You used the polite past 飲みました. The question asks for casual, so it needs the past 飲んだ.')
   })
 
+  it('a mistake in the style only has a heading about the style, not about the grammar (issue #217)', () => {
+    const said = resultsOf([
+      [BIKE, 'この自転車を使ってもいい？'],
+      [STOLEN, '自転車を盗まれた'],
+      [COFFEE, '昨日は店でコーヒーを飲みました'],
+      [STOLEN, '自転車を盗みました'],
+    ])
+    expect(said[0]).toMatch(/^Wrong style: use polite Japanese/)
+    expect(said[1]).toMatch(/^Wrong style: use polite Japanese/)
+    expect(said[2]).toMatch(/^Wrong style: use casual Japanese/)
+    expect(said[3]).toMatch(/^Wrong\. Correct grammar: 盗/)
+  })
+
   it('different grammar is not a mistake, and the note names it', () => {
     const said = resultsOf([
       [BIKE, 'この自転車を使えますか'],
