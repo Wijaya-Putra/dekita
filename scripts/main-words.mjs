@@ -53,9 +53,10 @@ const OWN_MEANING = new Set(['badly', 'hardly', 'lately', 'nearly', 'barely', 's
 
 /** Glosses that share a word with many sentences but are not what the word means there: 言う "to go" is for a bell that goes "ping". */
 const NOT_MEANT = {
-  言う: ['to go'], いう: ['to go'], 出る: ['to get', 'to play in', 'to come to', 'to pick up'], 取る: ['to give'], 貸す: ['to give'], 使う: ['to speak'], 分かる: ['to get', 'to be found out'], わかる: ['to get', 'to be found out'],
-  見える: ['to be found'], 知る: ["to be one's concern"], 暑い: ['heated'], 人: ['nature', 'grown-up'], 口: ['speaking', 'talk'], 風: ['likeness'], 外: ['the open'], 親: ['owner'], 今日: ['this day'], 他: ['something else', 'someone else'],
-  お手伝い: ['helper', 'maid'], 勉強: ['working hard'], 時間: ['class'], 来る: ['to become'], いい: ['OK'], いくら: ['no matter how'], 潰す: ['to use up'], 開ける: ['to come to'],
+  言う: ['to go', 'to name'], いう: ['to go', 'to name'], 出る: ['to get', 'to get to', 'to play in', 'to come to', 'to pick up'], 取る: ['to give'], 貸す: ['to give', 'to hand'], 使う: ['to speak'], 行く: ['to try'], 来る: ['to become'],
+  分かる: ['to get', 'to see', 'to be found out'], わかる: ['to get', 'to see', 'to be found out'], 見える: ['to be found'], 知る: ["to be one's concern"], 思う: ['to want'], 降る: ['to come'], 滑る: ['to be slippery'], ひかれる: ['to be charmed by'],
+  人: ['nature', 'grown-up'], 口: ['speaking', 'talk'], 風: ['likeness'], 外: ['the open'], 親: ['owner'], 今日: ['this day'], 他: ['something else', 'someone else', 'somewhere else'], 時間: ['class'], お茶: ['tea break'], 禁煙: ['quitting smoking'],
+  大事: ['serious matter', 'great thing'], 勉強: ['working hard'], お手伝い: ['helper', 'maid'], 暑い: ['heated'], いい: ['OK'], いくら: ['no matter how'], いつも: ['never'], すぐ: ['right'], 一つ: ['only', 'for one thing'], ひとつ: ['only'], 潰す: ['to use up'],
 }
 
 /** The base forms that an English word can have: studied → study, running → run, making → make. */

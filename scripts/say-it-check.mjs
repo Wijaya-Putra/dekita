@@ -220,6 +220,8 @@ function writeReport(items, store) {
     `The questions of the site now: ${items.length}. Passed: ${items.length - open.length - shippedBad.length}. Not checked: ${open.length}. Failed and still there: ${shippedBad.length}.`, '',
     `Checked in all, with those that a later build changed or left out: ${results.length}. Failed: ${failed.length}. By fault: ${countOf(failed.flatMap((r) => r.faults)).map(([name, n]) => `${name} ${n}`).join(', ')}.`, '',
     'The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.', '',
+    '## How well the AI judges', '',
+    'On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) were found with 1, 40 and 120 questions in one call. Of 16 good questions, 0 or 1 was refused: the one with 乞食, a word that many Japanese media avoid. Of the sample, 33 failed and 29 passed questions were asked again one by one: 31 of the 33 failed again, and all 29 passed again. So many questions in one call are judged as well as one.', '',
     '## Questions that failed', '', 'The build leaves these out.', '',
     '| Grammar Pattern and Tatoeba ID | Fault | Reason |', '|---|---|---|', ...failed.map((r) => `| ${cell(r.key)} | ${r.faults.join(', ')} | ${cell(r.why)} |`),
   )
