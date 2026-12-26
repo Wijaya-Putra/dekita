@@ -1,10 +1,12 @@
 import Link from 'next/link'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { ChangedPart } from '@/components/ui/changed-part'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
 import { isSayItReply, sayItParts, sayItText, type SayItQuestion } from '@/engine'
 import { QuestionScreen } from '@/features/practice/QuestionScreen'
+import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { AnswerResult } from '@/features/practice/ResultBar'
 import { SayItWords } from '@/features/practice/SayItWords'
@@ -15,10 +17,15 @@ import { FormSteps, Why } from '@/features/practice/Why'
 
 /** A Say It question (issue #213): an English sentence and the style to say it in. The learner types the whole Japanese sentence. */
 export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
-  const { session, sayItQuestion: question, feedback } = engine
-  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: false, proceed: engine.proceed })
+  const { session, sayItQuestion: question, feedback, showHint } = engine
+  /** The pattern that the learner picked in the hint, with the number of the attempt: a question that comes back has a new hint. */
+  const [pick, setPick] = useState<{ attempt: number; slug: string } | null>(null)
+  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: !!feedback?.shown, proceed: engine.proceed })
 
   if (!session || !question) return null
+  const { hint } = question
+  const attempt = session.log.length
+  const picked = pick?.attempt === attempt ? pick.slug : null
   const marked = feedback?.grade?.marked
 
   return (
@@ -43,10 +50,38 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
           placeholder="Type the whole sentence in romaji or kana"
           describedBy="say-it-ask say-it-english"
           error="Type the sentence in Japanese (kana or kanji). Romaji turns into kana as you type, so check for letters that did not."
+          actions={
+            <>
+              {hint && (
+                <Button type="button" variant="outline" size="lg" className="h-13 max-md:flex-1 max-md:px-3" aria-expanded={showHint} aria-controls={showHint ? 'say-it-hint' : undefined} onClick={engine.toggleHint}>
+                  {showHint ? 'Hide hint' : 'Hint: 4 patterns'}
+                </Button>
+              )}
+              <Button type="button" variant="outline" size="lg" className="h-13 max-md:flex-1 max-md:px-3" onClick={engine.showSayItAnswer}>
+                Show answer
+              </Button>
+            </>
+          }
           onAnswer={engine.submitAnswer}
           onNext={engine.proceed}
         />
-        {feedback && (
+        {hint && showHint && !feedback && (
+          <section id="say-it-hint" aria-labelledby="say-it-hint-ask" className="mt-6.5">
+            <h2 id="say-it-hint-ask" className="mb-2.5 text-lg font-extrabold">
+              Which pattern says it?
+            </h2>
+            <ChoiceButtons
+              hint
+              choices={hint.map(({ slug }) => slug)}
+              labels={hint.map(({ name }) => name)}
+              notes={hint.map(({ meaning }) => <MixedText key={meaning} text={meaning} />)}
+              accepted={question.pattern}
+              feedback={picked === null ? null : { correct: picked === question.pattern, response: picked }}
+              onPick={(slug) => setPick({ attempt, slug })}
+            />
+          </section>
+        )}
+        {feedback && !feedback.shown && (
           <p className="text-ink-soft text-17 mb-3 wrap-anywhere">
             Your sentence:{' '}
             <span lang="ja" className="text-foreground text-2xl font-semibold">
@@ -67,6 +102,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
           }
           accepted={<TargetPattern ja={question.ja} />}
           neutral={feedback?.grade?.result === 'different' ? 'Different grammar' : "We can't check this one"}
+          shown={<TargetPattern ja={question.ja} />}
         />
       </div>
 

@@ -24,6 +24,8 @@ interface TypedAnswerProps {
   /** No sound while the learner types. */
   silent?: boolean
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
+  /** Other buttons in front of Check. */
+  actions?: ReactNode
   onAnswer: (answer: string) => void
   onNext: () => void
 }
@@ -32,7 +34,7 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', sentence, label = 'Your answer', placeholder = 'Type in romaji or kana', describedBy, silent, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', sentence, label = 'Your answer', placeholder = 'Type in romaji or kana', describedBy, silent, hint, actions, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
   const showHint = !answered && hint?.open
 
@@ -98,13 +100,14 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
         </p>
       )}
       {!answered && (
-        <div className="mt-4 flex gap-3">
+        <div className={cn('mt-4 flex gap-3', actions && 'max-md:flex-wrap')}>
           {hint && (
             <Button type="button" variant="outline" size="lg" className="h-13" onClick={hint.onToggle}>
               {hint.open ? 'Hide hint' : 'Hint'}
             </Button>
           )}
-          <Button type="submit" size="lg" className="h-13 flex-1 text-lg">
+          {actions}
+          <Button type="submit" size="lg" className={cn('h-13 flex-1 text-lg', actions && 'max-md:basis-full')}>
             Check
           </Button>
         </div>

@@ -15,6 +15,8 @@ interface ChoiceButtonsProps {
   english?: boolean
   accepted: string
   feedback: Feedback | null
+  /** The 4 patterns of a Say It hint (issue #216). A pick is no answer: it has its own words, and the picked choice keeps the focus. */
+  hint?: boolean
   onPick: (choice: string) => void
 }
 
@@ -23,7 +25,7 @@ interface ChoiceButtonsProps {
  * After the answer they are flat, say in words which one is the Accepted Answer and which one the learner picked, and show their notes.
  * The keys 1–4 pick a choice.
  */
-export function ChoiceButtons({ choices, labels, notes, long, english, accepted, feedback, onPick }: ChoiceButtonsProps) {
+export function ChoiceButtons({ choices, labels, notes, long, english, accepted, feedback, hint, onPick }: ChoiceButtonsProps) {
   useEffect(() => {
     if (feedback) return
     function handleKeyDown(e: KeyboardEvent) {
@@ -40,7 +42,7 @@ export function ChoiceButtons({ choices, labels, notes, long, english, accepted,
   }, [choices, feedback, onPick])
 
   return (
-    <div role="group" aria-label="Choices" className="grid grid-cols-1 gap-2.5">
+    <div role="group" aria-label={hint ? 'Patterns' : 'Choices'} className="grid grid-cols-1 gap-2.5">
       {choices.map((choice, i) => {
         const picked = feedback?.response === choice
         const mark = feedback && (choice === accepted ? 'accepted' : picked ? 'picked' : null)
@@ -48,10 +50,11 @@ export function ChoiceButtons({ choices, labels, notes, long, english, accepted,
           <button
             key={choice}
             type="button"
-            disabled={!!feedback}
-            onClick={() => onPick(choice)}
+            disabled={!!feedback && !(hint && picked)}
+            onClick={() => !feedback && onPick(choice)}
             className={cn(
-              'enabled:shadow-raised flex min-h-15 items-center gap-2.5 rounded-md border-2 px-3 py-2 text-left md:gap-4 md:px-4',
+              'flex min-h-15 items-center gap-2.5 rounded-md border-2 px-3 py-2 text-left md:gap-4 md:px-4',
+              !feedback && 'shadow-raised',
               mark === 'accepted' ? 'border-correct-edge bg-correct-tint' : mark === 'picked' ? 'border-wrong-edge bg-wrong-tint' : 'bg-background enabled:hover:border-blue-ink',
             )}
           >
@@ -67,7 +70,7 @@ export function ChoiceButtons({ choices, labels, notes, long, english, accepted,
               </span>
               {mark && (
                 <span className={cn('text-15 ml-auto font-bold', mark === 'accepted' ? 'text-correct' : 'text-wrong')}>
-                  {!picked ? 'Accepted Answer' : mark === 'accepted' ? 'Your answer, correct' : 'Your answer'}
+                  {!picked ? (hint ? 'This one' : 'Accepted Answer') : `Your ${hint ? 'pick' : 'answer'}${mark === 'accepted' ? ', correct' : ''}`}
                 </span>
               )}
             </span>
