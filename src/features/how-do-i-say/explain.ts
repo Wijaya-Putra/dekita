@@ -72,7 +72,7 @@ const baseOf = (token: Token) => {
 // ---- Meanings ----
 
 const stemmed = (word: string) => word.toLowerCase().replace(/(?:ies|ied)$/, 'y').replace(/(?:ing|ed|es|s)$/, '').replace(/e$/, '')
-const SMALL = new Set('the and for one with some something someone thing that this what being not make made have has had one’s from into over under out off'.split(' '))
+const SMALL = new Set('the and for one with some something someone thing that this what being not make made have has had one’s from into over under out off you your her his him she they them our who how when where know'.split(' '))
 const englishWords = (text: string) => (text.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((word) => !SMALL.has(word)).map(stemmed)
 const short = (meaning: string) => meaning.split('; ').slice(0, 3).join('; ')
 
@@ -89,9 +89,12 @@ const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.d
 function usesOf(token: Token, before: Token | undefined, english: string): WordUse[] {
   const uses = token.uses.filter((use, i) => token.uses.findIndex((one) => one.word.dictionary === use.word.dictionary && one.word.reading === use.word.reading) === i)
   if (uses.length < 2) return uses
+  // 開けます is 開ける before it is the potential of 開く, and 見える is a verb of its own before it is a respectful 来る.
+  const direct = uses.filter((use) => use.forms.some((form) => !form.aux && !/gou$/.test(form.kind)))
+  if (direct.length && direct.length < uses.length) return usesOf({ ...token, uses: direct }, before, english)
   const afterTe = isTe(before) && uses.find((use) => AFTER_TE[use.word.reading])
   if (afterTe) return [afterTe]
-  const wants = isParticle(before, 'を') ? /^(?:おこなう|ひらく|いれる)$/ : isParticle(before, 'が') || isParticle(before, 'に') || isParticle(before, 'へ') ? /^(?:いく|はいる|あく)$/ : null
+  const wants = isParticle(before, 'を') ? /^(?:おこなう|あける|いれる)$/ : isParticle(before, 'が') || isParticle(before, 'に') || isParticle(before, 'へ') ? /^(?:いく|はいる|あく)$/ : null
   const chosen = wants && uses.find((use) => wants.test(use.word.reading))
   if (chosen) return [chosen]
   const own = new Set(englishWords(english))
@@ -144,7 +147,7 @@ function stepsText(token: Token, use: WordUse, form: WordForm, rules: Rules, wor
 }
 
 /** The Form that a spelling stands for. Two of them when nothing tells which: 見られる is the potential and the passive. */
-function pickForms(token: Token, use: WordUse, next: Token | undefined): WordForm[] {
+function pickForms(use: WordUse, next: Token | undefined): WordForm[] {
   const forms = use.forms
   const stem = forms.filter((f) => STEMS.test(f.kind))
   const isHelped = next?.uses.some((one) => one.helper) || (next?.kind === 'noun' && next.text === '方') || isParticle(next, 'に') || next?.kind === 'mark' || next?.kind === 'fixed'
@@ -210,7 +213,7 @@ class Reader {
     const reads = (at: number, reading: string) => isWord(tokens[at]) && tokens[at].uses.some((use) => use.word.reading === reading)
     const say = (last: number, meaning: string, why: string, ...slugs: string[]) => {
       const use = tokens[last].uses.find((one) => one.word.reading !== 'する' || !/^でき/.test(tokens[last].text)) ?? tokens[last].uses[0]
-      const form = use && pickForms(tokens[last], use, tokens[last + 1])[0]
+      const form = use && pickForms(use, tokens[last + 1])[0]
       const change = form && !tokens[last].text.startsWith('でき') && !['dictionary form', 'bare form'].includes(formName(form)) ? formText(tokens[last], use, form) : ''
       this.add(i, last, meaning, [why, change])
       this.found(...slugs)
@@ -260,6 +263,12 @@ class Reader {
       if (texts(i + 1, 'な')) return say(i + 1, 'like; such as', 'ような stands before a noun and says what it is like.', 'you-na-you-ni-like')
       if (texts(i + 1, 'に')) return say(i + 1, 'like; as; so that', '')
     }
+    if (texts(i, 'に') && has(before, (f) => f.kind === 'sou') && isWord(tokens[i + 1])) return say(i, '(how)', 'に after 〜そう goes with the verb after it.', 'sou-da-appearance')
+    if (texts(i, 'お') && texts(i + 2, 'ください')) {
+      const asked = tokens[i + 1]
+      this.add(i, i + 2, `please ~: ${asked.uses.length ? wordMeaning(asked.uses[0]) : nounMeaning(asked.text, asked.nouns, this.english)}`, ['お, the ます stem of a verb and ください make a very polite request.'])
+      return i + 2
+    }
     if (texts(i, 'より', 'も')) return say(i + 1, 'than', 'より marks what you compare with, and も makes it stronger.', 'yori')
     return null
   }
@@ -303,7 +312,7 @@ class Reader {
 
   copula(i: number): string {
     const token = this.tokens[i]
-    const form = pickForms(token, token.uses[0], this.tokens[i + 1])[0]
+    const form = pickForms(token.uses[0], this.tokens[i + 1])[0]
     this.found(form.negative ? (form.past ? undefined : 'de-wa-arimasen-ja-nai') : form.past && form.polite ? 'deshita' : form.polite ? 'desu' : form.kind || form.past ? undefined : 'da')
     const gloss = formName(form) === 'dictionary form' ? 'is' : formGloss(formName(form) === 'polite form' ? 'polite' : formName(form), 'copula').replace(' ~', '').replace(/ \(〜.*\)/, '')
     return `${token.text} after a noun means “${gloss}”${form.polite ? ', in polite speech' : ''}.`
@@ -385,7 +394,7 @@ class Reader {
       return i
     }
 
-    const forms = pickForms(token, use, next)
+    const forms = pickForms(use, next)
     const auxes = [...new Set(forms.map((f) => f.aux))]
     const form = forms[0]
     if (isCopula(token)) {
@@ -449,6 +458,7 @@ class Reader {
     if (form.kind === 'な form') return isNoun(next) || isPlain(next) || isWord(next) ? `${use.word.dictionary.replace(/だ$/, '')} is a な-adjective, so it takes な before a noun.` : ''
     if (form.kind === 'に form' || form.kind === 'く form') {
       const target = tokens.slice(i + 1).find((t) => isWord(t) && !isBare(t))
+      if (form.kind === 'く form' && isWord(next) && readingOf(next) === 'なる') this.found('ku-naru-ni-naru')
       const what = form.kind === 'に form' ? 'A な-adjective takes に' : 'An い-adjective changes い to く'
       return next.kind === 'mark' || !target ? '' : `${what} to go with a verb${target === next ? ` (${baseOf(target)})` : ''}.`
     }

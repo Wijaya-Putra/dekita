@@ -256,8 +256,12 @@ export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ こ
 export const NOUN_MEANINGS: Record<string, string> = {
   前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
 }
+/** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
+export const VARIANTS: Record<string, string> = {
+  温かい: '暖かい', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
+}
 /** A verb whose meaning depends on its noun, as “noun reading”. */
 export const PAIRS: Record<string, string> = {
   '電話 かける': 'to make (a phone call)', '鍵 かける': 'to lock', '眼鏡 かける': 'to wear (glasses)', 'メガネ かける': 'to wear (glasses)', '時間 かかる': 'to take (time)', 'お金 かかる': 'to cost (money)',
-  '電話 かかる': 'to come in (a phone call)', '傘 さす': 'to put up (an umbrella)', '風邪 ひく': 'to catch (a cold)', '薬 のむ': 'to take (medicine)', '年 とる': 'to get older', '電気 つける': 'to turn on', '気 つける': 'to be careful', '夢 みる': 'to have (a dream)',
+  '電話 かかる': 'to come in (a phone call)', '傘 さす': 'to put up (an umbrella)', '風邪 ひく': 'to catch (a cold)', '薬 のむ': 'to take (medicine)', '年 とる': 'to get older', '電気 つける': 'to turn on', '気 つける': 'to be careful', '窓 わる': 'to break', '窓ガラス わる': 'to break', 'ガラス わる': 'to break', 'お腹 すく': 'to get hungry', 'おなか すく': 'to get hungry', '夢 みる': 'to have (a dream)',
 }
