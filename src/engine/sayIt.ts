@@ -22,11 +22,23 @@ export interface SayItRecord {
   words?: Array<[word: string, meaning: string]>
 }
 
+/** Another way to say the Target Pattern in the sentence of a question (issue #218). */
+export interface SayItWay {
+  /** The slug of the Grammar Pattern, or null for an expression that is none, such as 〜てもらえませんか. */
+  pattern: string | null
+  /** 〜ないといけない. */
+  name: string
+  /** The whole sentence with it, in the notation of the question. */
+  ja: string
+}
+
 export interface SayItQuestion extends SayItRecord {
   level: JlptLevel
   /** The Target Pattern as the site writes it, such as 〜てもいい, and its meaning. */
   patternName: string
   patternMeaning: string
+  /** The Interchangeable Patterns of the sentence, and the name of the Target Pattern as the sentence has it. */
+  same?: { name: string; ways: SayItWay[] }
 }
 
 export interface SayItOptions {
@@ -127,7 +139,8 @@ export function source(ja: string): string {
     .replaceAll(HE, '[へえ]')
 }
 
-const matchesAll = (reply: string, ja: string) => new RegExp(`^${source(ja.replace(/[【】]/g, ''))}$`, 'u').test(reply)
+/** True when the reply is this whole sentence. */
+export const matchesAll = (reply: string, ja: string) => new RegExp(`^${source(ja.replace(/[【】]/g, ''))}$`, 'u').test(reply)
 
 /** Text after a word that makes it another Form: 食べた is not in 食べたい, and 使って is not in 使っている. */
 export const GOES_ON: Array<[ending: RegExp, next: RegExp]> = [

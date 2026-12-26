@@ -92,8 +92,8 @@ function readVerdict(text) {
 export class UsageLimit extends Error {}
 
 /** Asks a new headless Claude Code session without tools, settings or project files, as in ai-check.mjs. */
-export function askJudge(prompt) {
-  const args = ['-p', '--model', MODEL, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA), '--system-prompt', SYSTEM]
+export function askJudge(prompt, { system = SYSTEM, schema = SCHEMA } = {}) {
+  const args = ['-p', '--model', MODEL, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--system-prompt', system]
   return new Promise((done, reject) => {
     const child = execFile('claude', args, { cwd: tmpdir(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
       let out
@@ -113,7 +113,7 @@ export function askJudge(prompt) {
  * Checks the items { question, pattern } without a stored result, `size` in one call and `atOnce` calls at the same time, and saves after each call.
  * Any failed call stops the run: the results so far stay, and nothing is asked again. Returns { checked, left, stopped }.
  */
-export async function checkAll(items, store, { ask, by, size = SIZE, atOnce = AT_ONCE, save }) {
+export async function checkAll(items, store, { ask, by, size = SIZE, atOnce = AT_ONCE, prompt = promptOf, save }) {
   const open = items.filter(({ question }) => !store[hashOf(question)])
   const queue = Array.from({ length: Math.ceil(open.length / size) }, (_, i) => open.slice(i * size, (i + 1) * size))
   let checked = 0
@@ -121,7 +121,7 @@ export async function checkAll(items, store, { ask, by, size = SIZE, atOnce = AT
   const work = async () => {
     for (let batch; !stopped && (batch = queue.shift()); ) {
       try {
-        const { verdicts } = await ask(promptOf(batch))
+        const { verdicts } = await ask(prompt(batch))
         for (const verdict of verdicts.map(readVerdict)) {
           const question = verdict && batch[verdict[0] - 1]?.question
           if (!question || store[hashOf(question)]) continue

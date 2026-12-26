@@ -3,7 +3,7 @@ import { formGloss } from './formFamilies'
 import { formLabel } from './formTable'
 import { rubyParts, toHiragana, wordWithParenReading, type RubyPart } from './furigana'
 import { glossedMeaning } from './meaningQuiz'
-import { checkSayIt, GOES_ON, isClose, PARTICLE, plain, sayItText, source, styleOf, type SayItQuestion } from './sayIt'
+import { checkSayIt, GOES_ON, isClose, matchesAll, PARTICLE, plain, sayItText, source, styleOf, type SayItQuestion } from './sayIt'
 import type { FormStep } from './renderQuestion'
 import type { Rules, Word, WordsMap } from './types'
 import { findWords, formName, stemFits, WITH_PATTERN, wordForms, type FoundWord, type WordForm } from './wordForms'
@@ -22,7 +22,7 @@ export interface SayItGrammar {
   rules: Rules
 }
 
-type Asked = Pick<SayItQuestion, 'ja' | 'others' | 'style' | 'en' | 'pattern' | 'patternName' | 'patternMeaning'>
+type Asked = Pick<SayItQuestion, 'ja' | 'others' | 'style' | 'en' | 'pattern' | 'patternName' | 'patternMeaning' | 'same'>
 
 /** What tells which Form a spelling stands for. */
 type Naming = Pick<Asked, 'pattern' | 'patternName' | 'en'>
@@ -246,6 +246,8 @@ interface Verdict {
   /** 'fine': the pattern is there in the right Form. */
   result: 'wrong' | 'different' | 'fine'
   note: string
+  /** True when the words of the pattern after the Word are in the reply: 飲むないといけない is a try at 〜ないといけない, and 飲む is not. */
+  tried?: boolean
   /** How a right Form differs in its style. */
   style?: string
   start?: number
@@ -298,7 +300,7 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
   for (const { form: used, start, end } of usesOf(reply, target, grammar)) {
     const rest = reply.slice(end)
     const usedText = `You used ${aForm(used)} ${spell(used, neededText)}${meaningOf(word, used)}.`
-    const add = (verdict: { result: Verdict['result']; note: string } | null, to = end) => verdicts.push({ ...(verdict ?? { result: 'fine', note: '', style: styleNote(needed, used, neededText) }), start, end: to })
+    const add = (verdict: Omit<Verdict, 'start' | 'end'> | null, to = end) => verdicts.push({ ...(verdict ?? { result: 'fine', note: '', style: styleNote(needed, used, neededText) }), start, end: to })
     const said = tail && sameForm(needed, used) && needed.polite === used.polite ? `You used ${aForm(used)} ${spell(used, neededText)} with other words after it.` : usedText
     const different = { result: 'different' as const, note: `${said} ${NOT_A_MISTAKE} The real sentence uses ${name}: ${target.text}.` }
 
@@ -329,7 +331,7 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
       const takesOnly = (TAKES_PAST.has(asked.pattern) && needed.past && !used.past) || (TAKES_DICTIONARY.has(asked.pattern) && !needed.past && used.past)
       if (!sameForm(needed, used)) {
         const sameKind = needed.kind === used.kind
-        if (sameKind ? takesOnly && used.aux === needed.aux : !alsoReal(needed, used, plainTail, reply.slice(0, start))) add({ result: 'wrong', note: `${usedText} ${name} needs ${aForm(needed)} ${neededText}.` })
+        if (sameKind ? takesOnly && used.aux === needed.aux : !alsoReal(needed, used, plainTail, reply.slice(0, start))) add({ result: 'wrong', tried: true, note: `${usedText} ${name} needs ${aForm(needed)} ${neededText}.` })
         else if (sameKind) add(compare(needed, used, neededText, word, asked, target.text), tailEnd)
         else add(different, tailEnd)
       } else if (lastUse) {
@@ -357,7 +359,7 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
       // 話しない is also the noun 話 and しない.
       const noun = used.kind === 'ます stem' && /し$/.test(used.kana) && joined.ending.startsWith('な')
       if (match && !noun && !(used.kind === 'te-form' && /^[てでな]/.test(joined.ending))) {
-        add({ result: 'wrong', note: `You put ${joined.ending} after ${aForm(used)} ${spell(used, neededText)}. ${name} needs ${aForm(needed)} ${neededText}.` }, end + match[0].length)
+        add({ result: 'wrong', tried: true, note: `You put ${joined.ending} after ${aForm(used)} ${spell(used, neededText)}. ${name} needs ${aForm(needed)} ${neededText}.` }, end + match[0].length)
         continue
       }
     }
@@ -454,8 +456,19 @@ export function sayItSteps(asked: Pick<Asked, 'ja'> & Naming, grammar: SayItGram
 }
 
 export function gradeSayIt(response: string, asked: Asked, grammar: SayItGrammar): SayItGrade {
+  const { tried: _, ...own } = gradeWith(response, asked, grammar)
+  if (own.result === 'correct' || !asked.same) return own
+  const { name, ways } = asked.same
+  const grades = ways.map((way) => ({ way, ...gradeWith(response, { ...asked, others: [], ja: way.ja, pattern: way.pattern ?? '', patternName: way.name }, grammar) }))
+  const same = grades.find((grade) => grade.result === 'correct')
+  if (same) return { result: 'correct', note: `You used ${same.way.name}. In this sentence it says the same as ${name}.${matchesAll(plain(response), same.way.ja) ? '' : ' The other words differ from the real sentence.'}` }
+  const wrong = own.result !== 'wrong' && grades.find((grade) => grade.result === 'wrong' && grade.tried)
+  return wrong ? { result: 'wrong', note: wrong.note, marked: wrong.marked } : own
+}
+
+/** Grades a reply by one pattern in the sentence. tried: the reply has the words of that pattern. */
+function gradeWith(response: string, asked: Asked, grammar: SayItGrammar): SayItGrade & { tried?: boolean } {
   const check = checkSayIt(response, asked)
-  // Interchangeable Patterns (#218) go here: a reply with one of them in the right Form is correct, with a note that names both.
   if (check.result === 'correct') return check
   const reply = plain(response)
   const targets = targetsOf(asked, grammar)
@@ -466,7 +479,7 @@ export function gradeSayIt(response: string, asked: Asked, grammar: SayItGrammar
   }
   const close = isClose(reply, asked.ja)
   const wrong = close && verdicts.find((v) => v?.result === 'wrong')
-  if (wrong) return { result: 'wrong', note: wrong.note, marked: markedAt(response, wrong.start!, wrong.end!) }
+  if (wrong) return { result: 'wrong', note: wrong.note, marked: markedAt(response, wrong.start!, wrong.end!), tried: wrong.tried }
   const different = verdicts.find((v) => v && v.result !== 'fine')
   if (different) return { result: 'different', note: different.note }
   if (close && verdicts.length && verdicts.every((v) => v?.result === 'fine')) {
@@ -475,8 +488,8 @@ export function gradeSayIt(response: string, asked: Asked, grammar: SayItGrammar
     const last = verdicts.at(-1)!
     const other = asked.style === 'polite' ? 'casual' : 'polite'
     // The pattern ends the sentence, so its Form is the reason.
-    if (last.style && END.test(reply.slice(last.end))) return { result: 'wrong', note: `The pattern is right, but this is ${other} Japanese. ${last.style}`, marked: markedAt(response, last.start!, last.end!) }
-    return { result: 'wrong', note: `The pattern is right, but your sentence ends in ${other} Japanese. The question asks for ${asked.style}.`, marked: markedAt(response, style.start, style.end) }
+    if (last.style && END.test(reply.slice(last.end))) return { result: 'wrong', note: `The pattern is right, but this is ${other} Japanese. ${last.style}`, marked: markedAt(response, last.start!, last.end!), tried: true }
+    return { result: 'wrong', note: `The pattern is right, but your sentence ends in ${other} Japanese. The question asks for ${asked.style}.`, marked: markedAt(response, style.start, style.end), tried: true }
   }
   const another = targets.length === 1 && verdicts[0] === null && targets[0] && otherWord(reply, targets[0], asked, grammar)
   return another ? { result: 'different', note: another } : check
