@@ -7,13 +7,16 @@
 // 2. Finds the Grammar Patterns of each sentence with their `match`, and gives the sentence to one of them, its Target Pattern: the rarest first,
 //    so that a rare pattern does not lose its only sentence to a common one.
 // 3. Marks the Target Pattern together with the word it stands on, and adds the readings and the style.
+// 4. Adds the main words with the meaning that each has in the sentence (main-words.mjs), from JMdict.
 // Writes data/say-it/<level>.json and scripts/say-it-report.md. The same export gives the same output.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readDir } from './build-grammar-sentences.mjs'
 import { download, lines, loadTrust } from './build-sentences.mjs'
+import { loadJmdict } from './check-words.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
+import { makeWordsOf } from './main-words.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -32,7 +35,7 @@ const KANJI = /[\p{Script=Han}々]/u
 /** Quotes and brackets: a quoted sentence has its own style, and brackets hold the readings in the data. */
 const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
-const READ_AS = { 日本: 'にほん', 白髪: 'しらが' }
+const READ_AS = { 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが' }
 
 // ---- Pure logic (exported for tests) ----
 
@@ -51,6 +54,8 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '家' && !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1))) return 'いえ'
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
+  // Money, except beside another metal and in the price of gold.
+  if (surface === '金' && t.pos_detail_1 === '一般') return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
   if (surface === '後' && t.reading === 'ノチ') return 'あと'
   if (surface === '他' && tokens[i + 1]?.pos !== '名詞') return 'ほか'
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]
@@ -86,6 +91,8 @@ export function tokensOf(ja, tokenize) {
       pos: t.pos,
       detail: t.pos_detail_1,
       conjugated: t.conjugated_form,
+      // トム and 田中 have no meaning to show.
+      isName: t.pos_detail_2 === '人名',
       isCounter: tokens[i - 1]?.pos_detail_1 === '数' && t.pos_detail_2 === '助数詞',
     }
   })
@@ -232,7 +239,7 @@ export function takeTurns(sentences) {
 // ---- Script ----
 
 /** The pairs of the cached export. Reading the export takes most of the time, so the result is stored next to it, with the files it came from. */
-async function readPairs() {
+export async function readPairs() {
   const files = ['eng_sentences.tsv.bz2', 'jpn-eng_links.tsv.bz2', 'jpn_sentences_detailed.tsv.bz2', 'user_languages.tar.bz2', 'users_sentences.csv']
   const sources = [...files.map((file) => join(tatoebaDir, file)), fileURLToPath(import.meta.url)].map((file, i) => (i < files.length ? `${statSync(file).size}:${statSync(file).mtimeMs}` : pairUp.toString())).join('|')
   if (existsSync(pairsPath)) {
@@ -275,7 +282,7 @@ export async function loadSite() {
 const NOT_THE_PATTERN = new Set(['素晴らしい', 'すばらしい', '可愛らしい', 'いやらしい', '愛らしい', 'かわいらしい', 'いただける', 'やけど', 'ごめんなさい', 'さえずる', 'さえずり', 'さえぎる', 'おさえる', 'おおきに', 'だいたい', '何時の間にか', 'こそこそ', '根こそぎ', '気味が悪い', '頑として', '時として', 'できるだけ'])
 
 /** build(pattern, sentence) → a question, or null; the reasons are counted in `drops`. */
-export function makeBuilder({ tokenize, highlightOf, align, drops = {} }) {
+export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], drops = {} }) {
   const cache = new Map()
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
   return (pattern, { id, ja, en, others }, lastResort) => {
@@ -293,7 +300,8 @@ export function makeBuilder({ tokenize, highlightOf, align, drops = {} }) {
     }
     // The match proves that the pattern is there; the highlight names its words. One outside the match is another word.
     const words = highlightOf(pattern, ja).filter(([start, end]) => start < whole[1] && end > whole[0])
-    const targets = targetsOf(tokens, words.length ? words : [whole])
+    const marked = words.length ? words : [whole]
+    const targets = targetsOf(tokens, marked)
     return {
       tatoeba: id,
       pattern: pattern.slug,
@@ -301,8 +309,14 @@ export function makeBuilder({ tokenize, highlightOf, align, drops = {} }) {
       en,
       ja: notate(tokens, targets, align),
       others: others.map((text) => notate(tokensFor(text), [], align)),
+      words: wordsOf(tokens, en, marked),
     }
   }
+}
+
+function mainWordsReport(questions) {
+  const words = questions.flatMap((q) => q.words).length
+  return [`Main words (main-words.mjs): ${words} in ${questions.length} questions. ${questions.filter((q) => !q.words.length).length} questions have none, because no meaning could be proved or the only word is the answer.`]
 }
 
 function writeReport(patterns, questions, found, drops) {
@@ -320,6 +334,8 @@ function writeReport(patterns, questions, found, drops) {
       const of = patterns.filter((p) => p.level === level)
       return `| ${level} | ${of.length} | ${of.filter(count).length} | ${of.filter((p) => count(p) < FEW).length} | ${of.reduce((sum, p) => sum + count(p), 0)} |`
     }),
+    '',
+    ...mainWordsReport(Object.values(questions).flat()),
     '',
     'Sentences that the build left out, counted once for each pattern that wanted them:',
     '',
@@ -344,7 +360,9 @@ async function main() {
   const found = {}
   for (const { slug, re, exclude } of patterns.filter((p) => p.re && (!only || only.includes(p.slug)))) found[slug] = takeTurns(pairs.filter((s) => re.test(s.ja) && !exclude.includes(s.id)))
   const drops = {}
-  const build = makeBuilder({ ...site, tokenize, drops })
+  const suruWords = Object.assign({}, ...['jmdict-common', 'words'].map((file) => JSON.parse(readFileSync(join(root, 'data', `${file}.json`), 'utf8'))))
+  const wordsOf = makeWordsOf({ entries: loadJmdict().words, suruWords, pairs: pairs.map(({ ja, en }) => ({ tokens: tokensOf(ja, tokenize), en })), align: site.align })
+  const build = makeBuilder({ ...site, tokenize, wordsOf, drops })
   const questions = shareOut(found, (slug, sentence, lastResort) => build(bySlug[slug], sentence, lastResort), (s) => [s.ja, s.en])
 
   if (only) {

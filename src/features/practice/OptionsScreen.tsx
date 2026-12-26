@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { MixedText } from '@/components/ui/mixed-text'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { currentSpec, DISPLAY_MODE_OPTIONS, doneCount, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, JLPT_LEVELS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
+import { currentSpec, DISPLAY_MODE_OPTIONS, doneCount, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, JLPT_LEVELS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType, type SayItOptions } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 import { modeLabel } from './modes'
@@ -40,7 +40,12 @@ export function OptionsScreen(engine: Engine) {
           {mode === 'conjugation' && <QuestionFocusOption engine={engine} />}
 
           {mode === 'jlpt' && <JlptTypes engine={engine} />}
-          {mode === 'say-it' && <SayItLevels engine={engine} />}
+          {mode === 'say-it' && (
+            <>
+              <SayItWordsOption engine={engine} />
+              <SayItLevels engine={engine} />
+            </>
+          )}
           {mode === 'particles' && <Particles levels={particles} engine={engine} />}
           {(mode === 'conjugation' || mode === 'meaning') && (
             <>
@@ -205,6 +210,22 @@ function JlptTestOptions({ engine }: { engine: Engine }) {
 
 /** "All", or the levels that are on. */
 const levelsText = (off: readonly JlptLevel[]) => (off.length === 0 ? 'All' : JLPT_LEVELS.filter((level) => !off.includes(level)).join(', ') || 'None')
+
+/** Say It (issue #215): the main words are hidden at the start, because they are a hint. */
+function SayItWordsOption({ engine }: { engine: Engine }) {
+  const id = useId()
+  return (
+    <OptionRow label="Words" id={id}>
+      <RadioChips aria-labelledby={id} aria-describedby={`${id}-note`} value={engine.options.sayIt.words} onValueChange={(words) => engine.setSayIt({ words: words as SayItOptions['words'] })}>
+        <RadioChip value="hidden">Hidden</RadioChip>
+        <RadioChip value="shown">Shown</RadioChip>
+      </RadioChips>
+      <p id={`${id}-note`} className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+        <MixedText text="The main words of each sentence, such as 自転車 and 使う. You can show or hide them on any question." />
+      </p>
+    </OptionRow>
+  )
+}
 
 /** Say It (issue #213): its levels. It has no list of Grammar Patterns, because 526 are too many to look through. */
 function SayItLevels({ engine }: { engine: Engine }) {
