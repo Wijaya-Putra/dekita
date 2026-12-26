@@ -4,7 +4,6 @@ import wordsData from '@/data/words.json'
 import {
   buildQuestionData,
   buildQuestionPool,
-  checkSayIt,
   calculateAllConjugations,
   calculateAllReadingConjugations,
   calculateTransformations,
@@ -14,6 +13,7 @@ import {
   drillTransformations,
   fillInBlankSpecs,
   getVerbForms,
+  gradeSayIt,
   groupLogByQuestion,
   isSessionComplete,
   kanjiForm,
@@ -29,6 +29,7 @@ import {
   pickSayItQuestions,
   questionCount,
   recordAnswer,
+  sayItSteps,
   sayItText,
   shortWording,
   shuffled,
@@ -42,7 +43,9 @@ import {
   type QuestionData,
   type QuestionSpec,
   type QuizOptions,
+  type FormStep,
   type Rules,
+  type SayItGrade,
   type SayItOptions,
   type SayItQuestion,
   type SentencesMap,
@@ -103,8 +106,11 @@ const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
 
 export interface Feedback {
   correct: boolean
-  /** Neither correct nor wrong: the site could not check the answer. */
+  /** Neither correct nor wrong: the answer has different grammar, or the site could not check it. */
   neutral?: boolean
+  /** The grade of a Say It reply, and how its Target Pattern is built. */
+  grade?: SayItGrade
+  steps?: FormStep[]
   /** What the result says about the answer. */
   note?: string
   response: string
@@ -565,12 +571,13 @@ export function useQuizEngine(search: string = window.location.search) {
 
   function submitSayIt(response: string, q: SayItQuestion) {
     const spec = currentSpec(session!)!
-    const { result, note } = checkSayIt(response, q)
-    const correct = result === 'correct'
+    const grade = gradeSayIt(response, q, { words, rules })
+    const correct = grade.result === 'correct'
+    const neutral = !correct && grade.result !== 'wrong'
     const real = sayItText(q.ja)
-    setSession(recordAnswer(session!, spec, { id: spec.id, question: q.en, givenWordHtml: escapeHtml(real), response, answer: [real], correct, neutral: !correct, page: { href: `/grammar/${q.pattern}`, name: q.patternName } }))
+    setSession(recordAnswer(session!, spec, { id: spec.id, question: q.en, givenWordHtml: escapeHtml(real), response, answer: [real], correct, neutral, grade, page: { href: `/grammar/${q.pattern}`, name: q.patternName } }))
     // The result always stays until Next, also with automatic next: it shows the real sentence.
-    setFeedback({ correct, neutral: !correct, response, note })
+    setFeedback({ correct, neutral, response, note: grade.note, grade, steps: sayItSteps(q, { words, rules }) })
   }
 
   function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {
