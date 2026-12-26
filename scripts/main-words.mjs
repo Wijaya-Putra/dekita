@@ -48,12 +48,22 @@ const SYNONYMS = `movie film|picture photo photograph|ill sick|shop store|mom mu
   .split('|')
   .map((row) => row.trim().split(/\s+/))
 
+/** These adverbs mean something else than their adjective: "too bad" does not prove "badly off". */
+const OWN_MEANING = new Set(['badly', 'hardly', 'lately', 'nearly', 'barely', 'shortly', 'fairly', 'only'])
+
+/** Glosses that share a word with many sentences but are not what the word means there: 言う "to go" is for a bell that goes "ping". */
+const NOT_MEANT = {
+  言う: ['to go'], いう: ['to go'], 出る: ['to get', 'to play in', 'to come to', 'to pick up'], 取る: ['to give'], 貸す: ['to give'], 使う: ['to speak'], 分かる: ['to get', 'to be found out'], わかる: ['to get', 'to be found out'],
+  見える: ['to be found'], 知る: ["to be one's concern"], 暑い: ['heated'], 人: ['nature', 'grown-up'], 口: ['speaking', 'talk'], 風: ['likeness'], 外: ['the open'], 親: ['owner'], 今日: ['this day'], 他: ['something else', 'someone else'],
+  お手伝い: ['helper', 'maid'], 勉強: ['working hard'], 時間: ['class'], 来る: ['to become'], いい: ['OK'], いくら: ['no matter how'], 潰す: ['to use up'], 開ける: ['to come to'],
+}
+
 /** The base forms that an English word can have: studied → study, running → run, making → make. */
 function basesOf(word) {
   const out = new Set([word, ...(IRREGULAR.get(word) ?? [])])
   const add = (base) => base.length >= 3 && /[aeiouy]/.test(base) && out.add(base)
   for (const [ending, instead] of [['ies', 'y'], ['ied', 'y'], ['ier', 'y'], ['iest', 'y'], ['ily', 'y'], ['es', ''], ['s', ''], ['ed', ''], ['ed', 'e'], ['ing', ''], ['ing', 'e'], ['er', ''], ['er', 'e'], ['est', ''], ['est', 'e'], ['ly', ''], ['ness', ''], ['iness', 'y']]) {
-    if (!word.endsWith(ending) || (ending === 's' && word.endsWith('ss'))) continue
+    if (OWN_MEANING.has(word) || !word.endsWith(ending) || (ending === 's' && word.endsWith('ss'))) continue
     const base = word.slice(0, -ending.length) + instead
     add(base)
     if (!instead && /([^aeiou])\1$/.test(base)) add(base.slice(0, -1))
@@ -144,7 +154,11 @@ function sensesOf(index, text, reading, kind) {
   const kanaWords = inKanji ? [] : found.filter((s) => s.usuallyKana)
   const common = found.filter((s) => s.common)
   const inUse = common.length ? common : found
-  return (kanaWords.length ? kanaWords : inUse).map(({ id, sense }) => ({ id, only: total === 1, glosses: sense.glosses, proofs: (sense.proofs ??= sense.glosses.map(proofsOf)) }))
+  return (kanaWords.length ? kanaWords : inUse).flatMap(({ id, sense }) => {
+    const proofs = (sense.proofs ??= sense.glosses.map(proofsOf))
+    const meant = sense.glosses.flatMap((gloss, i) => (NOT_MEANT[text]?.includes(shorten(gloss)) ? [] : [i]))
+    return meant.length ? [{ id, only: total === 1, glosses: meant.map((i) => sense.glosses[i]), proofs: meant.map((i) => proofs[i]) }] : []
+  })
 }
 
 // ---- The words of a sentence ----
@@ -165,6 +179,10 @@ function readingOf(token) {
 const LIGHT = ['する', 'ある', '有る', 'いる', '居る', 'なる', '成る', 'ない', '無い', 'できる', '出来る', 'やる', 'される', 'させる', 'しれる', 'いく', 'くる', 'たとえる', 'そう', 'どう', 'こう', 'そうする']
 const isMain = (t) => !LIGHT.includes(t.basic) && KIND_OF_POS[t.pos] && !['数', '非自立', '接尾', '代名詞', 'ナイ形容詞語幹'].includes(t.detail) && !t.isName && !t.isCounter
 const LONGEST = 5
+/** After these the noun keeps its meaning: お誕生日. After another prefix it is a part of a longer word: 密度 in 親密度. */
+const FREE_PREFIXES = new Set(['お', 'ご', '御', '約', '各', '全', '新', '大', '小', '古', '毎', '元', '同', '両', '第', '超', '真', '名', '今', '次'])
+/** ひずみが is a noun, and kuromoji can take it for the verb ひずむ. Before に it can be the purpose: 買いに行く. */
+const isNounOfVerb = (token, next) => token.pos === '動詞' && token.conjugated === '連用形' && next?.pos === '助詞' && ['が', 'を', 'の'].includes(next.surface)
 
 /** 読める → 読む: the potential of a godan verb is a word of its own for kuromoji, but it is the Form that the learner must find. */
 const GODAN_END = { え: 'う', け: 'く', げ: 'ぐ', せ: 'す', て: 'つ', ね: 'ぬ', べ: 'ぶ', め: 'む', れ: 'る' }
@@ -191,18 +209,23 @@ export function findWords(index, tokens, closed = [], longest = LONGEST) {
   const words = []
   for (let i = 0; i < tokens.length; i++) {
     const first = tokens[i]
+    const prefix = tokens[i - 1]
+    if (prefix?.pos === '接頭詞' && prefix.detail === '名詞接続' && prefix.end === first.start && !FREE_PREFIXES.has(prefix.surface)) continue
+    // 一枚上手 is うわて, "one step ahead".
+    if (first.surface === '上手' && prefix?.surface === '枚') continue
     if (!isMain(first) && !(first.pos === '接頭詞' && first.detail === '名詞接続')) continue
     for (let j = Math.min(tokens.length, i + longest) - 1; j >= i; j--) {
       const last = tokens[j]
       if (j > i && (isClosed(first.start, last.end) || (!KIND_OF_POS[last.pos] && last.pos !== '助動詞') || (last.pos !== '名詞' && last.detail === '非自立') || tokens.slice(i, j + 1).some((t) => t.pos === '記号' || t.isName))) continue
       if (j === i && !isMain(first)) break
       const before = tokens.slice(i, j)
-      const end = readingOf(last)
+      const asNoun = isNounOfVerb(last, tokens[j + 1])
+      const end = asNoun ? last.kana : readingOf(last)
       if (end === null || last.basic === '*' && last.pos !== '名詞') continue
-      const lastText = last.basic === '*' ? last.surface : last.basic
+      const lastText = asNoun || last.basic === '*' ? last.surface : last.basic
       let text = before.map((t) => t.surface).join('') + lastText
       let reading = before.map((t) => t.kana).join('') + end
-      const kind = KIND_OF_POS[last.pos]
+      const kind = asNoun ? 'noun' : KIND_OF_POS[last.pos]
       if (!kind) continue
       const potential = kind === 'verb' && withoutPotential(index, text, reading)
       if (potential) [text, reading] = potential
