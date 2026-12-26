@@ -90,7 +90,7 @@ A page of its own under Resources. The Say It setup links to it.
 2. The page shows the **Machine Translation** with furigana, and a line that says it can be wrong.
 3. **Choose the meaning**: when an English word has several meanings, the learner picks one and the sentence changes.
 4. **Style**: polite or casual.
-5. **How it is built**: each part, its meaning, and why it has that Form or Particle.
+5. **How it is built**: each part, its meaning, and why it has that Form or Particle. A part gets a reason only when the words around it prove it; otherwise it has its meaning alone. A part that the site does not know, or a Form that does not exist, gets a line that asks the learner to check it.
 6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. This line is not on the canvas yet.
 7. **Real sentences like yours**: Example Sentences with similar words or the same pattern.
 
@@ -117,7 +117,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Interchangeable Patterns | new |
 | English phrases for each Grammar Pattern ("have to", "should have") | new; starts from the pattern meanings |
 | Translation model in the browser | new; tried in Chrome and Edge |
-| Splitting Japanese into explained parts | new; the hardest part of this page |
+| Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
 
 ## Suggested order
 
@@ -136,7 +136,7 @@ Try the two unknowns early, before the work that depends on them: the translatio
 
 ## Still open
 
-**Splitting Japanese into parts.** The tool that the build scripts use (kuromoji) would add about 17 MB to the 38 MB download. Try the splitter that browsers have built in, with the site's own Words and Forms, first. The owner decides on the extra download only if that is not good enough. Both were tried on 66 Machine Translations: see the [findings and the owner's choice](../research/translator-and-splitter-trial.md).
+**Splitting Japanese into parts.** The tool that the build scripts use (kuromoji) would add about 17 MB to the 38 MB download. Try the splitter that browsers have built in, with the site's own Words and Forms, first. The owner decides on the extra download only if that is not good enough. Both were tried on 66 Machine Translations: see the [findings and the owner's choice](../research/translator-and-splitter-trial.md). The page now ships with the browser's splitter, corrected by Words, Forms and the JMdict nouns (issue #222): 38 or 39 of 40 new sentences were right, so the 17 MB look unnecessary.
 
 ## Out of scope
 
