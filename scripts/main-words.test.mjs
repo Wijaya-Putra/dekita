@@ -28,6 +28,12 @@ const ENTRIES = [
   entry('一緒に行く', 'いっしょにいく', [['v5k-s', ['to go together']]]),
   entry('行く', 'いく', [['v5k-s', ['to reach', 'to go (so far as ...)']], ['v5k-s', ['to go']]]),
   entry('分かる', 'わかる', [['v5r', ['to understand']], ['v5r', ['to be known']]]),
+  entry('密度', 'みつど', [['n', ['density']]]),
+  entry('誕生日', 'たんじょうび', [['n', ['birthday']]]),
+  entry('ひずむ', 'ひずむ', [['v5m', ['to warp']]]),
+  entry('ひずみ', 'ひずみ', [['n', ['strain', 'stress']]]),
+  entry('上手', 'じょうず', [['adj-na', ['skilful']]]),
+  entry('困る', 'こまる', [['v5r', ['to be troubled']], ['v5r', ['to be badly off']]]),
   entry('出る', 'でる', [['v1', ['to leave', 'to get out']], ['v1', ['to appear']]]),
 ]
 
@@ -69,6 +75,17 @@ describe('the main words of a sentence (issue #215)', () => {
     // "get" alone does not say "get out".
     expect(words('賞金が出る。', "You'll get a prize.")).toEqual([])
     expect(words('マイクが来た。', 'Mike came.')).toEqual([])
+  })
+
+  it('leaves out a part of a longer word, and takes a noun that looks like a verb as a noun (issue #219)', () => {
+    expect(words('二人の親密度が増した。', 'They became closer.')).toEqual([])
+    expect(words('お誕生日ですか。', 'Is it your birthday?')).toEqual([['誕生日(たんじょうび)', 'birthday']])
+    expect(words('彼は一枚上手だ。', 'He is one step ahead.')).toEqual([])
+    expect(words('大きなひずみがある。', 'There is great stress.')).toEqual([['ひずみ', 'stress']])
+  })
+
+  it('does not take "bad" as a proof of "badly off" (issue #219)', () => {
+    expect(words('それは困ったね。', "That's too bad.")).toEqual([])
   })
 
   it('takes the only sense of a word, and the sense that a word has in nearly all other sentences', () => {

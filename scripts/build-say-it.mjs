@@ -35,7 +35,12 @@ const KANJI = /[\p{Script=Han}々]/u
 /** Quotes and brackets: a quoted sentence has its own style, and brackets hold the readings in the data. */
 const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
-const READ_AS = { 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが' }
+const READ_AS = {
+  日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
+  仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
+}
+/** What a learner plays, not flicks: 弾く is ひく. */
+const INSTRUMENT = /ギター|ピアノ|バイオリン|ヴァイオリン|チェロ|オルガン|楽器|曲|ショパン|ベートーベン|モーツァルト|三味線|琴/
 
 // ---- Pure logic (exported for tests) ----
 
@@ -55,9 +60,26 @@ function kanaOf(ja, tokens, i, surface) {
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
   // Money, except beside another metal and in the price of gold.
-  if (surface === '金' && t.pos_detail_1 === '一般') return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
-  if (surface === '後' && t.reading === 'ノチ') return 'あと'
-  if (surface === '他' && tokens[i + 1]?.pos !== '名詞') return 'ほか'
+  if (surface === '金' && (t.pos_detail_1 === '一般' || t.reading === 'キム')) return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
+  // そんな風に is ふう; the wind is かぜ.
+  if (surface === '風' && /(?:[こそあど]んな|という|[こそあど]ういう)$/.test(before)) return 'ふう'
+  // その後 is そのご, but その後で is そのあとで.
+  if (surface === '後' && (t.reading === 'ノチ' || /^[でにはかを]/.test(after))) return 'あと'
+  if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'
+  if (surface === '方' && /どんな$/.test(before)) return 'かた'
+  if (surface === '行' && t.pos === '名詞') return 'ぎょう'
+  if (surface === '目' && t.reading === 'モク') return 'め'
+  if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
+  if (surface === '次' && t.reading === 'ジ' && !/^[\p{Script=Han}]/u.test(after)) return 'つぎ'
+  if (surface === '実' && /^(?:を言う|は)/.test(after)) return 'じつ'
+  if (surface === '所' && t.pos === '名詞' && t.reading === 'ショ' && !KANJI.test(before.at(-1) ?? '')) return 'ところ'
+  if (surface === '辺' && /[こそあど]の$/.test(before)) return 'へん'
+  if (surface === '頃' && before.endsWith('いつ')) return 'ごろ'
+  if (surface === '日' && after.startsWith('ごと')) return 'ひ'
+  if (surface === '年' && /^に(?:数|何|[一二三四五六1-6１-６])/.test(after) && !/[\d０-９一二三四五六七八九十毎]$/.test(before)) return 'ねん'
+  if (surface === '来る' && !/^(?:[\d０-９]|.?月|.?日)/.test(after)) return 'くる'
+  if (surface === '怒りっぽい' || (surface === '怒り' && after.startsWith('っぽ'))) return surface.replace('怒', 'おこ')
+  if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]
   return READ_AS[surface] ?? tokenKana({ ...t, surface_form: surface })
 }
@@ -75,6 +97,9 @@ export function tokensOf(ja, tokenize) {
     const kana = both && t.pos_detail_2 === '助数詞' && COUNTED[inKanji(both)]
     if (kana && tokens.at(-2)?.pos_detail_1 !== '数') {
       tokens[tokens.length - 1] = { ...last, surface_form: both, basic_form: both, pos_detail_1: '一般', reading: kana, pronunciation: kana }
+    // kuromoji takes 勝てっこない for the noun 勝 and てる.
+    } else if (both === '勝てっ') {
+      tokens[tokens.length - 1] = { ...t, surface_form: both, basic_form: '勝てる', reading: 'カテッ', pronunciation: 'カテッ', word_position: last.word_position }
     } else tokens.push(t)
   }
   return tokens.map((t, i) => {
@@ -163,6 +188,13 @@ export function notate(tokens, targets = [], align) {
 
 /** Counters that never change the sound of the number: いちまい, but いっぷん and みっか. kuromoji reads a number and its counter apart. */
 const EVEN_COUNTERS = ['時', '時間', '度', '番', '枚', '台', '円', 'つ']
+
+/** Sex, suicide, drugs and crude words have no place on a site for every learner. Milder cases, such as an insult, are for the AI check (say-it-check.mjs). */
+const UNSUITED = [
+  /\b(?:sex(?:y|ual(?:ly)?|uality)?|nudes?|naked|porn\w*|prostitut\w*|whores?|sluts?|rap(?:ed?|ists?|ing)|virgin(?:ity)?|penis|vagina\w*|breasts?|boobs?|masturbat\w*|orgasms?|erections?|condoms?|menstruat\w*|fuck\w*|(?:bull)?shit\w*|bitch\w*|bastards?|assholes?|piss\w*|farts?|farted|suicid\w*|kill(?:ed)? (?:your|him|her|my|them)sel\w*|heroin|cocaine|marijuana|nigger\w*|fag(?:got)?s?|retard\w*|hentai|erotic\w*|brothels?|incest|furry|undershirt|underwear)\b/i,
+  /セックス|セクシー|おっぱい|巨乳|ちんこ|ちんぽ|チンコ|まんこ|オナニー|生理(?!学|的)|売春|遊女|風俗嬢|強姦|レイプ|童貞|処女|自殺|糞|うんこ|うんち|おなら|勃起|精子|避妊|コンドーム|大麻|覚醒剤|ヘロイン|コカイン|変態|ケモナー|下着/,
+]
+export const isUnsuited = (ja, en) => UNSUITED[0].test(en) || UNSUITED[1].test(ja)
 
 /** Why a sentence gives no question, or null. lastResort: the pattern has no better sentence, so quotes and a second sentence are fine. */
 export function dropReason(ja, tokens, lastResort = false) {
@@ -287,7 +319,7 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
   return (pattern, { id, ja, en, others }, lastResort) => {
     const tokens = tokensFor(ja)
-    const reason = dropReason(ja, tokens, lastResort)
+    const reason = isUnsuited(ja, en) ? 'is not suited for every learner' : dropReason(ja, tokens, lastResort)
     if (reason) {
       drops[reason] = (drops[reason] ?? 0) + 1
       return null
