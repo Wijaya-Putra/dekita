@@ -96,6 +96,7 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '怒りっぽい' || (surface === '怒り' && after.startsWith('っぽ'))) return surface.replace('怒', 'おこ')
   const { basic_form: verb } = t
   if (verb === '来る' && t.reading.startsWith('キタラ')) return 'こら'
+  if (verb === '来る' && (surface === '来ん' || (surface === '来' && next === 'よう'))) return surface.replace('来', 'こ')
   if (verb === '空く' && /[腹なか]が?$/.test(before)) return surface.replace('空', 'す')
   if (verb === '開く' && t.reading.startsWith('ヒラ') && /店|館|銀行|郵便局|デパート|スーパー/.test(before)) return surface.replace('開', 'あ')
   if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
