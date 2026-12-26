@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_OPTIONS, startSession, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
+import { DEFAULT_OPTIONS, startSession, type LogEntry, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
 import { furigana } from '@/test/furigana'
 import { PracticeScreen } from './PracticeApp'
 import * as content from './sayItContent'
@@ -168,6 +168,123 @@ describe('a Say It question (issue #213)', () => {
     openSession([BIKE, COFFEE], { go_to_next_question: true })
     reply('この自転車を使ってもいいですか')
     expect(screen.getByRole('region', { name: 'The real sentence' })).toBeInTheDocument()
+  })
+})
+
+describe('the hint of a Say It question (issue #216)', () => {
+  const pattern = (slug: string, name: string, meaning: string) => ({ slug, name, meaning })
+  const MAY = { ...BIKE, hint: [pattern('te-wa-ikenai', '〜てはいけない', 'must not'), pattern('te-mo-ii', '〜てもいい', "may; it's okay to"), pattern('te-kudasai', '〜てください', 'please (do)'), pattern('tai', '〜たい', 'want to (do)')] }
+  const DRINK = { ...COFFEE, hint: [pattern('ta', '〜た', 'did'), pattern('tai', '〜たい', 'want to (do)'), pattern('nagara', '〜ながら（while）', 'while'), pattern('ni-iku', '〜に行く', 'go to do')] }
+  const patterns = () => screen.queryByRole('group', { name: 'Patterns' })
+  const choices = () => within(patterns()!).getAllByRole('button').map((b) => b.textContent)
+
+  it('shows 4 patterns without their meanings, until the learner picks one', () => {
+    openSession([MAY])
+    expect(patterns()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hint: 4 patterns' })).toHaveAttribute('aria-expanded', 'false')
+    press('Hint: 4 patterns')
+    expect(screen.getByRole('button', { name: 'Hide hint' })).toHaveAttribute('aria-expanded', 'true')
+    expect(choices()).toEqual(['1〜てはいけない', '2〜てもいい', '3〜てください', '4〜たい'])
+    fireEvent.click(within(patterns()!).getByRole('button', { name: /〜たい/ }))
+    expect(choices()).toEqual(['1〜てはいけないmust not', "2〜てもいいmay; it's okay toThis one", '3〜てくださいplease (do)', '4〜たいwant to (do)Your pick'])
+  })
+
+  it('says so when the pick is the Target Pattern', () => {
+    openSession([MAY])
+    press('Hint: 4 patterns')
+    fireEvent.click(within(patterns()!).getByRole('button', { name: /〜てもいい/ }))
+    expect(choices()[1]).toBe("2〜てもいいmay; it's okay toYour pick, correct")
+    expect(within(patterns()!).getByRole('button', { name: /〜てもいい/ })).toBeEnabled()
+    expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
+  })
+
+  it('a number key picks a pattern, but not while the learner types', () => {
+    openSession([MAY])
+    press('Hint: 4 patterns')
+    fireEvent.keyDown(input(), { key: '2' })
+    expect(choices()[1]).toBe('2〜てもいい')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Hide hint' }), { key: '2' })
+    expect(choices()[1]).toContain('Your pick, correct')
+  })
+
+  it('keeps the typed text and the pick when it closes and opens, and is no answer', () => {
+    openSession([MAY])
+    type('konojitensha')
+    press('Hint: 4 patterns')
+    expect(input()).toHaveValue('このじてんしゃ')
+    fireEvent.click(within(patterns()!).getByRole('button', { name: /〜たい/ }))
+    press('Hide hint')
+    expect(patterns()).not.toBeInTheDocument()
+    press('Hint: 4 patterns')
+    expect(choices()[3]).toContain('Your pick')
+    expect(input()).toHaveValue('このじてんしゃ')
+    input().focus()
+    reply('wotsukattemoiidesuka')
+    expect(result()).toHaveTextContent(REAL)
+    expect(patterns()).not.toBeInTheDocument()
+  })
+
+  it('starts closed and without a pick on the next question, also when the same one comes back', () => {
+    openSession([MAY, DRINK])
+    press('Hint: 4 patterns')
+    fireEvent.click(within(patterns()!).getByRole('button', { name: /〜たい/ }))
+    press('Show answer')
+    pressEnter()
+    fireEvent.click(document.activeElement!)
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    expect(patterns()).not.toBeInTheDocument()
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    press('Hint: 4 patterns')
+    expect(choices()).toEqual(['1〜てはいけない', '2〜てもいい', '3〜てください', '4〜たい'])
+  })
+
+  it('a session from before the hint has no hint button', () => {
+    openSession([BIKE])
+    expect(screen.queryByRole('button', { name: /Hint/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+  })
+
+  it('comes with the sentences of the site', async () => {
+    const questions = await content.loadSayItLevel('N1')
+    expect(questions.filter((q) => q.hint?.length !== 4 || !q.hint.some(({ slug }) => slug === q.pattern))).toEqual([])
+    expect(questions[0].hint!.every(({ name, meaning }) => name && meaning)).toBe(true)
+  })
+})
+
+describe('Show answer (issue #216)', () => {
+  it('shows the real sentence and its explanation in a neutral box, not as a wrong answer', () => {
+    openSession([BIKE])
+    type('konojitensha')
+    press('Show answer')
+    expect(result()).toHaveTextContent('Answer: 使(つか)ってもいい This question comes back later in the session.')
+    expect(result()).not.toHaveTextContent('Accepted Answer')
+    expect(result().parentElement).toHaveClass('bg-panel')
+    expect(screen.queryByText('Your sentence:')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'The real sentence' })).toHaveTextContent('ですか')
+    expect(screen.getByRole('region', { name: 'Why' })).toHaveTextContent('〜てもいい means “may; it\'s okay to”')
+    expect(within(screen.getByRole('region', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus()
+  })
+
+  it('counts as missed: the question comes back with an empty text field, and the score says that the answer was shown', () => {
+    openSession([BIKE, COFFEE])
+    type('konojitensha')
+    press('Show answer')
+    expect(screen.getByText('0 of 2 done')).toBeInTheDocument()
+    press('Next')
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    expect(input()).toHaveFocus()
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    expect(input()).toHaveValue('')
+    press('Show answer')
+    expect(JSON.parse(localStorage.getItem('conjugationDrillSession')!).log.map((entry: LogEntry) => [entry.correct, !!entry.shown, entry.response])).toEqual([[false, true, ''], [true, false, '昨日は店でコーヒーを飲んだ'], [false, true, '']])
+    press('End session')
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 3 attempts')
+    expect(within(screen.getByRole('table', { name: 'To review' })).getByText('Answer shown')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Practise this one again' })).toBeInTheDocument()
   })
 })
 

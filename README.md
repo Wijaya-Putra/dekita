@@ -86,6 +86,7 @@ Terms: see `GLOSSARY.md`. Decisions: see `docs/adr/`.
 - `scripts/say-it-check.mjs` — `npm run say-it-check` asks AI about each Say It question without a result, 60 in one call (it needs the `claude` command, signed in), and stores the results in `scripts/say-it-checks.json`. `npm run build-say-it` leaves out the questions that failed. It writes `scripts/say-it-check-report.md`.
 - `scripts/main-words.mjs` — finds the main words of each Say It sentence, with the meaning that each has in it, from JMdict and the English of the sentence. `npm run build-say-it` stores them with the question. A word whose meaning cannot be proved is left out
 - `scripts/build-nouns.mjs` — `npm run build-nouns` writes the nouns, adverbs and pronouns of JMdict to `data/nouns/`, in 256 parts by first character. They are not Words, so the Dictionary does not have them. `loadNouns` in `src/lib/nouns.ts` loads only the parts that a text needs
+- `scripts/say-it-hints.mjs` — `npm run say-it-hints` chooses the 4 Grammar Patterns of the hint of each Say It question and writes them to `data/say-it/hints/`; `npm run build-say-it` runs it too. Run it after any change to the questions or the patterns. `scripts/pattern-senses.mjs` says what each pattern means, so that no wrong pattern of a hint is correct as well. `npm run say-it-hints -- --sample 60` prints random hints to read
 - `scripts/build-jlpt.mjs` and others — `npm run build-jlpt` builds the JLPT Drill questions that come from Words and real sentences. The AI-written ones have their own steps: see `AGENTS.md`
 
 # Credits
