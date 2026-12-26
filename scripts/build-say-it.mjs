@@ -38,7 +38,7 @@ const KANJI = /[\p{Script=Han}々]/u
 const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
 const READ_AS = {
-  町中: 'まちじゅう', 洗面所: 'せんめんじょ', 時の間: 'じのあいだ', 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
+  この間: 'このあいだ', 町中: 'まちじゅう', 洗面所: 'せんめんじょ', 時の間: 'じのあいだ', 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
   目と: 'めと', 仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
 }
 /** What a learner plays, not flicks: 弾く is ひく. */
@@ -70,7 +70,7 @@ function kanaOf(ja, tokens, i, surface) {
   // kuromoji splits 今夜遊びに into 今 and 夜遊び.
   if (surface === '夜遊び' && before.endsWith('今')) return 'やあそび'
   // その後 is そのご, but その後で is そのあとで.
-  if (surface === '後' && (t.reading === 'ノチ' || /^[でにはかを]/.test(after))) return 'あと'
+  if (surface === '後' && (t.reading === 'ノチ' || (t.pos_detail_1 !== '接尾' && /^[でにはかを]/.test(after)))) return 'あと'
   if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'
   if (surface === '方' && /どんな$/.test(before)) return 'かた'
   if (surface === '行' && t.pos === '名詞') return 'ぎょう'
@@ -81,9 +81,12 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '船' && t.reading === 'セン') return 'ふね'
   if (surface === '車' && t.reading === 'シャ' && /^[はがをにでもの、。]/.test(after) && !/[\p{sc=Han}ァ-ヶー]$/u.test(before)) return 'くるま'
   if (/^[上下]$/.test(surface) && /(?:一番|つ)$/.test(before)) return surface === '上' ? 'うえ' : 'した'
-  if (surface === '中' && /(?:日本|世界|町|街|国)$/.test(before)) return 'じゅう'
+  if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
   if (surface === '人' && /料理$/.test(before)) return 'にん'
   if (surface === '大' && next.startsWith('助かり')) return 'おお'
+  if (surface === '者' && /(?:人気|正直)$/.test(before)) return 'もの'
+  if (surface === '物' && /洗濯$/.test(before)) return 'もの'
+  if (surface === '入ろう') return 'はいろう'
   if (surface === '供' && before.endsWith('お')) return 'とも'
   if (surface === '夜' && after.startsWith('が明け')) return 'よ'
   if (surface === '実' && /^(?:を言う|は)/.test(after)) return 'じつ'
@@ -100,6 +103,7 @@ function kanaOf(ja, tokens, i, surface) {
   if (verb === '空く' && /[腹なか]が?$/.test(before)) return surface.replace('空', 'す')
   if (verb === '開く' && t.reading.startsWith('ヒラ') && /店|館|銀行|郵便局|デパート|スーパー/.test(before)) return surface.replace('開', 'あ')
   if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
+  if (verb === '降りる' && surface === '降り' && next === 'そう' && /[雨雪]/.test(before)) return 'ふり'
   if (verb === '放す') return surface.replace('放', 'はな')
   if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]
