@@ -20,7 +20,7 @@ const UNFINISHED_KEY = 'conjugationDrillSession'
 /** The score stays in its tab only, so that a learner who opens a study link can go back to it. */
 const SCORE_KEY = 'conjugationDrillScore'
 
-export const isWordSpec = (spec: QuestionSpec) => !spec.particle && !spec.jlpt
+export const isWordSpec = (spec: QuestionSpec) => !spec.particle && !spec.jlpt && !spec.sayIt
 
 // Old saved options used kana/furigana_always switches; keep that choice as a displayMode.
 function migrateOptions(stored: Partial<QuizOptions> & { flags?: Record<string, boolean> }): QuizOptions {
@@ -33,6 +33,7 @@ function migrateOptions(stored: Partial<QuizOptions> & { flags?: Record<string, 
     displayMode,
     answerStyle: stored.answerStyle ?? DEFAULT_OPTIONS.answerStyle,
     jlpt: { ...DEFAULT_OPTIONS.jlpt, ...stored.jlpt },
+    sayIt: { ...DEFAULT_OPTIONS.sayIt, ...stored.sayIt },
   }
 }
 
@@ -47,7 +48,7 @@ export function loadStoredOptions(): QuizOptions {
 }
 
 /** The mode of a question. The option flags can name another one: a drill of one Word ignores them. */
-export const modeOfSpec = (spec?: QuestionSpec): Mode => (spec?.jlpt ? 'jlpt' : spec?.particle ? 'particles' : spec?.transformation.type === MEANING ? 'meaning' : 'conjugation')
+export const modeOfSpec = (spec?: QuestionSpec): Mode => (spec?.sayIt ? 'say-it' : spec?.jlpt ? 'jlpt' : spec?.particle ? 'particles' : spec?.transformation.type === MEANING ? 'meaning' : 'conjugation')
 
 /** A saved quiz, or null when there is none or it no longer fits the data (e.g. a Form was removed). stored: the options for a quiz that was saved without its own. */
 function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | null {

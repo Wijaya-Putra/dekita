@@ -1,0 +1,108 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { dropReason, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
+import { makeTokenizer } from './reading.mjs'
+
+let build, tokenize
+beforeAll(async () => {
+  tokenize = await makeTokenizer()
+  const site = await loadSite()
+  build = (pattern, match, ja, others = []) => makeBuilder({ ...site, tokenize })({ slug: 'x', pattern, re: new RegExp(match) }, { id: 7, ja, en: 'English.', others })
+}, 60_000)
+
+const tokens = (ja) => tokensOf(ja, tokenize)
+
+describe('a question of Say It (issue #213)', () => {
+  it('holds the sentence with its readings, its Target Pattern, its style, the other translations and its source', () => {
+    expect(build('〜てもいい', 'もいい', 'この自転車を使ってもいいですか。', ['この自転車、借りてもいい？'])).toEqual({
+      tatoeba: 7,
+      pattern: 'x',
+      style: 'polite',
+      en: 'English.',
+      ja: 'この自転車(じてんしゃ)を【使(つか)ってもいい】ですか。',
+      others: ['この自転車(じてんしゃ)、借(か)りてもいい？'],
+      words: [],
+    })
+  })
+
+  it.each([
+    ['the whole ending of the pattern', '〜ことができる', 'ことができ', '本を読むことができました。', '本(ほん)を【読(よ)むことができました】。'],
+    ['the past of ません', '〜ません', 'ません', '何も食べませんでした。', '何(なに)も【食(た)べませんでした】。'],
+    ['the noun before する', '〜たい', 'たい', '日本で勉強したい。', '日本(にほん)で【勉強(べんきょう)したい】。'],
+    ['each part of a pattern in two parts', 'もし〜たら', 'もし.*たら', 'もし明日雨が降ったら行かない。', '【もし】明日(あした)雨(あめ)が【降(ふ)ったら】行(い)かない。'],
+  ])('marks %s, with the word that it stands on', (_, pattern, match, ja, marked) => {
+    expect(build(pattern, match, ja).ja).toBe(marked)
+  })
+
+  it.each([
+    ['行って', '駅(えき)に行(い)って'],
+    ['会議を行って', '会議(かいぎ)を行(おこな)って'],
+    ['今日家に', '今日(きょう)家(いえ)に'],
+    ['七時に', '七(しち)時(じ)に'],
+    ['一人で', '一人(ひとり)で'],
+    ['私は', '私(わたし)は(わ)'],
+    ['金を', '金(かね)を'],
+    ['お米を', 'お米(こめ)を'],
+    ['日本人と', '日本人(にほんじん)と'],
+  ])('reads %s right', (text, notation) => {
+    const ja = text === '行って' ? '駅に行って' : text
+    expect(build('x', '^.', `${ja}寝た。`).ja.replace(/[【】]/g, '')).toBe(`${notation}寝(ね)た。`)
+  })
+
+  it.each([
+    ['水をください。', 'polite'],
+    ['行きませんでしたよね？', 'polite'],
+    ['雨が降るだろう。', 'casual'],
+    ['いい日ですね、今日は。', null],
+  ])('%s is %s', (ja, style) => expect(styleOf(tokens(ja))).toBe(style))
+
+  it.each([
+    ['彼は「はい」と言った。', 'has quotes'],
+    ['行くよ。待って。', 'is more than one sentence'],
+    ['三日前に会った。', 'has a number that kuromoji misreads'],
+    ['CDを聞いた。', 'has Latin letters'],
+    ['三時に会おう。', null],
+  ])('%s is left out: %s', (ja, reason) => expect(dropReason(ja, tokens(ja))).toBe(reason))
+
+  it('leaves out a sentence that has the pattern only inside another word', () => {
+    expect(build('〜だけ', 'だけ', '鍵をいただけますか。')).toBeNull()
+    expect(build('〜だけ', 'だけ', '見るだけです。').ja).toContain('だけ】')
+  })
+
+  it('a pattern with no better sentence takes one with quotes', () => {
+    const ja = '彼は「はい」と言った。'
+    expect(dropReason(ja, tokens(ja), true)).toBeNull()
+  })
+})
+
+describe('the choice of sentences (issue #213)', () => {
+  const sentence = (ja) => ({ ja })
+  const build = (slug, { ja }) => `${slug}:${ja}`
+
+  it('gives a sentence to its rarest pattern, and each sentence once', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map(sentence)
+    expect(shareOut({ common: [a, b, c], rare: [b] }, build, (s) => [s.ja])).toEqual({ common: ['common:a', 'common:c'], rare: ['rare:b'] })
+  })
+
+  it('lets a pattern share a sentence when it has no other, so that no pattern is lost', () => {
+    const a = sentence('a')
+    expect(shareOut({ one: [a], two: [a] }, build, (s) => [s.ja])).toEqual({ one: ['one:a'], two: ['two:a'] })
+  })
+
+  it('stops at the limit', () => {
+    expect(shareOut({ x: ['a', 'b', 'c'].map(sentence) }, build, (s) => [s.ja], 2).x).toEqual(['x:a', 'x:b'])
+  })
+
+  it('takes polite and casual in turn', () => {
+    expect(takeTurns(['来て。', '見た。', '寝た。', '来ました。', '見ますか？'].map(sentence)).map((s) => s.ja)).toEqual(['来ました。', '来て。', '見ますか？', '見た。', '寝た。'])
+  })
+
+  it('gives each sentence every other Japanese sentence of the same English, also under another English ID', () => {
+    const japanese = new Map([[1, '今日は忙しいですか。'], [2, '今日、忙しい？'], [3, '全然違う文ですよね。']])
+    const english = new Map([[10, 'Are you busy today?'], [11, 'Are you busy today?'], [12, 'Other.']])
+    const pairs = pairUp({ japanese, english, links: [[1, 10], [2, 11], [3, 12], [9, 10]] })
+    expect(pairs).toContainEqual({ id: 1, ja: '今日は忙しいですか。', en: 'Are you busy today?', others: ['今日、忙しい？'] })
+    expect(pairs).toContainEqual({ id: 3, ja: '全然違う文ですよね。', en: 'Other.', others: [] })
+    // Under 8 characters: known as a translation, but too short to ask.
+    expect(pairs.map((p) => p.id)).toEqual([1, 3])
+  })
+})

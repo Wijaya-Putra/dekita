@@ -57,7 +57,7 @@ export function useQuestionFlow({ question, feedback, choice, showHint, sameText
   }, [feedback])
 
   useEffect(() => {
-    if (!feedback || inPage) return
+    if (!feedback || feedback.neutral || inPage) return
     if (feedback.correct) playCorrectSfx()
     else playWrongSfx()
   }, [feedback, inPage])
