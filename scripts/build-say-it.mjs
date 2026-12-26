@@ -38,7 +38,7 @@ const KANJI = /[\p{Script=Han}々]/u
 const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
 const READ_AS = {
-  日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
+  町中: 'まちじゅう', 洗面所: 'せんめんじょ', 時の間: 'じのあいだ', 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
   目と: 'めと', 仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
 }
 /** What a learner plays, not flicks: 弾く is ひく. */
@@ -54,11 +54,11 @@ function kanaOf(ja, tokens, i, surface) {
   const start = t.word_position - 1
   const [before, after] = [ja.slice(0, start), ja.slice(start + surface.length)]
   const next = tokens[i + 1]?.surface_form ?? ''
-  if (surface === '何' && /^(?:だ|です|でし|の|と(?!何))/.test(after)) return 'なん'
+  if (surface === '何' && /^(?:だ|です|でし|でも|の|な[のん]|て|と(?!何))/.test(after)) return 'なん'
   // As in readTokens of build-sentences.mjs: 会を行って is おこなって, 駅に行って is いって.
   if (surface === '行っ') return /[^道]を$/.test(before) && !after.startsWith('たり') ? 'おこなっ' : 'いっ'
   // 専門家 is one token, so 家 alone is a house, except after a noun such as 努力.
-  if (surface === '家' && !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1))) return 'いえ'
+  if (surface === '家' && (/^[にへをが]/.test(after) || !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1)))) return 'いえ'
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
   // Money, except beside another metal and in the price of gold.
@@ -75,7 +75,17 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '方' && /どんな$/.test(before)) return 'かた'
   if (surface === '行' && t.pos === '名詞') return 'ぎょう'
   if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
-  if (surface === '次' && t.reading === 'ジ' && !/^[\p{Script=Han}]/u.test(after)) return 'つぎ'
+  if (surface === '次' && t.reading === 'ジ' && !/^(?!何|誰|私|彼)\p{Script=Han}/u.test(after)) return 'つぎ'
+  // kuromoji takes these for a prefix or a suffix, and then reads them as in a compound: 今あまり, 一日中船に, 一番上.
+  if (surface === '今' && t.reading === 'コン' && next !== '夜遊び') return 'いま'
+  if (surface === '船' && t.reading === 'セン') return 'ふね'
+  if (surface === '車' && t.reading === 'シャ' && /^[はがをにでもの、。]/.test(after) && !/[\p{sc=Han}ァ-ヶー]$/u.test(before)) return 'くるま'
+  if (/^[上下]$/.test(surface) && /(?:一番|つ)$/.test(before)) return surface === '上' ? 'うえ' : 'した'
+  if (surface === '中' && /(?:日本|世界|町|街|国)$/.test(before)) return 'じゅう'
+  if (surface === '人' && /料理$/.test(before)) return 'にん'
+  if (surface === '大' && next.startsWith('助かり')) return 'おお'
+  if (surface === '供' && before.endsWith('お')) return 'とも'
+  if (surface === '夜' && after.startsWith('が明け')) return 'よ'
   if (surface === '実' && /^(?:を言う|は)/.test(after)) return 'じつ'
   if (surface === '所' && t.pos === '名詞' && t.reading === 'ショ' && !KANJI.test(before.at(-1) ?? '')) return 'ところ'
   if (surface === '辺' && /[こそあど]の$/.test(before)) return 'へん'
@@ -84,6 +94,12 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '年' && /^に(?:数|何|[一二三四五六1-6１-６])/.test(after) && !/[\d０-９一二三四五六七八九十毎]$/.test(before)) return 'ねん'
   if (surface === '来る' && !/^(?:[\d０-９]|.?月|.?日)/.test(after)) return 'くる'
   if (surface === '怒りっぽい' || (surface === '怒り' && after.startsWith('っぽ'))) return surface.replace('怒', 'おこ')
+  const { basic_form: verb } = t
+  if (verb === '来る' && t.reading.startsWith('キタラ')) return 'こら'
+  if (verb === '空く' && /[腹なか]が?$/.test(before)) return surface.replace('空', 'す')
+  if (verb === '開く' && t.reading.startsWith('ヒラ') && /店|館|銀行|郵便局|デパート|スーパー/.test(before)) return surface.replace('開', 'あ')
+  if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
+  if (verb === '放す') return surface.replace('放', 'はな')
   if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]
   return READ_AS[surface] ?? tokenKana({ ...t, surface_form: surface })
@@ -208,6 +224,8 @@ export function dropReason(ja, tokens, lastResort = false) {
   if (!lastResort && /[。！？!?…].*[\p{L}\p{N}]/u.test(ja)) return 'is more than one sentence'
   if (/[\d０-９]{2}|[一二三四五六七八九]十|十[一二三四五六七八九]/.test(ja) || tokens.some((t) => t.isCounter && !EVEN_COUNTERS.includes(t.surface))) return 'has a number that kuromoji misreads'
   if (tokens.some((t) => KANJI.test(t.kana) || (t.basic === '*' && /^\p{Script=Hiragana}{4,}$/u.test(t.surface)))) return 'has a word that kuromoji does not know'
+  // お金は + いりません: kuromoji takes it for 入る.
+  if (/[^にへが]はいりません/.test(ja)) return 'has a word that kuromoji misreads'
   if (/[A-Za-zＡ-Ｚａ-ｚ]/.test(ja)) return 'has Latin letters'
   if (!styleOf(tokens)) return 'mixes polite and casual'
   return null
@@ -383,10 +401,15 @@ function writeReport(patterns, questions, found, drops) {
     '',
     ...Object.entries(drops).sort((a, b) => b[1] - a[1]).map(([reason, n]) => `- ${n}: the sentence ${reason}`),
     '',
-    '## No text search',
+    `## Grammar Patterns with fewer than ${FEW} questions`,
     '',
-    ...table(patterns.filter((p) => !p.re)),
-    ...LEVELS.flatMap((level) => ['', `## ${level}`, '', ...table(patterns.filter((p) => p.level === level && p.re).sort((a, b) => count(a) - count(b)))]),
+    'Every pattern has a text search. A pattern with 0 Tatoeba sentences has none that a native speaker owns, with an English translation and 8 to 40 characters.',
+    '',
+    ...LEVELS.flatMap((level) => {
+      const few = patterns.filter((p) => p.level === level && count(p) < FEW).sort((a, b) => count(a) - count(b))
+      return [`- ${level}: ${few.length ? few.map((p) => `${p.pattern} (${count(p)})`).join(', ') : 'none'}`]
+    }),
+    ...LEVELS.flatMap((level) => ['', `## ${level}`, '', ...table(patterns.filter((p) => p.level === level).sort((a, b) => count(a) - count(b)))]),
   ]
   writeFileSync(reportPath, text.join('\n') + '\n')
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { checkSayIt, isSayItReply, rubyParts, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
 import { readDir } from './build-grammar-sentences.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
+import { passed, readStore } from './say-it-check.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const patterns = Object.fromEntries(readPatterns(readDir(join(root, 'content', 'grammar'))).map((p) => [p.slug, p]))
@@ -54,6 +55,18 @@ describe('the shipped Say It questions (issue #213)', () => {
     const kana = (ja) => sayItParts(ja).flatMap(({ parts }) => parts.map((p) => p.ruby ?? p.text)).join('')
     const refused = questions.flatMap((q) => [q.ja, ...q.others].flatMap((ja) => [sayItText(ja), kana(ja)]).filter((reply) => !isSayItReply(reply, q) || !/matches/.test(checkSayIt(reply, q).note)))
     expect(refused).toEqual([])
+  })
+
+  it('each passed the AI check with their current content (issue #219)', () => {
+    const store = readStore()
+    // Build and check again: npm run build-say-it, then npm run say-it-check.
+    expect(questions.filter((q) => !passed(q, store)).map((q) => `${q.pattern} ${q.tatoeba}`)).toEqual([])
+  })
+
+  it('come from a text search that every Grammar Pattern has, and that finds the examples of the last 20 (issue #219)', () => {
+    expect(Object.values(patterns).filter((p) => !p.re).map((p) => p.slug)).toEqual([])
+    const last = 'de-means de-place ga-subject ka-or kara-from kara-iu-to-kara-itte koto-da koto-instruction koto-kara koto-wa-ga kute-de mo mono-dakara-mono-de mono-de-wa-nai mono-ga-aru ni-destination ni-indirect-object ni-shite-mo o-kikkake-ni to-and'
+    expect(last.split(' ').flatMap((slug) => patterns[slug].known.filter((ja) => !patterns[slug].re.test(ja)))).toEqual([])
   })
 
   it('have main words with a reading and a meaning, and none of them is the Target Pattern (issue #215)', () => {

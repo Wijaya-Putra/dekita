@@ -6,6 +6,7 @@
 // Each result is stored in scripts/say-it-checks.json by a hash of what the AI saw, after each call: a run that stops goes on where it stopped,
 // and an unchanged question is never checked again. build-say-it.mjs leaves out every question that failed. So: build, check, and build again
 // until no question is unchecked. Do not repair a failed question by hand; correct the script that made the fault, or let it go.
+// Before you use another model or more questions in one call, run the trial: it must find the planted faults.
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -91,7 +92,7 @@ function readVerdict(text) {
 export class UsageLimit extends Error {}
 
 /** Asks a new headless Claude Code session without tools, settings or project files, as in ai-check.mjs. */
-function askJudge(prompt) {
+export function askJudge(prompt) {
   const args = ['-p', '--model', MODEL, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA), '--system-prompt', SYSTEM]
   return new Promise((done, reject) => {
     const child = execFile('claude', args, { cwd: tmpdir(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {

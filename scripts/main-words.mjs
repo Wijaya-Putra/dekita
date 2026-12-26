@@ -180,7 +180,7 @@ const LIGHT = ['する', 'ある', '有る', 'いる', '居る', 'なる', '成�
 const isMain = (t) => !LIGHT.includes(t.basic) && KIND_OF_POS[t.pos] && !['数', '非自立', '接尾', '代名詞', 'ナイ形容詞語幹'].includes(t.detail) && !t.isName && !t.isCounter
 const LONGEST = 5
 /** After these the noun keeps its meaning: お誕生日. After another prefix it is a part of a longer word: 密度 in 親密度. */
-const FREE_PREFIXES = new Set(['お', 'ご', '御', '約', '各', '全', '新', '大', '小', '古', '毎', '元', '同', '両', '第', '超', '真', '名'])
+const FREE_PREFIXES = new Set(['お', 'ご', '御', '約', '各', '全', '新', '大', '小', '古', '毎', '元', '同', '両', '第', '超', '真', '名', '今', '次'])
 /** ひずみが is a noun, and kuromoji can take it for the verb ひずむ. Before に it can be the purpose: 買いに行く. */
 const isNounOfVerb = (token, next) => token.pos === '動詞' && token.conjugated === '連用形' && next?.pos === '助詞' && ['が', 'を', 'の'].includes(next.surface)
 
