@@ -39,11 +39,11 @@ const KANA = /^[\p{sc=Hiragana}\p{sc=Katakana}ー]+$/u
 const HIRAGANA = /^[\p{sc=Hiragana}ー]+$/u
 const MARK = /^[^\p{L}\p{N}ー々%％]+$/u
 /** Words that a sentence nearly always has in kana, by reading. Any other Word in short kana is more often a part of something else. */
-const IN_KANA = new Set('する くる いく ある いる なる できる やる もらう くれる あげる くださる いただく しまう いい ほしい わかる いらっしゃる おっしゃる なさる みる おく いう かける うるさい おいしい きれいだ たくさんだ だめだ つく つける やめる すてきだ ひどい すごい うれしい かわいい'.split(' '))
+const IN_KANA = new Set('する くる いく ある いる なる できる やる もらう くれる あげる くださる いただく しまう いい ほしい わかる いらっしゃる おっしゃる なさる みる おく いう かける うるさい おいしい きれいだ たくさんだ だめだ つく つける やめる すてきだ ひどい すごい うれしい かわいい うまい よい'.split(' '))
 /** These Forms stand only before some words, so they are a last choice. */
 const isStem = (kind: string) => kind.endsWith('stem')
 /** A verb stem before these is a part of its own: 使い|方, 買い|に|行く. */
-const AFTER_STEM = /^(?:方|かた|すぎ|過ぎ|やす|にく|づら|始め|はじめ|続け|つづけ|終わ|おわ|たが|、|に(?:[行来い]|出か))/
+const AFTER_STEM = /^(?:方|かた|すぎ|過ぎ|やす|にく|づら|始め|出[さしすせそ]|だ[しすせそ]|合[いうわえっ]|なさい|はじめ|続け|つづけ|終わ|おわ|たが|、|に(?:[行来い]|出か))/
 
 /** The part of a Word that all its Forms keep: 食べ, 勉強, 静か. */
 function stemOf(text: string, group: string): string {
@@ -59,7 +59,7 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
     if (NOT_WORDS.has(key) && !helper) return
     const { dictionary, reading, group } = word
     // 雨が降る is a Word of the site, but its parts explain more.
-    if (/.[がを]\p{sc=Han}|^(?:こと|事)[がはも]/u.test(dictionary)) return
+    if (/.[がを]\p{sc=Han}|^(?:こと|事|わけ|訳)[がはも]/u.test(dictionary)) return
     const inKana = KANA.test(dictionary) || IN_KANA.has(reading)
     if (!helper && !ALWAYS.test(group)) {
       const kana = stemOf(reading, group)
@@ -71,6 +71,8 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
       if (form.kind === 'ない stem') continue
       for (const spelling of new Set([form.kanji, form.kana])) {
         if (!text.includes(spelling)) continue
+        // いる in kana is 居る, and にはいられない is は and いられない.
+        if (!HAN.test(spelling) && (dictionary === '要る' || /^はい[られ]/.test(spelling))) continue
         // Without a kanji, a short text can be a part of something else.
         if (!HAN.test(spelling) && ((!inKana && (spelling.length < 3 || isStem(form.kind) || group === 'suru' || form.kind === 'bare form')) || (spelling.length < 2 && !helper))) continue
         here.set(spelling, [...(here.get(spelling) ?? []), form])
@@ -241,6 +243,8 @@ function fits(use: WordUse, form: WordForm, before: string, next: string): boole
   if (isStem(form.kind)) return (stemFits(form.kind, next) && next !== '') || /^[、,]/.test(next) || (form.kind === 'ます stem' && AFTER_STEM.test(next))
   // な and に belong to the Word only when something follows.
   if (form.kind === 'な form') return /^[^。、！？!?]/.test(next)
+  // 転校したそう is hearsay. 食べたそう of 食べたい needs に or な after it.
+  if (form.aux === 'desire' && form.kind === 'sou' && /たそう$/.test(form.kana) && !/^[になだ]/.test(next)) return false
   // す and し alone are no word, and して in そして is not する.
   if (use.word.dictionary === 'する' && /(?:そ|ど)$/.test(before)) return false
   return true
@@ -252,6 +256,9 @@ function fixedFits(spelled: string, before: string, next: string): boolean {
   if (spelled === 'な') return /(?:よう|みたい|そう)$/.test(before) || (before !== '' && /^(?:$|[。！？!?]|の[？?。]|ん(?:で|だ))/.test(next))
   if (spelled === 'お' || spelled === 'ご') return /^\p{sc=Han}/u.test(next)
   if (spelled === 'わ') return before !== '' && /^(?:$|[。！!よね])/.test(next)
+  if (spelled === 'なさい') return /[いきぎしちにびみりえけげせてねべめれ]$/.test(before)
+  if (spelled === 'っぽい') return before !== ''
+  if (spelled === 'さ') return before !== '' && /^[、。]/.test(next)
   if (spelled === 'し') return /[いだるすつくうむぬぶぐた]$/.test(before) && /^(?:$|[、。])/.test(next)
   if (spelled === 'つつ' || spelled === 'がち' || spelled === 'ながら' || spelled === 'くせに' || spelled === 'とおり' || spelled === 'っけ') return before !== ''
   if (spelled === 'す') return next.startsWith('べき')
@@ -278,7 +285,7 @@ function joinSuru(tokens: Token[]): Token[] {
   for (const token of tokens) {
     const last = out.at(-1)
     const suru = token.uses.find(({ word }) => word.dictionary === 'する')
-    if (suru && last?.kind === 'noun' && last.text.length > 1 && !HIRAGANA.test(last.text)) {
+    if (suru && last?.kind === 'noun' && last.text.length > 1 && !/\p{sc=Hiragana}$/u.test(last.text)) {
       const noun = last.text
       const kana = last.nouns[0].readings[0]
       const word: Word = { ...suru.word, dictionary: `${noun}する`, reading: `${kana}する`, word: noun, meaning: `${last.nouns[0].meanings[0]} (as a verb)`, level: undefined }
@@ -300,10 +307,19 @@ function joinUnknown(tokens: Token[]): Token[] {
     } else if (last && token.kind === 'unknown' && /^\p{sc=Hiragana}/u.test(token.text) && isBrokenOff(last)) {
       // 変|えよい and 飲め|なし are each one wrong Form, so the first half must not read as a word.
       out[out.length - 1] = { ...token, text: last.text + token.text, start: last.start }
+    } else if (last && isCompound(last, token)) {
+      // 取り|やめた is one verb that the site does not have.
+      out[out.length - 1] = { ...token, kind: 'unknown', uses: [], nouns: [], text: last.text + token.text, start: last.start }
     } else out.push({ ...token })
   }
   return out
 }
+
+/** The stem of a verb straight before another verb. お手伝いできる is not one: the noun takes する. */
+const isCompound = (last: Token, token: Token) =>
+  token.kind === 'word' &&
+  (last.kind === 'noun' ? last.text !== '少し' && /^\p{sc=Han}[きぎしちにびみり]$/u.test(last.text) : /\p{sc=Han}\p{sc=Hiragana}+$/u.test(last.text) && last.uses.length > 0 && last.uses.every(({ forms }) => forms.some((form) => form.kind === 'ます stem') && forms.every((form) => isStem(form.kind)))) &&
+  token.uses.every(({ word, helper }) => !helper && ['godan', 'ichidan'].includes(word.group) && !/^(?:できる|いただく|くださる|なさる|いたす|もらう)$/.test(word.reading))
 
 /** A part that cannot stand before unknown kana: one kanji alone, or a stem or a command. */
 const isBrokenOff = ({ kind, text, uses }: Token) =>

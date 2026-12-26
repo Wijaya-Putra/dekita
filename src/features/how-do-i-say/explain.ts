@@ -4,7 +4,7 @@ import { formGloss, type JlptLevel, type Rules } from '@/engine'
 import { formName, wordForms, type WordForm } from '@/engine/wordForms'
 import type { Noun } from '@/lib/nouns'
 import {
-  AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, QUESTION_WORDS, QUOTE_VERBS,
+  AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, PURPOSES, QUESTION_WORDS, QUOTE_VERBS,
   TAKES_GA, TIME_WORDS, TOGETHER_VERBS, TOOLS, VEHICLES,
 } from './grammarWords'
 import { splitParts, type SplitData, type Token, type WordUse } from './parts'
@@ -55,7 +55,7 @@ const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && 
 const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
 const isBare = (token: Token | undefined) => isWord(token) && formsOf(token).every((f) => f.kind === 'bare form')
 /** A noun, or a な-adjective that stands as one. */
-const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|とおり|通り|たち|さん)$/.test(token.text))
+const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|多く|とおり|通り|たち|さん)$/.test(token.text))
 /** A Word that can end a sentence: a verb, an い-adjective, or a な-adjective or a noun with だ. */
 const isPredicate = (token: Token | undefined) =>
   (isWord(token) && !isBare(token) && has(token, (f) => !STEMS.test(f.kind) && !['な form', 'に form', 'く form', 'bare form', 'te-form', 'nagara'].includes(f.kind))) || (token?.kind === 'fixed' && /^(?:でしょう|だろう|かもしれな|かもしれま|んで|んだ|ので|のだ|べき|ある$|である|みたい)/.test(token.text) && token.text !== 'ので')
@@ -97,6 +97,8 @@ function usesOf(token: Token, before: Token | undefined, english: string): WordU
   const wants = isParticle(before, 'を') ? /^(?:おこなう|あける|いれる)$/ : isParticle(before, 'が') || isParticle(before, 'に') || isParticle(before, 'へ') ? /^(?:いく|はいる|あく)$/ : null
   const chosen = wants && uses.find((use) => wants.test(use.word.reading))
   if (chosen) return [chosen]
+  // 待たされた is 待つ, and 待たす is rare.
+  if (uses[0].word.level && uses.slice(1).every((use) => !use.word.level)) return [uses[0]]
   const own = new Set(englishWords(english))
   const meant = uses.filter((use) => englishWords(use.word.meaning.replace(/\([^)]*\)/g, '')).some((word) => own.has(word)))
   return meant.length === 1 ? meant : uses
@@ -222,7 +224,8 @@ class Reader {
     if (texts(i, 'こと', 'が') || texts(i, 'こと', 'は') || texts(i, 'こと', 'も')) {
       if (reads(i + 2, 'できる') && isPlainNonPast(before)) return say(i + 2, 'can ~', `ことができる after the dictionary form means “can ~”.`, 'koto-ga-dekiru')
       if (reads(i + 2, 'ある') && isPast(before)) return say(i + 2, 'to have (ever) done', 'ことがある after the past means that you have the experience.', 'ta-koto-ga-aru')
-      if (reads(i + 2, 'ある') && isPlainNonPast(before)) return say(i + 2, 'there are times when', 'ことがある after the dictionary form means that it happens sometimes.', 'koto-ga-aru')
+      // 他にすることがある is “something to do”.
+      if (reads(i + 2, 'ある') && isPlainNonPast(before) && before!.uses[0].word.dictionary !== 'する') return say(i + 2, 'there are times when', 'ことがある after the dictionary form means that it happens sometimes.', 'koto-ga-aru')
     }
     if (texts(i, 'こと', 'に') && isPlainNonPast(before)) {
       if (reads(i + 2, 'する') || reads(i + 2, 'きめる')) return say(i + 2, 'to decide to ~', `こと makes a noun of the verb before it, and に marks what you decide on.`, 'koto-ni-suru')
@@ -240,6 +243,9 @@ class Reader {
       const no = has(tokens[i + 2], (f) => f.negative)
       return say(i + 2, no ? 'there is no need to ~' : 'to need to ~', `必要 is a noun, “need”, so the verb before it goes in the dictionary form.`)
     }
+    if (texts(i, 'わけ', 'が') && isWord(tokens[i + 2]) && tokens[i + 2].text.startsWith('な')) return say(i + 2, 'there is no way that', 'わけがない after a plain Form says that something cannot be true.', 'wake-ga-nai')
+    if (texts(i, 'わけ', 'に', 'は') && isWord(tokens[i + 3]) && reads(i + 3, 'いく')) return say(i + 3, 'cannot (it would be wrong)', 'わけにはいかない after the dictionary form says that you cannot do it, because it would not be right.', 'wake-ni-wa-ikanai')
+    if (texts(i, 'ところ') && isCopula(tokens[i + 1]) && isPast(before)) return say(i + 1, 'to have just done', 'ところだ after the past means that it ended a moment ago.', 'ta-tokoro')
     if (texts(i, 'つもり') && isPlainNonPast(before) && isCopula(tokens[i + 1])) return say(i + 1, 'to intend to ~', 'つもり after the dictionary form says what you plan to do.', 'tsumori')
     if (texts(i, 'はず') && isPredicate(before) && isCopula(tokens[i + 1])) return say(i + 1, 'should be; is expected to', 'はず after a plain Form says what you expect for a good reason.', 'hazu-da')
     if (texts(i, 'に') && (reads(i + 1, 'ちがいない') || (texts(i + 1, '違い') && reads(i + 2, 'ある')))) return say(reads(i + 1, 'ちがいない') ? i + 1 : i + 2, 'must be; without a doubt', 'に違いない after a plain Form or a noun says that you are sure.', 'ni-chigai-nai')
@@ -264,6 +270,7 @@ class Reader {
       if (texts(i + 1, 'に')) return say(i + 1, 'like; as; so that', '')
     }
     if (texts(i, 'に') && has(before, (f) => f.kind === 'sou') && isWord(tokens[i + 1])) return say(i, '(how)', 'に after 〜そう goes with the verb after it.', 'sou-da-appearance')
+    if (texts(i, 'でも') && reads(i + 1, 'ある') && isNoun(before)) return say(i + 1, 'to be ~ too', 'でもある is である, the written word for だ, with も, “also”.')
     if (texts(i, 'お') && texts(i + 2, 'ください')) {
       const asked = tokens[i + 1]
       this.add(i, i + 2, `please ~: ${asked.uses.length ? wordMeaning(asked.uses[0]) : nounMeaning(asked.text, asked.nouns, this.english)}`, ['お, the ます stem of a verb and ください make a very polite request.'])
@@ -406,8 +413,8 @@ class Reader {
     } else {
       const reason = this.place(i, use, form)
       // Why the Form stands here says more than the name of the dictionary form.
-      if (!(formName(form) === 'dictionary form' && (reason || afterTe || from < i))) why.push(formText(token, use, form, !(next && ((isWord(next) && AFTER_TE[readingOf(next)]) || isParticle(next)))))
-      why.push(stepsText(token, use, form, this.data.rules, this.data.words), reason)
+      if (!/^(?:ください|下さい)$/.test(token.text) && !(formName(form) === 'dictionary form' && (reason || afterTe || from < i))) why.push(formText(token, use, form, !(next && ((isWord(next) && AFTER_TE[readingOf(next)]) || isParticle(next) || !/^[、,]/.test(next.text)))))
+      if (!/^(?:ください|下さい)$/.test(token.text)) why.push(stepsText(token, use, form, this.data.rules, this.data.words), reason)
       this.found(form.aux === 'progressive' && has(token, (f) => f.negative) ? 'te-iru' : PATTERN_OF_AUX[form.aux], this.kindPattern(form, use, next))
     }
     this.add(from, i, meaning, why)
@@ -445,7 +452,7 @@ class Reader {
     const { group } = use.word
     if (!next) return ''
     if (form.kind === 'te-form') {
-      if (next.kind === 'mark') return 'The te-form joins it to the next part: “~ and…”. It can also give the reason.'
+      if (/^[、,]/.test(next.text)) return 'The te-form joins it to the next part: “~ and…”. It can also give the reason.'
       if (isWord(next) && AFTER_TE[readingOf(next)]) return `The verb before ${baseOf(next)} goes in the te-form.`
       return ''
     }
@@ -464,7 +471,7 @@ class Reader {
     }
     if (form.kind || form.polite) return ''
     // Plain Forms.
-    if (isNoun(next) && !next.fixed && form.kind === '') {
+    if (isNoun(next) && next.kind !== 'unknown' && !next.fixed && form.kind === '') {
       if (group === 'na-adjective') return ''
       if (['i-adjective', 'ii'].includes(group)) return form.past || form.negative ? `It goes straight before the noun ${next.text}.` : `${token.text} is an い-adjective, so it goes straight before a noun.`
       return `A verb goes in a plain Form straight before the noun that it describes (${next.text}).`
@@ -544,6 +551,7 @@ class Reader {
         if (isPredicate(before) || (isWord(before) && has(before, (f) => f.kind === 'な form'))) {
           if (next?.text === 'か') return say('(question)', 'の before か asks for an explanation.')
           if (isEnd) return say('(question)', 'の at the end asks a soft question in casual speech.')
+          if (next?.text.startsWith('かもしれ')) return NO_REASON
           if (isWord(before) && isAdjective(before.uses[0])) return say('the one; that', 'の after an adjective stands for a noun: “the ~ one” or “that it is ~”.', 'no-koto-nominalizer')
           return say('~ing; that', `の turns ${before!.text} into a noun.`, 'no-koto-nominalizer')
         }
@@ -562,7 +570,7 @@ class Reader {
         if (isPredicate(before)) return say('because; so', 'から after a sentence gives the reason.', 'kara-reason')
         return noun ? say('from', 'から marks where or when something starts, or who or what it comes from.', 'kara-from') : NO_REASON
       case 'のに':
-        return next?.kind === 'mark' ? say('although', 'のに between two sentences means “although”, often with surprise or regret.', 'noni-although') : { ...NO_REASON, link: undefined }
+        return next?.kind === 'mark' && !(isPlainNonPast(before) && has(before, (f) => !f.negative && !f.aux) && !isAdjective(before!.uses[0])) ? say('although', 'のに between two sentences means “although”, often with surprise or regret.', 'noni-although') : { ...NO_REASON, link: undefined }
       case 'くらい':
       case 'ぐらい':
         return before?.kind === 'number' ? say('about', `${token.text} after a number means “about”.`, 'kurai-gurai') : NO_REASON
@@ -597,6 +605,8 @@ class Reader {
     if (!found) return none
     // A place does not answer or give: 学校に電話する is fine, but the text speaks of a person.
     if (found[1].includes('the person') && this.isPlace(before!)) return none
+    const goal = found[2] === 'ni-destination' && MOVE_VERBS.has(readingOf(pred)) && !this.isPlace(before!)
+    if (goal) return PURPOSES.test(noun) ? say('for', `に marks what you ${verb === '来る' ? 'come' : 'go'} for, with ${verb}.`) : say('to', `に marks the goal of ${verb}.`, found[2])
     return say('to; in; at', found[1].replace('#', verb), found[2])
   }
 

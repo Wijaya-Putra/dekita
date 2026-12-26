@@ -103,6 +103,20 @@ export const FIXED: Record<string, FixedWord> = {
   頃: { meaning: 'the time when; about', slug: 'goro' },
   どころか: { meaning: 'far from', slug: 'dokoro-ka' },
   なあ: particle('(feeling)', 'なあ at the end shows a feeling.'),
+  なさい: { meaning: 'do ~!', why: 'なさい after the ます stem of a verb is a firm command, such as from a parent.', slug: 'nasai' },
+  っぽい: { meaning: '-ish; like', slug: 'ppoi' },
+  はじめて: { meaning: 'for the first time' },
+  わたし: { meaning: 'I; me' },
+  あと: { meaning: 'after; the rest' },
+  のみ: { meaning: 'only', slug: 'nomi' },
+  すら: particle('even', 'すら is a strong “even”, in written Japanese.', 'sura'),
+  すぐに: { meaning: 'at once; soon' },
+  さあ: { meaning: 'well; come on' },
+  さ: particle('(softens the talk)'),
+  多く: { meaning: 'many; much' },
+  であった: { meaning: 'was', why: 'であった is the written word for だった.' },
+  としたら: { meaning: 'if; supposing', slug: 'to-sureba-to-shitara' },
+  とすれば: { meaning: 'if; supposing', slug: 'to-sureba-to-shitara' },
   ぜひ: { meaning: 'by all means; really' },
   それに: { meaning: 'besides; also' },
   そこで: { meaning: 'so; then; there' },
@@ -193,17 +207,23 @@ export const HELPERS: Record<string, { word: Word; why: string; slug: string }> 
   続ける: { word: helper('続ける', 'ichidan', 'to keep ~ing'), why: 'After the ます stem of a verb, 続ける means “to keep ~ing”.', slug: 'hajimeru-owaru-tsuzukeru' },
   終わる: { word: helper('終わる', 'godan', 'to finish ~ing'), why: 'After the ます stem of a verb, 終わる means “to finish ~ing”.', slug: 'hajimeru-owaru-tsuzukeru' },
   たがる: { word: helper('たがる', 'godan', 'to want to ~'), why: 'たがる goes after the ます stem of a verb, for what somebody else wants.', slug: 'tagaru' },
+  がたい: { word: helper('がたい', 'i-adjective', 'hard to ~'), why: 'がたい goes after the ます stem of a verb: “hard to do”, in written Japanese.', slug: 'gatai' },
+  出す: { word: helper('出す', 'godan', 'to start to ~'), why: 'After the ます stem of a verb, 出す means that something starts suddenly, or that it comes out.', slug: 'dasu' },
+  だす: { word: helper('だす', 'godan', 'to start to ~'), why: 'After the ます stem of a verb, だす means that something starts suddenly, or that it comes out.', slug: 'dasu' },
+  合う: { word: helper('合う', 'godan', 'each other'), why: 'After the ます stem of a verb, 合う means that people do it to each other.', slug: 'au' },
   だ: { word: helper('だ', 'copula', 'to be'), why: '', slug: 'da' },
   らしい: { word: helper('らしい', 'i-adjective', 'it seems; I hear; typical of'), why: 'らしい goes straight after a noun or a plain Form.', slug: 'rashii' },
 }
 HELPERS.過ぎる.word.reading = 'すぎる'
 HELPERS.始める.word.reading = 'はじめる'
 HELPERS.続ける.word.reading = 'つづける'
+HELPERS.出す.word.reading = 'だす'
+HELPERS.合う.word.reading = 'あう'
 HELPERS.終わる.word.reading = 'おわる'
 
 /** Entries of the Word list that are an ending or a whole expression, so they are no part of their own. */
 export const NOT_WORDS = new Set(
-  '学生だ そうだ みたいだ らしい たい がる たがる っぽい される させる したい となる しかない べきではない でもない までもない ではない じゃない ないといけない でしかない にくい ちゃう てる しようと いいね どこにもない どうにもならない と とく めく どうぞ どうか しない ひょっと とんとんだ ＯＵＴだ Ｈだ Ｈ ＯＮ ＯＫ ＫＯ それらしい 来る(きたる) 在る; 有る つかえる 為る 成る 居る 有る 在る'.split(' '),
+  '学生だ 様になる そうだ みたいだ らしい たい がる たがる っぽい される させる したい となる しかない べきではない でもない までもない ではない じゃない ないといけない でしかない にくい ちゃう てる しようと いいね どこにもない どうにもならない と とく めく どうぞ どうか しない ひょっと とんとんだ ＯＵＴだ Ｈだ Ｈ ＯＮ ＯＫ ＫＯ それらしい 来る(きたる) 在る; 有る つかえる 為る 成る 居る 有る 在る'.split(' '),
 )
 
 /** Meanings that read better in a sentence than the short one of the Word list. */
@@ -230,6 +250,8 @@ export const NI_VERBS: Array<[words: string[], why: string, slug?: string]> = [
   ['おどろく びっくりする かんどうする まんぞくする こまる つかれる おこる がっかりする しつぼうする かんしゃする'.split(' '), 'に marks what causes the feeling, with #.'],
   ['ごうかくする しっぱいする せいこうする さんかする しゅっせきする まける かつ なれる きづく にる よる かんする たいする'.split(' '), '# takes に for the thing that it is about.'],
 ]
+/** Nouns that say what somebody goes for. A noun such as 見送り, which ends like a ます stem, is one of them too. */
+export const PURPOSES = /^(?:旅行|散歩|食事|仕事|出張|留学|見学|観光|参加|\p{sc=Han}+[いきぎしちにびみり])$/u
 /** Verbs that move through a place or leave one, by reading: their を marks no object. */
 export const PATH_VERBS = new Set('あるく わたる とおる はしる さんぽする とぶ まがる すぎる こえる のぼる およぐ すすむ とおりすぎる よこぎる'.split(' '))
 export const LEAVE_VERBS = new Set('でる おりる そつぎょうする はなれる さる しゅっぱつする'.split(' '))
@@ -249,12 +271,12 @@ export const TIME_WORDS = /(?:時|時半|曜日|月|年|日|朝|晩|夜|昼|頃|
 export const QUESTION_WORDS = /^(?:何|なに|なん|誰|だれ|どこ|いつ|どう|なぜ|どうして|どの|どれ|どちら|どんな|いくつ|いくら)/
 export const PRONOUNS = new Set('私 僕 俺 彼 彼女 あなた 君 誰 これ それ あれ どれ ここ そこ あそこ どこ 私たち 彼ら みんな 皆 自分 だれ わたし'.split(' '))
 /** Kana nouns that are more often two parts: いる and か, はい and り. */
-export const NOT_NOUNS = new Set('いるか よりも までも とかく それな たので ことに ともに'.split(' '))
+export const NOT_NOUNS = new Set('ジョン いるか よりも までも とかく それな たので ことに ともに'.split(' '))
 /** Kana nouns and adverbs of 1 or 2 letters that are common. Any other short kana text is more often a part of something else: はか, かに, ない. */
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
 /** Nouns whose first JMdict meaning is a rare one. */
 export const NOUN_MEANINGS: Record<string, string> = {
-  前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
+  前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
 }
 /** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
 export const VARIANTS: Record<string, string> = {
