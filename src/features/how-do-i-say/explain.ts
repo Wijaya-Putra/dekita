@@ -20,6 +20,8 @@ export interface Part {
   why: string[]
   /** What can be wrong with the part. */
   warning?: string
+  /** The site does not have the part, but nothing is wrong with a name. */
+  note?: string
   /** A page that explains more. */
   link?: { href: string; text: string }
 }
@@ -177,7 +179,7 @@ class Reader {
     this.data = data
   }
 
-  add(from: number, to: number, meaning: string, why: string[], more: Pick<Part, 'warning' | 'link'> = {}) {
+  add(from: number, to: number, meaning: string, why: string[], more: Pick<Part, 'warning' | 'note' | 'link'> = {}) {
     const tokens = this.tokens.slice(from, to + 1)
     this.parts.push({ text: tokens.map((t) => t.text).join(''), start: tokens[0].start, end: tokens.at(-1)!.end, meaning, why: why.filter(Boolean), ...more })
   }
@@ -195,7 +197,7 @@ class Reader {
       if (!isWord(token) || isBare(token) || !has(token, (f) => !['に form', 'く form', 'な form'].includes(f.kind))) continue
       if (isCopula(token)) return null
       const next = this.tokens[j + 1]
-      return j === i + 1 || !(isPlain(token) && (isNoun(next) || isParticle(next, 'の') || next?.kind === 'fixed')) ? token : null
+      return j === i + 1 || !(isPlain(token) && (isNoun(next) || isParticle(next, 'の') || (next?.kind === 'fixed' && !/^(?:が|から|けど|けれど|ので|のに|し|と|か|よ|ね|な|わ)$/.test(next.text)))) ? token : null
     }
     return null
   }
@@ -292,7 +294,7 @@ class Reader {
     if (token.kind === 'unknown') {
       const isName = /^[\p{sc=Katakana}ー]+$/u.test(token.text)
       const last = this.particles(i)
-      this.add(i, last.end, '', last.why, { warning: isName ? `The site does not have ${token.text}. It can be a name.` : `The site does not know ${token.text}. It can be a mistake of the translator, so check it in another dictionary.`, link: last.link })
+      this.add(i, last.end, '', last.why, { ...(isName ? { note: `The site does not have ${token.text}. It can be a name.` } : { warning: `The site does not know ${token.text}. It can be a mistake of the translator, so check it in another dictionary.` }), link: last.link })
       return last.end
     }
     if (isNoun(token) && !(token.kind === 'fixed' && !next)) return this.noun(i)

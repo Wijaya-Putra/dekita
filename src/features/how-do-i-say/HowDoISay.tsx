@@ -7,14 +7,11 @@ import { RubyText } from '@/components/ui/ruby-text'
 import { cn } from '@/lib/utils'
 import { browserTranslator } from './browserTranslator'
 import { Explained } from './Explained'
-import type { NounRow } from './nounRows'
-import type { ReadingData, ReadText } from './readings'
-import { readSentence, type Sentence } from './sentence'
-import { browserSplitter } from './splitter'
+import { browserReader } from './reader'
+import type { ReadText } from './readings'
+import type { Sentence } from './sentence'
 import { DOWNLOAD_BYTES, DownloadError, type Translator } from './translator'
 
-const WORDS_URL = '/how-do-i-say/words.json'
-const NOUNS_URL = '/how-do-i-say/nouns.json'
 /** Longer than this, the wait for the Japanese gets a message. */
 const SHORT_WAIT = 300
 
@@ -35,32 +32,10 @@ const SPOKEN: Partial<Record<State['name'], string>> = {
   unsupported: 'This browser cannot run the translator',
 }
 
-interface SiteData {
-  readings: ReadingData
-  nouns: NounRow[]
-}
-let loaded: SiteData | null = null
-/** What the site knows about Japanese. Always the whole of it, so that no request tells which words the sentence has. */
-async function loadData(): Promise<SiteData | null> {
-  if (loaded) return loaded
-  try {
-    const [words, nouns] = await Promise.all([WORDS_URL, NOUNS_URL].map((url) => fetch(url)))
-    if (words.ok && nouns.ok) loaded = { readings: await words.json(), nouns: await nouns.json() }
-  } catch {
-    // The Japanese shows alone, and the learner can try again.
-  }
-  return loaded
-}
-
-/** The furigana and the explanation, or null when their data does not load. */
-async function read(japanese: string, english: string, data: Promise<SiteData | null>): Promise<Sentence | null> {
-  const site = await data
-  return site && readSentence(japanese, english, site.readings, site.nouns, browserSplitter)
-}
-
 /** "How do I say…?": the learner's own English as a Machine Translation. The sentence must stay in the browser: never put it into a URL, a request or a log. */
 export function HowDoISay({ translator: given }: { translator?: Translator }) {
   const [translator] = useState(() => given ?? browserTranslator())
+  const [reader] = useState(browserReader)
   const [english, setEnglish] = useState('')
   const [invalid, setInvalid] = useState(false)
   const [state, setState] = useState<State>({ name: 'start' })
@@ -77,8 +52,9 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
       download.current?.abort()
       download.current = null
       translator.close()
+      reader.close()
     },
-    [translator],
+    [translator, reader],
   )
 
   // The pressed button is gone, so a keyboard needs a new place.
@@ -91,19 +67,18 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     const isLast = () => run === lastRun.current
     const slow = setTimeout(() => isLast() && setState({ name: 'working' }), SHORT_WAIT)
     try {
-      const data = loadData()
       await translator.load(() => {}, new AbortController().signal)
       if (!isLast()) return
       const english = sentence.current
       const japanese = await translator.translate(english)
-      const known = await read(japanese, english, data)
+      const known = await reader.read(japanese, english).catch(() => null)
       if (isLast()) setState({ name: 'done', japanese, english, sentence: known })
     } catch (error) {
       if (isLast()) setState({ name: error instanceof DownloadError ? 'failed' : 'unsupported' })
     } finally {
       clearTimeout(slow)
     }
-  }, [translator])
+  }, [translator, reader])
 
   async function find(event: FormEvent) {
     event.preventDefault()
@@ -148,7 +123,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
   }
 
   async function readAgain(japanese: string, english: string) {
-    const known = await read(japanese, english, loadData())
+    const known = await reader.read(japanese, english).catch(() => null)
     setState((now) => (now.name === 'done' && now.japanese === japanese ? { ...now, sentence: known } : now))
   }
 

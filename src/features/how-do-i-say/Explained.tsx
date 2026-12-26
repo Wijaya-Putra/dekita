@@ -34,8 +34,11 @@ export function Explained({ explanation: { parts, patterns } }: { explanation: E
           <ul role="list" className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             {basic.map(({ slug, pattern, level }) => (
               <li key={slug} className="flex items-center gap-1.5">
-                <Link href={`/grammar/${slug}`} prefetch={false} className="inline-block py-2 font-semibold underline underline-offset-4">
-                  <PatternName pattern={pattern} labelClassName="text-sm font-normal" />
+                <Link href={`/grammar/${slug}`} prefetch={false} className="group inline-block py-1.5 font-semibold">
+                  {/* A line of its own, because an underline does not reach the inline-flex names. */}
+                  <span className="border-b border-current group-hover:border-b-2">
+                    <PatternName pattern={pattern} labelClassName="text-sm font-normal" />
+                  </span>
                 </Link>
                 <span className="text-ink-soft text-sm">{level}</span>
               </li>
@@ -47,18 +50,23 @@ export function Explained({ explanation: { parts, patterns } }: { explanation: E
   )
 }
 
-function PartRow({ part: { text, meaning, why, warning, link } }: { part: Part }) {
+function PartRow({ part: { text, meaning, why, warning, note, link } }: { part: Part }) {
   return (
     <li className="text-17 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-5 gap-y-1 border-b py-3 leading-[1.6] md:grid-cols-[190px_150px_minmax(0,1fr)]">
       <b lang="ja" className="text-22 max-w-[62vw] font-bold wrap-anywhere md:max-w-none">
         {text}
       </b>
       <span className="wrap-anywhere">{meaning || <span className="text-ink-soft">Meaning not known</span>}</span>
-      {(why.length > 0 || warning || link) && (
+      {(why.length > 0 || warning || note || link) && (
         <div className="text-ink-soft col-span-full space-y-1 md:col-span-1 md:col-start-3">
           {warning && (
             <p>
               <b className="text-wrong">Check this part.</b> <MixedText text={warning} />
+            </p>
+          )}
+          {note && (
+            <p>
+              <MixedText text={note} />
             </p>
           )}
           {why.length > 0 && (

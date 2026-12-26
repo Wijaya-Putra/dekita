@@ -109,7 +109,9 @@ describe('Japanese that is wrong or that the site does not know (issue #222)', (
   })
 
   it('says that an unknown word in katakana can be a name', () => {
-    expect(part('トムは学生です。', 'トムは').warning).toBe('The site does not have トム. It can be a name.')
+    const one = part('トムは学生です。', 'トムは')
+    expect(one).toMatchObject({ meaning: '', note: 'The site does not have トム. It can be a name.' })
+    expect(one.warning).toBeUndefined()
   })
 
   it('has no warning in right sentences', () => {
