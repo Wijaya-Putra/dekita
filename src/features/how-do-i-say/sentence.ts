@@ -1,6 +1,6 @@
 import type { WordsMap } from '@/engine'
-import { loadNouns, type Noun } from '@/lib/nouns'
 import { explain, type Explanation } from './explain'
+import { nounsIn, type NounRow } from './nounRows'
 import type { Token } from './parts'
 import { addReadings, type ReadingData, type ReadText } from './readings'
 import type { Splitter } from './splitter'
@@ -20,12 +20,10 @@ function wordsOf(data: ReadingData): WordsMap {
 }
 
 /** The furigana of a Japanese sentence and how it is built. It needs only its arguments, so a changed sentence can be read again. */
-export function readSentence(japanese: string, english: string, data: ReadingData, nouns: Map<string, Noun[]>, split: Splitter): Sentence {
-  const { tokens, ...explanation } = explain(japanese, english, { words: wordsOf(data), rules: data.rules, patterns: data.patterns, nouns }, split)
+export function readSentence(japanese: string, english: string, data: ReadingData, rows: NounRow[], split: Splitter): Sentence {
+  const { tokens, ...explanation } = explain(japanese, english, { words: wordsOf(data), rules: data.rules, patterns: data.patterns, nouns: nounsIn(japanese, rows) }, split)
   return { read: addReadings(japanese, { ...data, nouns: withNouns(tokens, data) }, () => tokens.map((token) => token.text), sureCuts(tokens)), explanation }
 }
-
-export const loadSentence = async (japanese: string, english: string, data: ReadingData, split: Splitter): Promise<Sentence> => readSentence(japanese, english, data, await loadNouns(japanese), split)
 
 /** The readings of the site, and those of JMdict for a noun that the site does not have. */
 function withNouns(tokens: Token[], { nouns }: ReadingData): Record<string, string[]> {

@@ -207,7 +207,7 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
   }
   let place = 0
   for (const token of own) {
-    if (!MARK.test(token)) add(place, token, HIRAGANA.test(token) && token.length === 1 ? 3 : HIRAGANA.test(token) ? 2.7 : 2.1, 'unknown')
+    if (!MARK.test(token)) add(place, token, (HIRAGANA.test(token) && token.length === 1 ? 3 : HIRAGANA.test(token) ? 2.7 : 2.1) + Math.max(0, token.length - 4) * 0.8, 'unknown')
     place += token.length
   }
 
@@ -246,6 +246,8 @@ function fits(use: WordUse, form: WordForm, before: string, next: string): boole
   if (form.kind === 'な form') return /^[^。、！？!?]/.test(next)
   // 転校したそう is hearsay. 食べたそう of 食べたい needs に or な after it.
   if (form.aux === 'desire' && form.kind === 'sou' && /たそう$/.test(form.kana) && !/^[になだ]/.test(next)) return false
+  // 変えよい is a mistake for 変えよう, not 変え and よい.
+  if (use.word.reading === 'よい' && form.kana.startsWith('よ') && !/(?:^|[もがはでばくて、。])$/.test(before)) return false
   // す and し alone are no word, and して in そして is not する.
   if (use.word.dictionary === 'する' && /(?:そ|ど)$/.test(before)) return false
   return true
@@ -324,4 +326,4 @@ const isCompound = (last: Token, token: Token) =>
 
 /** A part that cannot stand before unknown kana: one kanji alone, or a stem or a command. */
 const isBrokenOff = ({ kind, text, uses }: Token) =>
-  (kind === 'noun' && /^\p{sc=Han}$/u.test(text)) || (kind === 'word' && uses.every(({ forms }) => forms.every((form) => ['imperative', 'ます stem', 'ない stem', 'い-adjective stem'].includes(form.kind))))
+  (['noun', 'word'].includes(kind) && /^\p{sc=Han}$/u.test(text)) || (kind === 'word' && uses.every(({ forms }) => forms.every((form) => ['imperative', 'ます stem', 'ない stem', 'い-adjective stem'].includes(form.kind))))

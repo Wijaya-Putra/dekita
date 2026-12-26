@@ -237,7 +237,7 @@ class Reader {
       if (reads(i + 2, 'する')) return say(i + 2, 'to make sure to ~', 'ようにする after a plain Form means that you try to do it.', 'you-ni-suru')
     }
     if (texts(i, 'ほう', 'が') || texts(i, '方', 'が')) {
-      if (reads(i + 2, 'いい') && isPast(before)) return say(i + 2, 'had better ~', 'ほうがいい after the past gives advice: “it is better to ~”.', 'hou-ga-ii')
+      if ((reads(i + 2, 'いい') || reads(i + 2, 'よい')) && isPast(before)) return say(i + 2, 'had better ~', 'ほうがいい after the past gives advice: “it is better to ~”.', 'hou-ga-ii')
     }
     if (texts(i, 'ふり', 'を') && reads(i + 2, 'する')) return say(i + 2, 'to pretend to ~', 'ふりをする after a plain Form means “to pretend”.', 'furi-o-suru')
     if (texts(i, '必要') && (isParticle(tokens[i + 1], 'が') || isParticle(tokens[i + 1], 'は')) && reads(i + 2, 'ある') && isPlainNonPast(before)) {
@@ -250,7 +250,7 @@ class Reader {
     if (texts(i, 'つもり') && isPlainNonPast(before) && isCopula(tokens[i + 1])) return say(i + 1, 'to intend to ~', 'つもり after the dictionary form says what you plan to do.', 'tsumori')
     if (texts(i, 'はず') && isPredicate(before) && isCopula(tokens[i + 1])) return say(i + 1, 'should be; is expected to', 'はず after a plain Form says what you expect for a good reason.', 'hazu-da')
     if (texts(i, 'に') && (reads(i + 1, 'ちがいない') || (texts(i + 1, '違い') && reads(i + 2, 'ある')))) return say(reads(i + 1, 'ちがいない') ? i + 1 : i + 2, 'must be; without a doubt', 'に違いない after a plain Form or a noun says that you are sure.', 'ni-chigai-nai')
-    if (texts(i, 'も') && isTe(before) && reads(i + 1, 'いい')) {
+    if (texts(i, 'も') && isTe(before) && (reads(i + 1, 'いい') || reads(i + 1, 'よい'))) {
       const no = has(before, (f) => f.negative)
       return say(i + 1, no ? 'it is all right not to ~' : 'may ~; it is all right to ~', `もいい after the te-form ${no ? 'of the negative says that something is not necessary' : 'gives or asks for permission'}.`, no ? 'nakute-mo-ii' : 'te-mo-ii')
     }

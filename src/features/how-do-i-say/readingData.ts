@@ -7,6 +7,7 @@ import curated from '@/data/words.json'
 import type { JlptQuestion, Rules, RubyPart, Word } from '@/engine'
 import { GRAMMAR_PATTERNS } from '@/features/grammar/grammarData'
 import { VARIANTS } from './grammarWords'
+import type { NounRow } from './nounRows'
 import type { ReadingData } from './readings'
 
 /** Nouns whose reading depends on the sentence, though the JLPT Drill has only one of the readings, and 紙, which the JLPT Drill has only as the ending し. */
@@ -58,4 +59,13 @@ export function buildReadingData(): ReadingData {
   })
   const patterns = GRAMMAR_PATTERNS.map(({ slug, pattern, level, meaning, match }) => ({ slug, pattern, level, meaning, match }))
   return { words: [...all, ...variants], rules: rulesData as unknown as Rules, nouns: { ...jlptNouns(), ...BY_HAND }, patterns }
+}
+
+/** Every noun and adverb of data/nouns/, once each. The files hold a noun again for each first character of its spellings. */
+export function buildNounRows(): NounRow[] {
+  const folder = join(process.cwd(), 'data/nouns')
+  const rows = readdirSync(folder)
+    .filter((file) => file.endsWith('.json'))
+    .flatMap((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as NounRow[])
+  return [...new Map(rows.map((row) => [JSON.stringify(row), row])).values()]
 }
