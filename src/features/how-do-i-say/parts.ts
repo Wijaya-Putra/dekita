@@ -59,7 +59,7 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
     if (NOT_WORDS.has(key) && !helper) return
     const { dictionary, reading, group } = word
     // 雨が降る is a Word of the site, but its parts explain more.
-    if (/.[がを]\p{sc=Han}/u.test(dictionary)) return
+    if (/.[がを]\p{sc=Han}|^(?:こと|事)[がはも]/u.test(dictionary)) return
     const inKana = KANA.test(dictionary) || IN_KANA.has(reading)
     if (!helper && !ALWAYS.test(group)) {
       const kana = stemOf(reading, group)
@@ -281,7 +281,7 @@ function joinSuru(tokens: Token[]): Token[] {
     if (suru && last?.kind === 'noun' && last.text.length > 1 && !HIRAGANA.test(last.text)) {
       const noun = last.text
       const kana = last.nouns[0].readings[0]
-      const word: Word = { ...suru.word, dictionary: `${noun}する`, reading: `${kana}する`, word: noun, meaning: last.nouns[0].meanings[0], level: undefined }
+      const word: Word = { ...suru.word, dictionary: `${noun}する`, reading: `${kana}する`, word: noun, meaning: `${last.nouns[0].meanings[0]} (as a verb)`, level: undefined }
       const forms = suru.forms.map((form) => ({ ...form, kanji: noun + form.kanji, kana: kana + form.kana }))
       out[out.length - 1] = { ...last, text: noun + token.text, end: token.end, kind: 'word', uses: [{ key: noun, word, forms }] }
     } else out.push(token)
@@ -297,7 +297,14 @@ function joinUnknown(tokens: Token[]): Token[] {
     if (last?.kind === 'unknown' && token.kind === 'unknown') {
       last.text += token.text
       last.end = token.end
+    } else if (last && token.kind === 'unknown' && /^\p{sc=Hiragana}/u.test(token.text) && isBrokenOff(last)) {
+      // 変|えよい and 飲め|なし are each one wrong Form, so the first half must not read as a word.
+      out[out.length - 1] = { ...token, text: last.text + token.text, start: last.start }
     } else out.push({ ...token })
   }
   return out
 }
+
+/** A part that cannot stand before unknown kana: one kanji alone, or a stem or a command. */
+const isBrokenOff = ({ kind, text, uses }: Token) =>
+  (kind === 'noun' && /^\p{sc=Han}$/u.test(text)) || (kind === 'word' && uses.every(({ forms }) => forms.every((form) => ['imperative', 'ます stem', 'ない stem', 'い-adjective stem'].includes(form.kind))))

@@ -95,6 +95,7 @@ export const FIXED: Record<string, FixedWord> = {
   につれて: { meaning: 'as; along with', slug: 'ni-tsurete' },
   ごとに: { meaning: 'every; each', slug: 'goto-ni' },
   では: { meaning: 'well then' },
+  あまりに: { meaning: 'too; so much' },
   もう少し: { meaning: 'a little more' },
   これから: { meaning: 'from now on' },
   たいして: { meaning: '(not) very' },
@@ -254,4 +255,9 @@ export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ こ
 /** Nouns whose first JMdict meaning is a rare one. */
 export const NOUN_MEANINGS: Record<string, string> = {
   前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
+}
+/** A verb whose meaning depends on its noun, as “noun reading”. */
+export const PAIRS: Record<string, string> = {
+  '電話 かける': 'to make (a phone call)', '鍵 かける': 'to lock', '眼鏡 かける': 'to wear (glasses)', 'メガネ かける': 'to wear (glasses)', '時間 かかる': 'to take (time)', 'お金 かかる': 'to cost (money)',
+  '電話 かかる': 'to come in (a phone call)', '傘 さす': 'to put up (an umbrella)', '風邪 ひく': 'to catch (a cold)', '薬 のむ': 'to take (medicine)', '年 とる': 'to get older', '電気 つける': 'to turn on', '気 つける': 'to be careful', '夢 みる': 'to have (a dream)',
 }

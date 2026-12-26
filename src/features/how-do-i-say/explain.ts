@@ -4,7 +4,7 @@ import { formGloss, type JlptLevel, type Rules } from '@/engine'
 import { formName, wordForms, type WordForm } from '@/engine/wordForms'
 import type { Noun } from '@/lib/nouns'
 import {
-  AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PATH_VERBS, PLACE_MEANING, PRONOUNS, QUESTION_WORDS, QUOTE_VERBS,
+  AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, QUESTION_WORDS, QUOTE_VERBS,
   TAKES_GA, TIME_WORDS, TOGETHER_VERBS, TOOLS, VEHICLES,
 } from './grammarWords'
 import { splitParts, type SplitData, type Token, type WordUse } from './parts'
@@ -51,7 +51,7 @@ const has = (token: Token | undefined, test: (form: WordForm) => boolean) => for
 const isWord = (token: Token | undefined): token is Token => token?.kind === 'word'
 const isCopula = (token: Token | undefined) => isWord(token) && token.uses[0].word.group === 'copula'
 const isParticle = (token: Token | undefined, text?: string) => token?.kind === 'fixed' && Boolean(token.fixed!.particle) && (text === undefined || token.text === text)
-const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && has(token, (f) => f.kind === 'te-form')
+const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && !(isAdjective(token.uses[0]) && token.text.endsWith('で')) && has(token, (f) => f.kind === 'te-form')
 const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
 const isBare = (token: Token | undefined) => isWord(token) && formsOf(token).every((f) => f.kind === 'bare form')
 /** A noun, or a な-adjective that stands as one. */
@@ -86,13 +86,17 @@ function nounMeaning(text: string, nouns: Noun[], english: string): string {
 const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.dictionary] ?? word.meaning
 
 /** 行った is 行く or 行う: を before it tells which. */
-function usesOf(token: Token, before: Token | undefined): WordUse[] {
+function usesOf(token: Token, before: Token | undefined, english: string): WordUse[] {
   const uses = token.uses.filter((use, i) => token.uses.findIndex((one) => one.word.dictionary === use.word.dictionary && one.word.reading === use.word.reading) === i)
   if (uses.length < 2) return uses
+  const afterTe = isTe(before) && uses.find((use) => AFTER_TE[use.word.reading])
+  if (afterTe) return [afterTe]
   const wants = isParticle(before, 'を') ? /^(?:おこなう|ひらく|いれる)$/ : isParticle(before, 'が') || isParticle(before, 'に') || isParticle(before, 'へ') ? /^(?:いく|はいる|あく)$/ : null
   const chosen = wants && uses.find((use) => wants.test(use.word.reading))
   if (chosen) return [chosen]
-  return uses
+  const own = new Set(englishWords(english))
+  const meant = uses.filter((use) => englishWords(use.word.meaning.replace(/\([^)]*\)/g, '')).some((word) => own.has(word)))
+  return meant.length === 1 ? meant : uses
 }
 
 function countMeaning(text: string): string {
@@ -105,15 +109,26 @@ function countMeaning(text: string): string {
 const PROGRESSIVE = 'an action that goes on, or a state that stays'
 
 /** What a Form of a Word is and means: “買いました is the polite past of 買う: “did ~”.” */
-function formText(token: Token, use: WordUse, form: WordForm): string {
+function formText(token: Token, use: WordUse, form: WordForm, isJoining = true): string {
+  const { word } = use
   const name = formName(form)
   const base = baseOf({ ...token, uses: [use] })
   const kind = ADJECTIVE_NAMES[use.word.group]
   if (name === 'dictionary form') return kind ? `${token.text} is ${kind}.` : `${token.text} is the dictionary form: “do ~” or “will do ~”.`
-  if (form.aux === 'progressive' && !form.kind) return `${token.text} is the ${name} of ${base}: ${PROGRESSIVE}.`
+  if (form.aux === 'progressive' && !form.kind) return `${token.text} is the ${nameOf(form)} of ${base}: ${PROGRESSIVE}.`
+  const named = nameOf(form)
+  // “do ~” is not true of ある and いる, and a te-form that a helper needs has no “and”.
+  if (NO_GLOSS.has(word.reading) || (form.kind === 'te-form' && !isJoining)) return `${token.text} is the ${named} of ${base}.`
   const own = formGloss(name === 'polite form' ? 'polite' : name, use.word.group).replace(/, polite$/, '').replace(/ \(〜[^)]*\)/, '').replace(/; please.*$/, '')
   // "te-form" of a passive has no gloss of its own.
-  return `${token.text} is the ${name} of ${base}${own ? `: “${own}”` : ''}.`
+  return `${token.text} is the ${named} of ${base}${own ? `: “${own}”` : ''}.`
+}
+const NO_GLOSS = new Set(['ある', 'いる'])
+const KIND_NAMES: Record<string, string> = { zu: '〜ず', tari: '〜たり', sou: '〜そう', nagara: '〜ながら' }
+/** “polite past Form”, “te-form”, “〜ず Form”. */
+const nameOf = (form: WordForm) => {
+  const name = KIND_NAMES[form.kind] ?? formName(form)
+  return /(?:form|stem)$/i.test(name) || form.kind === 'te-form' ? name : `${name} Form`
 }
 const ADJECTIVE_NAMES: Record<string, string> = { 'i-adjective': 'an い-adjective', ii: 'an い-adjective', 'na-adjective': 'a な-adjective' }
 
@@ -194,9 +209,9 @@ class Reader {
     const texts = (from: number, ...wanted: string[]) => wanted.every((text, k) => tokens[from + k]?.text === text)
     const reads = (at: number, reading: string) => isWord(tokens[at]) && tokens[at].uses.some((use) => use.word.reading === reading)
     const say = (last: number, meaning: string, why: string, ...slugs: string[]) => {
-      const use = tokens[last].uses[0]
+      const use = tokens[last].uses.find((one) => one.word.reading !== 'する' || !/^でき/.test(tokens[last].text)) ?? tokens[last].uses[0]
       const form = use && pickForms(tokens[last], use, tokens[last + 1])[0]
-      const change = form && !['dictionary form', 'bare form'].includes(formName(form)) ? formText(tokens[last], use, form) : ''
+      const change = form && !tokens[last].text.startsWith('でき') && !['dictionary form', 'bare form'].includes(formName(form)) ? formText(tokens[last], use, form) : ''
       this.add(i, last, meaning, [why, change])
       this.found(...slugs)
       return last
@@ -230,6 +245,10 @@ class Reader {
       return say(i + 1, no ? 'it is all right not to ~' : 'may ~; it is all right to ~', `もいい after the te-form ${no ? 'of the negative says that something is not necessary' : 'gives or asks for permission'}.`, no ? 'nakute-mo-ii' : 'te-mo-ii')
     }
     if (reads(i, 'いい') && isWord(before) && has(before, (f) => ['provisional', 'conditional'].includes(f.kind)) && has(tokens[i], (f) => f.past)) return say(i, 'should have ~; I wish I had ~', `よかった after “if” says that you are sorry about what did not happen.`, 'ba-yokatta')
+    if (isWord(before) && before.text.endsWith('で') && isAdjective(before.uses[0])) {
+      const last = texts(i, 'は') || texts(i, 'も') ? i + 1 : i
+      if (reads(last, 'ある')) return say(last, 'to be', `${last > i ? `で${tokens[i].text}ある` : 'である'} is the written word for だ${last > i && tokens[i].text === 'は' ? ', with は for a contrast' : ''}.`)
+    }
     if (texts(i, '前', 'に') && isPlainNonPast(before) && !isCopula(before)) return say(i + 1, 'before ~', '前に after the dictionary form means “before”. The verb stays in the dictionary form, also for the past.', 'mae-ni')
     if (texts(i, '後', 'で') && isPast(before)) return say(i + 1, 'after ~', '後で goes after the past Form of a verb.', 'ato-de')
     if (texts(i, 'ため', 'に')) {
@@ -286,7 +305,7 @@ class Reader {
     const token = this.tokens[i]
     const form = pickForms(token, token.uses[0], this.tokens[i + 1])[0]
     this.found(form.negative ? (form.past ? undefined : 'de-wa-arimasen-ja-nai') : form.past && form.polite ? 'deshita' : form.polite ? 'desu' : form.kind || form.past ? undefined : 'da')
-    const gloss = formGloss(formName(form) === 'polite form' ? 'polite' : formName(form), 'copula').replace(' ~', '').replace(/ \(〜.*\)/, '')
+    const gloss = formName(form) === 'dictionary form' ? 'is' : formGloss(formName(form) === 'polite form' ? 'polite' : formName(form), 'copula').replace(' ~', '').replace(/ \(〜.*\)/, '')
     return `${token.text} after a noun means “${gloss}”${form.polite ? ', in polite speech' : ''}.`
   }
 
@@ -302,7 +321,7 @@ class Reader {
     const meaning =
       token.kind === 'number' ? (token.nouns.length ? nounMeaning(token.text, token.nouns, this.english) : countMeaning(token.text)) : token.kind === 'fixed' ? token.fixed!.meaning : token.nouns.length || !token.uses.length ? nounMeaning(token.text, token.nouns, this.english) : wordMeaning(token.uses[0])
     const own: string[] = []
-    if (token.kind === 'number' && !token.nouns.length && COUNTERS[token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')]) own.push(`A number needs a counter. ${token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')} counts ${meaning}.`)
+    if (token.kind === 'number' && !token.nouns.length && COUNTERS[token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')]) own.push(`After a number, ${token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')} means “${meaning}”.`)
     if (token.kind === 'fixed') own.push(token.fixed!.why ?? '')
     if (token.text === 'こと' && isPlain(this.tokens[i - 1])) own.push(`こと turns ${this.tokens[i - 1].text} into a noun.`)
     this.found(token.text === 'とき' || token.text === '時' ? 'toki' : token.fixed?.slug)
@@ -332,7 +351,7 @@ class Reader {
     const token = this.tokens[i]
     const before = this.tokens[i - 1]
     const next = this.tokens[i + 1]
-    const uses = usesOf(token, before)
+    const uses = usesOf(token, before, this.english)
     const helper = token.uses.find((use) => use.helper && has(before, (f) => STEMS.test(f.kind)))
     const use = helper ?? uses.find((one) => !one.helper) ?? uses[0]
     const why: string[] = []
@@ -342,7 +361,8 @@ class Reader {
       this.found({ すきだ: 'ga-suki-ga-kirai', だいすきだ: 'ga-suki-ga-kirai', きらいだ: 'ga-suki-ga-kirai', だいきらいだ: 'ga-suki-ga-kirai', じょうずだ: 'ga-jouzu-ga-heta', へただ: 'ga-jouzu-ga-heta', ほしい: 'ga-hoshii' }[use.word.reading])
     }
 
-    let meaning = wordMeaning(use)
+    const object = isParticle(before) ? this.tokens[i - 2]?.text : before?.text
+    let meaning = PAIRS[`${object} ${use.word.reading}`] ?? wordMeaning(use)
     const afterTe = isTe(before) && !helper ? AFTER_TE[use.word.reading] : undefined
     if (use.helper && HELPERS[use.key]) {
       why.push(HELPERS[use.key].why)
@@ -377,7 +397,7 @@ class Reader {
     } else {
       const reason = this.place(i, use, form)
       // Why the Form stands here says more than the name of the dictionary form.
-      if (!(formName(form) === 'dictionary form' && (reason || afterTe || from < i))) why.push(formText(token, use, form))
+      if (!(formName(form) === 'dictionary form' && (reason || afterTe || from < i))) why.push(formText(token, use, form, !(next && ((isWord(next) && AFTER_TE[readingOf(next)]) || isParticle(next)))))
       why.push(stepsText(token, use, form, this.data.rules, this.data.words), reason)
       this.found(form.aux === 'progressive' && has(token, (f) => f.negative) ? 'te-iru' : PATTERN_OF_AUX[form.aux], this.kindPattern(form, use, next))
     }
@@ -402,6 +422,7 @@ class Reader {
       return undefined
     }
     if (form.kind) return PATTERN_OF_KIND[form.kind]
+    if (form.polite && !/ま(?:す|した|せん|せんでした)$/.test(form.kana)) return form.past ? undefined : 'desu'
     if (form.polite) return form.negative ? (form.past ? 'masen-deshita' : 'masen') : form.past ? 'mashita' : 'masu'
     return form.past ? 'ta' : form.negative ? 'nai' : undefined
   }
@@ -414,7 +435,6 @@ class Reader {
     const isVerb = !isAdjective(use)
     const { group } = use.word
     if (!next) return ''
-    const needs = (what: string) => `${next.text} goes after ${what}.`
     if (form.kind === 'te-form') {
       if (next.kind === 'mark') return 'The te-form joins it to the next part: “~ and…”. It can also give the reason.'
       if (isWord(next) && AFTER_TE[readingOf(next)]) return `The verb before ${baseOf(next)} goes in the te-form.`
@@ -424,7 +444,7 @@ class Reader {
       if (next.kind === 'mark') return 'The ます stem joins two parts of a sentence, like the te-form, but in written Japanese.'
       if (next.text === '方') return `方 after the ます stem means “way of ~ing”.`
       if (next.kind === 'fixed' && isParticle(next, 'に')) return 'に after the ます stem gives the purpose of going or coming.'
-      return next.uses.some((one) => one.helper) ? needs(form.kind === 'ます stem' ? 'the ます stem' : 'the stem') : ''
+      return ''
     }
     if (form.kind === 'な form') return isNoun(next) || isPlain(next) || isWord(next) ? `${use.word.dictionary.replace(/だ$/, '')} is a な-adjective, so it takes な before a noun.` : ''
     if (form.kind === 'に form' || form.kind === 'く form') {
@@ -470,6 +490,7 @@ class Reader {
     switch (token.text) {
       case 'は':
         if (isParticle(before) && !isParticle(before, 'の')) return say('as for', `は after ${before.text} makes that part the topic.`, 'wa')
+        if (!noun && before?.kind !== 'fixed') return isPredicate(before) || isWord(before) ? NO_REASON : say('as for', 'は marks the topic: what the sentence is about.', 'wa')
         return say('as for', 'は marks the topic: what the sentence is about.', 'wa')
       case 'も':
         if (isTe(before)) return say('even if', 'も after the te-form means “even if”.', 'te-mo-de-mo')
@@ -511,6 +532,7 @@ class Reader {
         }
         if (isParticle(before)) return say('of', `の joins the part before it to a noun.`, 'no')
         if (isPredicate(before) || (isWord(before) && has(before, (f) => f.kind === 'な form'))) {
+          if (next?.text === 'か') return say('(question)', 'の before か asks for an explanation.')
           if (isEnd) return say('(question)', 'の at the end asks a soft question in casual speech.')
           if (isWord(before) && isAdjective(before.uses[0])) return say('the one; that', 'の after an adjective stands for a noun: “the ~ one” or “that it is ~”.', 'no-koto-nominalizer')
           return say('~ing; that', `の turns ${before!.text} into a noun.`, 'no-koto-nominalizer')
