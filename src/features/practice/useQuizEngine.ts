@@ -29,6 +29,7 @@ import {
   pickSayItQuestions,
   questionCount,
   recordAnswer,
+  sayItId,
   sayItSteps,
   sayItText,
   shortWording,
@@ -103,12 +104,12 @@ const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '
 /** A question that asks no Form change has a placeholder for its transformation. */
 const noTransformation = (name: string) => ({ from: name, to: name, phrase: name, type: name, from_tags: [], to_tags: [], tags: [] })
 
-const sayItSpec = (q: SayItQuestion): QuestionSpec => ({ id: `say-it-${q.tatoeba}-${q.pattern}`, entry: q.pattern, transformation: noTransformation('say-it'), sayIt: q })
+const sayItSpec = (q: SayItQuestion): QuestionSpec => ({ id: `say-it-${sayItId(q)}-${q.pattern}`, entry: q.pattern, transformation: noTransformation('say-it'), sayIt: q })
 
 /** What the log keeps of a Say It question, for the score screen. */
-function sayItEntry({ id }: QuestionSpec, { en, ja, style, pattern, patternName }: SayItQuestion) {
+function sayItEntry({ id }: QuestionSpec, { en, ja, style, pattern, patternName, source }: SayItQuestion) {
   const real = sayItText(ja)
-  return { id, question: en, givenWordHtml: escapeHtml(real), answer: [real], sayIt: { ja, style }, page: { href: `/grammar/${pattern}`, name: patternName } }
+  return { id, question: en, givenWordHtml: escapeHtml(real), answer: [real], sayIt: { ja, style, source }, page: { href: `/grammar/${pattern}`, name: patternName } }
 }
 
 /** A JLPT Drill question as a session spec. */

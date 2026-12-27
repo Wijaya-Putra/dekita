@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { checkSayIt, isSayItReply, rubyParts, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
+import { checkSayIt, isSayItReply, rubyParts, sayItId, sayItParts, sayItQuestions, sayItText } from '../src/engine/index.ts'
 import { readDir } from './build-grammar-sentences.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { passed, readStore } from './say-it-check.mjs'
@@ -32,7 +32,8 @@ function problems(list) {
     const why = []
     if (pattern?.level !== q.level || pattern.pattern !== q.patternName) why.push('unknown Grammar Pattern')
     else if (!match || !targets.some(([start, end]) => start < match.index + match[0].length && end > match.index)) why.push('the Target Pattern is not in the sentence')
-    if (!Number.isInteger(q.tatoeba)) why.push('no source')
+    // A Tatoeba ID, or the mark of an AI-written sentence, and never both (issue #227).
+    if (!(q.source === 'ai' ? /^ai-[0-9a-f]{8}$/.test(q.id) && q.tatoeba === undefined : Number.isInteger(q.tatoeba))) why.push('no source')
     if (!q.en?.trim()) why.push('no English')
     if (!['polite', 'casual'].includes(q.style)) why.push('no style')
     if (sayItParts(q.ja).some(({ parts }) => parts.some((p) => !p.ruby && /[\p{Script=Han}\d]/u.test(p.text)))) why.push('no reading')
@@ -47,7 +48,7 @@ describe('the shipped Say It questions (issue #213)', () => {
 
   it('cover every JLPT Level, and each question has its own sentence and pattern', () => {
     expect(LEVELS.filter((level) => !questions.some((q) => q.level === level))).toEqual([])
-    const keys = questions.map((q) => `${q.pattern} ${q.tatoeba}`)
+    const keys = questions.map((q) => `${q.pattern} ${sayItId(q)}`)
     expect(new Set(keys).size).toBe(keys.length)
   })
 
@@ -60,7 +61,13 @@ describe('the shipped Say It questions (issue #213)', () => {
   it('each passed the AI check with their current content (issue #219)', () => {
     const store = readStore()
     // Build and check again: npm run build-say-it, then npm run say-it-check.
-    expect(questions.filter((q) => !passed(q, store)).map((q) => `${q.pattern} ${q.tatoeba}`)).toEqual([])
+    expect(questions.filter((q) => !passed(q, store)).map((q) => `${q.pattern} ${sayItId(q)}`)).toEqual([])
+  })
+
+  it('give every N5 to N3 pattern 10 questions, with AI-written ones only where real ones are too few (issue #227)', () => {
+    const of = Object.groupBy(questions, (q) => q.pattern)
+    expect(Object.values(patterns).filter((p) => ['N5', 'N4', 'N3'].includes(p.level) && !(of[p.slug]?.length >= 10)).map((p) => p.slug)).toEqual([])
+    expect(Object.values(of).filter((list) => list.length > 10 && list.some((q) => q.source === 'ai')).map(([q]) => q.pattern)).toEqual([])
   })
 
   it('come from a text search that every Grammar Pattern has, and that finds the examples of the last 20 (issue #219)', () => {
@@ -88,9 +95,10 @@ describe('the shipped Say It questions (issue #213)', () => {
 
   it('fail the check without the Target Pattern, a source or a reading', () => {
     const good = { tatoeba: 1, pattern: 'te-mo-ii', patternName: '〜てもいい', level: 'N5', style: 'polite', en: 'x', ja: '【見(み)てもいい】ですか。', others: [] }
-    expect(problems([good, { ...good, ja: '【見(み)て】ください。' }, { ...good, ja: '【これ】、見(み)てもいいですか。' }, { ...good, tatoeba: undefined }, { ...good, ja: '【見てもいい】ですか。' }])).toEqual([
+    expect(problems([good, { ...good, ja: '【見(み)て】ください。' }, { ...good, ja: '【これ】、見(み)てもいいですか。' }, { ...good, tatoeba: undefined }, { ...good, source: 'ai' }, { ...good, ja: '【見てもいい】ですか。' }])).toEqual([
       'te-mo-ii: 見てください。 (the Target Pattern is not in the sentence)',
       'te-mo-ii: これ、見てもいいですか。 (the Target Pattern is not in the sentence)',
+      'te-mo-ii: 見てもいいですか。 (no source)',
       'te-mo-ii: 見てもいいですか。 (no source)',
       'te-mo-ii: 見てもいいですか。 (no reading)',
     ])

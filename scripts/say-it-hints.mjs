@@ -33,7 +33,7 @@ export function makeHints(patterns, interchangeable = INTERCHANGEABLE) {
   const bySlug = new Map(patterns.map((p) => [p.slug, p]))
   const same = new Set(interchangeable.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]))
   const offered = patterns.filter((p) => p.re && !NEVER_WRONG.has(p.slug))
-  return function wrongChoices({ pattern: slug, tatoeba, en, ja, others }) {
+  return function wrongChoices({ pattern: slug, tatoeba, id, en, ja, others }) {
     const target = bySlug.get(slug)
     const texts = [ja, ...others].map(plainText)
     const said = new Set([slug, ...patterns.filter((p) => p.re && texts.some((text) => p.re.test(text))).map((p) => p.slug)])
@@ -44,7 +44,7 @@ export function makeHints(patterns, interchangeable = INTERCHANGEABLE) {
       // Not a harder pattern: the learner has not met it.
       .filter((p) => !said.has(p.slug) && LEVELS.indexOf(p.level) <= level && !senses.get(p.slug).some((s) => taken.has(s)))
       .filter((p) => !target.related.includes(p.slug) && !p.related.includes(slug) && !same.has(`${slug} ${p.slug}`))
-      .map((p) => ({ p, order: rank(p) * 2 ** 32 + hash(`${tatoeba}-${slug}#${p.slug}`) }))
+      .map((p) => ({ p, order: rank(p) * 2 ** 32 + hash(`${tatoeba ?? id}-${slug}#${p.slug}`) }))
       .sort((a, b) => a.order - b.order)
       .map(({ p }) => p)
     // Two patterns with one sense rule each other out.
@@ -58,7 +58,7 @@ export function makeHints(patterns, interchangeable = INTERCHANGEABLE) {
 export function hintOf(question, wrongChoices) {
   const slugs = wrongChoices(question).slice(0, 3).map((p) => p.slug)
   if (slugs.length < 3) return null
-  slugs.splice(hash(`${question.tatoeba}-${question.pattern}#place`) % 4, 0, question.pattern)
+  slugs.splice(hash(`${question.tatoeba ?? question.id}-${question.pattern}#place`) % 4, 0, question.pattern)
   return slugs
 }
 
@@ -71,7 +71,7 @@ export function hintsFile(questions, patterns, wrongChoices) {
   const hints = {}
   for (const q of questions) {
     const slugs = hintOf(q, wrongChoices)
-    if (slugs) (hints[q.pattern] ??= {})[q.tatoeba] = slugs
+    if (slugs) (hints[q.pattern] ??= {})[q.tatoeba ?? q.id] = slugs
   }
   const used = new Set(Object.values(hints).flatMap((of) => Object.values(of).flat()))
   const line = (key, value) => `${JSON.stringify(key)}:${JSON.stringify(value)}`
