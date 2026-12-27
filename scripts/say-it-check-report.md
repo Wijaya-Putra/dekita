@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9686. Passed: 9686. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9695. Passed: 9695. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 11310. Failed: 1439. By fault: pattern 548, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
+Checked in all, with those that a later build changed or left out: 11320. Failed: 1440. By fault: pattern 549, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1815. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1815.
+On the site: 1824. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1824.
 
-Judged in all: 2087. Refused: 260. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 24, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 2097. Refused: 261. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 25, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -1074,6 +1074,7 @@ The build leaves these out.
 | tari-tari-suru 79672 | reading | 雨 standing alone here is read あめ, not う. |
 | tari-tomo 11919535 | words | 負わす with 怪我 means "to inflict (an injury)", not "to impose". |
 | tari-tomo 205938 | pattern | The marked words are ゆったりと plus もたれかかった (leaned back), not the pattern 〜たりとも. |
+| tari-tomo ai-5486c9e3 | pattern | たりとも expresses emphatic resolve or strict prohibition, so a native speaker would say 一匹も釣れなかった for a plain fishing result. |
 | taru ai-121f3753 | reading | 者 in たる者 is read もの, not しゃ. |
 | taru ai-72148ee7 | reading | 者 in たる者 is read もの, not しゃ. |
 | taru ai-76023225 | reading | the 者 after たる is read もの, not しゃ. |

@@ -8,9 +8,9 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1976 | 126 |
 | N2 | 123 | 123 | 0 | 1441 | 668 |
-| N1 | 123 | 123 | 8 | 1258 | 1007 |
+| N1 | 123 | 123 | 4 | 1267 | 1016 |
 
-Main words (main-words.mjs): 20378 in 9686 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20410 in 9695 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜ゆえ(に) (6), 〜たりとも (7), 〜を皮切りに (8), 〜てはばからない (8), 〜手前 (8), 〜といえども (8), 〜ともあろう (8), 〜を禁じ得ない (9)
+- N1: 〜ゆえ(に) (6), 〜を皮切りに (8), 〜ともあろう (8), 〜を禁じ得ない (9)
 
 ## N5
 
@@ -463,11 +463,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
 | 〜ゆえ(に) | yue-ni | 5 | 2 | 4 |
-| 〜たりとも | tari-tomo | 6 | 1 | 6 |
 | 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 8 |
-| 〜てはばからない | te-habakaranai | 0 | 0 | 8 |
-| 〜手前 | temae | 0 | 0 | 8 |
-| 〜といえども | to-iedomo | 0 | 0 | 8 |
 | 〜ともあろう | tomo-arou | 0 | 0 | 8 |
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
@@ -550,15 +546,19 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜すら | sura | 13 | 10 | 0 |
 | ただ〜のみ | tada-nomi | 1 | 1 | 9 |
 | 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 10 |
+| 〜たりとも | tari-tomo | 6 | 1 | 9 |
 | 〜たる | taru | 1 | 1 | 9 |
+| 〜てはばからない | te-habakaranai | 0 | 0 | 10 |
 | 〜てからというもの | te-kara-to-iu-mono | 7 | 5 | 5 |
 | 〜てもさしつかえない | te-mo-sashitsukae-nai | 2 | 1 | 9 |
 | 〜てしかるべきだ | te-shikaru-beki-da | 1 | 1 | 9 |
 | 〜てやまない | te-yamanai | 1 | 1 | 9 |
+| 〜手前 | temae | 0 | 0 | 10 |
 | 〜と相まって | to-aimatte | 0 | 0 | 10 |
 | 〜とあれば | to-areba | 3 | 3 | 7 |
 | 〜とあって | to-atte | 0 | 0 | 10 |
 | 〜とばかりに | to-bakari-ni | 0 | 0 | 10 |
+| 〜といえども | to-iedomo | 0 | 0 | 10 |
 | 〜といい〜といい | to-ii-to-ii | 0 | 0 | 10 |
 | 〜といったところだ | to-itta-tokoro-da | 7 | 6 | 4 |
 | 〜といったらない | to-ittara-nai | 5 | 5 | 5 |
