@@ -1,4 +1,5 @@
 import type { JlptStemPart } from './jlpt'
+import type { SayItQuestion } from './sayIt'
 import type { SayItGrade } from './sayItGrade'
 import type { QuestionSpec } from './types'
 
@@ -16,6 +17,8 @@ export interface LogEntry {
   shown?: boolean
   /** The grade of a Say It reply: what was wrong, and where. A session that was saved before issue #214 has none. */
   grade?: SayItGrade
+  /** The real sentence of a Say It question with its readings and its Target Pattern, and the style. A session that was saved before issue #217 has none. */
+  sayIt?: Pick<SayItQuestion, 'ja' | 'style'>
   // For the score screen. A session that was saved before issue #195 has none of these.
   /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
   answerKanji?: string[]
@@ -32,6 +35,9 @@ export interface SessionState {
   totalQuestions: number
   log: LogEntry[]
 }
+
+/** The ID also names the mode of a question in a log that was saved before its other fields. */
+export const isSayItEntry = ({ id }: LogEntry): boolean => id.startsWith('say-it-')
 
 export function startSession(specs: QuestionSpec[]): SessionState {
   return { queue: specs, masteredCount: 0, totalQuestions: specs.length, log: [] }
