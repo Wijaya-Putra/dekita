@@ -134,11 +134,15 @@ interface Used {
 }
 
 const sourceOf = ({ kanji, kana }: WordForm) => source(wordWithParenReading(kanji, kana))
-/** The two characters before a Word, in kanji and in kana. */
-const contexts = (before: string) => [plain(sayItText(before)), plain(rubyParts(before).map(({ text, ruby }) => ruby ?? text).join(''))].map((text) => text.slice(-2)).filter(Boolean)
+/** A part of the sentence in kanji and in kana, with は and へ also as they sound. */
+const spellings = (ja: string) => [sayItText(ja), ...[ja, ja.replace(PARTICLE, '$1')].map((text) => rubyParts(text).map(({ text, ruby }) => ruby ?? text).join(''))].map(plain)
+/** The two characters before a Word. */
+const contexts = (before: string) => spellings(before).map((text) => text.slice(-2)).filter(Boolean)
+/** True when the reply goes on as the sentence does after the Target Pattern. */
+const goesOnAs = (rest: string, after: string) => spellings(after).some((text) => text !== '' && rest.startsWith(text.slice(0, 2)))
 
 /** Every place where the reply has the Word, each as its longest Form. In kana, the place must fit too: しました is also in 話しました. */
-function usesOf(reply: string, { main, form: needed, before }: Target, { words, rules }: SayItGrammar): Used[] {
+function usesOf(reply: string, { main, form: needed, before, tail, after }: Target, { words, rules }: SayItGrammar): Used[] {
   const near = contexts(before)
   const uses: Used[] = []
   for (const form of wordForms(main.key, words, rules)) {
@@ -149,7 +153,8 @@ function usesOf(reply: string, { main, form: needed, before }: Target, { words, 
       // 訳した in 翻訳した, and 合いました in 知り合いました.
       if (!inPlace && /^\p{sc=Han}/u.test(match[0]) && /\p{sc=Han}[いきしちみりぎびえけせめれげべ]?$/u.test(lead)) continue
       const inKana = !/\p{sc=Han}/u.test(match[0])
-      if (WITH_PATTERN.includes(form.kind) || form.kind === 'ない stem' || (form.aux && !stemFits(form.kind, reply.slice(start + match[0].length)))) continue
+      // 諦め is the ます stem and the ない stem: the ない stem counts where the pattern needs it, as in 諦めざるを得ない.
+      if (WITH_PATTERN.includes(form.kind) || (form.kind === 'ない stem' && needed.kind !== form.kind) || (form.aux && !stemFits(form.kind, reply.slice(start + match[0].length)))) continue
       // 歩くながら is 歩く and ながら, not 歩くな.
       if (form.kind === 'imperative' && form.negative && !END.test(reply.slice(start + match[0].length))) continue
       const fits = !inKana || inPlace || (main.word.reading.length > 2 && /[はわがおにでともへ]/.test(reply[start - 1]))
@@ -158,7 +163,13 @@ function usesOf(reply: string, { main, form: needed, before }: Target, { words, 
   }
   // 見られる is the potential and the passive: the one that the sentence needs counts, or else the plainest.
   const score = ({ form }: Used) => Number(form.aux !== needed.aux) * 2 + Number(form.kind !== needed.kind) * 2 + Number(!!form.aux || !!form.kind)
-  const longest = uses.filter((use) => !uses.some((other) => other.start === use.start && other.end > use.end)).sort((a, b) => a.start - b.start || score(a) - score(b))
+  // 引き受けた in ひきうけたいじょう and ついた in ついたらしい, although ひきうけたい and ついたら are longer.
+  const isPattern = ({ form, end }: Used) => {
+    const words = sameForm(needed, form) && new RegExp(`^${source(tail)}`, 'u').exec(reply.slice(end))
+    return !!words && (words[0].length > 1 || goesOnAs(reply.slice(end + words[0].length), after))
+  }
+  const sure = new Set(uses.filter(isPattern).map(({ start }) => start))
+  const longest = uses.filter((use) => (sure.has(use.start) ? isPattern(use) : !uses.some((other) => other.start === use.start && other.end > use.end))).sort((a, b) => a.start - b.start || score(a) - score(b))
   return longest.filter((use, i) => use.start !== longest[i - 1]?.start)
 }
 
@@ -349,7 +360,7 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
               const match = new RegExp(`^${source(last.before)}(${sourceOf(form)})`, 'u').exec(rest)
               return match ? [{ form, length: match[0].length, from: match[0].length - match[1].length }] : []
             })
-            .sort((a, b) => b.length - a.length)[0]
+            .sort((a, b) => b.length - a.length || Number(sameForm(last.form, b.form)) - Number(sameForm(last.form, a.form)))[0]
         : undefined
     if (tailMatch || lastUse) {
       const tailEnd = end + (tailMatch?.[0].length ?? lastUse!.length)
@@ -395,7 +406,7 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
       add({ result: 'wrong', note: `${usedText} ${name} needs ${aForm(needed)} ${neededText}, without に.` })
       continue
     }
-    if (!tail && sameForm(needed, used) && !GOES_ON.some(([ending, goesOn]) => ending.test(reply.slice(start, end)) && goesOn.test(rest))) add(null)
+    if (!tail && sameForm(needed, used) && (goesOnAs(rest, target.after) || !GOES_ON.some(([ending, goesOn]) => ending.test(reply.slice(start, end)) && goesOn.test(rest)))) add(null)
     else if (!END.test(rest)) add(different)
     else if (!tail) add(compare(needed, used, neededText, word, asked))
     else if (!used.aux && isPlain(used) && NEEDED.has(asked.pattern) && !isPlain(needed)) add({ result: 'wrong', note: `${usedText} That leaves out ${name}, “${asked.patternMeaning}”: it needs ${aForm(needed)} ${neededText}.` })

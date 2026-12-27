@@ -459,6 +459,27 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(said[3]).toMatch(/^Wrong\. Correct grammar: 盗/)
   })
 
+  it('a spelling that is two Forms counts as the one that the pattern needs (issue #214)', () => {
+    const dream: SayItQuestion = { ...BIKE, pattern: 'zaru-o-enai', patternName: '〜ざるを得ない', patternMeaning: 'cannot help but', en: 'He had to give up his dream after his accident.', ja: '事故(じこ)の後(あと)、彼(かれ)は(わ)夢(ゆめ)を【諦(あきら)めざるを得(え)なかった】んです。', others: [] }
+    const said = resultsOf([
+      [dream, '事故の後、彼は夢を諦めざるを得ませんでした'],
+      [dream, 'じこのあと、かれはゆめをあきらめざるをえませんでした'],
+      [dream, '事故の後、彼は夢を諦めるざるを得ませんでした'],
+    ])
+    expect(said[0]).toBe(GRAMMAR)
+    expect(said[1]).toBe(GRAMMAR)
+    expect(said[2]).toMatch(/^Wrong\. .*You used the dictionary form 諦める\. 〜ざるを得ない needs the ない stem 諦め\./)
+  })
+
+  it('the words after the Target Pattern tell where its Form ends, and the last Word takes the Form that the pattern has (issue #214)', () => {
+    const said = resultsOf([
+      [{ ...BIKE, pattern: 'zu-ni-wa-irarenai', patternName: '〜ずにはいられない', style: 'casual', en: 'I could not refrain from smoking.', ja: '私(わたし)は(わ)煙草(たばこ)を【吸(す)わずには(わ)いられなかった】。' }, '私は煙草を吸わずにはいられませんでした'],
+      [{ ...BIKE, pattern: 'ijou-wa', patternName: '〜以上', en: 'Now that I have taken it on, I will do it to the end.', ja: '【引(ひ)き受(う)けた以上(いじょう)】、最後(さいご)までやります。' }, 'ひきうけたいじょう、さいごまでやる'],
+      [{ ...BIKE, pattern: 'ni-kanshite-ni-kansuru', patternName: '〜に関して', en: 'He complains about everything.', ja: '彼(かれ)は(わ)【何(なに)に関(かん)して】も文句(もんく)を言(い)います。' }, '彼は何に関しても文句を言う'],
+    ])
+    for (const text of said) expect(text).toMatch(/^Wrong style: .*The pattern is right/)
+  })
+
   it('different grammar is not a mistake, and the note names it', () => {
     const said = resultsOf([
       [BIKE, 'この自転車を使えますか'],
