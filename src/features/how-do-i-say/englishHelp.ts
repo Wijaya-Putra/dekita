@@ -51,7 +51,9 @@ const STOP = new Set(
    whose which why don doesn didn isn aren wasn weren won wouldn can couldn shouldn haven hasn hadn ll ve re s t d m let lets get gets got go goes went going come comes came please like want wants wanted make makes made
    some any all every each both more most much many such own other another about into through after before while until because though although tom mary john one ones thing things something anything nothing really`.split(/\s+/),
 )
-const stem = (word: string) => {
+const PLURALS: Record<string, string> = { women: 'woman', men: 'man', children: 'child', feet: 'foot', teeth: 'tooth', mice: 'mouse', wives: 'wife', knives: 'knife', leaves: 'leaf' }
+const stem = (form: string) => {
+  const word = PLURALS[form] ?? form
   const base = word.length > 4 ? word.replace(/(?:ies|ied)$/, 'y').replace(/(?:sses|ing|ed|es|s|ly)$/, (end) => (end === 'sses' ? 'ss' : '')) : word.replace(/(?<=[a-z]{3})s$/, '')
   return base.replace(/e$/, '').replace(/([^aeiouls])\1$/, '$1')
 }
@@ -123,6 +125,7 @@ export function makeFromEnglish({ patterns, phrases, sentences }: EnglishData): 
           .map((one) => ({ text: textOf(one), patterns: known(one.phrase.patterns.slice(0, 2)) })),
       saidWith: (slugs) =>
         found.flatMap((one) => {
+          if (one.phrase.tense) return []
           const [pattern] = known(one.phrase.patterns.filter((slug) => slugs.has(slug)))
           return pattern ? [{ text: textOf(one), pattern }] : []
         }),

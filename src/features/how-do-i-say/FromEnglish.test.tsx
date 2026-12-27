@@ -31,7 +31,7 @@ const FILES: Record<string, unknown> = {
   'phrases.json': {
     patterns: PATTERNS,
     phrases: [
-      { en: 'should have(?= {done}|{end})', patterns: ['ba-yokatta', 'beki-da'], sure: 'べきだった|ばよかった' },
+      { en: 'should have(?= {done}|{end})', patterns: ['ba-yokatta', 'beki-da'], sure: 'べきだった|ばよかった', tense: true },
       { en: 'should', patterns: ['beki-da'] },
       { en: '(?:have|has|had) to', patterns: ['must', 'must-too', 'must-formal', 'must-rare'], sure: 'なければ|ないと|必要' },
       { en: 'have you ever', patterns: ['experience'], sure: 'ことがあ' },
@@ -119,6 +119,8 @@ describe('How do I say…?: grammar that the Machine Translation lost (issue #22
     await ask('I should have studied more.')
     expect(japanese()).toHaveTextContent('The Japanese may have lost “should have”')
     expect(within(japanese()).getByRole('link', { name: /〜ばよかった/ })).toHaveAttribute('href', '/grammar/ba-yokatta')
+    // 〜べきだ is in the Japanese, but it does not say “should have”.
+    expect(grammar()).not.toHaveTextContent('in the Japanese')
   })
 
   it.each([
@@ -168,6 +170,16 @@ describe('How do I say…?: real sentences like yours (issue #224)', () => {
     await ask('as beautiful as')
     FILES['phrases.json'] = phrases
     expect(screen.queryByRole('region', { name: 'Real sentences like yours' })).toBeNull()
+  })
+
+  it('knows the plural of a word', async () => {
+    const sentences = FILES['real-sentences.json']
+    FILES['real-sentences.json'] = [['Those women sing.', 'あの女の人たちは【歌うほど】だ。', 31, 'plain'], ['He runs.', '彼は【走るほど】だ。', 32, 'plain']]
+    render(<HowDoISay translator={standIn({}, 'unsupported').translator} />)
+    await ask('An old woman')
+    FILES['real-sentences.json'] = sentences
+    expect(within(real()).getAllByRole('listitem')).toHaveLength(1)
+    expect(real()).toHaveTextContent('Those women sing.')
   })
 
   it('asks for a shorter part when nothing matches and there is no translator', async () => {

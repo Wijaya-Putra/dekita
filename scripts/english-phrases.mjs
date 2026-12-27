@@ -40,7 +40,7 @@ const literal = (text) => plain(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** The rows of the list. `sure` gets the text searches of the patterns, and the texts of every pattern that says the same (issue #218), so that 〜ないといけない is no lost 〜なければならない. */
 export function rowsOf(list, patterns, pairs) {
   return list.map(([en, slugs, example, sure, strict]) => {
-    const row = { en, patterns: slugs.trim().split(/\s+/), example }
+    const row = { en, patterns: slugs.trim().split(/\s+/), example, ...(strict ? { tense: true } : {}) }
     if (!sure) return row
     const searches = strict ? [] : row.patterns.map((slug) => patterns.get(slug)?.match).filter(Boolean)
     const same = strict
@@ -112,7 +112,7 @@ export function shipped(rows, store, measure) {
     const slugs = own.filter(({ kind, question }) => kind === 'link' && isOk(question, store)).map(({ slug }) => slug)
     const sure = own.find(({ kind }) => kind === 'sure')
     if (!slugs.length) return []
-    return [{ en: row.en, patterns: slugs, ...(sure && isOk(sure.question, store) && isMeasured(row, measure) ? { sure: row.sure } : {}) }]
+    return [{ en: row.en, patterns: slugs, ...(sure && isOk(sure.question, store) && isMeasured(row, measure) ? { sure: row.sure } : {}), ...(row.tense ? { tense: true } : {}) }]
   })
 }
 

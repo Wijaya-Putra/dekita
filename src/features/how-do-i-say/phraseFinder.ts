@@ -7,6 +7,8 @@ export interface Phrase {
   patterns: string[]
   /** What a Japanese sentence has that says the same: a regular expression. Without it, the page never says that the grammar is lost. */
   sure?: string
+  /** The tense counts, as in "should have": a pattern in the Japanese alone does not say it, so the page never says that it does. */
+  tense?: boolean
 }
 
 export interface FoundPhrase<P extends Phrase = Phrase> {
