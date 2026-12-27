@@ -3,6 +3,7 @@
 //   npm run say-it-check -- --sample     (checks SAMPLE random questions of each JLPT Level, the same ones every time)
 //   npm run say-it-check                 (checks every question without a result)
 //   npm run say-it-check -- --solver-trial  (tests the solvers on real questions, and on the same ones with the key of another pattern)
+//   npm run say-it-check -- --drop <pattern> <sentence ID> <fault> "<reason>"  (a person who read the question refuses it)
 //   npm run say-it-check -- --report     (only writes scripts/say-it-check-report.md)
 // Each result is stored in scripts/say-it-checks.json by a hash of what the AI saw, after each call: a run that stops goes on where it stopped,
 // and an unchanged question is never checked again. build-say-it.mjs leaves out every question that failed. So: build, check, and build again
@@ -64,6 +65,14 @@ export function dropper(store) {
     if (faults?.includes('pattern')) pairs.add(key)
   }
   return (q) => sentences.has(idOf(q)) || pairs.has(keyOf(q)) || !!store[hashOf(q)]?.faults
+}
+
+/** Records that a reader refused a shipped question. `by` says that no AI did. */
+export function dropByReader(items, store, [pattern, id, fault, why]) {
+  if (!FAULTS.includes(fault) || !why) throw new Error(`Give one of these faults, and a reason: ${FAULTS.join(', ')}.`)
+  const question = items.map((item) => item.question).find((q) => keyOf(q) === `${pattern} ${id}`)
+  if (!question) throw new Error(`No Say It question ${pattern} ${id}.`)
+  store[hashOf(question)] = { key: keyOf(question), by: 'reader', faults: [fault], why }
 }
 
 // ---- The question to the AI ----
@@ -289,10 +298,11 @@ function writeReport(items, store) {
       `Faults of the sample; a question can have more than one: ${faults.map(([name, n]) => `${name} ${n}`).join(', ')}.`, '',
     )
   }
+  const byReader = failed.filter((r) => r.by === 'reader').length
   lines.push(
     '## All results', '',
     `The questions of the site now: ${items.length}. Passed: ${items.length - open.length - shippedBad.length}. Not checked: ${open.length}. Failed and still there: ${shippedBad.length}.`, '',
-    `Checked in all, with those that a later build changed or left out: ${results.length}. Failed: ${failed.length}. By fault: ${countOf(failed.flatMap((r) => r.faults)).map(([name, n]) => `${name} ${n}`).join(', ')}.`, '',
+    `Checked in all, with those that a later build changed or left out: ${results.length}. Failed: ${failed.length}. By fault: ${countOf(failed.flatMap((r) => r.faults)).map(([name, n]) => `${name} ${n}`).join(', ')}.${byReader ? ` A person or an agent who read the questions refused ${byReader} of them after the AI passed them.` : ''}`, '',
     'The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.', '',
     '## How well the AI judges', '',
     'On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) were found with 1, 40 and 120 questions in one call. Of 16 good questions, 0 or 1 was refused: the one with 乞食, a word that many Japanese media avoid. Of the sample, 33 failed and 29 passed questions were asked again one by one: 31 of the 33 failed again, and all 29 passed again. So many questions in one call are judged as well as one.', '',
@@ -308,7 +318,10 @@ async function main(args) {
   if (args.includes('--trial')) return trial(Number(args[args.indexOf('--trial') + 1]), args.includes('--written'))
   const items = shippedItems()
   const store = readStore()
-  if (!args.includes('--report')) {
+  if (args.includes('--drop')) {
+    dropByReader(items, store, args.slice(args.indexOf('--drop') + 1))
+    saveStore(store)
+  } else if (!args.includes('--report')) {
     const chosen = args.includes('--sample') ? pickSample(items, SAMPLE) : items
     let cost = 0
     const ask = async (prompt) => {

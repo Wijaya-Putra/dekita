@@ -2,17 +2,16 @@
 
 /** The Practice modes; the options store the mode as the flags meaning_quiz, particle_quiz, jlpt_drill and say_it. */
 export type Mode = 'conjugation' | 'meaning' | 'particles' | 'jlpt' | 'say-it'
-/** The modes that the site offers. Say It opens only by its link until it goes live (issue #220). */
-export type OfferedMode = Exclude<Mode, 'say-it'>
 
-export const MODES: ReadonlyArray<{ id: OfferedMode; label: string; description: string }> = [
+export const MODES: ReadonlyArray<{ id: Mode; label: string; description: string }> = [
   { id: 'conjugation', label: 'Conjugation', description: 'Change a Word into the Form that the question asks for.' },
   { id: 'meaning', label: 'Meaning Quiz', description: 'See a Form such as 食べなかった. Pick its meaning.' },
   { id: 'particles', label: 'Particles', description: 'Fill in the missing Particle in a real sentence.' },
   { id: 'jlpt', label: 'JLPT Drill', description: 'Original questions in the style of the JLPT, from N5 to N1.' },
+  { id: 'say-it', label: 'Say It', description: 'See an English sentence. Build it in Japanese.' },
 ]
 
-export const modeLabel = (mode: Mode) => MODES.find((m) => m.id === mode)?.label ?? 'Say It'
+export const modeLabel = (mode: Mode) => MODES.find((m) => m.id === mode)!.label
 
 export const OPTIONS_STORAGE_KEY = 'conjugationDrillOptions'
 
@@ -28,7 +27,7 @@ export const modeFlags = (mode: Mode) => ({ meaning_quiz: mode === 'meaning', pa
 export function modeInUrl(search: string): Mode | null {
   const params = new URLSearchParams(search)
   const mode = params.get('mode') ?? (params.has('pattern') ? 'say-it' : null)
-  return mode === 'say-it' ? mode : (MODES.find((m) => m.id === mode)?.id ?? null)
+  return MODES.find((m) => m.id === mode)?.id ?? null
 }
 
 /** The mode that the setup opens with: the one of the link, or else the saved one. Only in the browser. */
