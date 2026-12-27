@@ -189,6 +189,24 @@ describe('What a trial with 40 new sentences showed (issue #226)', () => {
   })
 })
 
+describe('A small word whose meaning depends on its place (issue #222)', () => {
+  const slugs = (japanese: string) => read(japanese).explanation.patterns.map(({ slug }) => slug)
+
+  it.each(['彼は来るそうです。', '彼は来ないそうだ。', '彼女は綺麗だそうです。', '雨が降ったそうで、道が濡れている。', '彼は来るそう。'])('そう after a plain Form is hearsay: %s', (japanese) => {
+    const one = parts(japanese).find(({ text }) => /^そう/.test(text))!
+    expect(one.meaning).toBe('I hear that; they say that')
+    expect(one.why).toEqual(['そうだ after a plain Form says what you heard.'])
+    expect(slugs(japanese)).toContain('sou-da-hearsay')
+  })
+
+  it('そう by itself is still “so”, and 〜そう after a stem says how it looks', () => {
+    expect(part('そうです。', 'そうです').meaning).toBe('so; that way')
+    expect(part('そう思う。', 'そう').meaning).toBe('so; that way')
+    expect(slugs('彼は来るそうです。')).not.toContain('sou-da-appearance')
+    expect(slugs('雨が降りそうです。')).not.toContain('sou-da-hearsay')
+  })
+})
+
 describe('The parts of a sentence (issue #222)', () => {
   it.each([
     ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],

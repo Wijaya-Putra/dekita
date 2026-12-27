@@ -252,6 +252,12 @@ class Reader {
     if (texts(i, 'わけ', 'が') && isWord(tokens[i + 2]) && tokens[i + 2].text.startsWith('な')) return say(i + 2, 'there is no way that', 'わけがない after a plain Form says that something cannot be true.', 'wake-ga-nai')
     if (texts(i, 'わけ', 'に', 'は') && isWord(tokens[i + 3]) && reads(i + 3, 'いく')) return say(i + 3, 'cannot (it would be wrong)', 'わけにはいかない after the dictionary form says that you cannot do it, because it would not be right.', 'wake-ni-wa-ikanai')
     if (texts(i, 'ところ') && isCopula(tokens[i + 1]) && isPast(before)) return say(i + 1, 'to have just done', 'ところだ after the past means that it ended a moment ago.', 'ta-tokoro')
+    if (texts(i, 'そう') && isPredicate(before) && (before!.kind === 'fixed' || has(before, (f) => !f.kind && !f.polite))) {
+      const last = isCopula(tokens[i + 1]) || isParticle(tokens[i + 1], 'で') ? i + 1 : i
+      this.add(i, last, 'I hear that; they say that', ['そうだ after a plain Form says what you heard.'])
+      this.found('sou-da-hearsay')
+      return last
+    }
     if (texts(i, 'つもり') && isPlainNonPast(before) && isCopula(tokens[i + 1])) return say(i + 1, 'to intend to ~', 'つもり after the dictionary form says what you plan to do.', 'tsumori')
     if (texts(i, 'はず') && isPredicate(before) && isCopula(tokens[i + 1])) return say(i + 1, 'should be; is expected to', 'はず after a plain Form says what you expect for a good reason.', 'hazu-da')
     if (texts(i, 'に') && (reads(i + 1, 'ちがいない') || (texts(i + 1, '違い') && reads(i + 2, 'ある')))) return say(reads(i + 1, 'ちがいない') ? i + 1 : i + 2, 'must be; without a doubt', 'に違いない after a plain Form or a noun says that you are sure.', 'ni-chigai-nai')
