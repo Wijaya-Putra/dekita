@@ -91,7 +91,7 @@ The nouns, adverbs, verbs and adjectives of the Example Sentence of a Say It que
 _Avoid_: Vocabulary, word list, hint words
 
 **Interchangeable Patterns**:
-Grammar Patterns that say the same thing in the same sentence, such as 〜なければならない and 〜ないといけない, so that Say It counts each of them as correct.
+Two Grammar Patterns that can each stand in for the other in the sentence of a Say It question with the same meaning, such as 〜なければならない and 〜ないといけない, so that Say It counts both as correct. An expression that is not a Grammar Pattern, such as 〜かも for 〜かもしれない, can stand in for one, but it is never a Target Pattern.
 _Avoid_: Synonyms, related patterns
 
 ### Reference

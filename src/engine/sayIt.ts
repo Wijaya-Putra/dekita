@@ -22,11 +22,23 @@ export interface SayItRecord {
   words?: Array<[word: string, meaning: string]>
 }
 
+/** Another way to say the Target Pattern in the sentence of a question (issue #218). */
+export interface SayItWay {
+  /** The slug of the Grammar Pattern, or null for an expression that is none, such as 〜てもらえませんか. */
+  pattern: string | null
+  /** 〜ないといけない. */
+  name: string
+  /** The whole sentence with it, in the notation of the question. */
+  ja: string
+}
+
 export interface SayItQuestion extends SayItRecord {
   level: JlptLevel
   /** The Target Pattern as the site writes it, such as 〜てもいい, and its meaning. */
   patternName: string
   patternMeaning: string
+  /** The Interchangeable Patterns of the sentence, and the name of the Target Pattern as the sentence has it. */
+  same?: { name: string; ways: SayItWay[] }
   /** The Target Pattern among 3 patterns that are not correct for the sentence (issue #216). A session saved before has none. */
   hint?: SayItPattern[]
 }
@@ -66,6 +78,19 @@ export const sayItQuestions = ({ patterns, questions }: SayItFile, level: JlptLe
     patternMeaning: patterns[q.pattern].meaning,
     hint: hintsFile?.hints[q.pattern]?.[q.tatoeba]?.map((slug) => ({ slug, name: hintsFile.patterns[slug].pattern, meaning: hintsFile.patterns[slug].meaning })),
   }))
+
+/** The Interchangeable Patterns of one JLPT Level (issue #218): for each Target Pattern and Tatoeba ID, the way that the sentence has, then the other ways with their sentences. */
+export interface SayItWaysFile {
+  ways: Array<[pattern: string | null, name: string]>
+  questions: Record<string, Record<string, [from: number, ...others: Array<[way: number, ja: string]>]>>
+}
+
+export const withWays = (questions: SayItQuestion[], { ways, questions: known }: SayItWaysFile): SayItQuestion[] =>
+  questions.map((q) => {
+    const [from, ...others] = known[q.pattern]?.[q.tatoeba] ?? []
+    if (from === undefined) return q
+    return { ...q, same: { name: ways[from][1], ways: others.map(([way, ja]) => ({ pattern: ways[way][0], name: ways[way][1], ja })) } }
+  })
 
 /** Random questions, each of another Grammar Pattern while there are enough of them: a common pattern must not fill the session. */
 export function pickSayItQuestions(shuffled: SayItQuestion[], count: number): SayItQuestion[] {
@@ -147,7 +172,8 @@ export function source(ja: string): string {
     .replaceAll(HE, '[へえ]')
 }
 
-const matchesAll = (reply: string, ja: string) => new RegExp(`^${source(ja.replace(/[【】]/g, ''))}$`, 'u').test(reply)
+/** True when the reply is this whole sentence. */
+export const matchesAll = (reply: string, ja: string) => new RegExp(`^${source(ja.replace(/[【】]/g, ''))}$`, 'u').test(reply)
 
 /** Text after a word that makes it another Form: 食べた is not in 食べたい, and 使って is not in 使っている. */
 export const GOES_ON: Array<[ending: RegExp, next: RegExp]> = [
