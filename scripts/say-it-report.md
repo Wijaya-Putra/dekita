@@ -8,9 +8,9 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1976 | 126 |
 | N2 | 123 | 123 | 0 | 1441 | 668 |
-| N1 | 123 | 123 | 4 | 1267 | 1016 |
+| N1 | 123 | 123 | 3 | 1270 | 1019 |
 
-Main words (main-words.mjs): 20410 in 9695 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20423 in 9698 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜ゆえ(に) (6), 〜を皮切りに (8), 〜ともあろう (8), 〜を禁じ得ない (9)
+- N1: 〜ゆえ(に) (6), 〜を禁じ得ない (9), 〜ともあろう (9)
 
 ## N5
 
@@ -463,9 +463,8 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
 | 〜ゆえ(に) | yue-ni | 5 | 2 | 4 |
-| 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 8 |
-| 〜ともあろう | tomo-arou | 0 | 0 | 8 |
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
+| 〜ともあろう | tomo-arou | 0 | 0 | 9 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
 | 〜ばこそ | ba-koso | 1 | 1 | 9 |
 | 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 10 |
@@ -535,6 +534,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜を踏まえて | o-fumaete | 0 | 0 | 10 |
 | 〜をいいことに | o-ii-koto-ni | 0 | 0 | 10 |
 | 〜を限りに | o-kagiri-ni | 0 | 0 | 10 |
+| 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 10 |
 | 〜を機に | o-ki-ni | 0 | 0 | 10 |
 | 〜をものともせず | o-mono-tomo-sezu | 0 | 0 | 10 |
 | 〜をもって | o-motte | 4 | 2 | 8 |

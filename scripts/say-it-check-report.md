@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9695. Passed: 9695. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9698. Passed: 9698. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 11320. Failed: 1440. By fault: pattern 549, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
+Checked in all, with those that a later build changed or left out: 11337. Failed: 1454. By fault: pattern 549, english 282, words 282, reading 217, japanese 114, solvers 80, unsuitable 18, style 18, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1824. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1824.
+On the site: 1827. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1827.
 
-Judged in all: 2097. Refused: 261. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 25, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 2114. Refused: 275. By fault: words 82, solvers 80, reading 51, japanese 33, pattern 25, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -894,7 +894,10 @@ The build leaves these out.
 | o-kawakiri-ni ai-fe14a05e | words | 発表する here means to publish or release a work, not "to announce". |
 | o-kinjienai ai-0e9d3d9f | solvers | haiku picked 〜てたまらない |
 | o-kinjienai ai-36c0312b | words | the sentence has the noun 死 (death), not the verb 死ぬ (to die). |
+| o-kinjienai ai-7ebff0c5 | solvers | sonnet picked 〜ずにはいられない |
+| o-kinjienai ai-8b7f2136 | solvers | sonnet picked 〜てたまらない, 〜ずにはいられない |
 | o-kinjienai ai-ec5e79bf | solvers | haiku picked 〜てたまらない, 〜ずにはいられない |
+| o-kinjienai ai-fdc7db4d | solvers | sonnet picked 〜ずにはいられない |
 | o-megutte ai-4d54a188 | solvers | haiku picked 〜について |
 | o-moto-ni ai-8612c23b | japanese | Manga is drawn, so a native writer uses 描かれた(かかれた), not 書かれた. |
 | o-motte 123437 | english | "Diamond cuts diamond" is about evenly matched rivals, not using poison to control poison, so a learner could not reach this Japanese. |
@@ -1304,7 +1307,9 @@ The build leaves these out.
 | tomo-arou ai-249ac12a | words | 不正 here means dishonest or fraudulent, not injustice. |
 | tomo-arou ai-527efa04 | reading | 者 in ともあろう者 is read もの, not しゃ. |
 | tomo-arou ai-6293df49 | reading | 者 in ともあろう者 is read もの, not しゃ. |
+| tomo-arou ai-79793ede | reading | 者 in ともあろう者 is read もの, not しゃ. |
 | tomo-arou ai-bc27dcf9 | reading | 方 meaning a person is read かた, not ほう. |
+| tomo-arou ai-e0a47767 | reading | 者 in ともあろう者 is read もの, not しゃ. |
 | tomo-arou ai-e10571e1 | reading | 者 in ともあろう者 is read もの, not しゃ. |
 | toori-ni-doori-ni 168847 | pattern | いくとおりにも uses the counter 通り meaning 'number of ways', not 〜とおりに meaning 'exactly as'. |
 | toori-ni-doori-ni 85473 | words | 必ず here means 'without fail, be sure to', not 'always'. |
@@ -1458,13 +1463,22 @@ The build leaves these out.
 | yue-ni 1622306 | reading | 我 is read われ in 我思ふ and 我あり, not わが. |
 | yue-ni 3606283 | reading | 我 is read われ in 我思わず and 我なし, not わが. |
 | yue-ni ai-01b47e43 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-0224d9b0 | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-1343f36a | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-22d1d6f3 | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-2627c8af | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-3538c8b8 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-37c66130 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-5653cc55 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-5ae148f3 | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-60851626 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-926f6708 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-aaddf2af | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-c264b703 | pattern | であるがゆえに is too literary for a plain everyday remark about one's own mother's health, where 病気がちなので or 病気がちで is natural. |
 | yue-ni ai-c748b3ab | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-c777b759 | solvers | sonnet picked 〜から（reason）, 〜ので |
 | yue-ni ai-d1551e55 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-deb91dbf | solvers | sonnet picked 〜から（reason）, 〜ので |
 | zenzen-nai 8802706 | english | The Japanese asks "Aren't you hungry at all?", but the English lacks the negative. |
 | zu-jimai 11479807 | words | 分かる here means "to find out / come to know", not "to understand". |
 | zu-ni 146354 | pattern | This is the separate pattern ずに(は)いられない, meaning cannot help doing, not ずに meaning without doing. |
