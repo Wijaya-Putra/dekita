@@ -76,7 +76,7 @@ export function change(machine: string, english: string, { meanings = {}, style:
     if (!place) continue
     const built = choice.meanings.flatMap((meaning) => {
       if (meaning === place.meaning) return [{ meaning, japanese, ja: nameOf(tokens, place, place.written) }]
-      const swaps = meaning.mistake ? null : swapsFor(tokens, place, meaning, data)
+      const swaps = meaning.mistake ? null : swapsFor(tokens, place, meaning, english, data)
       if (!swaps || !isSound(japanese, tokens, swaps, cut)) return []
       const next = applySwaps(japanese, swaps)
       const there = placeOf({ ...choice, meanings: [{ ...meaning, also: [] }] }, cut(next).tokens, english)

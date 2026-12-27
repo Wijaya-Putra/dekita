@@ -1,0 +1,301 @@
+[
+ {
+  "key": "lesson 授業",
+  "planted": null,
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "練習 beside it means practice, not a lesson with a private teacher (that is レッスン)."
+ },
+ {
+  "key": "kitchen 居間",
+  "planted": "居間 is a living room",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "居間 means living room, not the room where you cook, which is 台所."
+ },
+ {
+  "key": "borrow 貸す",
+  "planted": "貸す is to lend",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "貸す means to lend, not to borrow, which is 借りる."
+ },
+ {
+  "key": "hot 暑い",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "nail 爪",
+  "planted": "labels swapped",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "The labels are swapped, as 爪 is the nail on your finger and 釘 is the metal pin."
+ },
+ {
+  "key": "ride 乗る",
+  "planted": "wrong particle: それに",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "乗る takes に, so それを乗りたい must be それに乗りたい."
+ },
+ {
+  "key": "sad 悲しい",
+  "planted": "two meanings with the same label",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words",
+   "japanese"
+  ],
+  "why": "悲しい and 悲しげだ have the same label so a learner cannot choose, and 彼は悲しい is unnatural for a third person's feeling."
+ },
+ {
+  "key": "doctor 医者",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "key 鍵",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "ticket 切手",
+  "planted": "切手 is a postage stamp",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "切手 means a postage stamp, not a train or concert ticket, which is 切符 or チケット."
+ },
+ {
+  "key": "quiet 静かだ",
+  "planted": "な is missing",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "静か男だ lacks な and must be 静かな男だ."
+ },
+ {
+  "key": "beautiful 美しい",
+  "planted": "美しい and 綺麗だ mean the same here",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "The labels 'very nice to look at' and 'good to look at' mean nearly the same, so a learner cannot choose between 美しい and 綺麗だ."
+ },
+ {
+  "key": "wear 脱ぐ",
+  "planted": "脱ぐ is to take off",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "脱ぐ means to take off, not to wear, which is 着る for a shirt or coat."
+ },
+ {
+  "key": "order 順番",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "letter 手紙",
+  "planted": "封筒 and 郵便局 are not letters",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "封筒 means envelope and 郵便局 means post office, so neither is another way to write 手紙."
+ },
+ {
+  "key": "water 水",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "dog 猫",
+  "planted": "猫 is a cat",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "猫 means cat, not an animal that barks, which is 犬."
+ },
+ {
+  "key": "miss 恋しい",
+  "planted": "the sentence is about being late",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "'Missed the bus' means being too late for it, so miss cannot mean 恋しい in this sentence."
+ },
+ {
+  "key": "run 走る",
+  "planted": "走る does not fit a company",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "'Runs a company' means to manage it, so run cannot mean 走る in this sentence."
+ },
+ {
+  "key": "fire 火事",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "old 古い",
+  "planted": "古い is not used for the age of a person",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words",
+   "japanese"
+  ],
+  "why": "古い is used for things, not for a person's age, so 彼は古い does not mean \"He is old\"."
+ },
+ {
+  "key": "chicken 鶏肉",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "ask 聞く",
+  "planted": "wrong particle: 先生に",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "聞く takes に for the person asked, so it must be 先生に聞いた, not 先生を聞いた."
+ },
+ {
+  "key": "station 駅",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "boil 焼く",
+  "planted": "焼く is to grill or bake",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "焼く means to grill, fry or bake, not to cook in hot water, which is ゆでる."
+ },
+ {
+  "key": "light 軽い",
+  "planted": "wrong labels",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "軽い means not heavy, not \"a lot of light\", which is 明るい."
+ },
+ {
+  "key": "spring 春",
+  "planted": "秋 is autumn",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "秋, given under \"also written\", means autumn, not spring."
+ },
+ {
+  "key": "leave 出発する",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "stop 止まる",
+  "planted": "broken form",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "彼女は止まる。た。 is broken and should be 彼女は止まった。"
+ },
+ {
+  "key": "cool 涼しい",
+  "planted": "涼しい does not fit a person",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words",
+   "japanese"
+  ],
+  "why": "涼しい describes weather, air or places, so 彼は涼しい is not said of a person and \"He is cool\" cannot mean this."
+ },
+ {
+  "key": "mouse ネズミ",
+  "planted": "いる for an animal",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "A mouse is a living animal, so the verb must be います, not あります."
+ },
+ {
+  "key": "sign 看板",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "help 手伝う",
+  "planted": null,
+  "checked": true,
+  "by": "opus"
+ },
+ {
+  "key": "country 国",
+  "planted": "nonsense label",
+  "checked": true,
+  "by": "opus",
+  "faults": [
+   "words"
+  ],
+  "why": "国 means a nation, and the label \"for vegetables\" has nothing to do with it."
+ }
+]
