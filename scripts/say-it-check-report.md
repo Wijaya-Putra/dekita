@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9082. Passed: 9082. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9306. Passed: 9306. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10594. Failed: 1342. By fault: pattern 542, english 277, words 259, reading 184, japanese 103, solvers 42, style 18, unsuitable 17, level 3.
+Checked in all, with those that a later build changed or left out: 10853. Failed: 1377. By fault: pattern 543, english 280, words 269, reading 194, japanese 112, solvers 48, style 18, unsuitable 17, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1212. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1212.
+On the site: 1436. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1436.
 
-Judged in all: 1375. Refused: 163. By fault: words 59, solvers 42, japanese 22, pattern 18, reading 18, english 13, level 3, unsuitable 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 1634. Refused: 198. By fault: words 69, solvers 48, japanese 31, reading 28, pattern 19, english 16, level 3, unsuitable 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -703,6 +703,8 @@ The build leaves these out.
 | ni-iku 214910 | words | すぐ means "right away" or "immediately", not "right" on its own. |
 | ni-iku 80589 | english | "You can visit me" gives permission or states a possibility, while 会いに来てください is a request to come. |
 | ni-iku 8736597 | japanese | For the speaker's own intention, natural Japanese is 食べに行こうと思う; 行くと思う sounds like a prediction. |
+| ni-itaru-ni-itatte-ni-itatte-wa ai-ada1a07e | words | 全くする = "to accomplish" is wrong here, because 全く is the adverb "(not) at all" modifying せず. |
+| ni-itaru-ni-itatte-ni-itatte-wa ai-d10bcf25 | english | "To reach right down to this day" is not correct English; it should be "To this day" or "Even now". |
 | ni-kagiru 10838458 | english | "a ice cold beer" is incorrect English and should be "an ice-cold beer". |
 | ni-kagiru 11149257 | english | The English says only blueberry muffins are available, but the Japanese says nothing beats them in the morning. |
 | ni-kagiru 189566 | words | 雨 means "rain", not "rainy day", which is 雨の日. |
@@ -714,15 +716,19 @@ The build leaves these out.
 | ni-kakete-wa ai-98039711 | japanese | 知識にかけては does not go well with 詳しい, since one is 詳しい about computers, not about knowledge; パソコンにかけては would be natural. |
 | ni-kakete-wa ai-bbfd3ae4 | japanese | うまさにかけては followed by プロのようです is awkward and can sound like "she seems to be a professional"; a native would say 妹の歌のうまさはプロ並みです. |
 | ni-kakotsukete 3598515 | english | The English leaves out the idea of using things as a pretext (にかこつけて), so a learner could not reach this Japanese. |
+| ni-kakotsukete ai-b10e1932 | pattern | With 忙しさ and the regretful 怠けてしまった, a native speaker would choose 忙しさにかまけて, not にかこつけて. |
 | ni-kanshite-ni-kansuru 12631926 | reading | 実 in 実のところ is read じつ, not み. |
 | ni-kanshite-ni-kansuru 222150 | english, style | The Japanese says "sorry I can't be of much help on this matter", not anything about a reference to a work, and it ends in polite すみません though marked casual. |
 | ni-kanshite-ni-kansuru 2245125 | english | "Have no ear for music" means lacking musical sense, while 門外漢 means being a layman or outsider to the field. |
+| ni-kataku-nai ai-bf1d646f | japanese | The speaker is imagining the past from now, so the set phrase should be 想像に難くない, and the past 難くなかった sounds unnatural. |
 | ni-kimatte-iru 10679070 | words | 好き here means "to like/love (food)", not "being in love with". |
 | ni-kurabete 2494100 | reading | 幸せ者 is read しあわせもの, not しあわせしゃ. |
 | ni-kuwaete ai-c4ca68b6 | reading | 今学期 is read こんがっき, not いまがっき. |
 | ni-location 136938 | reading | 家 in 誰か家に is read いえ (or うち), not か. |
+| ni-mo-mashite ai-264ce033 | japanese | 「にもまして」 already makes the comparison, so adding 「の方が大きかった」 is a redundant double comparison; 「うれしさにもまして、不安が大きかった」 is natural. |
 | ni-mukete 81816 | reading | 的 meaning "target" is read まと here, not てき. |
 | ni-mukete 9106961 | japanese | に向けて goes with verbs of departing or heading, so アルジェリアに向けて旅行しました sounds unnatural for a completed trip to Algeria. |
+| ni-nottotte ai-81e88eca | japanese | in the tea ceremony one says お茶を点(た)てる, not お茶を入れる, so the verb does not go with 茶道の作法. |
 | ni-oite-ni-okeru 1164929 | words | 事件 here means a criminal case or crime, not "event". |
 | ni-oite-ni-okeru 176788 | english | 自らの責任において means "on your own responsibility", not "decisions about your responsibility". |
 | ni-oite-ni-okeru 79178 | pattern | 手元においてある is the verb 置く (to put/keep) in 〜てある, not the grammar pattern 〜において. |
@@ -742,6 +748,7 @@ The build leaves these out.
 | ni-shitagatte 2226031 | pattern | 従ってさえいれば is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 2904879 | pattern | 従っているだけ is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 3179571 | pattern | 従っておけばよかった is the main verb 従う with ておく, not the adverbial pattern 〜に従って. |
+| ni-shite ai-cbb55fcf | japanese | 「監督にして初めて」 needs a potential idea such as 「完成させることができた」, so 「この作品は完成した」 does not connect naturally. |
 | ni-shite-mo ai-4b2071d5 | pattern | 子どもにしても reads as 'children too' or 'from the child's standpoint', and a native speaker would say 子どもでも for 'even a child'. |
 | ni-shite-mo ai-75c36cb2 | pattern | For wanting to try despite possible failure, a native speaker would say 失敗してもいいから or たとえ失敗しても, not 失敗するにしても. |
 | ni-shite-mo ai-b17efdeb | solvers | sonnet picked 〜にしても, 〜にしろ / 〜にせよ, 〜とすれば / 〜としたら |
@@ -752,6 +759,8 @@ The build leaves these out.
 | ni-shite-wa 171789 | pattern | This is おしまいにする plus the suggestion 〜てはどう, not 〜にしては meaning 'for (considering)'. |
 | ni-shite-wa 2101469 | pattern | This is 無駄にする plus the prohibition 〜てはいけない, not 〜にしては meaning 'for (considering)'. |
 | ni-shite-wa 2935006 | pattern | This is 鵜呑みにする plus the prohibition 〜てはならない, not 〜にしては meaning 'for (considering)'. |
+| ni-sokushite ai-065a92c5 | solvers | haiku picked 〜に則って, 〜に基づいて |
+| ni-sokushite ai-32cbfe3b | solvers | haiku picked 〜に基づいて |
 | ni-sotte 3598254 | english | お乗り継ぎのお客様 means transfer passengers, not "if you are crossing". |
 | ni-soui-nai ai-242126a9 | words | かかる here means to cost or be required, not to deal with. |
 | ni-soui-nai ai-45ed3d70 | pattern | に相違ない is a stiff, written expression, and a native speaker would say に違いない for a casual remark about a shop. |
@@ -795,6 +804,16 @@ The build leaves these out.
 | ni-suru 9671655 | pattern | 1つにします means 'make into one', not 'decide on' or 'choose'. |
 | ni-suru 96837 | pattern | 粉にする means 'turn into flour' (change of state), not 'decide on'. |
 | ni-taeru-ni-taenai 236790 | reading, pattern | 堪えます should be read たえます here, and it means physically withstanding shock, not "be worth" or "unbearable to". |
+| ni-taeru-ni-taenai ai-1d57e6e4 | reading | 堪える in this pattern is read たえる, not こたえる. |
+| ni-taeru-ni-taenai ai-226e3940 | reading | 堪えなかった in this pattern is read たえなかった, not こたえなかった. |
+| ni-taeru-ni-taenai ai-3d5ae3a8 | reading | 堪えない in this pattern is read たえない, not こたえない. |
+| ni-taeru-ni-taenai ai-3dc8cf63 | reading | 堪える in this pattern is read たえる, not こたえる. |
+| ni-taeru-ni-taenai ai-4926eece | reading, japanese | 堪えない is read たえない, and 遺憾 does not suit mourning a person's early death, where 哀惜の念に堪えない is used. |
+| ni-taeru-ni-taenai ai-b2226b60 | reading | 堪えません in 感謝の念に堪えません is read たえません, not こたえません. |
+| ni-taeru-ni-taenai ai-b738b6cb | reading | 堪えない in this pattern is read たえない, not こたえない. |
+| ni-taeru-ni-taenai ai-c6bc4aaf | japanese | 専門の人が見るに堪える資料 sounds translated; a native speaker would say something like 専門家が見ても役に立つ資料. |
+| ni-taeru-ni-taenai ai-e38a97dc | reading | 堪えない in this pattern is read たえない, not こたえない. |
+| ni-taeru-ni-taenai ai-f5a2db2a | japanese, english | 長年の実験にも堪える would mean the material withstands years of experiments, not that it is worth them, and it is an odd thing to say of 資料. |
 | ni-taishite 10901634 | english | 繊維に対して直角に means across the grain, the opposite of 'along the grain'. |
 | ni-taishite 180573 | words | 出る here means 'to be paid or given', not 'to get to'. |
 | ni-taishite 184681 | words | 鈍感 here means insensitive, not "thickheaded" (stupid). |
@@ -850,6 +869,8 @@ The build leaves these out.
 | no-naka-de-ga-ichiban 4808869 | japanese, english | "Mery" is a misspelling of Mary, and 彼の referring back to メリー is unnatural and confusing. |
 | no-naka-de-ga-ichiban 7981383 | english | 一番賢くない is naturally read as "the least smart", not "isn't the smartest". |
 | node 8596349 | reading | 今 meaning "now" must be read いま here, not こん. |
+| nomi-narazu ai-8cbf2771 | japanese | 地震は…道路も壊した with the earthquake as an agent sounds translated; a native would say 地震で、家のみならず道路も壊れた. |
+| nomi-narazu ai-958ceda2 | words | 優れた here means "outstanding" or "excellent", not "to be better". |
 | noni-although 10314729 | pattern | のに here means "for/in order to" (purpose), not "although". |
 | noni-although 10680218 | reading | 洗濯物 is read せんたくもの, not せんたくぶつ. |
 | noni-although 10899650 | pattern | 見るのに here means "in order to see" (purpose/time), not "although". |
@@ -861,10 +882,24 @@ The build leaves these out.
 | noni-although 9826648 | pattern | 見つけるのに here means "in finding" (purpose), not "although". |
 | noni-although 9964935 | pattern | 作るのに here means "in order to make" (purpose/cost), not "although". |
 | noni-purpose 9852751 | reading | 来る before a noun meaning "coming, upcoming" is read きたる here, not くる. |
+| o-fumaete ai-1f31db37 | solvers | opus picked 〜に基づいて |
+| o-fumaete ai-f6d14a02 | solvers | haiku picked 〜をもとに, 〜に基づいて |
+| o-ii-koto-ni ai-e01add2c | reading, words | 夜更かし is read よふかし, not よるふかし, and the main word should be 夜更かし (staying up late), not 夜(よる). |
+| o-kagiri-ni ai-5d57d661 | reading | 今学期 is read こんがっき, not いまがっき. |
+| o-kagiri-ni ai-a88c7486 | words | 縁 here means one's ties or relationship with a person, not "family ties". |
+| o-kawakiri-ni ai-88b1bf06 | words | the gloss "to ... around" for 回る is broken; here it means to travel around or tour. |
+| o-kawakiri-ni ai-b9fe1da7 | words | 明らか here means clear or evident (明らかになる = to come to light), not "light". |
+| o-kawakiri-ni ai-dbd019fa | words | 出す here means to open or set up (a branch), not "to start to ...". |
+| o-kawakiri-ni ai-fe14a05e | words | 発表する here means to publish or release a work, not "to announce". |
+| o-kinjienai ai-0e9d3d9f | solvers | haiku picked 〜てたまらない |
+| o-kinjienai ai-36c0312b | words | the sentence has the noun 死 (death), not the verb 死ぬ (to die). |
+| o-kinjienai ai-ec5e79bf | solvers | haiku picked 〜てたまらない, 〜ずにはいられない |
 | o-megutte ai-4d54a188 | solvers | haiku picked 〜について |
 | o-moto-ni ai-8612c23b | japanese | Manga is drawn, so a native writer uses 描かれた(かかれた), not 書かれた. |
 | o-motte 123437 | english | "Diamond cuts diamond" is about evenly matched rivals, not using poison to control poison, so a learner could not reach this Japanese. |
 | o-motte 148399 | english | The English omits 三顧の礼をもって (courteously asking him repeatedly), so a learner could never reach this Japanese. |
+| o-motte ai-ca4d802d | words | 必ず here means surely or without fail, not "always". |
+| o-motte ai-f07cc2e8 | japanese, english | 皆様を拍手をもって is awkward with its doubled を, and 皆様 sounds like the audience being addressed rather than "them". |
 | o-ni-naru 10326400 | pattern | This is the noun お姫様 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 10489073 | pattern | This is the noun お友達 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 11015549 | pattern | お金持ちになる is the noun お金持ち plus なる "to become", not the honorific お〜になる. |
