@@ -1,5 +1,5 @@
 // The AI check of the Say It questions (issue #219, ADR 0006). It needs the `claude` command, signed in, and uses its quota.
-//   npm run say-it-check -- --trial 40   (checks the questions of say-it-planted.json, with faults put in on purpose, 40 in one call)
+//   npm run say-it-check -- --trial 40   (checks the questions of say-it-planted.json, with faults put in on purpose, 40 in one call; with --written, by the rules for AI-written ones)
 //   npm run say-it-check -- --sample     (checks SAMPLE random questions of each JLPT Level, the same ones every time)
 //   npm run say-it-check                 (checks every question without a result)
 //   npm run say-it-check -- --solver-trial  (tests the solvers on real questions, and on the same ones with the key of another pattern)
@@ -221,7 +221,7 @@ async function askSolver(prompt, model) {
 }
 
 /** Checks the planted faults with `size` questions in one call, and says which faults the AI found and which good questions it refused. Stores nothing. */
-async function trial(size) {
+async function trial(size, written) {
   const planted = JSON.parse(readFileSync(join(root, 'scripts', 'say-it-planted.json'), 'utf8'))
   const real = shippedItems()
   // The rest of a large batch is shipped questions, with the planted ones spread between them.
@@ -236,7 +236,7 @@ async function trial(size) {
     tokens += answer.usage.output_tokens
     return answer
   }
-  const run = await checkAll(items, results, { ask, by: MODEL, size, save: () => {} })
+  const run = await checkAll(items, results, { ask, by: MODEL, size, save: () => {}, ...(written ? { prompt: writtenPrompt } : {}) })
   const faulty = planted.filter((p) => p.fault)
   const verdict = (p) => results[hashOf(p.question)]
   const missed = faulty.filter((p) => verdict(p) && !verdict(p).faults)
@@ -268,6 +268,7 @@ function writtenReport(items, store) {
     `On the site: ${shipped.length}. With a passed judge and 3 passed solvers (${SOLVERS.join(', ')}): ${shipped.filter(({ question }) => passed(question, store)).length}.`, '',
     `Judged in all: ${all.length}. Refused: ${failed.length}. By fault: ${countOf(failed.flatMap((r) => r.faults)).map(([name, n]) => `${name} ${n}`).join(', ') || 'none'}. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.`, '',
     'The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.', '',
+    'The trial of the stricter judge, on the same day: it found 24 of the 24 planted faults and refused 3 of 16 good real questions, 1 of them because of its level.', '',
   ]
 }
 
@@ -304,7 +305,7 @@ function writeReport(items, store) {
 
 async function main(args) {
   if (args.includes('--solver-trial')) return solverTrial()
-  if (args.includes('--trial')) return trial(Number(args[args.indexOf('--trial') + 1]))
+  if (args.includes('--trial')) return trial(Number(args[args.indexOf('--trial') + 1]), args.includes('--written'))
   const items = shippedItems()
   const store = readStore()
   if (!args.includes('--report')) {

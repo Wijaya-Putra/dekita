@@ -36,6 +36,8 @@ Judged in all: 159. Refused: 19. By fault: words 5, solvers 4, english 3, japane
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
+The trial of the stricter judge, on the same day: it found 24 of the 24 planted faults and refused 3 of 16 good real questions, 1 of them because of its level.
+
 ## Questions that failed
 
 The build leaves these out.
