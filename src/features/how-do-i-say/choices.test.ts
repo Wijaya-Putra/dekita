@@ -93,6 +93,9 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['It broke.', '壊れました。', '折れる', '折れました。'],
     ["I can't accept this.", 'これは受け入れられない。', '受け取る', 'これは受け取れない。'],
     ['There is a bat in the room.', '部屋にはコウモリがいる。', 'バット', '部屋にはバットがある。'],
+    ['The spring here is beautiful.', 'ここでの春は美しいです。', '泉', 'ここでの泉は美しいです。'],
+    ['Your friend is really funny.', 'あなたの友達は本当に面白いです。', '変だ', 'あなたの友達は本当に変です。'],
+    ['Is it cold?', '寒いですか?', '冷たい', '冷たいですか?'],
   ])('%s keeps the grammar right: %s ⇒ %s', (english, japanese, value, expected) => expect(changed(english, japanese, value)).toBe(expected))
 
   it.each([
@@ -101,6 +104,8 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['money that goes back to a person', 'He returned the money to me.', '彼は私にお金を返してくれた。'],
     ['the weather', 'It is hot today.', '今日は暑いです。'],
     ['a photo', 'I took a picture of the mountain.', '山の写真を撮りました。'],
+    ['a key that somebody hid', 'He hid the key under the chair.', '彼は鍵を椅子の下に隠した。'],
+    ['a man over there', 'Who is that man over there?', 'その男はあそこで誰?'],
     ['a word that the translator left out', 'I called my friend.', '友達と話しました。'],
     ['a word that stands twice', 'My brother knows your brother.', '兄はあなたの弟を知っています。'],
     ['a part of a longer word', 'I like the game.', '試合時間が好きです。'],
