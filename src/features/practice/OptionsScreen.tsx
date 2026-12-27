@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
@@ -44,7 +45,15 @@ export function OptionsScreen(engine: Engine) {
 
           {mode === 'jlpt' && <JlptTypes engine={engine} />}
           {mode === 'say-it' && (
-            <SayItChoices engine={engine} />
+            <>
+              <SayItChoices engine={engine} />
+              <p className="text-17 pt-5.5 leading-[1.65]">
+                Do you have your own sentence?{' '}
+                <Link href="/how-do-i-say" className="inline-block py-1 underline underline-offset-4">
+                  How do I say…?
+                </Link>
+              </p>
+            </>
           )}
           {mode === 'particles' && <Particles levels={particles} engine={engine} />}
           {(mode === 'conjugation' || mode === 'meaning') && (

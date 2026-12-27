@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -8,12 +8,15 @@ import { cn } from '@/lib/utils'
 import { browserTranslator } from './browserTranslator'
 import type { Change } from './change'
 import { ChooseMeaning } from './ChooseMeaning'
+import { Examples } from './Examples'
 import { Explained } from './Explained'
+import { GrammarAndSentences, LostGrammar } from './FromEnglish'
 import { loadPractisable } from './practisable'
 import { browserReader } from './reader'
 import type { ReadText } from './readings'
 import type { Sentence } from './sentence'
 import { DOWNLOAD_BYTES, DownloadError, type Translator } from './translator'
+import { useFromEnglish } from './useFromEnglish'
 
 /** Longer than this, the wait for the Japanese gets a message. */
 const SHORT_WAIT = 300
@@ -35,16 +38,26 @@ const SPOKEN: Partial<Record<State['name'], string>> = {
   unsupported: 'This browser cannot run the translator',
 }
 
-/** "How do I say…?": the learner's own English as a Machine Translation. The sentence must stay in the browser: never put it into a URL, a request or a log. */
+/** The last question, for a learner who comes back from a pattern or from Say It. Only in the memory of the page: never in the storage of the browser. */
+let last: { english: string; wanted: Change } | null = null
+
+/**
+ * "How do I say…?": the learner's own English as a Machine Translation. The sentence must stay in the browser: never put it into a URL, a request or a log.
+ * font-device: the site's font comes in parts by character, so with it the requests would hint at the sentence (issue #226).
+ */
 export function HowDoISay({ translator: given }: { translator?: Translator }) {
   const [translator] = useState(() => given ?? browserTranslator())
   const [reader] = useState(browserReader)
-  const [english, setEnglish] = useState('')
+  const [english, setEnglish] = useState(() => last?.english ?? '')
   const [invalid, setInvalid] = useState(false)
   const [state, setState] = useState<State>({ name: 'start' })
+  const [asked, setAsked] = useState('')
+  const shown = state.name === 'done' ? state.english : asked
+  const from = useFromEnglish(shown)
+  const hasBelow = Boolean(from.found?.phrases.length || from.found?.sentencesLike().length)
   const inputRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const sentence = useRef('')
+  const question = useRef<NonNullable<typeof last>>({ english: '', wanted: {} })
   /** Counts the questions, so that a late answer to an old one does not show. */
   const lastRun = useRef(0)
   const download = useRef<AbortController | null>(null)
@@ -72,10 +85,10 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     try {
       await translator.load(() => {}, new AbortController().signal)
       if (!isLast()) return
-      const english = sentence.current
+      const { english, wanted } = question.current
       const japanese = await translator.translate(english)
-      const known = await reader.read(japanese, english).catch(() => null)
-      if (isLast()) setState({ name: 'done', japanese, english, sentence: known, wanted: {} })
+      const known = await reader.read(japanese, english, wanted).catch(() => null)
+      if (isLast()) setState({ name: 'done', japanese, english, sentence: known, wanted })
     } catch (error) {
       if (isLast()) setState({ name: error instanceof DownloadError ? 'failed' : 'unsupported' })
     } finally {
@@ -83,13 +96,19 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     }
   }, [translator, reader])
 
-  async function find(event: FormEvent) {
+  function find(event: FormEvent) {
     event.preventDefault()
-    const text = english.trim().replace(/\s+/g, ' ')
+    void ask(english)
+  }
+
+  async function ask(typed: string, wanted: Change = {}) {
+    const text = typed.trim().replace(/\s+/g, ' ')
     const isEnglish = /[a-z]/i.test(text)
     setInvalid(!isEnglish)
     if (!isEnglish) return inputRef.current!.focus()
-    sentence.current = text
+    question.current = last = { english: text, wanted }
+    setAsked(text)
+    void from.load()
     loadPractisable()
     if (download.current) return // The sentence shows when the download is done.
     const run = ++lastRun.current
@@ -98,6 +117,14 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     if (found === 'downloaded') await translate()
     else setState({ name: found === 'unsupported' ? 'unsupported' : 'offer' })
   }
+
+  function askExample(text: string) {
+    setEnglish(text)
+    void ask(text)
+  }
+
+  const askLast = useEffectEvent(() => last && void ask(last.english, last.wanted))
+  useEffect(() => void askLast(), [])
 
   async function startDownload() {
     if (download.current) return
@@ -129,14 +156,15 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
   /** Reads the sentence again: with what the learner chose, or because the data did not load. */
   async function readAgain(done: State & { name: 'done' }, wanted: Change = done.wanted) {
     const run = ++lastRun.current
+    question.current = last = { english: done.english, wanted }
     setState({ ...done, wanted })
     const known = await reader.read(done.japanese, done.english, wanted).catch(() => null)
     if (run === lastRun.current) setState(known ? { ...done, sentence: known, wanted } : done)
   }
 
   return (
-    <>
-      {state.name === 'start' && <p className="text-17 mt-3 max-w-[68ch] leading-[1.65] text-pretty">Type what you want to say in English, and see it in Japanese.</p>}
+    <div className="font-device">
+      {state.name === 'start' && <p className="text-17 mt-3 max-w-[68ch] leading-[1.65] text-pretty">Type what you want to say in English. You get the Japanese, how it is built, and real sentences like yours.</p>}
       <form data-needs-scripts noValidate className="mt-4.5 max-w-190" onSubmit={find}>
         <div className="flex flex-col gap-3 md:flex-row">
           {/* No name, so that the browser sends nothing before the scripts load. No spelling check, because it can run on a server. */}
@@ -172,6 +200,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
         <style>{'[data-needs-scripts]{display:none!important}'}</style>
         <p className="text-17 mt-3 leading-[1.65]">This page needs JavaScript, because the translator runs in your browser.</p>
       </noscript>
+      {state.name === 'start' && <Examples onAsk={askExample} />}
       <p role="status" className="sr-only">
         {state.name === 'done' ? <span lang="ja">{state.sentence?.japanese ?? state.japanese}</span> : SPOKEN[state.name]}
       </p>
@@ -201,20 +230,22 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
           {state.name === 'working' && <Box title="Getting your sentence">This takes a few seconds.</Box>}
           {state.name === 'failed' && (
             <Box title="The download did not finish" className="bg-wrong-tint" role="alert" action={<Button onClick={startDownload}>Try again</Button>}>
-              Check your internet connection, then try again.
+              Check your internet connection, then try again.{hasBelow && ' The grammar and the real sentences below work without the translator.'}
             </Box>
           )}
           {state.name === 'unsupported' && (
             <Box title="This browser cannot run the translator" className="bg-slot">
-              To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
+              {hasBelow && 'You still get the grammar and real sentences for your English below. '}To see your whole sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
             </Box>
           )}
           {state.name === 'done' && <Japanese text={state.sentence?.japanese ?? state.japanese} read={state.sentence?.read ?? null} onReadAgain={() => readAgain(state)} />}
+          {state.name === 'done' && <LostGrammar found={from.found} japanese={state.sentence?.japanese ?? state.japanese} />}
           {state.name === 'done' && state.sentence && <ChooseMeaning sentence={state.sentence} wanted={state.wanted} onChange={(wanted) => readAgain(state, wanted)} />}
         </section>
       )}
       {state.name === 'done' && state.sentence && <Explained explanation={state.sentence.explanation} />}
-    </>
+      {state.name !== 'start' && <GrammarAndSentences english={shown} from={from} sentence={state.name === 'done' ? state.sentence : null} hasJapanese={state.name === 'done'} />}
+    </div>
   )
 }
 

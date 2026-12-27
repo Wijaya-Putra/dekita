@@ -4,17 +4,17 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 
 | Level | Patterns | With a question | With fewer than 10 | Questions | Of these AI-written |
 |---|---|---|---|---|---|
-| N5 | 81 | 81 | 0 | 2358 | 0 |
+| N5 | 81 | 81 | 0 | 2357 | 0 |
 | N4 | 98 | 98 | 0 | 2653 | 14 |
-| N3 | 101 | 101 | 0 | 1976 | 126 |
-| N2 | 123 | 123 | 0 | 1441 | 668 |
-| N1 | 123 | 123 | 1 | 1275 | 1024 |
+| N3 | 101 | 101 | 0 | 1975 | 126 |
+| N2 | 123 | 123 | 0 | 1441 | 669 |
+| N1 | 123 | 123 | 2 | 1274 | 1025 |
 
-Main words (main-words.mjs): 20438 in 9703 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20423 in 9700 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
-- 833: the sentence failed the AI check
+- 841: the sentence failed the AI check
 - 578: the sentence has a number that kuromoji misreads
 - 173: the sentence is more than one sentence
 - 121: the sentence has quotes
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜を禁じ得ない (9)
+- N1: 〜を禁じ得ない (9), 〜すら (9)
 
 ## N5
 
@@ -46,7 +46,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜ごろ | goro | 31 | 22 | 0 |
 | 〜の中で〜が一番 | no-naka-de-ga-ichiban | 37 | 23 | 0 |
 | 〜たり〜たりする | tari-tari-suru | 30 | 26 | 0 |
-| 〜か（or） | ka-or | 45 | 29 | 0 |
+| 〜か（or） | ka-or | 45 | 28 | 0 |
 | あまり〜ない | amari-nai | 301 | 30 | 0 |
 | 〜だ | da | 2888 | 30 | 0 |
 | 〜だけ | dake | 1691 | 30 | 0 |
@@ -273,12 +273,12 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜ば〜ほど | ba-hodo | 19 | 16 | 0 |
 | 〜そうにない / 〜そうもない | sou-ni-nai-sou-mo-nai | 20 | 16 | 0 |
 | 〜てはじめて | te-hajimete | 22 | 16 | 0 |
+| 〜というのは | to-iu-no-wa | 27 | 16 | 0 |
 | 〜とすれば / 〜としたら | to-sureba-to-shitara | 27 | 16 | 0 |
 | 〜ところに / 〜ところへ / 〜ところを | tokoro-ni-tokoro-e-tokoro-o | 22 | 16 | 0 |
 | 〜だけでなく | dake-de-naku | 20 | 17 | 0 |
 | 〜かける | kakeru | 19 | 17 | 0 |
 | 〜こそ | koso | 39 | 17 | 0 |
-| 〜というのは | to-iu-no-wa | 27 | 17 | 0 |
 | 〜がち | gachi | 22 | 18 | 0 |
 | 〜ことにしている | koto-ni-shite-iru | 20 | 18 | 0 |
 | 〜くらい / 〜ぐらい（extent） | kurai-gurai-extent | 28 | 18 | 0 |
@@ -415,7 +415,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜といっても | to-itte-mo | 1 | 1 | 9 |
 | 〜というものだ | to-iu-mono-da | 4 | 3 | 7 |
 | 〜というものではない | to-iu-mono-de-wa-nai | 4 | 3 | 7 |
-| 〜つつ / 〜つつも | tsutsu-tsutsu-mo | 2 | 2 | 8 |
+| 〜つつ / 〜つつも | tsutsu-tsutsu-mo | 2 | 1 | 9 |
 | 〜上で | ue-de | 3 | 2 | 8 |
 | 〜上（に） | ue-ni | 6 | 5 | 5 |
 | 〜はもちろん / 〜はもとより | wa-mochiron-wa-motoyori | 6 | 5 | 5 |
@@ -463,6 +463,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
+| 〜すら | sura | 13 | 9 | 0 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
 | 〜ばこそ | ba-koso | 1 | 1 | 9 |
 | 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 10 |
@@ -479,7 +480,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜ごとき / 〜ごとく | gotoki-gotoku | 5 | 3 | 7 |
 | 〜ぐるみ | gurumi | 0 | 0 | 10 |
 | 〜いかんで / 〜いかんによらず | ikan-de-ikan-ni-yorazu | 1 | 1 | 9 |
-| 〜じみる / 〜じみた | jimiru-jimita | 2 | 2 | 8 |
+| 〜じみる / 〜じみた | jimiru-jimita | 2 | 1 | 9 |
 | 〜かと思いきや | ka-to-omoikiya | 0 | 0 | 10 |
 | 〜かぎりだ | kagiri-da | 1 | 1 | 9 |
 | 〜かいもなく | kai-mo-naku | 1 | 1 | 9 |
@@ -541,7 +542,6 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜をよそに | o-yoso-ni | 0 | 0 | 10 |
 | 〜始末だ | shimatsu-da | 0 | 0 | 10 |
 | 〜そばから | soba-kara | 1 | 1 | 9 |
-| 〜すら | sura | 13 | 10 | 0 |
 | ただ〜のみ | tada-nomi | 1 | 1 | 9 |
 | 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 10 |
 | 〜たりとも | tari-tomo | 6 | 1 | 9 |

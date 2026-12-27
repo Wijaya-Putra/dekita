@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import rules from '@/data/rules.json'
@@ -16,6 +17,13 @@ const READINGS = {
     { slug: 'desu', pattern: '〜です', level: 'N5', meaning: 'to be (polite)', match: '' },
   ],
 }
+/** What the canvas shows before the first sentence. */
+const EXAMPLES = [
+  ['I have to return this book tomorrow', '〜なければならない'],
+  ['can I use', '〜てもいい'],
+  ['have you ever', '〜たことがある'],
+  ['I want you to', '〜てほしい'],
+]
 /** Stand-in for the JMdict nouns. */
 const NOUNS = [
   [['年上'], ['としうえ'], ['older; senior']],
@@ -27,8 +35,10 @@ const NOUNS = [
 ]
 /** Stand-in for the Grammar Patterns that Say It has questions for. */
 const SAY_IT = { 'ga-suki-ga-kirai': { name: '〜が好き / 〜が嫌い', level: 'N5', count: 30 } }
+/** The files without English phrases and real sentences: FromEnglish.test.tsx has those. */
+const FILES: Record<string, unknown> = { 'words.json': READINGS, 'nouns.json': NOUNS, 'phrases.json': { patterns: [], phrases: [] }, 'real-sentences.json': [], 'say-it-patterns.json': SAY_IT }
 /** The server of the site, or one that does not answer. */
-const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(url.endsWith('nouns.json') ? NOUNS : url.startsWith('/practice/') ? SAY_IT : READINGS)) : new Response('', { status: 500 })))
+const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(FILES[url.split('/').at(-1)!])) : new Response('', { status: 500 })))
 
 /** Stand-in for the translator. The test decides what the browser holds and when the download goes on. */
 function standIn({ state = 'downloaded', answers = {} }: { state?: Awaited<ReturnType<Translator['check']>>; answers?: Record<string, string> } = {}) {
@@ -121,12 +131,55 @@ describe('How do I say…?: a Machine Translation (issue #221)', () => {
     await ask('my secret plan')
     expect(plain()).toContain('my secret plan')
     expect(window.location.href).not.toContain('secret')
-    // The same three files for every sentence, so that no request tells which words and patterns it has.
-    expect(vi.mocked(fetch).mock.calls.flat().sort()).toEqual(['/how-do-i-say/nouns.json', '/how-do-i-say/words.json', '/practice/say-it-patterns.json'])
+    // The same five files for every sentence, so that no request tells which words and patterns it has.
+    expect(vi.mocked(fetch).mock.calls.flat().sort()).toEqual([...['nouns', 'phrases', 'real-sentences', 'words'].map((name) => `/how-do-i-say/${name}.json`), '/practice/say-it-patterns.json'])
     // Without a name the browser sends nothing when the learner presses Enter before the scripts load. A spelling check can run on a server.
     expect(box()).not.toHaveAttribute('name')
     expect(box()).toHaveAttribute('spellcheck', 'false')
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('secret')
+  })
+
+  it('uses only fonts of the device for what the learner typed and all that comes from it, because a font in parts tells the server which characters it has (issue #226)', async () => {
+    const { translator } = standIn({ answers: { 'I like women.': '女性が好きです。' } })
+    const { container } = render(<HowDoISay translator={translator} />)
+    await ask('I like women.')
+    const all = [...container.querySelectorAll('*')]
+    expect(all.filter((element) => element.childNodes.length && !element.closest('.font-device'))).toEqual([])
+    expect(box().closest('.font-device')).not.toBeNull()
+    expect(all.filter((element) => element.classList.contains('font-sans'))).toEqual([])
+    const css = readFileSync('app/globals.css', 'utf8')
+    const device = css.match(/--font-device: (.*);/)![1]
+    // The Latin letters are one file, the same for every sentence.
+    expect(device).toMatch(/^var\(--font-latin\), /)
+    expect(device).not.toMatch(/noto-sans-jp|Noto Sans JP/)
+  })
+
+  it('shows what a learner can type before the first sentence, and a press on an example asks for it (issue #226)', async () => {
+    const { translator } = standIn({ answers: { 'have you ever': '今まで。' } })
+    render(<HowDoISay translator={translator} />)
+    const examples = screen.getByRole('table', { name: 'Examples' })
+    const rows = within(examples).getAllByRole('row').slice(1).map((row) => [...row.querySelectorAll('th, td')].map((cell) => cell.textContent))
+    expect(rows).toEqual(EXAMPLES)
+    await press('have you ever')
+    expect(box()).toHaveValue('have you ever')
+    expect(plain()).toBe('今まで。')
+    expect(screen.queryByRole('table', { name: 'Examples' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'In Japanese' })).toHaveFocus()
+  })
+
+  it('still has the sentence and the choices when the learner comes back from another page (issue #226)', async () => {
+    const answers = { 'I like women.': '女性が好きです。' }
+    const first = render(<HowDoISay translator={standIn({ answers }).translator} />)
+    await ask('I like women.')
+    await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'Casual' })))
+    expect(plain()).toBe('女性が好き。')
+    first.unmount()
+    await act(async () => void render(<HowDoISay translator={standIn({ answers }).translator} />))
+    expect(box()).toHaveValue('I like women.')
+    expect(plain()).toBe('女性が好き。')
+    expect(screen.getByRole('radio', { name: 'Casual' })).toBeChecked()
+    // Only in the memory of the page: the browser keeps nothing that the learner typed.
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage, state: history.state }) + location.href).not.toContain('women')
   })
 
   it('shows only the answer to the last sentence', async () => {
@@ -241,7 +294,7 @@ describe('How do I say…?: a browser that cannot run the translator (issue #221
     render(<HowDoISay translator={translator} />)
     await ask('I eat')
     expect(says()).toBeInTheDocument()
-    expect(screen.getByText('To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.')).toBeInTheDocument()
+    expect(screen.getByText('To see your whole sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Download/ })).toBeNull()
   })
 

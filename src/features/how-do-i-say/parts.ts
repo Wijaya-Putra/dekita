@@ -43,7 +43,7 @@ const IN_KANA = new Set('する くる いく ある いる なる できる や
 /** These Forms stand only before some words, so they are a last choice. */
 const isStem = (kind: string) => kind.endsWith('stem')
 /** A verb stem before these is a part of its own: 使い|方, 買い|に|行く. */
-const AFTER_STEM = /^(?:方|かた|すぎ|過ぎ|やす|にく|づら|始め|出[さしすせそ]|だ[しすせそ]|合[いうわえっ]|なさい|はじめ|続け|つづけ|終わ|おわ|たが|、|に(?:[行来い]|出か))/
+const AFTER_STEM = /^(?:方|かた|すぎ|過ぎ|やす|にく|づら|始め|出[さしすせそ]|だ[しすせそ]|合[いうわえっ]|なさい|はじめ|続け|つづけ|終わ|おわ|切[らりるれろっ]|き[らりるれろっ]|たが|、|に(?:[行来い]|出か))/
 
 /** The part of a Word that all its Forms keep: 食べ, 勉強, 静か. */
 function stemOf(text: string, group: string): string {
@@ -51,6 +51,30 @@ function stemOf(text: string, group: string): string {
   return text.slice(0, -1)
 }
 const ALWAYS = /^(?:kuru|aru|iru|ii|copula)$/
+
+interface Entry {
+  key: string
+  word: Word
+  inKana: boolean
+  /** Null when the text can have the Word in any spelling: する, くる, いる. */
+  stem: string | null
+  kana: string
+  /** The stem that a verb with a kanji has before a wrong ending. */
+  verbStem: string | null
+}
+/** What a look at one sentence needs of every Word: once for all sentences, because the page reads one for each meaning that it can offer. */
+const entries = new WeakMap<WordsMap, Entry[]>()
+function entriesOf(words: WordsMap): Entry[] {
+  const known = entries.get(words)
+  if (known) return known
+  const all = Object.entries(words).map(([key, word]): Entry => {
+    const { dictionary, reading, group } = word
+    const isVerb = (group === 'godan' || group === 'ichidan') && HAN.test(dictionary[0]) && dictionary.length > 1
+    return { key, word, inKana: KANA.test(dictionary) || IN_KANA.has(reading), stem: ALWAYS.test(group) || dictionary === 'する' ? null : stemOf(dictionary, group), kana: stemOf(reading, group), verbStem: isVerb ? dictionary.slice(0, -1) : null }
+  })
+  entries.set(words, all)
+  return all
+}
 
 /** Every Form that stands in the text, by spelling. */
 export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string, WordUse[]> {
@@ -80,11 +104,40 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
     }
     for (const [spelling, forms] of here) found.set(spelling, [...(found.get(spelling) ?? []), { key, word, forms, helper }])
   }
-  for (const key in words) if (!words[key].unverified) visit(key, words[key], words)
+  for (const { key, word, inKana, stem, kana } of entriesOf(words)) {
+    if (word.unverified || (stem !== null && !text.includes(stem) && !((inKana || kana.length > 1) && text.includes(kana)))) continue
+    visit(key, word, words)
+  }
   for (const key in HELPERS) visit(key, HELPERS[key].word, HELPER_WORDS, true)
   return found
 }
 const HELPER_WORDS: WordsMap = Object.fromEntries(Object.entries(HELPERS).map(([key, { word }]) => [key, word]))
+
+/** The spellings of a verb that is made of two and that the Word list does not have, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
+function addCompounds(spellings: Map<string, WordUse[]>, nouns: Map<string, Noun[]>) {
+  const stemUses = (text: string) => (spellings.get(text) ?? []).filter(({ helper, forms }) => !helper && forms.some(({ kind }) => kind === 'ます stem'))
+  for (const [noun, [entry]] of nouns) {
+    for (let cut = 1; cut < noun.length - 1; cut++) {
+      if (!HAN.test(noun[cut])) continue
+      const [opening] = stemUses(noun.slice(0, cut))
+      if (!opening) continue
+      for (const { key, word } of stemUses(noun.slice(cut))) {
+        const stem = wordStem(spellings, noun.slice(cut), key)
+        const reading = entry.readings.find((one) => stem && one.endsWith(stem))
+        if (!stem || !reading) continue
+        const first = { kanji: noun.slice(0, cut), kana: reading.slice(0, -stem.length) }
+        const whole: Word = { ...word, dictionary: first.kanji + word.dictionary, reading: first.kana + word.reading, word: first.kanji + word.dictionary, meaning: `${opening.word.meaning} + ${word.meaning}`, level: undefined }
+        for (const [spelling, uses] of [...spellings]) {
+          const text = first.kanji + spelling
+          const forms = uses.filter((use) => use.key === key && !use.helper).flatMap((use) => use.forms).filter(({ kind }) => !isStem(kind))
+          if (!forms.length || !HAN.test(spelling) || spellings.has(text)) continue
+          spellings.set(text, [{ key: whole.dictionary, word: whole, forms: forms.map((form) => ({ ...form, kanji: first.kanji + form.kanji, kana: first.kana + form.kana })) }])
+        }
+      }
+    }
+  }
+}
+const wordStem = (spellings: Map<string, WordUse[]>, text: string, key: string) => spellings.get(text)?.find((use) => use.key === key)?.forms.find(({ kind }) => kind === 'ます stem')?.kana
 
 interface Edge extends Token {
   cost: number
@@ -152,7 +205,8 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
   let at = 0
   for (const token of own) cuts.add((at += token.length))
   const spellings = formsIn(text, data.words, data.rules)
-  const verbs = Object.keys(data.words).filter((key) => ['godan', 'ichidan'].includes(data.words[key].group) && HAN.test(data.words[key].dictionary[0]) && data.words[key].dictionary.length > 1 && text.includes(data.words[key].dictionary.slice(0, -1)))
+  addCompounds(spellings, data.nouns)
+  const verbs = entriesOf(data.words).filter(({ verbStem }) => verbStem !== null && text.includes(verbStem)).map(({ key }) => key)
   const lengths = [...new Set([...spellings.keys(), ...data.nouns.keys(), ...Object.keys(FIXED).filter((word) => text.includes(word))].map((s) => s.length))].sort((a, b) => a - b)
 
   const edges: Edge[][] = Array.from({ length: text.length + 1 }, () => [])
@@ -261,6 +315,8 @@ function fixedFits(spelled: string, before: string, next: string): boolean {
   // A noun must follow, and nothing may stand before it that makes another word.
   if (spelled === '頃') return !before.endsWith('の') && /[0-9０-９時日月年]$/.test(before)
   if (spelled === 'な') return /(?:よう|みたい|そう)$/.test(before) || (before !== '' && /^(?:$|[。！？!?]|の[？?。]|ん(?:で|だ))/.test(next))
+  // 行こうとして is とする after the volitional.
+  if (/^とし(?:て|たら)$|^とすれば$/.test(spelled) && /[おこそとのほもよろごぞどぼぽ]う$/.test(before)) return false
   if (spelled === 'お' || spelled === 'ご') return /^\p{sc=Han}/u.test(next)
   if (spelled === 'わ') return before !== '' && /^(?:$|[。！!よね])/.test(next)
   if (spelled === 'なさい') return /[いきぎしちにびみりえけげせてねべめれ]$/.test(before)

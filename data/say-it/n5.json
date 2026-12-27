@@ -609,7 +609,6 @@
 {"tatoeba":10665105,"pattern":"ka-or","style":"polite","en":"Would you like coffee or tea?","ja":"【コーヒーか】紅茶(こうちゃ)は(わ)いかがですか？","others":[],"words":[["コーヒー","coffee"],["紅茶(こうちゃ)","black tea"]]},
 {"tatoeba":8967759,"pattern":"ka-or","style":"casual","en":"I want to live in Boston or in Chicago.","ja":"【ボストンか】シカゴに住(す)みたい。","others":[],"words":[["ボストン","Boston"],["シカゴ","Chicago"],["住(す)む","to live"]]},
 {"tatoeba":196209,"pattern":"ka-or","style":"polite","en":"Do you have a doctor or nurse in this hotel?","ja":"ホテルに【医者(いしゃ)か】看護(かんご)婦(ふ)は(わ)いますか。","others":[],"words":[["ホテル","hotel"],["医者(いしゃ)","doctor"],["看護(かんご)","nursing"]]},
-{"tatoeba":2752681,"pattern":"ka-or","style":"casual","en":"Tom is either gay or bisexual, I think.","ja":"トムは(わ)多分(たぶん)【ゲイか】バイだと思(おも)う。","others":[],"words":[["多分(たぶん)","probably"],["バイ","bisexual"],["思(おも)う","to think"]]},
 {"tatoeba":226878,"pattern":"ka-or","style":"polite","en":"Would you like tea or coffee?","ja":"【お茶(ちゃ)か】コーヒーでもいかがですか。","others":["紅茶(こうちゃ)がいいですか？それともコーヒーですか？"],"words":[["お茶(ちゃ)","tea"],["コーヒー","coffee"]]},
 {"tatoeba":11378494,"pattern":"ka-or","style":"polite","en":"The package will arrive on Friday or Saturday.","ja":"荷物(にもつ)は(わ)、【金曜日(きんようび)か】土曜日(どようび)に届(とど)きます。","others":[],"words":[["荷物(にもつ)","package"],["金曜日(きんようび)","Friday"],["土曜日(どようび)","Saturday"],["届(とど)く","to arrive"]]},
 {"tatoeba":11883736,"pattern":"ka-or","style":"casual","en":"It is hard to discern between true and false.","ja":"【ホントかウソか】を見抜(みぬ)くのは(わ)難(むずか)しい。","others":[],"words":[["見抜(みぬ)く","to see through"],["難(むずか)しい","hard"]]},

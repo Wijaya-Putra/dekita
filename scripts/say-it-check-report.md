@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9703. Passed: 9703. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9700. Passed: 9699. Not checked: 0. Failed and still there: 1.
 
-Checked in all, with those that a later build changed or left out: 11347. Failed: 1459. By fault: pattern 549, english 282, words 282, reading 218, japanese 114, solvers 84, unsuitable 18, style 18, level 3.
+Checked in all, with those that a later build changed or left out: 11351. Failed: 1467. By fault: pattern 552, english 286, words 282, reading 218, japanese 114, solvers 84, unsuitable 20, style 18, level 3. A person or an agent who read the questions refused 6 of them after the AI passed them.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1832. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1832.
+On the site: 1834. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1833.
 
-Judged in all: 2124. Refused: 280. By fault: solvers 84, words 82, reading 52, japanese 33, pattern 25, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 2126. Refused: 281. By fault: solvers 84, words 82, reading 52, japanese 33, pattern 26, english 19, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -154,6 +154,8 @@ The build leaves these out.
 | darou 198878 | pattern | なんて〜だろう is an exclamation 'how ...!', not 'probably' or 'I suppose'. |
 | darou 198884 | pattern | なんて〜んだろう is an exclamation 'how ...!', not 'probably' or 'I suppose'. |
 | darou 203823 | pattern | 言っただろう here means 'I told you, didn't I', not a guess with 'probably' or 'I suppose'. |
+| darou 234451 | english | Without any mention of weather, "It will be fine" reads as "it will be OK" (大丈夫), and it also omits the "probably" of だろう, so a learner would not reach 晴れるだろう. |
+| darou 4870358 | pattern | The mark starts in the middle of the Word どろぼう. |
 | darou 5348367 | japanese | 起こるだろうだなんて is unnatural; a native would say 起こるなんて or こんなことになるなんて. |
 | darou 9853399 | english | The Japanese says 'It's the law of the jungle, I suppose', so the English is too free to lead a learner to it. |
 | dasu 10903265 | pattern | 出す is the main verb 'to take out', not the suffix 'suddenly start'. |
@@ -316,7 +318,9 @@ The build leaves these out.
 | ikan-de-ikan-ni-yorazu ai-98c07b6e | solvers | haiku picked 〜を問わず |
 | ikan-de-ikan-ni-yorazu ai-9f952a7e | solvers | haiku picked 〜を問わず |
 | ippou-de ai-8e1f9d83 | words | 大変 here means "hard, tough", not "very". |
+| jimiru-jimita 2512945 | english | "treated as child" is missing the article. |
 | jimiru-jimita ai-0dda7bae | unsuitable | 気違い is a discriminatory slur for mentally ill people and is avoided in Japanese media. |
+| jimiru-jimita ai-2f4c3613 | pattern, english | 汗じみた here is 汗染みる, "stained or soiled with sweat", not the "seem like, -ish" use of 〜じみる, so "sweaty-looking" is also wrong and should be "sweat-stained". |
 | jimiru-jimita ai-7c8f7cfd | japanese | どこか ("somehow") does not go with the negative ところがない, so the sentence sounds unnatural. |
 | jou 2410367 | words | 限る does not mean "to be best" here; とは限らない means "not necessarily". |
 | ka-embedded-question 10607393 | pattern, style | 何か here means "something", not an embedded question, and 知ってるんでしょ is casual speech. |
@@ -335,6 +339,7 @@ The build leaves these out.
 | ka-or 191936 | pattern | 今か今かと is a set phrase meaning 'eagerly, impatiently', not a choice between nouns with か. |
 | ka-or 215046 | english | The English leaves out the whole question どちらにいたしましょう ("which would you like?"). |
 | ka-or 228803 | pattern | いつの日か means "some day", with か marking indefiniteness, not "or" between nouns. |
+| ka-or 2752681 | unsuitable | It guesses at a person's sexuality. |
 | ka-or 3491404 | reading | 開いている for a museum being open until late is read あいている, not ひらいている. |
 | ka-or 9665672 | words | 世界 here means "world", not "sphere". |
 | ka-question 10953672 | unsuitable | てめえら with 馬鹿 is abusive, vulgar language aimed at a group of people. |
@@ -1031,6 +1036,7 @@ The build leaves these out.
 | sugiru 9042014 | reading | 高すぎる is read たかすぎる, not だかすぎる. |
 | sura 11052847 | reading | The first は in the laugh ははっ is read は, not わ, because it is not a particle. |
 | sura 3447494 | reading | 解さない meaning does not understand is read かいさない, not ほぐさない. |
+| sura 4292088 | unsuitable | "the whites" names a group of people by their colour, and the sentence complains about another group. |
 | ta 5093 | pattern | 来なかった is the negative past 〜なかった (did not), not the affirmative 〜た meaning "did". |
 | ta 83808 | english | 物価 means the general level of prices, but "The price rose" refers to the price of one thing (値段). |
 | ta 90722 | english | "was graded up" is not correct English; it should be "was promoted". |
@@ -1231,6 +1237,7 @@ The build leaves these out.
 | to-iu-named 2419383 | pattern | だという follows a clause describing the person, not a name, so it does not mean "called; named". |
 | to-iu-named 772405 | pattern | という here gives the content of 意味 ("the meaning 'freedom'"), not "called; named". |
 | to-iu-no-wa 10017263 | words | 固める means "to harden" or "to solidify", not "to freeze". |
+| to-iu-no-wa 122219 | pattern | というのは makes a clause a noun here. It does not define a term or give a reason. |
 | to-iu-no-wa 152028 | reading | 夕食後 is read ゆうしょくご, not ゆうしょくあと. |
 | to-iu-no-wa 152028 | pattern | というのは here only turns the clause into a topic ("doing X is a good idea") and does not mean "what is meant by" or "the reason is". |
 | to-iu-say 8210820 | english | "It's Japanese name" is wrong and should be "Its Japanese name". |
@@ -1325,6 +1332,7 @@ The build leaves these out.
 | tsumori 201400 | english | "What are you driving at?" asks what someone means, but the Japanese asks what they intend to do. |
 | tsutsu-aru 3468867 | words | 向こう here means "beyond / the other side", not the broken gloss "coming ...". |
 | tsutsu-aru 8655735 | japanese | 兆候が高まる is an unnatural collocation; signs 強まる or 増える, while it is 不安 that 高まる. |
+| tsutsu-tsutsu-mo 76250 | english | "I slept drowsily with a good feeling" is not natural English. |
 | tsutsu-tsutsu-mo ai-1afe66a8 | words | 進む here means to go forward or advance, not "to be ahead". |
 | tsutsu-tsutsu-mo ai-ad4e2538 | reading, words | 夜更かし is read よふかし, not よるふかし, and 夜 is only part of that word, not a separate word meaning night. |
 | tte 10367748 | english | The Japanese reports hearsay ("I heard he canceled his trip"), but the English states it as a plain fact, so a learner could not know to use って. |

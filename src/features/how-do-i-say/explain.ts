@@ -4,7 +4,7 @@ import { formGloss, type JlptLevel, type Rules } from '@/engine'
 import { formName, wordForms, type WordForm } from '@/engine/wordForms'
 import type { Noun } from '@/lib/nouns'
 import {
-  AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, PURPOSES, QUESTION_WORDS, QUOTE_VERBS,
+  AFTER_CAUSATIVE_TE, AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, LET_ME_KUDASAI, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, PURPOSES, QUESTION_WORDS, QUOTE_VERBS,
   TAKES_GA, TIME_WORDS, TOGETHER_VERBS, TOOLS, VEHICLES,
 } from './grammarWords'
 import type { SplitData, Token, WordUse } from './parts'
@@ -64,6 +64,7 @@ const isPlainNonPast = (token: Token | undefined) => isWord(token) && has(token,
 const isPlain = (token: Token | undefined) => isWord(token) && !isCopula(token) && has(token, (f) => !f.kind && !f.polite)
 const isPast = (token: Token | undefined) => isWord(token) && has(token, (f) => !f.kind && f.past)
 
+const isNegative = (form: WordForm) => Boolean(form.negative) || form.kind === 'zu'
 const readingOf = (token: Token) => token.uses[0]?.word.reading
 const baseOf = (token: Token) => {
   const { word, forms } = token.uses[0]
@@ -84,6 +85,8 @@ function nounMeaning(text: string, nouns: Noun[], english: string): string {
   return short(meanings.find((meaning) => englishWords(meaning.replace(/\([^)]*\)/g, '')).some((word) => own.has(word))) ?? meanings[0] ?? '')
 }
 
+/** 辞める is only a job; やめる in kana is more often 止める, which the Word list does not have. */
+const KANA_MEANINGS: Record<string, string> = { やめる: 'to stop; to quit' }
 const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.dictionary] ?? word.meaning
 
 /** 行った is 行く or 行う: を before it tells which. */
@@ -240,6 +243,7 @@ class Reader {
     if (texts(i, 'ほう', 'が') || texts(i, '方', 'が')) {
       if ((reads(i + 2, 'いい') || reads(i + 2, 'よい')) && isPast(before)) return say(i + 2, 'had better ~', 'ほうがいい after the past gives advice: “it is better to ~”.', 'hou-ga-ii')
     }
+    if (texts(i, 'と') && has(before, (f) => f.kind === 'volitional') && reads(i + 1, 'する')) return say(i + 1, 'to try to ~; to be about to ~', 'とする after the volitional Form means that somebody tries to do it, or is about to do it.', 'you-to-suru')
     if (texts(i, 'ふり', 'を') && reads(i + 2, 'する')) return say(i + 2, 'to pretend to ~', 'ふりをする after a plain Form means “to pretend”.', 'furi-o-suru')
     if (texts(i, '必要') && (isParticle(tokens[i + 1], 'が') || isParticle(tokens[i + 1], 'は')) && reads(i + 2, 'ある') && isPlainNonPast(before)) {
       const no = has(tokens[i + 2], (f) => f.negative)
@@ -380,7 +384,7 @@ class Reader {
     }
 
     const object = isParticle(before) ? this.tokens[i - 2]?.text : before?.text
-    let meaning = PAIRS[`${object} ${use.word.reading}`] ?? wordMeaning(use)
+    let meaning = PAIRS[`${object} ${use.word.reading}`] ?? (/\p{sc=Han}/u.test(token.text) ? undefined : KANA_MEANINGS[use.word.reading]) ?? wordMeaning(use)
     const afterTe = isTe(before) && !helper ? AFTER_TE[use.word.reading] : undefined
     if (use.helper && HELPERS[use.key]) {
       why.push(HELPERS[use.key].why)
@@ -388,7 +392,8 @@ class Reader {
       if (isCopula(token)) why.push(this.copulaAfter(i))
     } else if (afterTe) {
       const isPlease = token.text === 'ください' || token.text === '下さい'
-      const said = isPlease ? KUDASAI : afterTe
+      const isLet = has(before, (f) => f.aux === 'causative')
+      const said = isLet && isPlease ? LET_ME_KUDASAI : isPlease ? KUDASAI : { ...afterTe, ...(isLet ? AFTER_CAUSATIVE_TE[use.word.reading] : undefined) }
       meaning = said.meaning
       why.push(said.why)
       this.found(isPlease && has(before, (f) => f.negative) ? 'naide-kudasai' : said.slug)
@@ -430,7 +435,7 @@ class Reader {
   kindPattern(form: WordForm, use: WordUse, next: Token | undefined): string | undefined {
     if (use.helper) return undefined
     if (form.kind === 'conditional' && form.kanji.endsWith('なら')) return 'nara'
-    if (form.kind === 'volitional' && isParticle(next, 'と')) return 'you-to-omou'
+    if (form.kind === 'volitional' && isParticle(next, 'と')) return this.tokens[this.tokens.indexOf(next!) + 1]?.uses.some(({ word }) => word.reading === 'おもう') ? 'you-to-omou' : undefined
     if (form.kind === 'volitional' && form.polite) return 'mashou'
     if (form.kind === 'zu') return isParticle(next, 'に') ? 'zu-ni' : undefined
     if (isAdjective(use)) {
@@ -517,7 +522,8 @@ class Reader {
         return say('as for', 'は marks the topic: what the sentence is about.', 'wa')
       case 'も':
         if (isTe(before)) return say('even if', 'も after the te-form means “even if”.', 'te-mo-de-mo')
-        if (QUESTION_WORDS.test(noun) && pred && has(pred, (f) => f.negative)) return say('(not) any', `も after ${noun}, with a negative, means “nothing”, “nobody” or “nowhere”.`, 'nani-mo-nai-dare-mo-nai')
+        if (noun === '誰' && pred && has(pred, isNegative)) return say('nobody', 'With a negative, 誰も means “nobody”. “To nobody” is 誰にも.', 'nani-mo-nai-dare-mo-nai')
+        if (QUESTION_WORDS.test(noun) && pred && has(pred, isNegative)) return say('(not) any', `も after ${noun}, with a negative, means “nothing”, “nobody” or “nowhere”.`, 'nani-mo-nai-dare-mo-nai')
         if (/^一/.test(noun) && pred && has(pred, (f) => f.negative)) return say('not even', `も after ${noun}, with a negative, means “not even one”.`)
         return say('also; even', 'も means “also” or “even”.', 'mo')
       case 'が': {
@@ -630,6 +636,7 @@ class Reader {
     const before = this.tokens[i - 1]
     if (!noun) return none
     if (next && /^(?:最も|もっとも|一番|いちばん)$/.test(next.text)) return say('in; of', `で marks the group or the place that ${next.text} compares in.`)
+    if (noun.endsWith('出身')) return say('is ~, and', `で after ${noun} is the te-form of だ: “is ~, and…”.`)
     if (VEHICLES.has(noun) && pred && MOVE_VERBS.has(readingOf(pred))) return say('by', `で marks how you travel, before ${baseOf(pred)}.`, 'de-means')
     if (TOOLS.has(noun)) return say('with; in', 'で marks the tool, the language or the way to do it.', 'de-means')
     if (CAUSES.has(noun)) return say('because of', 'で marks the cause.')
@@ -650,7 +657,7 @@ function standsAlone(start: number, end: number, text: string, tokens: Token[]):
   const last = tokens.find((t) => t.start < end && t.end >= end)
   if (!first || !last) return false
   const isLetter = (char: string) => /[\p{sc=Han}\p{sc=Katakana}ー]/u.test(char)
-  const stem = first.uses[0]?.word.dictionary.length - 1 || 1
+  const stem = (first.uses[0] ? baseOf(first).length : 0) - 1 || 1
   const startsWell = first.start === start || isLetter(text[start]) || (first.kind === 'word' && start >= first.start + stem)
   const endsWell = last.end === end || isLetter(text[end - 1]) || last.kind === 'word'
   return startsWell && endsWell && first.kind !== 'broken' && last.kind !== 'broken' && first.kind !== 'unknown'

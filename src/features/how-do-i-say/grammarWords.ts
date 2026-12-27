@@ -195,6 +195,16 @@ export const AFTER_TE: Record<string, { meaning: string; why: string; slug: stri
   ほしい: { meaning: 'to want somebody to ~', why: 'After the te-form, ほしい means that you want somebody to do it.', slug: 'te-hoshii' },
 }
 export const KUDASAI = { meaning: 'please ~', why: 'ください after the te-form makes a polite request.', slug: 'te-kudasai' }
+const LET_ME = 'somebody lets me do it, not that somebody makes me do it.'
+const LET_YOU = 'somebody lets you do it, not that somebody makes you do it.'
+/** The same verbs after the te-form of a causative. A learner who wants “made me” must see that it says “let me”. */
+export const AFTER_CAUSATIVE_TE: Record<string, { meaning: string; why: string }> = {
+  くれる: { meaning: 'to let me ~', why: `After the te-form of a causative, くれる means that ${LET_ME}` },
+  くださる: { meaning: 'to let me ~ (honorific)', why: `After the te-form of a causative, くださる means that ${LET_ME}` },
+  もらう: { meaning: 'to be allowed to ~', why: `After the te-form of a causative, もらう means that ${LET_YOU}` },
+  いただく: { meaning: 'to be allowed to ~ (humble)', why: `After the te-form of a causative, いただく means that ${LET_YOU}` },
+}
+export const LET_ME_KUDASAI = { meaning: 'please let me ~', why: 'ください after the te-form of a causative asks somebody to let you do it.', slug: 'sasete-kudasai' }
 
 const helper = (dictionary: string, group: string, meaning: string): Word => ({ group, dictionary, reading: dictionary, meaning, word: dictionary, sentences: ['', ''], tags: [], notes: [] })
 /** Words that only stand after another Word. They conjugate, so they are here as Words. */
@@ -212,10 +222,13 @@ export const HELPERS: Record<string, { word: Word; why: string; slug: string }> 
   出す: { word: helper('出す', 'godan', 'to start to ~'), why: 'After the ます stem of a verb, 出す means that something starts suddenly, or that it comes out.', slug: 'dasu' },
   だす: { word: helper('だす', 'godan', 'to start to ~'), why: 'After the ます stem of a verb, だす means that something starts suddenly, or that it comes out.', slug: 'dasu' },
   合う: { word: helper('合う', 'godan', 'each other'), why: 'After the ます stem of a verb, 合う means that people do it to each other.', slug: 'au' },
+  きる: { word: helper('きる', 'godan', 'to do ~ completely'), why: 'After the ます stem of a verb, きる means “to do it completely”.', slug: 'kiru-kirenai' },
+  切る: { word: helper('切る', 'godan', 'to do ~ completely'), why: 'After the ます stem of a verb, 切る means “to do it completely”.', slug: 'kiru-kirenai' },
   だ: { word: helper('だ', 'copula', 'to be'), why: '', slug: 'da' },
   らしい: { word: helper('らしい', 'i-adjective', 'it seems; I hear; typical of'), why: 'らしい goes straight after a noun or a plain Form.', slug: 'rashii' },
 }
 HELPERS.過ぎる.word.reading = 'すぎる'
+HELPERS.切る.word.reading = 'きる'
 HELPERS.始める.word.reading = 'はじめる'
 HELPERS.続ける.word.reading = 'つづける'
 HELPERS.出す.word.reading = 'だす'
@@ -277,7 +290,7 @@ export const NOT_NOUNS = new Set('ジョン いいね いるか よりも まで
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
 /** Nouns whose first JMdict meaning is a rare one. */
 export const NOUN_MEANINGS: Record<string, string> = {
-  前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
+  僕: 'I; me (used by men)', 前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
 }
 /** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
 export const VARIANTS: Record<string, string> = {

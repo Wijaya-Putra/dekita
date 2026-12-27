@@ -4,7 +4,7 @@ import { MODES, type Mode } from './modes'
 /** The mode cards of /practice. No mode is selected while the page does not know it yet (null). */
 export function ModePicker({ mode, onMode }: { mode: Mode | null; onMode: (mode: Mode) => void }) {
   return (
-    <div role="group" aria-label="Mode" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+    <div role="group" aria-label="Mode" className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:grid-cols-5">
       {MODES.map(({ id, label, description }) => (
         <button
           key={id}

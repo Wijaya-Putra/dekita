@@ -23,6 +23,14 @@ describe('/resources (issue #94)', () => {
     expect(within(cards[2]).getByText('〜てもいい')).toHaveAttribute('lang', 'ja')
   })
 
+  it('links to "How do I say…?" and says what it does (issue #226)', () => {
+    render(<ResourcesPage />)
+    const link = screen.getByRole('link', { name: 'How do I say…?' })
+    expect(link).toHaveAttribute('href', '/how-do-i-say')
+    expect(link).toHaveAccessibleDescription(/own English sentence/)
+    expect(within(link).getByRole('heading', { level: 2, name: 'How do I say…?' })).toBeInTheDocument()
+  })
+
   it('links to the 4 Guides, each with a line that says what is in it (issue #197)', () => {
     render(<ResourcesPage />)
     const guides = within(screen.getByRole('region', { name: 'Guides' })).getAllByRole('link')
