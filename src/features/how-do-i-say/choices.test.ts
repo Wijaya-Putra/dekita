@@ -9,8 +9,8 @@ import { ambiguousWords } from './choices'
 const data = buildReadingData()
 const rows = buildNounRows()
 const read = (english: string, japanese: string, value?: string, style?: Style) => {
-  const [word] = ambiguousWords(english)
-  return readSentence(japanese, english, data, rows, browserSplitter, { meanings: value ? { [word.id]: value } : {}, style })
+  const word = ambiguousWords(english).find(({ choice }) => choice.meanings.some(({ ja }) => ja === value))
+  return readSentence(japanese, english, data, rows, browserSplitter, { meanings: word ? { [word.id]: value! } : {}, style })
 }
 /** What the page offers, as “word: Japanese English”. */
 const offers = (english: string, japanese: string) => read(english, japanese).choices.map(({ word, options }) => `${word}: ${options.map((one) => `${one.ja} (${one.en})`).join(', ')}`)
@@ -78,6 +78,20 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['I like pretty older women.', '年上の綺麗な女性が好き。', 'かなり', 'かなり年上の女性が好き。'],
     ['I could not call my friend.', '友達に電話できなかった。', '呼ぶ', '友達を呼べなかった。'],
     ['She is a pretty girl.', '彼女はとても綺麗な女の子です。', '可愛い', '彼女はとても可愛い女の子です。'],
+    ['He carried my bag.', '彼は私の鞄を運んだ。', '持つ', '彼は私の鞄を持った。'],
+    ['I fried the chicken.', '私は鶏肉を揚げた。', '炒める', '私は鶏肉を炒めた。'],
+    ['I live in a big house.', '私は大きな家に住んでいます。', '広い', '私は広い家に住んでいます。'],
+    ['She has a loud voice.', '彼女は大きな声を持っている。', 'うるさい', '彼女はうるさい声を持っている。'],
+    ['It was an accident.', 'それは事故だった。', '偶然だ', 'それは偶然だった。'],
+    ['It was an accident.', 'それは偶然でした。', '事故', 'それは事故でした。'],
+    ['Is this real?', 'これは本物ですか?', '本当だ', 'これは本当ですか?'],
+    ['Is this real?', 'これは本当ですか?', '本物', 'これは本物ですか?'],
+    ['I need more material.', 'もっと材料が必要です。', '生地', 'もっと生地が必要です。'],
+    ['It does not work.', 'うまくいかない。', '動く', '動かない。'],
+    ['This works.', 'これは効きます。', 'うまくいく', 'これはうまくいきます。'],
+    ['I left my phone on the table.', '私はテーブルの上に携帯電話を置いていった。', '忘れる', '私はテーブルの上に携帯電話を忘れた。'],
+    ["I can't accept this.", 'これは受け入れられない。', '受け取る', 'これは受け取れない。'],
+    ['There is a bat in the room.', '部屋にはコウモリがいる。', 'バット', '部屋にはバットがある。'],
   ])('%s keeps the grammar right: %s ⇒ %s', (english, japanese, value, expected) => expect(changed(english, japanese, value)).toBe(expected))
 
   it.each([
@@ -105,8 +119,10 @@ describe('The list of meanings (issue #223)', () => {
     return [...words, ...nouns].join('; ')
   }
   it('has only words that the site knows', () => {
-    const parts = (ja: string) => (/^(?:昔|年配)の$/.test(ja) ? ja.slice(0, -1) : /^(?:お酒|お皿)$/.test(ja) ? ja.slice(1) : ja === '置いてくる' ? '置く' : ja)
-    const unknown = CHOICES.flatMap(({ as, meanings }) => (as === 'that' ? [] : meanings)).filter(({ ja }) => !glosses(parts(ja)))
+    const parts = (ja: string) => (/^(?:昔|年配)の$/.test(ja) ? ja.slice(0, -1) : /^(?:お酒|お皿)$/.test(ja) ? ja.slice(1) : ja)
+    // 横になる is 横 and なる, and 持っていく is 持って and いく.
+    const isKnown = (ja: string) => glosses(ja) || (/.[をにてく]./.test(ja) && glosses(ja.replace(/^.+[をにてく](?=..)/, '')))
+    const unknown = CHOICES.flatMap(({ as, meanings }) => (as === 'that' ? [] : meanings)).filter(({ ja }) => !isKnown(parts(ja)))
     expect(unknown).toEqual([])
   })
   it('has two or more meanings for each word, with different texts', () => {

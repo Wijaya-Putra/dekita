@@ -1,5 +1,5 @@
 // English adjectives with more than one meaning (issue #223). The rules of the list are in meanings.ts.
-import { ADJECTIVE, HE_IS, IS_ONLY, OVER, PERSON } from './englishPlaces'
+import { ADJECTIVE, ALONE, HE_IS, IS_ONLY, IT_IS, OVER, PERSON } from './englishPlaces'
 import type { Choice } from './meanings'
 
 export const ADJECTIVES: Choice[] = [
@@ -48,4 +48,30 @@ export const ADJECTIVES: Choice[] = [
   { word: 'serious', as: 'adjective', before: HE_IS, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), not: /\ba serious\b/, meanings: [{ ja: '真面目だ', en: 'works hard; not playful' }, { ja: '本気だ', en: 'means it; not joking' }] },
   { word: 'great', as: 'adjective', after: /^ (?:man|men|woman|women|person|people|leader|teacher|writer|artist|scientist|singer|player|king)\b/, meanings: [{ ja: '偉大だ', en: 'important in history' }, { ja: '素晴らしい', en: 'wonderful' }, { ja: '凄い', en: 'amazing' }] },
   { word: 'fine', as: 'adjective', before: /\b(?:i am|i'm|he is|he's|she is|she's|\w+ (?:mother|father|son|daughter|brother|sister|wife|husband) is)$/, after: OVER, meanings: [{ ja: '元気だ', en: 'healthy; well' }, { ja: '大丈夫だ', en: 'all right; no problem' }] },
+
+  { word: 'warm', as: 'adjective', before: IT_IS, after: OVER, not: /\b(?:today|outside|weather|room|yesterday|tomorrow|now|winter|spring)\b/, meanings: [{ ja: '暖かい', en: 'the air, a room or clothes' }, { ja: '温かい', en: 'food or a drink' }] },
+  { word: 'thick', as: 'adjective', before: IT_IS, after: OVER, meanings: [{ ja: '厚い', en: 'like a big book', also: ['分厚い'] }, { ja: '太い', en: 'like a big rope' }, { ja: '濃い', en: 'like a rich soup', also: ['濃厚だ'] }] },
+  { word: 'thin', as: 'adjective', before: IT_IS, after: OVER, meanings: [{ ja: '薄い', en: 'like paper' }, { ja: '細い', en: 'like a string' }] },
+  { word: 'dark', as: 'adjective', before: /\bcolou?rs?(?: is| was| are| were)(?: too| very| so| a bit| a little)?$/, after: OVER, meanings: [{ ja: '濃い', en: 'deep and strong' }, { ja: '暗い', en: 'sad, without light' }] },
+  { word: 'dark', as: 'adjective', after: /^ colou?rs?\b/, meanings: [{ ja: '濃い', en: 'deep and strong' }, { ja: '暗い', en: 'sad, without light' }] },
+  { word: 'bright', as: 'adjective', after: /^ (?:boy|girl|child|student|kid|person|woman|man)\b/, meanings: [{ ja: '明るい', en: 'cheerful' }, { ja: '賢い', en: 'clever', also: ['頭がいい', '頭のいい', '利口だ', '優秀だ'] }] },
+  { word: 'bright', as: 'adjective', after: /^ colou?rs?\b/, meanings: [{ ja: '明るい', en: 'with a lot of light' }, { ja: '鮮やかだ', en: 'strong and beautiful' }] },
+  { word: 'simple', as: 'adjective', after: /^ (?:meal|life|lunch|dinner|breakfast|room|house|wedding)\b/, meanings: [{ ja: '簡単だ', en: 'easy to make' }, { ja: '質素だ', en: 'without luxury' }, { ja: 'シンプルだ', en: 'without anything extra' }] },
+  { word: 'strange', as: 'adjective', after: /^ (?:story|dream|man|woman|person|place|thing|animal|feeling|picture|world|smell|sound|house|girl|boy)\b/, meanings: [{ ja: '変だ', en: 'not normal', also: ['奇妙だ', 'おかしい'] }, { ja: '不思議だ', en: 'like magic' }] },
+  { word: 'good', as: 'adjective', before: /\b(?:this|that|it)(?: is|'s| was| looks)(?: very| so| really)*$/, after: ALONE, not: /\b(?:idea|movie|book|smell\w*)\b/, notJapanese: /こと/, meanings: [{ ja: '美味しい', en: 'it tastes good', also: ['おいしい'] }, { ja: 'いい', en: 'you are happy with it', also: ['良い', '素晴らしい'] }] },
+  { word: 'low', as: 'adjective', after: /^ voice\b/, meanings: [{ ja: '低い', en: 'deep, like a man\'s' }, { ja: '小さい', en: 'not loud', also: ['小さな'] }] },
+  { word: 'loud', as: 'adjective', after: /^ (?:music|voice|noise|sound|voices|noises|sounds)\b/, meanings: [{ ja: '大きい', en: 'easy to hear', also: ['大きな'] }, { ja: 'うるさい', en: 'it disturbs you' }] },
+  { word: 'clear', as: 'adjective', before: IT_IS, after: OVER, meanings: [{ ja: '明らかだ', en: 'nobody can doubt it', also: ['明確だ', '明白だ'] }, { ja: '透明だ', en: 'you can see through it' }] },
+  { word: 'safe', as: 'adjective', before: /\b(?:(?:he|she|\w+ (?:brother|sister|father|mother|friend|son|daughter|dog|cat))(?: is|'s)|(?:they|we|you) are|(?:they|we|you)'re|i am|i'm)$/, after: ALONE, meanings: [{ ja: '無事だ', en: 'not hurt after a danger' }, { ja: '安全だ', en: 'in no danger now' }] },
+  { word: 'lovely', as: 'adjective', after: /^ (?:dress|room|garden|house|girl|smile|hat|bag|ring|flowers?|name|picture|dog|cat|voice|baby|song|woman|lady|place)\b/, meanings: [{ ja: '素敵だ', en: 'beautiful, with good style', also: ['素晴らしい'] }, { ja: '可愛い', en: 'cute', also: ['可愛らしい', '愛らしい'] }] },
+  { word: 'terrible', as: 'adjective', after: /^ (?:accident|dream|story|crime|war|storm|night|sound|thing|mistake|noise|place|person)\b/, meanings: [{ ja: 'ひどい', en: 'very bad', also: ['酷い', '最悪だ'] }, { ja: '恐ろしい', en: 'it makes you afraid', also: ['怖い'] }] },
+  { word: 'tough', as: 'adjective', before: HE_IS, after: OVER, meanings: [{ ja: '強い', en: 'strong', also: ['タフだ'] }, { ja: '厳しい', en: 'strict' }, { ja: '大変だ', en: 'takes a lot of effort', mistake: true }] },
+  { word: 'close', as: 'adjective', before: /\b(?:we|they|we both|they both)(?: are|'re| were)(?: very| really| so)*$/, after: ALONE, meanings: [{ ja: '親しい', en: 'good friends' }, { ja: '近い', en: 'not far' }] },
+  { word: 'big', as: 'adjective', after: /^ (?:house|room|kitchen|garden|park|apartment|office|store|shop|school|library|yard|restaurant|hotel)\b/, meanings: [{ ja: '大きい', en: 'when you look at it', also: ['大きな'] }, { ja: '広い', en: 'with much space inside' }] },
+  { word: 'big', as: 'adjective', before: /\b(?:room|kitchen|garden|park|apartment|office|house|library)(?: is|'s| was)(?: very| so| too| really| not)*$/, after: ALONE, meanings: [{ ja: '大きい', en: 'when you look at it', also: ['大きな'] }, { ja: '広い', en: 'with much space inside' }] },
+  { word: 'large', as: 'adjective', after: /^ (?:house|room|kitchen|garden|park|apartment|office|store|shop|school|library|yard|restaurant|hotel)\b/, meanings: [{ ja: '大きい', en: 'when you look at it', also: ['大きな'] }, { ja: '広い', en: 'with much space inside' }] },
+  { word: 'small', as: 'adjective', after: /^ (?:house|room|kitchen|garden|park|apartment|office|store|shop|library|yard|restaurant|hotel)\b/, meanings: [{ ja: '小さい', en: 'when you look at it', also: ['小さな'] }, { ja: '狭い', en: 'with little space inside' }] },
+  { word: 'small', as: 'adjective', before: /\b(?:room|kitchen|garden|park|apartment|office|house|library|bathroom)(?: is|'s| was)(?: very| so| too| really| not)*$/, after: ALONE, meanings: [{ ja: '小さい', en: 'when you look at it', also: ['小さな'] }, { ja: '狭い', en: 'with little space inside' }] },
+  { word: 'real', as: 'noun', forms: ['real'], before: /\b(?:this|that|it)(?: is|'s| was| isn't)?(?: not| really)?$/, after: ALONE, meanings: [{ ja: '本物', en: 'not a copy' }, { ja: '本当だ', en: 'true' }] },
+  { word: 'last', as: 'noun', forms: ['last'], before: /\b(?:his|her|your|their|my)$/, after: /^ (?:book|movie|film|song|album|novel|job|boyfriend|girlfriend|teacher|letter|boss|game|show)\b/, meanings: [{ ja: '最後', en: 'there are no more' }, { ja: '前', en: 'the one before', also: ['この前', '前回'] }] },
 ]

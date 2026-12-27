@@ -9,3 +9,13 @@ export const HE_IS = /\b(?:he|she|\w+ (?:brother|sister|father|mother|boss|teach
 /** 寒く見える is no natural Japanese for “looks cold”. */
 export const IS_ONLY = new RegExp(HE_IS.source.replace(/\| looks\| seems/, ''))
 export const WHOSE = "(?:my|his|her|our|their|your|the|a|this|that|\\w+'s)"
+/** Before a noun: the ~, a new ~, some ~. */
+export const DET = /\b(?:the|a|an|some|any|no|my|your|his|her|our|their|this|that|these|those|another|more|enough|\w+'s)(?: (?!of\b|in\b|on\b|at\b|is\b|are\b)\w+)?$/
+/** Before a verb: its subject, or a word such as “to” or “will”, or nothing. */
+export const DOER = /^$|\b(?:i|you|he|she|we|they|to|will|'ll|can|can't|cannot|could|couldn't|would|not|please|should|shouldn't|must|did|didn't|don't|doesn't|won't|let's|let me|and|have|has|had|just|never|always|often|already|\w+ (?:mother|father|wife|husband|boss|teacher|friend|friends|brother|sister|son|daughter|dog|cat))$|, $|,$/
+/** The verb has nothing after it but a time. */
+export const ALONE = /^(?: (?:yesterday|today|tonight|tomorrow|now|again|here|together|slowly|suddenly|last \w+|this \w+))?\s*(?:$|[.!?])/
+/** After a verb: one thing that the English does not name. */
+export const IT = /^ (?:it|this|that|them|these|those)(?: one)?\b(?=\s*(?:$|[.!?,]| (?:yesterday|today|tonight|tomorrow|now|again|here|please|by|for|with)\b))/
+/** “it is ~” about a thing. */
+export const IT_IS = /\b(?:this|that|it|\w+ (?:thing|one))(?: is|'s| was| looks| isn't| wasn't)(?: a bit| a little)?(?: very| so| too| really| not| pretty| quite)*$|^is (?:this|that|it)$/
