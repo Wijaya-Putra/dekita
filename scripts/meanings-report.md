@@ -2,7 +2,7 @@
 
 Written by scripts/meanings-check.mjs. Do not edit by hand.
 
-The list has 248 English words, in 291 places of a sentence, with 645 meanings. Passed: 611. Not passed: 34.
+The list has 243 English words, in 285 places of a sentence, with 628 meanings. Passed: 625. Not passed: 3.
 
 The AI sees the Japanese word, its label, the other meanings beside it, and one or two sentences that the code of the site built. It does not see every sentence that a learner can type. No native speaker checked its verdicts.
 
@@ -65,7 +65,9 @@ Each was taken out of the list as it stood.
 | heart 胸 | words | English "heart" does not mean the chest, and 胸が痛む here expresses the same feeling as 心が痛む, so the label misleads. |
 | hold 押さえる | words | 抑える means to suppress or restrain (a feeling, a cost), not to hold an object so that it does not move. |
 | hold 持つ | words, japanese | 抱える means to hold in the arms, not in the hand, and "Hold the door" is naturally ドアを押さえて, not ドアを持って. |
+| hold 持つ | words | 保持する means to retain or maintain something, not simply to hold it in your hand. |
 | iron アイロン | words | "I need iron" without an article cannot mean the appliance, which would need "an iron". |
+| iron 鉄 | words | 鉄分 means iron as a nutrient or iron content, not the metal itself. |
 | italian イタリア料理 | words | 和食 and 日本食 mean Japanese food and 中国料理 means Chinese food, not Italian food. |
 | japanese 日本料理 | words | 中国料理 means Chinese food, not Japanese food. |
 | korean 韓国料理 | words | 和食 and 日本食 mean Japanese food and 中国料理 means Chinese food, not Korean food. |
@@ -81,6 +83,7 @@ Each was taken out of the list as it stood.
 | simple 簡単だ | words, japanese | 簡単な生活 is not something a native speaker says for a simple life, and the label "easy to make" cannot describe a life. |
 | spanish スペイン料理 | words | 和食 and 日本食 mean Japanese food and 中国料理 means Chinese food, not Spanish food. |
 | speaker 講演者 | words | 話者 and 話し手 mean the person speaking or a speaker of a language, not a person who gives a talk. |
+| speaker 講演者 | japanese | 講演者は新しい is unnatural, because 新しい is not used as a predicate like this to say that a person is new. |
 | stamp スタンプ | words | スタンプ is the rubber stamp itself or the mark it makes, not ink, and the label does not fit needing or losing one. |
 | stop 停止する | japanese | そのことを停止しろ is something no native speaker would say, because そのこと is an abstract matter and not a machine that can be 停止する. |
 | sweet 甘い | english | the label "soft, like sugar" is confusing because sugar is not soft, and "soft" also overlaps with "gentle" beside it. |

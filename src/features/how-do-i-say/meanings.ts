@@ -41,7 +41,7 @@ export interface Choice {
 }
 
 const THAT: Choice[] = [
-  { word: 'that', forms: ['that', 'those'], as: 'that', before: /^$|\b(?:is|are|was|were|like|likes|want|wants|buy|buys|bought|know|knows|see|sees|saw|read|reads|watch|watched|in|on|at|to|of|for|with|from|love|loves|hate|use|used|open|close|take|bring|eat|ate|visit|who is|what is|where is|under|near|think|believe)$/, after: /^ (?!is\b|was\b|are\b|were\b|has\b|have\b|had\b|will\b|can\b|could\b|would\b|should\b|day\b|night\b|time\b|year\b|week\b|month\b|morning\b|way\b|much\b|many\b|i\b|you\b|he\b|she\b|we\b|they\b|it\b|makes\b|made\b|looks\b|sounds\b|means\b|depends\b|happened\b|\w+ly\b)[a-z]+/, meanings: [{ ja: 'その', en: 'near you, or just mentioned', also: ['それらの'] }, { ja: 'あの', en: 'away from both of us', also: ['あれらの'] }] },
+  { word: 'that', forms: ['that', 'those'], as: 'that', before: /^$|\b(?:is|are|was|were|like|likes|want|wants|buy|buys|bought|know|knows|see|sees|saw|read|reads|watch|watched|in|on|at|to|of|for|with|from|love|loves|hate|use|used|open|close|take|bring|eat|ate|visit|who is|what is|where is|under|near|think|believe)$/, after: /^ (?!is\b|was\b|are\b|were\b|has\b|have\b|had\b|will\b|can\b|could\b|would\b|should\b|day\b|night\b|time\b|year\b|week\b|month\b|morning\b|way\b|much\b|many\b|i\b|you\b|he\b|she\b|we\b|they\b|it\b|makes\b|made\b|looks\b|sounds\b|means\b|depends\b|happened\b|\w+ly\b)[a-z]+/, meanings: [{ ja: 'その', en: 'near you, or just mentioned' }, { ja: 'あの', en: 'away from both of us' }] },
 ]
 
 export const CHOICES: Choice[] = [...ADJECTIVES, ...NOUNS, ...VERBS, ...THAT]

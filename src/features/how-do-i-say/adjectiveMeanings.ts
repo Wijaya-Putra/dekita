@@ -1,5 +1,5 @@
 // English adjectives with more than one meaning (issue #223). The rules of the list are in meanings.ts.
-import { ADJECTIVE, ALONE, HE_IS, IS_ONLY, IT_IS, OVER, PERSON } from './englishPlaces'
+import { ADJECTIVE, ALONE, HE_IS, IT_IS, OVER, PERSON } from './englishPlaces'
 import type { Choice } from './meanings'
 
 export const ADJECTIVES: Choice[] = [
@@ -25,14 +25,13 @@ export const ADJECTIVES: Choice[] = [
     not: /\b(?:today|yesterday|tomorrow|tonight|outside|summer|weather|room|morning|night|day)\b/,
     meanings: [{ ja: '熱い', en: 'very warm to touch' }, { ja: '辛い', en: 'spicy' }],
   },
-  { word: 'cold', as: 'adjective', before: IS_ONLY, after: OVER, not: /\b(?:dog|cat|outside|winter|today|night|tonight)\b/, meanings: [{ ja: '寒い', en: 'feels the cold' }, { ja: '冷たい', en: 'not kind' }] },
   { word: 'happy', as: 'adjective', before: /\bi(?:'m| am| was| feel| felt)(?: very| so| really)*$/, after: OVER, meanings: [{ ja: '嬉しい', en: 'glad about something' }, { ja: '幸せだ', en: 'happy with your life' }] },
   { word: 'poor', as: 'adjective', after: new RegExp(`^ (?:old |little |young )?${PERSON}\\b`), meanings: [{ ja: '貧しい', en: 'without money', also: ['貧乏だ'] }, { ja: 'かわいそうだ', en: 'unlucky; you feel sorry' }] },
   { word: 'strong', as: 'adjective', before: /\b(?:coffee|tea)(?: is| was|'s)(?: very| so| too| really)*$/, meanings: [{ ja: '濃い', en: 'strong in taste' }, { ja: '強い', en: 'powerful', mistake: true }] },
   { word: 'quiet', as: 'adjective', before: HE_IS, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), not: /\b(?:today|now|yesterday|tonight)\b/, meanings: [{ ja: '静かだ', en: 'makes no noise' }, { ja: '無口だ', en: 'does not talk much' }] },
   { word: 'quiet', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: '静かだ', en: 'makes no noise' }, { ja: '無口だ', en: 'does not talk much' }] },
   { word: 'hard', as: 'adjective', before: /\b(?:this|that|it)(?: is|'s| was| looks)(?: very| so| too| really)*$/, after: OVER, meanings: [{ ja: '難しい', en: 'difficult' }, { ja: '硬い', en: 'not soft' }] },
-  { word: 'hard', as: 'adjective', before: /\b(?:job|work|life)(?: is|'s| was)(?: very| so| too| really)*$/, after: OVER, meanings: [{ ja: '大変だ', en: 'takes a lot of effort', also: ['厳しい'] }, { ja: '難しい', en: 'difficult' }] },
+  { word: 'hard', as: 'adjective', before: /\b(?:job|work|life)(?: is|'s| was)(?: very| so| too| really)*$/, after: OVER, meanings: [{ ja: '大変だ', en: 'takes a lot of effort' }, { ja: '難しい', en: 'difficult' }] },
   { word: 'light', as: 'adjective', before: /\b(?:room|kitchen|house|sky|office|apartment)(?: is| was|'s)(?: very| so| too| really| still)*$/, meanings: [{ ja: '明るい', en: 'not dark' }, { ja: '軽い', en: 'not heavy', mistake: true }] },
   { word: 'light', as: 'adjective', before: /\b(?:it)(?: is| was|'s)(?: very| so| too| really| still)*$/, after: OVER, meanings: [{ ja: '軽い', en: 'not heavy' }, { ja: '明るい', en: 'not dark' }] },
   { word: 'funny', as: 'adjective', before: /\b(?:he|she|this|that|it)(?: is|'s| was)(?: very| so| really| a)*$/, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), meanings: [{ ja: '面白い', en: 'makes you laugh', also: ['おかしい'] }, { ja: '変だ', en: 'strange' }] },
@@ -40,7 +39,7 @@ export const ADJECTIVES: Choice[] = [
   { word: 'old', as: 'adjective', after: /^ (?:teacher|boss|student|classmate|neighbor|coach|doctor)\b/, meanings: [{ ja: '昔の', en: 'from the past', also: ['元の', '以前の', 'かつての', '前の'] }, { ja: '年配の', en: 'not young', also: ['高齢の'] }] },
   { word: 'nice', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: 'いい', en: 'good', also: ['良い'] }, { ja: '優しい', en: 'kind', also: ['親切だ'] }, { ja: '素敵だ', en: 'attractive; lovely' }] },
   { word: 'sweet', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: '優しい', en: 'kind' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'like sugar', mistake: true }] },
-  { word: 'sweet', as: 'adjective', after: /^ (?:voice|smile)\b/, meanings: [{ ja: '優しい', en: 'gentle' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'soft, like sugar' }] },
+  { word: 'sweet', as: 'adjective', after: /^ (?:voice|smile)\b/, meanings: [{ ja: '優しい', en: 'gentle' }, { ja: '可愛い', en: 'cute' }] },
   { word: 'sweet', as: 'adjective', before: HE_IS, after: OVER, meanings: [{ ja: '優しい', en: 'kind' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'like sugar', mistake: true }] },
   { word: 'free', as: 'adjective', before: /\b(?:are you|i am|i'm|is (?:he|she)|(?:he|she|we|they)(?: is| are|'s|'re)|(?:will|'ll) be)$/, after: /^(?: on \w+| this \w+| tomorrow| today| tonight| now| next \w+| after \w+| at \w+)/, meanings: [{ ja: '暇だ', en: 'has time' }, { ja: '自由だ', en: 'can do what you want', mistake: true }] },
   { word: 'free', as: 'adjective', before: /\b(?:are you|i am|i'm|is (?:he|she)|(?:he|she|we|they)(?: is| are|'s|'re))(?: finally)?$/, after: /^\s*(?:$|[.!?])/, meanings: [{ ja: '暇だ', en: 'has time' }, { ja: '自由だ', en: 'can do what you want' }] },
@@ -56,7 +55,7 @@ export const ADJECTIVES: Choice[] = [
   { word: 'dark', as: 'adjective', after: /^ colou?rs?\b/, meanings: [{ ja: '濃い', en: 'deep and strong' }, { ja: '暗い', en: 'sad, without light' }] },
   { word: 'bright', as: 'adjective', after: /^ (?:boy|girl|child|student|kid|person|woman|man)\b/, meanings: [{ ja: '明るい', en: 'cheerful' }, { ja: '賢い', en: 'clever', also: ['頭がいい', '頭のいい', '利口だ', '優秀だ'] }] },
   { word: 'bright', as: 'adjective', after: /^ colou?rs?\b/, meanings: [{ ja: '明るい', en: 'with a lot of light' }, { ja: '鮮やかだ', en: 'strong and beautiful' }] },
-  { word: 'simple', as: 'adjective', after: /^ (?:meal|life|lunch|dinner|breakfast|room|house|wedding)\b/, meanings: [{ ja: '簡単だ', en: 'easy to make' }, { ja: '質素だ', en: 'without luxury' }, { ja: 'シンプルだ', en: 'without anything extra' }] },
+  { word: 'simple', as: 'adjective', after: /^ (?:meal|lunch|dinner|breakfast)\b/, meanings: [{ ja: '簡単だ', en: 'easy to make' }, { ja: '質素だ', en: 'without luxury' }, { ja: 'シンプルだ', en: 'without anything extra' }] },
   { word: 'strange', as: 'adjective', after: /^ (?:story|dream|man|woman|person|place|thing|animal|feeling|picture|world|smell|sound|house|girl|boy)\b/, meanings: [{ ja: '変だ', en: 'not normal', also: ['奇妙だ', 'おかしい'] }, { ja: '不思議だ', en: 'like magic' }] },
   { word: 'good', as: 'adjective', before: /\b(?:this|that|it)(?: is|'s| was| looks)(?: very| so| really)*$/, after: ALONE, not: /\b(?:idea|movie|book|smell\w*)\b/, notJapanese: /こと/, meanings: [{ ja: '美味しい', en: 'it tastes good', also: ['おいしい'] }, { ja: 'いい', en: 'you are happy with it', also: ['良い', '素晴らしい'] }] },
   { word: 'low', as: 'adjective', after: /^ voice\b/, meanings: [{ ja: '低い', en: 'deep, like a man\'s' }, { ja: '小さい', en: 'not loud', also: ['小さな'] }] },
