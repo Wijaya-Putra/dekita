@@ -56,7 +56,7 @@ The site compares the reply with the known Example Sentence and its Target Patte
 | Uses real grammar that is not the Target Pattern | **Different grammar**: not a mistake; shows the real sentence |
 | Cannot be recognised | **We can't check this one**: not a mistake; shows the real sentence |
 
-"Different grammar" and "We can't check this one" move on to the next question. They count neither as correct nor as missed. A wrong answer comes back later in the session, as in the other modes.
+"Different grammar" and "We can't check this one" move on to the next question. They count neither as correct nor as missed. A wrong answer comes back later in the session, as in the other modes. When its next reply is one of these two, the question does not come back in that session, but it stays missed: the score lists it under "To review", and Practise again asks it.
 
 Every result shows the real sentence with its Tatoeba source, why the Form is right, step by step, and a link to the Grammar Pattern.
 
@@ -93,7 +93,7 @@ A page of its own under Resources. The Say It setup links to it.
 3. **Choose the meaning**: when an English word has several meanings, the learner picks one and the sentence changes.
 4. **Style**: polite or casual.
 5. **How it is built**: each part, its meaning, and why it has that Form or Particle. A part gets a reason only when the words around it prove it; otherwise it has its meaning alone. A part that the site does not know, or a Form that does not exist, gets a line that asks the learner to check it.
-6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. This line is not on the canvas yet.
+6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. A pattern without a question has no Practise button. The link (`/practice?mode=say-it&pattern=<slug>`) sets the limit; the remembered setup never has it, but a running session keeps its own. Which patterns have questions, and how many, is in `/practice/say-it-patterns.json`, built from `data/say-it/`: one file for every sentence, so that its request does not hint at what the learner typed.
 7. **Real sentences like yours**: Example Sentences with similar words or the same pattern.
 
 There is no "nothing found" page: the page always gives a sentence to work from.
