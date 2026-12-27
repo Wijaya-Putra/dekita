@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8606. Passed: 8606. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8628. Passed: 8628. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10026. Failed: 1253. By fault: pattern 533, english 266, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
+Checked in all, with those that a later build changed or left out: 10049. Failed: 1254. By fault: pattern 533, english 267, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 782. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 782.
+On the site: 804. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 804.
 
-Judged in all: 869. Refused: 87. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 6, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 892. Refused: 88. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 7, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -740,6 +740,7 @@ The build leaves these out.
 | ni-tsuki ai-eaa10351 | solvers | haiku picked none |
 | ni-tsurete 225478 | words | The word in the sentence is いくらか 'somewhat', not いくら 'how much'. |
 | ni-tsurete 79769 | reading | 夜が更ける is a set phrase read よがふける, not よるがふける. |
+| ni-watatte ai-24151e2d | english | 外国に支配された means ruled by a foreign country, but the English says "by foreigners", which would lead a learner to 外国人. |
 | ni-watatte ai-2c4760f2 | japanese | 細かい点にわたって is unnatural; a native speaker would say 細部にわたって or 細かい点にまでわたって. |
 | ni-watatte ai-952e5354 | solvers | sonnet picked 〜にわたって, 〜を通じて / 〜を通して |
 | ni-yoru-to-ni-yoreba 145174 | reading | 大火事 is read おおかじ, not だいかじ. |
