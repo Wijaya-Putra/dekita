@@ -34,6 +34,8 @@ export interface SessionState {
   masteredCount: number
   totalQuestions: number
   log: LogEntry[]
+  /** The questions that were missed and then got a neutral result: they left the queue, and Practise again asks them (issue #225). */
+  missed?: QuestionSpec[]
 }
 
 /** The ID also names the mode of a question in a log that was saved before its other fields. */
@@ -57,7 +59,8 @@ export function isSessionComplete(session: SessionState): boolean {
 /**
  * Records one answer attempt. A wrong answer requeues the same spec to the
  * back of the queue so it comes back later in the session; a correct answer
- * simply advances (and counts toward mastered). A neutral one advances and does not count.
+ * simply advances (and counts toward mastered). A neutral one advances and does
+ * not count, but it does not undo an earlier wrong answer.
  */
 export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: LogEntry): SessionState {
   const log = [...session.log, entry]
@@ -67,15 +70,24 @@ export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: L
     return { ...session, queue: rest, masteredCount: session.masteredCount + 1, log }
   }
 
-  if (entry.neutral) return { ...session, queue: rest, log }
+  if (entry.neutral) {
+    const missed = outcomeOf(log.filter(({ id }) => id === entry.id)) === 'missed'
+    return { ...session, queue: rest, log, ...(missed && { missed: [...(session.missed ?? []), spec] }) }
+  }
 
   return { ...session, queue: [...rest, spec], log }
 }
 
+/** How a question stands after its attempts. It is neutral only when no attempt was wrong or shown. */
+export function outcomeOf(attempts: LogEntry[]): 'completed' | 'missed' | 'neutral' {
+  if (attempts.at(-1)!.correct) return 'completed'
+  return attempts.every((entry) => entry.neutral) ? 'neutral' : 'missed'
+}
+
 /** The questions that the learner answered but did not complete, once each, in the order in which they were first asked. A question that the session never got to is not one of them. */
 export function missedSpecs(session: SessionState): QuestionSpec[] {
-  const left = new Map(session.queue.map((spec) => [spec.id, spec]))
-  return groupLogByQuestion(session.log).flatMap((attempts) => (attempts.at(-1)!.correct ? [] : (left.get(attempts[0].id) ?? [])))
+  const left = new Map([...session.queue, ...(session.missed ?? [])].map((spec) => [spec.id, spec]))
+  return groupLogByQuestion(session.log).flatMap((attempts) => (outcomeOf(attempts) === 'missed' ? (left.get(attempts[0].id) ?? []) : []))
 }
 
 /** Groups the full attempt log by question id, so retries collapse into one row with an attempt count. */

@@ -549,16 +549,44 @@ describe('the score of a Say It session (issue #217)', () => {
     expect(real.querySelector('mark')).toHaveTextContent('盗(ぬす)まれました')
   })
 
-  it('a question that was wrong and then neutral counts no attempt', () => {
-    openSession([BIKE, COFFEE])
+  it('a question that was wrong and then neutral stays missed, and Practise again asks it (issue #225)', () => {
+    openSession([BIKE, COFFEE, STOLEN])
     reply('この自転車を使うもいいですか')
     pressEnter()
     reply('昨日は店でコーヒーを飲んだ')
     pressEnter()
-    reply('この自転車を使えますか')
+    reply('わからない')
     pressEnter()
-    expect(screen.getByRole('main')).toHaveTextContent('1 of 1 completed, in 1 attempt')
-    expect(within(rows('Not counted')[0][1]).getAllByRole('listitem')).toHaveLength(2)
+    reply('この自転車を使えますか')
+    // It does not come back in this session.
+    expect(screen.getByText('3 of 3 done')).toBeInTheDocument()
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 2 attempts')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Session complete$/)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['To review 1', 'Not counted 1', 'Completed 1'])
+    const [[question, mine]] = rows('To review')
+    expect(question).toHaveTextContent(BIKE.en)
+    const [wrong, neutral] = within(mine).getAllByRole('listitem')
+    expect(wrong).toHaveTextContent('You used the dictionary form 使う.')
+    expect(neutral).toHaveTextContent('この自転車を使えますか Different grammar.')
+    expect(rows('Not counted')[0][0]).toHaveTextContent(STOLEN.en)
+    // Also after a reload of the score.
+    cleanup()
+    render(<Practice />)
+    press('Practise this one again')
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
+  })
+
+  it('a question whose answer was shown and that was then neutral stays missed too (issue #225)', () => {
+    openSession([BIKE])
+    press('Show answer')
+    press('Next')
+    reply('わからない')
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('0 of 1 completed, in 1 attempt')
+    expect(rows('To review')).toHaveLength(1)
+    expect(screen.queryByRole('table', { name: 'Not counted' })).not.toBeInTheDocument()
   })
 
   it('a session with neutral results is no "Perfect run"', () => {
