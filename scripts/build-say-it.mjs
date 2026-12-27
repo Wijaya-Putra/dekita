@@ -19,6 +19,7 @@ import { loadJmdict } from './check-words.mjs'
 import { loadSwap, writeWays } from './interchangeable.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { makeWordsOf } from './main-words.mjs'
+import { readNumber } from './number-reading.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
 import { dropper, readStore } from './say-it-check.mjs'
 import { writeHints } from './say-it-hints.mjs'
@@ -64,7 +65,7 @@ function kanaOf(ja, tokens, i, surface) {
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
   // Money, except beside another metal and in the price of gold.
-  if (surface === '金' && (t.pos_detail_1 === '一般' || t.reading === 'キム')) return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
+  if (surface === '金' && (t.pos_detail_1 === '一般' || t.reading === 'キム')) return /[銀鉄鉛]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
   // そんな風に is ふう; the wind is かぜ.
   if (surface === '風' && /(?:[こそあど]んな|という|[こそあど]ういう)$/.test(before)) return 'ふう'
   // 晴れ後曇り.
@@ -86,8 +87,11 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
   if (surface === '人' && /料理$/.test(before)) return 'にん'
   if (surface === '大' && next.startsWith('助かり')) return 'おお'
-  if (surface === '者' && /(?:人気|正直)$/.test(before)) return 'もの'
+  if (surface === '者' && /(?:人気|正直|幸せ)$/.test(before)) return 'もの'
   if (surface === '物' && /洗濯$/.test(before)) return 'もの'
+  // 読み辛い.
+  if (surface.startsWith('辛') && tokens[i - 1]?.pos === '動詞' && tokens[i - 1].conjugated_form === '連用形') return tokenKana({ ...t, surface_form: surface }).replace(/^(?:つら|から)/, 'づら')
+  if (surface === '雨' && t.reading === 'ウ' && !KANJI.test(before.at(-1) ?? '')) return 'あめ'
   if (surface === '入ろう') return 'はいろう'
   if (surface === '供' && before.endsWith('お')) return 'とも'
   if (surface === '夜' && after.startsWith('が明け')) return 'よ'
@@ -116,10 +120,33 @@ function kanaOf(ja, tokens, i, surface) {
 const COUNTED = { 一人: 'ひとり', 二人: 'ふたり', 一歩: 'いっぽ', 一回: 'いっかい', 一杯: 'いっぱい', 一本: 'いっぽん', 一匹: 'いっぴき', 一冊: 'いっさつ' }
 const inKanji = (text) => text.replace('１', '一').replace('２', '二')
 
+const NUMERAL = /^[\d０-９一二三四五六七八九十]+$/
+
+/** The kana of each number and its counter that number-reading.mjs knows, by the place of the token. */
+function numbersOf(ja, tokens) {
+  const out = new Map()
+  for (const [i, t] of tokens.entries()) {
+    const counter = tokens[i + 1]
+    // 7時 has its reading in kanaOf. 2、3日 is にさんにち, not みっか.
+    if (t.pos_detail_1 !== '数' || counter?.pos_detail_2 !== '助数詞' || (tokens[i - 1]?.surface_form === '、' && tokens[i - 2]?.pos_detail_1 === '数')) continue
+    if (EVEN_COUNTERS.includes(counter.surface_form) && t.surface_form.length === 1) continue
+    const kana = readNumber(t.surface_form, counter.surface_form, ja.slice(counter.word_position - 1 + counter.surface_form.length))
+    if (kana) out.set(i, kana[0]).set(i + 1, kana[1])
+  }
+  return out
+}
+
 /** The tokens of a sentence with their places and their kana. */
 export function tokensOf(ja, tokenize) {
   const tokens = []
   for (const t of tokenize(ja)) {
+    // kuromoji takes 15 for two numbers.
+    if (t.pos_detail_1 === '数' && NUMERAL.test(t.surface_form) && tokens.at(-1)?.pos_detail_1 === '数' && NUMERAL.test(tokens.at(-1).surface_form)) {
+      const { surface_form, reading, ...last } = tokens.pop()
+      const both = surface_form + t.surface_form
+      tokens.push({ ...last, surface_form: both, basic_form: both, reading: reading + t.reading, pronunciation: reading + t.reading })
+      continue
+    }
     const last = tokens.at(-1)
     const both = last && last.surface_form + t.surface_form
     const kana = both && t.pos_detail_2 === '助数詞' && COUNTED[inKanji(both)]
@@ -130,6 +157,7 @@ export function tokensOf(ja, tokenize) {
       tokens[tokens.length - 1] = { ...t, surface_form: both, basic_form: '勝てる', reading: 'カテッ', pronunciation: 'カテッ', word_position: last.word_position }
     } else tokens.push(t)
   }
+  const counted = numbersOf(ja, tokens)
   return tokens.map((t, i) => {
     const start = t.word_position - 1
     const surface = ja.slice(start, start + t.surface_form.length)
@@ -137,7 +165,7 @@ export function tokensOf(ja, tokenize) {
       start,
       end: start + surface.length,
       surface,
-      kana: kanaOf(ja, tokens, i, surface),
+      kana: counted.get(i) ?? kanaOf(ja, tokens, i, surface),
       // は is は in kana but "wa" in romaji.
       sound: t.pronunciation,
       basic: t.basic_form,
@@ -146,6 +174,8 @@ export function tokensOf(ja, tokenize) {
       conjugated: t.conjugated_form,
       // トム and 田中 have no meaning to show.
       isName: t.pos_detail_2 === '人名',
+      // A number without a sure reading: 数日, 1895年 or the 2 of 2、3日.
+      isUnsureNumber: t.pos_detail_1 === '数' && !counted.has(i) && !(EVEN_COUNTERS.includes(tokens[i + 1]?.surface_form) && surface.length === 1),
       isCounter: tokens[i - 1]?.pos_detail_1 === '数' && t.pos_detail_2 === '助数詞',
     }
   })
@@ -224,12 +254,13 @@ const UNSUITED = [
 ]
 export const isUnsuited = (ja, en) => UNSUITED[0].test(en) || UNSUITED[1].test(ja)
 
-/** Why a sentence gives no question, or null. lastResort: the pattern has no better sentence, so quotes and a second sentence are fine. */
+/** Why a sentence gives no question, or null. lastResort: the pattern has too few better sentences, so quotes, a second sentence and a number with a sure reading are fine. */
 export function dropReason(ja, tokens, lastResort = false) {
   if (/[()（）【】⟨⟩[\]]/.test(ja)) return 'has brackets'
   if (!lastResort && ja.search(BRACKETS) >= 0) return 'has quotes'
   if (!lastResort && /[。！？!?…].*[\p{L}\p{N}]/u.test(ja)) return 'is more than one sentence'
-  if (/[\d０-９]{2}|[一二三四五六七八九]十|十[一二三四五六七八九]/.test(ja) || tokens.some((t) => t.isCounter && !EVEN_COUNTERS.includes(t.surface))) return 'has a number that kuromoji misreads'
+  const hasHardNumber = /[\d０-９]{2}|[一二三四五六七八九]十|十[一二三四五六七八九]/.test(ja) || tokens.some((t) => t.isCounter && !EVEN_COUNTERS.includes(t.surface))
+  if (hasHardNumber && (!lastResort || tokens.some((t) => t.isUnsureNumber))) return 'has a number that kuromoji misreads'
   if (tokens.some((t) => KANJI.test(t.kana) || (t.basic === '*' && /^\p{Script=Hiragana}{4,}$/u.test(t.surface)))) return 'has a word that kuromoji does not know'
   // お金は + いりません: kuromoji takes it for 入る.
   if (/[^にへが]はいりません/.test(ja)) return 'has a word that kuromoji misreads'
@@ -255,6 +286,17 @@ export function shareOut(found, build, keyOf, limit = PER_PATTERN) {
       if (!question) continue
       questions[slug].push(question)
       for (const key of keys) used.add(key)
+    }
+  }
+  // A pattern with too few takes the sentences that the rules refuse at first. The AI check sees them too.
+  for (const slug of Object.keys(found).filter((s) => questions[s].length && questions[s].length < Math.min(FEW, limit))) {
+    for (const sentence of found[slug]) {
+      const keys = keyOf(sentence)
+      if (keys.some((key) => used.has(key))) continue
+      const question = build(slug, sentence, true)
+      if (!question) continue
+      for (const key of keys) used.add(key)
+      if (questions[slug].push(question) === Math.min(FEW, limit)) break
     }
   }
   // A pattern that got nothing takes one sentence that the rules above refuse: a quote, or the sentence of another pattern.
@@ -349,15 +391,17 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
   return (pattern, { id, ja, en, others }, lastResort) => {
     const tokens = tokensFor(ja)
+    // Counted at the first try.
+    const drop = (why) => lastResort || (drops[why] = (drops[why] ?? 0) + 1)
     const reason = isUnsuited(ja, en) ? 'is not suited for every learner' : dropReason(ja, tokens, lastResort)
     if (reason) {
-      drops[reason] = (drops[reason] ?? 0) + 1
+      drop(reason)
       return null
     }
     const match = pattern.re.exec(ja)
     const whole = [match.index, match.index + match[0].length]
     if (tokens.some((t) => NOT_THE_PATTERN.has(t.basic) && t.start <= whole[0] && t.end >= whole[1] && t.surface !== match[0])) {
-      drops['has the pattern only inside another word'] = (drops['has the pattern only inside another word'] ?? 0) + 1
+      drop('has the pattern only inside another word')
       return null
     }
     // The match proves that the pattern is there; the highlight names its words. One outside the match is another word.
@@ -374,7 +418,7 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
       words: wordsOf(tokens, en, marked),
     }
     if (isDropped(question)) {
-      drops['failed the AI check'] = (drops['failed the AI check'] ?? 0) + 1
+      drop('failed the AI check')
       return null
     }
     return question
