@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 7670. Passed: 7670. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 7680. Passed: 7680. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 8944. Failed: 1143. By fault: pattern 504, english 257, words 197, reading 156, japanese 78, style 18, unsuitable 16, solvers 4, level 1.
+Checked in all, with those that a later build changed or left out: 8954. Failed: 1143. By fault: pattern 504, english 257, words 197, reading 156, japanese 78, style 18, unsuitable 16, solvers 4, level 1.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 130. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 130.
+On the site: 140. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 140.
 
-Judged in all: 149. Refused: 19. By fault: words 5, solvers 4, english 3, japanese 3, pattern 3, reading 2, level 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 159. Refused: 19. By fault: words 5, solvers 4, english 3, japanese 3, pattern 3, reading 2, level 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
