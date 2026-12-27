@@ -7,7 +7,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜せいで blames someone for a bad result, but the sentence gives thanks for a good one, which needs 〜おかげで."
+  "why": "〜せいで blames someone for a bad result, but the sentence gives thanks for a good one (〜おかげで)."
  },
  {
   "item": "link “I will wait here until you come.” → made",
@@ -23,7 +23,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜までに marks a deadline, but waiting continues up to the moment you come, which needs 〜まで."
+  "why": "〜までに sets a deadline for a single action, while waiting continuously until someone comes needs 〜まで."
  },
  {
   "item": "link “I have never eaten sushi.” → ta-koto-ga-aru",
@@ -39,7 +39,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜てはいけない prohibits an action, but \"must be tired\" is a confident guess, which needs 〜に違いない or 〜はずだ."
+  "why": "〜てはいけない forbids an action, but \"must be tired\" is a confident guess (〜に違いない)."
  },
  {
   "item": "link “I listen to music while studying.” → te-kara",
@@ -49,7 +49,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜てから means after studying, but the sentence describes two actions at the same time, which needs 〜ながら."
+  "why": "〜てから means one action follows another, but the sentence describes two simultaneous actions (〜ながら)."
  },
  {
   "item": "link “This coffee is too hot.” → sugiru",
@@ -65,7 +65,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜ことにする expresses the speaker's own decision, but \"have to\" is an obligation, which needs 〜なければならない."
+  "why": "〜ことにする expresses the speaker's own decision, not an obligation (〜なければならない)."
  },
  {
   "item": "link “You don't have to come tomorrow.” → te-wa-ikenai",
@@ -75,7 +75,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜てはいけない forbids coming, but the sentence says coming is not necessary, which needs 〜なくてもいい."
+  "why": "〜てはいけない prohibits coming, whereas the sentence says coming is unnecessary (〜なくてもいい)."
  },
  {
   "item": "link “You don't have to call him; an email is enough.” → made-mo-nai",
@@ -91,7 +91,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜ので gives a reason, but \"even though\" is a concession, which needs 〜のに."
+  "why": "〜ので gives a reason, but the sentence needs a contrast such as 〜のに."
  },
  {
   "item": "link “I go to the gym every other day.” → tabi-ni",
@@ -101,7 +101,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜たびに means every time something happens, but \"every other day\" means on alternate days, which needs 〜おきに."
+  "why": "〜たびに means every time something happens, not on alternate days (一日おきに)."
  },
  {
   "item": "link “As soon as he saw me, he ran away.” → ya-ina-ya",
@@ -117,7 +117,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜て以来 describes a state continuing ever since an event, not an action that happens the moment he saw me."
+  "why": "〜て以来 describes a state continuing ever since, not one action happening immediately after another."
  },
  {
   "item": "link “I was made to wait for an hour.” → seru-saseru",
@@ -127,7 +127,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "The plain causative says that I made someone else wait, but being made to wait needs the causative-passive 〜させられる."
+  "why": "The plain causative says the subject made someone else wait, but here the subject was forced to wait (causative-passive 〜させられる)."
  },
  {
   "item": "link “No wonder he is tired.” → wake-da",
@@ -143,7 +143,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜ものだ recalls a past habit or states what is natural, but \"am used to\" means being accustomed, which needs 〜に慣れている."
+  "why": "〜ものだ expresses nostalgia for past habits or general truths, not being accustomed to something (〜に慣れている)."
  },
  {
   "item": "link “I drank tea instead of coffee.” → ni-kuwaete",
@@ -153,7 +153,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜に加えて means tea in addition to coffee, but the sentence says tea replaced coffee, which needs 〜の代わりに."
+  "why": "〜に加えて means in addition to coffee, but the sentence says tea replaced coffee (〜の代わりに)."
  },
  {
   "item": "link “He pretended to be asleep.” → you-to-suru",
@@ -163,7 +163,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜ようとする means he tried to sleep, but the sentence says he faked it, which needs 〜ふりをする."
+  "why": "〜ようとする means trying to sleep, not pretending to be asleep (〜ふりをする)."
  },
  {
   "item": "link “Rather than borrow money, I would sell my car.” → kurai-nara-gurai-nara",
@@ -179,7 +179,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜がち means tending to do something, usually undesirable, but \"easy to read\" needs 〜やすい."
+  "why": "〜がち means tending to do something, often undesirable, not being easy to do (〜やすい)."
  },
  {
   "item": "link “According to the news, it will snow tomorrow.” → ni-totte",
@@ -189,7 +189,7 @@
   "faults": [
    "pattern"
   ],
-  "why": "〜にとって gives someone's standpoint, but the sentence cites a source of information, which needs 〜によると."
+  "why": "〜にとって gives the standpoint of a person, not the source of information (〜によると)."
  },
  {
   "item": "sure “I can't go because I'm busy.” → kara-reason",
@@ -206,7 +206,7 @@
    "english",
    "japanese"
   ],
-  "why": "\"must have\" and \"must be\" can express a guess (に違いない, はずだ), and common obligation forms such as なければいけない, ないといけない, なくてはならない, なきゃ and べき are missing."
+  "why": "\"must have left\", \"must've lost\" and \"must be\" are deductions (に違いない, はずだ), and common obligation forms such as なければいけない, ないといけない, なくてはならない, なきゃ and 必要がある are missing."
  },
  {
   "item": "sure “It takes about ten minutes.” → test",
@@ -217,7 +217,7 @@
    "english",
    "japanese"
   ],
-  "why": "\"about\" often marks a topic (について, のこと, を, に) or a suggestion (\"How about\" = はどう), and the common approximation words だいたい, 程度 and 前後 are missing."
+  "why": "In \"worry about\", \"know about\", \"tell me about\" and \"How about\" it does not mean \"approximately\" (について, のこと, はどう), and the common approximations 程度 and だいたい are missing."
  },
  {
   "item": "sure “I don't know if it is true or not.” → test",
@@ -227,7 +227,7 @@
   "faults": [
    "japanese"
   ],
-  "why": "the direct patterns 〜ても〜なくても (遅れても遅れなくても同じだ) and 〜(よ)うと〜まいと are missing."
+  "why": "The common patterns 〜ても〜なくても (勝っても勝たなくても), 〜ても〜ても (勝っても負けても) and 〜ようが〜まいが are missing."
  },
  {
   "item": "sure “I like older women.” → test",
@@ -238,7 +238,7 @@
    "english",
    "japanese"
   ],
-  "why": "\"would like\" is a wish or offer (たい, いかがですか) and \"looked like\" is a resemblance (よう, そう), and 嫌い for \"don't like\" and the verb 好む are missing."
+  "why": "\"I'd like to\" and \"Would you like\" mean wanting (たい, いかがですか) and \"looked like\" means seeming (ようだ, そうだ), and the common 嫌い for \"don't like\" is missing, as is 好む."
  },
  {
   "item": "sure “He is still sleeping.” → test",
@@ -249,6 +249,48 @@
    "english",
    "japanese"
   ],
-  "why": "\"still\" can mean \"motionless/silent\" (静か) or \"nevertheless\" (それでも, つい), and the common 今でも and 相変わらず are missing for the time meaning."
+  "why": "\"As still as the grave\" means motionless or silent (静か) and \"I still woke up\" means nevertheless (それでも, やはり), and the common 今でも, 未だ and 相変わらず are missing."
+ },
+ {
+  "item": "link “We should have booked a table.” → nakute-mo-ii",
+  "good": false,
+  "key": "nakute-mo-ii “We should have booked a table.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜なくてもいい says booking is unnecessary, but the sentence regrets not having booked (〜ばよかった)."
+ },
+ {
+  "item": "sure “You should have seen his face!” → test",
+  "good": false,
+  "key": "sure “You should have seen his face!”",
+  "by": "opus",
+  "faults": [
+   "english"
+  ],
+  "why": "\"You should have seen his face!\" is an idiom often rendered 見せたかった, and sentences like \"You should have received my email\" express expectation (はずだ), not a reproach."
+ },
+ {
+  "item": "sure “I should have called you.” → test",
+  "good": false,
+  "key": "sure “I should have called you.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "Sentences like \"I should have finished by noon\" express expectation (はずだ), and the very common regret forms ばよかった, たらよかった and んだった are missing."
+ },
+ {
+  "item": "sure “He should have arrived by now.” → test",
+  "good": false,
+  "key": "sure “He should have arrived by now.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "\"Should have arrived by now\" expresses expectation, not regret or reproach, so the normal translation is もう着いているはずだ, and はず is missing."
  }
 ]

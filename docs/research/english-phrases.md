@@ -31,6 +31,21 @@
 
 "I should have studied more" shows 〜ばよかった, but the page does not say that the Japanese lost it. The design names this example. The AI check refused the test: "You should have seen his face!" is no regret, and a right translation has none of the texts. An earlier wording had passed the AI check, but 15% of its Tatoeba pairs had none of the texts, more than the 10% of the rule. On 29 new sentences, the test gave 8 warnings and all 8 were right, because the translator often writes すべきだ for the past. The owner can decide to allow it.
 
+## A second try: the regret of the speaker, "about to" and "can't help"
+
+Three narrower tests, each asked once, with 4 more planted items beside them. The AI refused all 4.
+
+| Test | Tatoeba pairs without the texts | AI check | On the site |
+|---|---|---|---|
+| "I" or "we" + "should have" or "shouldn't have" | 0 of 102 | refused | no |
+| "can't help ~ing" | 0 of 29 | refused | no |
+| "was" or "were (just) about to" | 0 of 18 | passed | yes |
+
+- "I" or "we" + "should have": the reason was "We should have arrived by now", which is no regret. The phrase left out "by now", but the AI sees only sentences and texts, not what a phrase leaves out.
+- "can't help ~ing": てなりません, てたまりません, 仕方がありません and しかたがない were not in the texts.
+
+20 new sentences, written down before the tests: no wrong warning. "I should have cooked the rice first" (炊いたほうがいい) and "We should've brought more water" (持ってきたはわかるべきだ) lost the past, and the refused test would have warned of both. "I couldn't help smiling" (笑みがこもってはいられなかった) is broken, also without a warning. "should've" and "should never have" did not show 〜ばよかった; they do now.
+
 ## The sentences
 
 | English | Machine Translation |
