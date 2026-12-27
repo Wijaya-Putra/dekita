@@ -229,7 +229,7 @@ export const NOT_WORDS = new Set(
 
 /** Meanings that read better in a sentence than the short one of the Word list. */
 export const MEANINGS: Record<string, string> = {
-  好きだ: 'to like', 大好きだ: 'to love; to like very much', 嫌いだ: 'to dislike', 大嫌いだ: 'to hate', 上手だ: 'good at', 下手だ: 'bad at', 得意だ: 'good at', 苦手だ: 'bad at', 欲しい: 'to want', ある: 'to be; to have (things)', いる: 'to be; to have (people and animals)', いい: 'good',
+  貯める: 'to save up (money)', 好きだ: 'to like', 大好きだ: 'to love; to like very much', 嫌いだ: 'to dislike', 大嫌いだ: 'to hate', 上手だ: 'good at', 下手だ: 'bad at', 得意だ: 'good at', 苦手だ: 'bad at', 欲しい: 'to want', ある: 'to be; to have (things)', いる: 'to be; to have (people and animals)', いい: 'good',
 }
 
 /** The Words that take が for the thing that is liked, wanted or understood, by reading. */
@@ -272,7 +272,7 @@ export const TIME_WORDS = /(?:時|時半|曜日|月|年|日|朝|晩|夜|昼|頃|
 export const QUESTION_WORDS = /^(?:何|なに|なん|誰|だれ|どこ|いつ|どう|なぜ|どうして|どの|どれ|どちら|どんな|いくつ|いくら)/
 export const PRONOUNS = new Set('私 僕 俺 彼 彼女 あなた 君 誰 これ それ あれ どれ ここ そこ あそこ どこ 私たち 彼ら みんな 皆 自分 だれ わたし'.split(' '))
 /** Kana nouns that are more often two parts: いる and か, はい and り. */
-export const NOT_NOUNS = new Set('ジョン いるか よりも までも とかく それな たので ことに ともに'.split(' '))
+export const NOT_NOUNS = new Set('ジョン いいね いるか よりも までも とかく それな たので ことに ともに'.split(' '))
 /** Kana nouns and adverbs of 1 or 2 letters that are common. Any other short kana text is more often a part of something else: はか, かに, ない. */
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
 /** Nouns whose first JMdict meaning is a rare one. */
@@ -281,7 +281,7 @@ export const NOUN_MEANINGS: Record<string, string> = {
 }
 /** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
 export const VARIANTS: Record<string, string> = {
-  温かい: '暖かい', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
+  温かい: '暖かい', 貯める: '溜める', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
 }
 /** A verb whose meaning depends on its noun, as “noun reading”. */
 export const PAIRS: Record<string, string> = {
