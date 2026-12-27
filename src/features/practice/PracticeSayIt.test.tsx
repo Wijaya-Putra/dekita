@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { GET as patternsFile } from '../../../app/practice/say-it-patterns.json/route'
 import { DEFAULT_OPTIONS, startSession, type JlptLevel, type LogEntry, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
@@ -473,6 +473,52 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     }
   })
 
+  it('explains a sentence in the same way when another mode has more Words (issue #220)', async () => {
+    const steps = () => screen.queryAllByRole('listitem').filter((item) => item.closest('ol')).map((step) => step.textContent)
+    openSession(
+      [
+        { ...BIKE, pattern: 'nakanaka-nai', patternName: 'なかなか〜ない', style: 'casual', en: "I can't get rid of my cough.", ja: '咳(せき)が【なかなか治(なお)らない】んだ。', words: [] },
+        { ...BIKE, pattern: 'ki-ga-suru', patternName: '〜気がする', style: 'casual', en: 'I think so, too.', ja: '私(わたし)も【そんな気(き)がする】。', words: [] },
+      ],
+      { nolevel: true },
+    )
+    // The Words of JMdict load after the page. They have 中々だ and 損だ.
+    await act(async () => void (await import('@/data/jmdict-common.json')))
+    press('Show answer')
+    expect(steps()).toEqual(['治(なお)るDictionary form', '→治(なお)らないNegative'])
+    press('Next')
+    press('Show answer')
+    expect(steps()).toEqual([])
+  })
+
+  it('explains a Word by itself and not as a Form of another Word, and the passive where the English has it (issue #220)', () => {
+    const cases: Array<[question: SayItQuestion, steps: string[]]> = [
+      [{ ...BIKE, pattern: 'naide-kudasai', patternName: '〜ないでください', style: 'polite', en: "Don't make noise.", ja: '音(おと)を【立(た)てないでください】。', words: [] }, ['立(た)てるDictionary form', '→立(た)てないでTe-form negative', '→立(た)てないでくださいTe-form negative + ください']],
+      [{ ...BIKE, pattern: 'koto-ga-aru', patternName: '〜ことがある', style: 'casual', en: 'The world sometimes seems meaningless.', ja: 'ときどき世界(せかい)が無意味(むいみ)に【見(み)えることがある】んだ。', words: [] }, ['見(み)えるDictionary form', '→見(み)えることがあるDictionary form + ことがある']],
+      [{ ...BIKE, pattern: 'to', patternName: '〜と（conditional）', style: 'casual', en: 'When water is heated, it turns into gas.', ja: '水(みず)は(わ)【温(あたた)められると】、気体(きたい)になる。', words: [] }, ['温(あたた)めるDictionary form', '→温(あたた)められるPassive', '→温(あたた)められるとPassive + と']],
+      [{ ...BIKE, pattern: 'nakanaka-nai', patternName: 'なかなか〜ない', style: 'casual', en: 'English is not easy for him to learn.', ja: '彼(かれ)は(わ)英語(えいご)が【なかなか覚(おぼ)えられない】。', words: [] }, ['覚(おぼ)えるDictionary form', '→覚(おぼ)えられるPotential', '→覚(おぼ)えられないPotential negative']],
+      [{ ...BIKE, pattern: 'kedo-keredomo', patternName: '〜けど', style: 'casual', en: 'I have some strawberries. Do you want some?', ja: 'いちご【あるけど】食(た)べる？', words: [] }, ['ある', '→あるけど']],
+    ]
+    openSession(cases.map(([question]) => question))
+    for (const [, steps] of cases) {
+      press('Show answer')
+      const shown = screen.getAllByRole('listitem').filter((item) => item.closest('ol')).map((step) => step.textContent)
+      expect(shown).toHaveLength(steps.length)
+      shown.forEach((step, i) => expect(step).toContain(steps[i]))
+      press('Next')
+    }
+  })
+
+  it('names the words that a reply leaves out after the right Form, and does not speak of other words when there are none (issue #220)', () => {
+    const swim: SayItQuestion = { ...BIKE, pattern: 'koto-ga-dekiru', patternName: '〜ことができる', style: 'casual', en: 'He is able to swim like a fish.', ja: '彼(かれ)は(わ)魚(さかな)のように【泳(およ)ぐことができる】。', words: [] }
+    const said = resultsOf([
+      [swim, '彼は魚のように泳ぐよ'],
+      [swim, '彼は魚のように泳ぐのが上手だ'],
+    ])
+    expect(said[0]).toMatch(/^Different grammar You used the dictionary form 泳ぐ without ことができる\. It can also be correct/)
+    expect(said[1]).toMatch(/^Different grammar You used the dictionary form 泳ぐ with other words after it\. It can also be correct/)
+  })
+
   it('a wrong reply comes back later in the session, and different grammar does not', () => {
     openSession([BIKE, COFFEE])
     reply('この自転車を使うもいいですか')
@@ -765,9 +811,9 @@ describe('the Say It setup (issue #213)', () => {
   const session = () => within(screen.getByRole('region', { name: 'Your session' }))
   const row = (label: string) => session().getByText(label, { selector: 'dt' }).nextElementSibling!.textContent
 
-  it('opens by its link only, with all levels on and no list of Grammar Patterns', () => {
+  it('is the fifth mode, with all levels on and no list of Grammar Patterns', () => {
     render(<Practice search="mode=say-it" />)
-    expect(within(screen.getByRole('group', { name: 'Mode' })).getAllByRole('button').map((b) => b.textContent)).not.toContainEqual(expect.stringContaining('Say It'))
+    expect(within(screen.getByRole('group', { name: 'Mode' })).getAllByRole('button').at(-1)).toHaveTextContent(/^Say It/)
     expect(row('Mode')).toBe('Say It')
     expect(row('Levels')).toBe('All')
     expect(within(screen.getByRole('group', { name: 'JLPT Level' })).getAllByRole('checkbox').map((b) => b.textContent)).toEqual(['N5', 'N4', 'N3', 'N2', 'N1'])
