@@ -121,7 +121,7 @@ export const CHOICES: Choice[] = [
   {
     word: 'call',
     as: 'verb',
-    before: /\b(?:i|we|he|she|they|you|to|will|'ll|can|please|should|must|did|didn't|don't|let's|and|have|has|had|just|\w+ (?:mother|father|wife|husband|boss|teacher|friend|brother|sister))$|^$/,
+    before: /\b(?:i|we|he|she|they|you|to|will|'ll|won't|can|can't|cannot|could|couldn't|would|not|please|should|must|did|didn't|don't|let's|and|have|has|had|just|\w+ (?:mother|father|wife|husband|boss|teacher|friend|brother|sister))$|^$/,
     after: /^ (?:me|him|her|them|you|us|my \w+|his \w+|her \w+|the \w+|a (?:taxi|doctor|friend)|an ambulance)\b/,
     notAfter: /^ (?:me|him|her|them|you|us) (?:a|an|the|by|back|later|at|on|when|from)\b/,
     meanings: [{ ja: '電話する', en: 'to phone', takes: 'に', also: ['電話をかける', '電話をする'] }, { ja: '呼ぶ', en: 'to ask to come', takes: 'を' }],

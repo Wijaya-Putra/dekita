@@ -229,7 +229,7 @@ export const NOT_WORDS = new Set(
 
 /** Meanings that read better in a sentence than the short one of the Word list. */
 export const MEANINGS: Record<string, string> = {
-  好きだ: 'to like', 大好きだ: 'to love; to like very much', 嫌いだ: 'to dislike', 大嫌いだ: 'to hate', 上手だ: 'good at', 下手だ: 'bad at', 得意だ: 'good at', 苦手だ: 'bad at', 欲しい: 'to want', ある: 'to be; to have (things)', いる: 'to be; to have (people and animals)', いい: 'good',
+  貯める: 'to save up (money)', 好きだ: 'to like', 大好きだ: 'to love; to like very much', 嫌いだ: 'to dislike', 大嫌いだ: 'to hate', 上手だ: 'good at', 下手だ: 'bad at', 得意だ: 'good at', 苦手だ: 'bad at', 欲しい: 'to want', ある: 'to be; to have (things)', いる: 'to be; to have (people and animals)', いい: 'good',
 }
 
 /** The Words that take が for the thing that is liked, wanted or understood, by reading. */

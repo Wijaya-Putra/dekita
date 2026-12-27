@@ -126,6 +126,7 @@ describe('The parts of a sentence (issue #222)', () => {
     ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],
     ['もっと勉強するべきだ。', 'もっと 勉強する べき だ'],
     ['彼はまるで知っているかのように話す。', '彼は まるで 知っている か の ように 話す'],
+    ['彼女は綺麗だし、親切だ。', '彼女は 綺麗だ し 親切だ'],
     ['彼女はやめた。', '彼女は やめた'],
     ['使い方を教えてください。', '使い方を 教えて ください'],
     ['医者に診てもらったほうがいい。', '医者に 診て もらった ほうがいい'],
@@ -140,6 +141,9 @@ describe('Furigana from the parts and the JMdict nouns (issue #222)', () => {
     expect(furigana('年上の看護師が好きです。')).toEqual(['年上=としうえ', '看護師=かんごし', '好=す'])
     expect(furigana('来月彼女が結婚する。')).toEqual(['来月=らいげつ', '彼女=かのじょ', '結婚=けっこん'])
     expect(furigana('誕生日プレゼントを買う。')[0]).toBe('誕生日=たんじょうび')
+  })
+  it('reads a な-adjective with its な or に', () => {
+    expect(furigana('綺麗な人が静かに話す。')).toEqual(['綺麗=きれい', '人=ひと', '静=しず', '話=はな'])
   })
   it('gives no furigana to a kanji that can change its reading beside another', () => {
     expect(furigana('財布は電車内で盗まれた。')).toEqual(['財布=さいふ', '盗=ぬす'])

@@ -133,6 +133,11 @@ function naEnding(tokens: Token[], i: number): 'な form' | 'bare form' | '' | n
   return isNoun(next) || (isWord(next) && describes(tokens, i + 1)) ? 'な form' : null
 }
 
+/** Whether an い-adjective can stand where a な-adjective has neither だ nor な: 綺麗？ and 可愛い？ but not 綺麗でも. */
+function plainFits(next: Token | undefined): boolean {
+  return !next || next.kind === 'mark' || /^(?:か|かな|かどうか|でしょう|だろう|かもしれない|かもしれません|かも|みたい|なので|なのに|よ|ね|よね)$/.test(next.text) || next.uses.some(({ helper, word: { reading } }) => helper && /^(?:らしい|すぎる)$/.test(reading))
+}
+
 /** An adjective, or a noun with の, that describes a noun: 可愛い in 可愛い年上の女性. */
 function describes(tokens: Token[], i: number): boolean {
   const next = tokens[i + 1]
@@ -158,7 +163,7 @@ function inSameForm(tokens: Token[], i: number, use: WordUse, target: Target, da
     let kind: string | null = form.kind
     if (other && isNa(word.group)) kind = form.kind === 'く form' ? 'に form' : form.kind === 'い-adjective stem' ? 'bare form' : form.kind || form.polite || form.negative || form.past ? form.kind : naEnding(tokens, i)
     else if (other) kind = form.kind === 'に form' ? 'く form' : form.kind === 'な form' ? '' : form.kind === 'bare form' ? (tokens[i + 1]?.uses.some(({ helper, word: { reading } }) => helper && reading === 'すぎる') ? 'い-adjective stem' : '') : form.kind
-    if (kind === null) return null
+    if (kind === null || (form.kind === 'bare form' && isI(word.group) && !plainFits(tokens[i + 1]))) return null
     let found = formsWith(all, { ...form, kind })
     if (other && form.negative && form.polite) found = found.filter((f) => /ないです$|なかったです$/.test(f.kanji) === isI(word.group))
     const text = nearest(target.isInKana ? found.map((f) => ({ ...f, kanji: f.kana })) : found, tokens[i].text, 'end')
@@ -190,7 +195,9 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: 
     const { word } = use
     const text = inSameForm(tokens, to, use, target, data)
     if (!text) return null
-    const swaps: Swap[] = [{ start, end, text }]
+    // 綺麗|なので and 可愛い|ので: the small word belongs to the adjective before it.
+    const because = /^な?(ので|のに)$/.exec(next?.text ?? '')?.[1]
+    const swaps: Swap[] = [because && isNa(word.group) !== isNa(data.words[target.key].group) ? { start, end: next.end, text: text + because } : { start, end, text }]
     const { takes } = place.meaning
     if (!isNa(word.group) && !isI(word.group)) {
       const isPlainVoice = use.forms.every(({ aux, kind }) => !/passive|causative/.test(aux) && !/gou$/.test(kind))

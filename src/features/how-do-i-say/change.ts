@@ -45,10 +45,13 @@ export type Cut = (text: string) => { tokens: Token[]; data: ExplainData }
 
 const doubts = (tokens: Token[]) => tokens.filter(({ kind, unsure }) => kind === 'unknown' || kind === 'broken' || unsure).length
 
+/** An い-adjective with what only a な-adjective or a noun takes: 可愛いなので, 可愛いだ. */
+const clashes = (tokens: Token[]) => tokens.filter(({ uses, text }, i) => uses[0] && /^(?:i-adjective|ii)$/.test(uses[0].word.group) && /い$/.test(text) && /^(?:な|だ|で(?!しょう))/.test(tokens[i + 1]?.text ?? '')).length
+
 /** The proof that a changed sentence is right: the site can read all of it, and every other part is as before. */
 function isSound(text: string, old: Token[], swaps: Swap[], cut: Cut): boolean {
   const { tokens } = cut(applySwaps(text, swaps))
-  if (doubts(tokens) > doubts(old)) return false
+  if (doubts(tokens) > doubts(old) || clashes(tokens) > clashes(old)) return false
   let moved = 0
   const places = [...swaps].sort((a, b) => a.start - b.start).map(({ start, end, text: piece }) => {
     const from = start + moved

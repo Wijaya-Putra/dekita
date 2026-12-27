@@ -67,6 +67,14 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['The mouse is under the desk.', 'マウスは机の下にあります。', 'ネズミ', 'ネズミは机の下にいます。'],
     ['She stopped.', '彼女は立ち止まった。', 'やめる', '彼女はやめた。'],
     ['I left my bag at home.', 'バッグを家に忘れました。', '置いてくる', 'バッグを家に置いてきました。'],
+    ['She is pretty.', '彼女は綺麗なので人気がある。', '可愛い', '彼女は可愛いので人気がある。'],
+    ['She is pretty.', '彼女は可愛いので人気がある。', '綺麗だ', '彼女は綺麗なので人気がある。'],
+    ['She is pretty.', '彼女は可愛いと思う。', '綺麗だ', '彼女は綺麗だと思う。'],
+    ['She is pretty.', '彼女は綺麗じゃない。', '可愛い', '彼女は可愛くない。'],
+    ['She is pretty.', '彼女は可愛くなりました。', '綺麗だ', '彼女は綺麗になりました。'],
+    ['She is pretty.', '彼女が綺麗なのは知っている。', '可愛い', '彼女が可愛いのは知っている。'],
+    ['I like pretty older women.', '年上の綺麗な女性が好き。', 'かなり', 'かなり年上の女性が好き。'],
+    ['I could not call my friend.', '友達に電話できなかった。', '呼ぶ', '友達を呼べなかった。'],
     ['She is a pretty girl.', '彼女はとても綺麗な女の子です。', '可愛い', '彼女はとても可愛い女の子です。'],
   ])('%s keeps the grammar right: %s ⇒ %s', (english, japanese, value, expected) => expect(changed(english, japanese, value)).toBe(expected))
 

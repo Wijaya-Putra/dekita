@@ -120,7 +120,9 @@ function findMatches(text: string, { words, rules, nouns }: ReadingData) {
     if (key === LEFT_OUT || !kanji || !text.includes(kanji)) continue
     // The noun of a する verb and the bare な-adjective: 勉強, 元気.
     const ending = word.group === 'suru' ? 'する' : word.group === 'na-adjective' ? 'だ' : ''
-    if (ending && word.dictionary.endsWith(ending) && word.reading.endsWith(ending)) add(word.dictionary.slice(0, -ending.length), word.reading.slice(0, -ending.length))
+    // 綺麗な and 静かに are one part of a sentence too.
+    const after = ending === 'だ' ? ['', 'な', 'に'] : ['']
+    if (ending && word.dictionary.endsWith(ending) && word.reading.endsWith(ending)) for (const kana of after) add(word.dictionary.slice(0, -ending.length) + kana, word.reading.slice(0, -ending.length) + kana)
     for (const { kanji, kana } of formTable(word, rules, key)) {
       kanji.forEach((spelling, i) => {
         add(spelling, kana[i])
