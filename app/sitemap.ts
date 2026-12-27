@@ -5,7 +5,7 @@ import { formSlug, ALL_FORMS, GUIDES } from '@/features/guide/guideData'
 import { PARTICLES } from '@/features/particles/particleData'
 import { pageUrl, wordPath } from '@/lib/site'
 
-const FIXED_PATHS = ['/', '/practice', '/resources', '/forms', '/particles', '/grammar', '/dictionary']
+const FIXED_PATHS = ['/', '/practice', '/resources', '/forms', '/particles', '/grammar', '/how-do-i-say', '/dictionary']
 
 /** Every page that the build prerenders. A rare Word is not listed: a crawler would start about 25,800 first-time renders (ADR 0004). */
 export default function sitemap(): MetadataRoute.Sitemap {

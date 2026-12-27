@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import rules from '@/data/rules.json'
@@ -16,6 +17,13 @@ const READINGS = {
     { slug: 'desu', pattern: '〜です', level: 'N5', meaning: 'to be (polite)', match: '' },
   ],
 }
+/** What the canvas shows before the first sentence. */
+const EXAMPLES = [
+  ['I have to return this book tomorrow', '〜なければならない'],
+  ['can I use', '〜てもいい'],
+  ['have you ever', '〜たことがある'],
+  ['I want you to', '〜てほしい'],
+]
 /** Stand-in for the JMdict nouns. */
 const NOUNS = [
   [['年上'], ['としうえ'], ['older; senior']],
@@ -129,6 +137,49 @@ describe('How do I say…?: a Machine Translation (issue #221)', () => {
     expect(box()).not.toHaveAttribute('name')
     expect(box()).toHaveAttribute('spellcheck', 'false')
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('secret')
+  })
+
+  it('uses only fonts of the device for what the learner typed and all that comes from it, because a font in parts tells the server which characters it has (issue #226)', async () => {
+    const { translator } = standIn({ answers: { 'I like women.': '女性が好きです。' } })
+    const { container } = render(<HowDoISay translator={translator} />)
+    await ask('I like women.')
+    const all = [...container.querySelectorAll('*')]
+    expect(all.filter((element) => element.childNodes.length && !element.closest('.font-device'))).toEqual([])
+    expect(box().closest('.font-device')).not.toBeNull()
+    expect(all.filter((element) => element.classList.contains('font-sans'))).toEqual([])
+    const css = readFileSync('app/globals.css', 'utf8')
+    const device = css.match(/--font-device: (.*);/)![1]
+    // The Latin letters are one file, the same for every sentence.
+    expect(device).toMatch(/^var\(--font-latin\), /)
+    expect(device).not.toMatch(/noto-sans-jp|Noto Sans JP/)
+  })
+
+  it('shows what a learner can type before the first sentence, and a press on an example asks for it (issue #226)', async () => {
+    const { translator } = standIn({ answers: { 'have you ever': '今まで。' } })
+    render(<HowDoISay translator={translator} />)
+    const examples = screen.getByRole('table', { name: 'Examples' })
+    const rows = within(examples).getAllByRole('row').slice(1).map((row) => [...row.querySelectorAll('th, td')].map((cell) => cell.textContent))
+    expect(rows).toEqual(EXAMPLES)
+    await press('have you ever')
+    expect(box()).toHaveValue('have you ever')
+    expect(plain()).toBe('今まで。')
+    expect(screen.queryByRole('table', { name: 'Examples' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'In Japanese' })).toHaveFocus()
+  })
+
+  it('still has the sentence and the choices when the learner comes back from another page (issue #226)', async () => {
+    const answers = { 'I like women.': '女性が好きです。' }
+    const first = render(<HowDoISay translator={standIn({ answers }).translator} />)
+    await ask('I like women.')
+    await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'Casual' })))
+    expect(plain()).toBe('女性が好き。')
+    first.unmount()
+    await act(async () => void render(<HowDoISay translator={standIn({ answers }).translator} />))
+    expect(box()).toHaveValue('I like women.')
+    expect(plain()).toBe('女性が好き。')
+    expect(screen.getByRole('radio', { name: 'Casual' })).toBeChecked()
+    // Only in the memory of the page: the browser keeps nothing that the learner typed.
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage, state: history.state }) + location.href).not.toContain('women')
   })
 
   it('shows only the answer to the last sentence', async () => {

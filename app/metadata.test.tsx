@@ -14,6 +14,7 @@ import FormsPage from './forms/page'
 import GrammarSlugPage from './grammar/[slug]/page'
 import GrammarPage from './grammar/page'
 import { metadata as fallback } from './layout'
+import HowDoISayPage from './how-do-i-say/page'
 import HomePage from './page'
 import ParticleSlugPage from './particles/[slug]/page'
 import ParticlesPage from './particles/page'
@@ -23,9 +24,7 @@ import sitemap from './sitemap'
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useSearchParams: () => new URLSearchParams() }))
 // The framework replaces the font call at build time.
 vi.mock('next/font/google', () => ({ Noto_Sans_JP: () => ({ variable: 'font' }) }))
-
-/** Pages that only their link opens for now: How do I say…? joins Resources and the sitemap in issue #226. */
-const UNLISTED = ['/how-do-i-say']
+vi.mock('next/font/local', () => ({ default: () => ({ variable: 'font' }) }))
 
 const ADDRESS = 'https://dekita-verb-conjugation.vercel.app'
 
@@ -106,10 +105,10 @@ describe('Metadata of every page (issue #189)', () => {
 })
 
 describe('Sitemap and robots file (issue #189)', () => {
-  it('lists the canonical URL of each page that the build makes, once, and nothing else but an unlisted page', () => {
+  it('lists the canonical URL of each page that the build makes, once, and nothing else', () => {
     const urls = sitemap().map((entry) => entry.url)
     expect(new Set(urls).size).toBe(urls.length)
-    expect(new Set(urls)).toEqual(new Set(built.filter(({ path }) => !UNLISTED.includes(path)).map(canonicalOf)))
+    expect(new Set(urls)).toEqual(new Set(built.map(canonicalOf)))
   })
 
   it('leaves out the rare Words, which can still be indexed, and the old addresses that redirect', () => {
@@ -145,6 +144,7 @@ describe('Structured data (issue #189)', () => {
       [<FormsPage key="forms" />, [['Resources', '/resources'], ['Forms', '/forms']]],
       [<ParticlesPage key="particles" />, [['Resources', '/resources'], ['Particles', '/particles']]],
       [<GrammarPage key="grammar" />, [['Resources', '/resources'], ['Grammar', '/grammar']]],
+      [<HowDoISayPage key="how" />, [['Resources', '/resources'], ['How do I say…?', '/how-do-i-say']]],
       [<FormPage key="form" details={formDetails('te-form')!} patterns={[]} Prose={() => null} />, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
       [<GuidePage key="guide" slug="verb-groups" title="Verb Groups">{null}</GuidePage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Verb Groups', '/forms/verb-groups']]],
       [await ParticleSlugPage(slug('wa')), [['Resources', '/resources'], ['Particles', '/particles'], ['は', '/particles/wa']]],

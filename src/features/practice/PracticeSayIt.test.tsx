@@ -867,6 +867,15 @@ describe('the Say It setup (issue #213)', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Answer Style' })).not.toBeInTheDocument()
   })
 
+  it('links to "How do I say…?" for a sentence of your own, and no other mode does (issue #226)', () => {
+    render(<Practice search="mode=say-it" />)
+    const link = () => screen.queryByRole('link', { name: 'How do I say…?' })
+    expect(link()).toHaveAttribute('href', '/how-do-i-say')
+    expect(link()!.parentElement).toHaveTextContent('Do you have your own sentence? How do I say…?')
+    press('Particles')
+    expect(link()).not.toBeInTheDocument()
+  })
+
   it('hides the words by default, and remembers the choice (issue #215)', () => {
     const open = () => {
       cleanup()
@@ -978,6 +987,7 @@ describe('Say It with only one Grammar Pattern (issue #225)', () => {
     expect(row('To draw from')).toBe('3')
     expect(row('Levels')).toBeUndefined()
     expect(screen.queryByRole('group', { name: 'JLPT Level' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'How do I say…?' })).toHaveAttribute('href', '/how-do-i-say')
     fireEvent.change(screen.getByLabelText('Questions'), { target: { value: '2' } })
     expect(row('Questions')).toBe('2')
     expect(limit).toHaveTextContent('Every question uses this pattern. Go back')

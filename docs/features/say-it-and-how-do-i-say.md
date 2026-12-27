@@ -86,7 +86,11 @@ Known limit: the site can miss a mistake outside the Target Pattern.
 
 ## How do I say…?
 
-A page of its own under Resources. The Say It setup links to it.
+A page of its own under Resources (`/how-do-i-say`). The Say It setup links to it.
+
+- **Start.** Four examples show what the learner can type, and a press on one asks for it. A test proves that each gives the Grammar Pattern that it promises.
+- **Coming back.** The last sentence and its choices stay in the memory of the tab, so Practise and then Back shows them again. A reload or a new visit starts empty: nothing is stored.
+- **Privacy.** The Japanese font of the site is split by character into 124 files, so the browser asks for other files for another sentence. That would hint at the sentence. So this page shows Japanese in a font of the device, and has one small file for the Latin letters. Do not put a font on this page that is split by character. [Measured](../research/how-do-i-say-trial.md): two different sentences make the same requests.
 
 1. The learner types an English sentence, or a part of one.
 2. The page shows the **Machine Translation** with furigana, and a line that says it can be wrong.
@@ -151,7 +155,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Interchangeable Patterns | exists: `data/say-it/interchangeable/` (issue #218) |
 | English phrases for each Grammar Pattern ("have to", "should have") | exists: `scripts/english-phrase-list.mjs`; only checked links ship, in `data/how-do-i-say/phrases.json` ([results](../research/english-phrases.md), issue #224) |
 | Choosing the meaning and the style | exists: `src/features/how-do-i-say/change.ts` (issue #223) |
-| Translation model in the browser | new; tried in Chrome and Edge |
+| Translation model in the browser | exists; [tried on the finished page](../research/how-do-i-say-trial.md) in Chrome, Edge and Firefox (issue #226) |
 | Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
 
 ## Suggested order
