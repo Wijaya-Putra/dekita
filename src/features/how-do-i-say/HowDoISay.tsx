@@ -6,11 +6,12 @@ import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import { cn } from '@/lib/utils'
 import { browserTranslator } from './browserTranslator'
-import { addReadings, type ReadingData, type ReadText } from './readings'
-import { browserSplitter } from './splitter'
+import { Explained } from './Explained'
+import { browserReader } from './reader'
+import type { ReadText } from './readings'
+import type { Sentence } from './sentence'
 import { DOWNLOAD_BYTES, DownloadError, type Translator } from './translator'
 
-const READINGS_URL = '/how-do-i-say/words.json'
 /** Longer than this, the wait for the Japanese gets a message. */
 const SHORT_WAIT = 300
 
@@ -20,8 +21,8 @@ const SIZE = inMb(DOWNLOAD_BYTES)
 type State =
   | { name: 'start' | 'offer' | 'working' | 'failed' | 'unsupported' }
   | { name: 'downloading'; bytes: number }
-  /** Without `read`, the readings did not load. */
-  | { name: 'done'; japanese: string; read: ReadText | null }
+  /** Without `sentence`, the data for the furigana and the explanation did not load. */
+  | { name: 'done'; japanese: string; english: string; sentence: Sentence | null }
 
 /** What a screen reader says when the state changes. The box of a failed download is an alert of its own. */
 const SPOKEN: Partial<Record<State['name'], string>> = {
@@ -31,22 +32,10 @@ const SPOKEN: Partial<Record<State['name'], string>> = {
   unsupported: 'This browser cannot run the translator',
 }
 
-let loadedReadings: ReadingData | null = null
-async function getReadings(): Promise<ReadingData | null> {
-  if (loadedReadings) return loadedReadings
-  try {
-    const response = await fetch(READINGS_URL)
-    if (response.ok) loadedReadings = await response.json()
-  } catch {
-    // The Japanese shows without furigana, and the learner can try again.
-  }
-  return loadedReadings
-}
-const read = (japanese: string, readings: ReadingData | null) => readings && addReadings(japanese, readings, browserSplitter)
-
 /** "How do I say…?": the learner's own English as a Machine Translation. The sentence must stay in the browser: never put it into a URL, a request or a log. */
 export function HowDoISay({ translator: given }: { translator?: Translator }) {
   const [translator] = useState(() => given ?? browserTranslator())
+  const [reader] = useState(browserReader)
   const [english, setEnglish] = useState('')
   const [invalid, setInvalid] = useState(false)
   const [state, setState] = useState<State>({ name: 'start' })
@@ -63,8 +52,9 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
       download.current?.abort()
       download.current = null
       translator.close()
+      reader.close()
     },
-    [translator],
+    [translator, reader],
   )
 
   // The pressed button is gone, so a keyboard needs a new place.
@@ -77,18 +67,18 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     const isLast = () => run === lastRun.current
     const slow = setTimeout(() => isLast() && setState({ name: 'working' }), SHORT_WAIT)
     try {
-      const readings = getReadings()
       await translator.load(() => {}, new AbortController().signal)
       if (!isLast()) return
-      const japanese = await translator.translate(sentence.current)
-      const known = await readings
-      if (isLast()) setState({ name: 'done', japanese, read: read(japanese, known) })
+      const english = sentence.current
+      const japanese = await translator.translate(english)
+      const known = await reader.read(japanese, english).catch(() => null)
+      if (isLast()) setState({ name: 'done', japanese, english, sentence: known })
     } catch (error) {
       if (isLast()) setState({ name: error instanceof DownloadError ? 'failed' : 'unsupported' })
     } finally {
       clearTimeout(slow)
     }
-  }, [translator])
+  }, [translator, reader])
 
   async function find(event: FormEvent) {
     event.preventDefault()
@@ -132,9 +122,9 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     setState({ name: 'offer' })
   }
 
-  async function readAgain(japanese: string) {
-    const readings = await getReadings()
-    setState((now) => (now.name === 'done' && now.japanese === japanese ? { ...now, read: read(japanese, readings) } : now))
+  async function readAgain(japanese: string, english: string) {
+    const known = await reader.read(japanese, english).catch(() => null)
+    setState((now) => (now.name === 'done' && now.japanese === japanese ? { ...now, sentence: known } : now))
   }
 
   return (
@@ -212,9 +202,10 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
               To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
             </Box>
           )}
-          {state.name === 'done' && <Japanese text={state.japanese} read={state.read} onReadAgain={() => readAgain(state.japanese)} />}
+          {state.name === 'done' && <Japanese text={state.japanese} read={state.sentence?.read ?? null} onReadAgain={() => readAgain(state.japanese, state.english)} />}
         </section>
       )}
+      {state.name === 'done' && state.sentence && <Explained explanation={state.sentence.explanation} />}
     </>
   )
 }
@@ -260,9 +251,9 @@ function Japanese({ text, read, onReadAgain }: { text: string; read: ReadText | 
         )}
         {!read && (
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            The furigana did not load.
+            The furigana and the explanation did not load.
             <Button variant="outline" onClick={onReadAgain}>
-              Load the furigana
+              Load them again
             </Button>
           </p>
         )}

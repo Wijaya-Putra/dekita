@@ -8,10 +8,24 @@ import type { Translator } from './translator'
 const ALL = words as unknown as WordsMap
 /** Stand-in for the site's readings: real Words, and nouns with their readings. */
 const READINGS = {
-  words: ['食べる', '好きだ', '開く', '開く(あく)', '入る', '勉強', '来る', '始める'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
+  words: ['食べる', '好きだ', '開く', '使う', '開く(あく)', '入る', '勉強', '来る', '始める'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
   rules,
   nouns: { 女性: ['じょせい'], 寿司: ['すし'], 家: ['いえ', 'うち'], 明日: ['あした'], 私: ['わたし'], 口: ['くち'], 人: ['ひと'], 日: ['ひ'], 中: ['なか'] },
+  patterns: [
+    { slug: 'ga-suki-ga-kirai', pattern: '〜が好き / 〜が嫌い', level: 'N5', meaning: 'like; dislike', match: '' },
+    { slug: 'desu', pattern: '〜です', level: 'N5', meaning: 'to be (polite)', match: '' },
+  ],
 }
+/** Stand-in for the JMdict nouns. */
+const NOUNS = [
+  [['年上'], ['としうえ'], ['older; senior']],
+  [['女性'], ['じょせい'], ['woman; female']],
+  [['明日'], ['あした', 'あす'], ['tomorrow']],
+  [['私'], ['わたし'], ['I; me']],
+  [['外国人'], ['がいこくじん', 'がいこくびと'], ['foreigner']],
+]
+/** The server of the site, or one that does not answer. */
+const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(url.endsWith('nouns.json') ? NOUNS : READINGS)) : new Response('', { status: 500 })))
 
 /** Stand-in for the translator. The test decides what the browser holds and when the download goes on. */
 function standIn({ state = 'downloaded', answers = {} }: { state?: Awaited<ReturnType<Translator['check']>>; answers?: Record<string, string> } = {}) {
@@ -59,7 +73,7 @@ beforeEach(async () => {
   vi.resetModules() // The page keeps the readings once they have loaded.
   ;({ HowDoISay } = await import('./HowDoISay'))
   ;({ DownloadError } = await import('./translator'))
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(READINGS))))
+  vi.stubGlobal('fetch', serve())
   window.history.replaceState(null, '', '/how-do-i-say')
 })
 afterEach(() => {
@@ -104,7 +118,8 @@ describe('How do I say…?: a Machine Translation (issue #221)', () => {
     await ask('my secret plan')
     expect(plain()).toContain('my secret plan')
     expect(window.location.href).not.toContain('secret')
-    for (const call of vi.mocked(fetch).mock.calls) expect(call).toEqual(['/how-do-i-say/words.json'])
+    // The same two files for every sentence, so that no request tells which words it has.
+    expect(vi.mocked(fetch).mock.calls).toEqual([['/how-do-i-say/words.json'], ['/how-do-i-say/nouns.json']])
     // Without a name the browser sends nothing when the learner presses Enter before the scripts load. A spelling check can run on a server.
     expect(box()).not.toHaveAttribute('name')
     expect(box()).toHaveAttribute('spellcheck', 'false')
@@ -282,11 +297,58 @@ describe('How do I say…?: furigana only where the site knows the reading (issu
   })
 
   it('still shows the Japanese when the readings do not load, and loads them again on request', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500 })))
+    vi.stubGlobal('fetch', serve(false))
     expect(await read('食べる。')).toEqual([])
-    expect(screen.getByText(/The furigana did not load\./)).toBeInTheDocument()
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(READINGS))))
-    await press('Load the furigana')
+    expect(screen.getByText(/The furigana and the explanation did not load\./)).toBeInTheDocument()
+    vi.stubGlobal('fetch', serve())
+    await press('Load them again')
     expect(furigana()).toEqual(['食=た'])
+  })
+})
+
+describe('How do I say…?: how the sentence is built (issue #222)', () => {
+  const built = () => screen.getByRole('region', { name: 'How it is built' })
+
+  it('shows each part with its meaning and its reason, and the Grammar Patterns with their JLPT Level and page', async () => {
+    const { translator } = standIn({ answers: { 'I like older women': '年上の女性が好きです。' } })
+    render(<HowDoISay translator={translator} />)
+    await ask('I like older women')
+    const [parts] = within(built()).getAllByRole('list')
+    const rows = within(parts).getAllByRole('listitem')
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toHaveTextContent('年上のolder; senior年上 is a noun, so it takes の before another noun.')
+    expect(rows[1]).toHaveTextContent(/^女性woman; female$/)
+    expect(rows[2]).toHaveTextContent('が好きですto likeThe person or thing that you like takes が, not を.')
+    expect(within(rows[0]).getAllByText(/^[ぁ-んァ-ヶ一-龠]+$/)[0]).toHaveAttribute('lang', 'ja')
+
+    const pattern = within(built()).getByRole('article')
+    expect(pattern).toHaveTextContent('N5 (est.)')
+    const link = within(pattern).getByRole('link', { name: 'See pattern' })
+    expect(link).toHaveAttribute('href', '/grammar/ga-suki-ga-kirai')
+    expect(link).toHaveAccessibleDescription(/〜が好き/)
+    expect(within(built()).getByRole('link', { name: '〜です' })).toHaveAttribute('href', '/grammar/desu')
+  })
+
+  it('asks the learner to check a part that it does not know, and gives no meaning', async () => {
+    const { translator } = standIn({ answers: { x: '迷気が好きです。' } })
+    render(<HowDoISay translator={translator} />)
+    await ask('x')
+    const row = within(built()).getAllByRole('listitem')[0]
+    expect(row).toHaveTextContent('迷気Meaning not known')
+    expect(row).toHaveTextContent('Check this part. The site does not know 迷気.')
+  })
+
+  it('explains the new sentence after the next question, and nothing while the data does not load', async () => {
+    const { translator } = standIn({ answers: { a: '寿司を食べた。', b: '女性が好きです。' } })
+    vi.stubGlobal('fetch', serve(false))
+    render(<HowDoISay translator={translator} />)
+    await ask('a')
+    expect(screen.queryByRole('region', { name: 'How it is built' })).toBeNull()
+    vi.stubGlobal('fetch', serve())
+    await press('Load them again')
+    expect(built()).toHaveTextContent('食べた')
+    await ask('b')
+    expect(built()).toHaveTextContent('好きです')
+    expect(built()).not.toHaveTextContent('食べた')
   })
 })
