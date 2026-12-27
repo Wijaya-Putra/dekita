@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { MixedText } from '@/components/ui/mixed-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
-import type { LogEntry } from '@/engine'
+import { sentenceName, type LogEntry } from '@/engine'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { SayItSentence } from '@/features/practice/SayItSentence'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,8 @@ export const UNKNOWN = "We can't check this one"
 
 /** The Say It questions of one list on the score screen: each with its replies, what was wrong, and the real sentence (issue #217). */
 export function SayItReview({ label, groups, completed = false }: { label: string; groups: LogEntry[][]; completed?: boolean }) {
-  const columns = [{ name: 'Question' }, { name: 'Your answer', className: 'md:w-[31%]' }, { name: 'The real sentence', className: 'md:w-[29%]' }, { name: completed ? 'Attempts' : 'Learn the pattern', className: 'md:w-[16%]' }]
+  const sentence = `The ${sentenceName(groups.flat().map(({ sayIt }) => sayIt?.source))}`
+  const columns = [{ name: 'Question' }, { name: 'Your answer', className: 'md:w-[31%]' }, { name: sentence, className: 'md:w-[29%]' }, { name: completed ? 'Attempts' : 'Learn the pattern', className: 'md:w-[16%]' }]
   return (
     <StackedTable label={label} columns={columns}>
       {groups.map((attempts) => {
@@ -27,11 +28,12 @@ export function SayItReview({ label, groups, completed = false }: { label: strin
             <StackedCell label="Your answer">
               <Replies attempts={attempts} />
             </StackedCell>
-            <StackedCell label="The real sentence" className="max-md:pt-2">
+            <StackedCell label={sentence} className="max-md:pt-2">
               <span lang="ja" className="text-17 block leading-[1.9] font-medium">
                 {/* A session that was saved before issue #217 has the sentence without its furigana. */}
                 {last.sayIt ? <SayItSentence ja={last.sayIt.ja} /> : last.answer[0]}
               </span>
+              {last.sayIt?.source === 'ai' && <span className="text-ink-soft block text-sm"> Written by AI</span>}
             </StackedCell>
             {completed ? (
               <StackedCell>
