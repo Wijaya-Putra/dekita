@@ -199,7 +199,7 @@ async function main(args) {
       const { PLANTED } = await import('./english-phrase-planted.mjs')
       const planted = rowsOf(PLANTED.map(({ row }) => row), patterns, passedPairs())
       const lines = linesFrom(8)
-      // A planted row can stand in the list too: its real sentences are the same.
+    
       const items = itemsOf(planted, (row) => lines(rows.find((r) => r.en === row.en) ?? row)).filter(({ kind, row }) => kind === PLANTED[planted.indexOf(row)].kind)
       const results = {}
       const run = await check(items, results, patterns, () => {})
