@@ -4,7 +4,7 @@ Dekita (できた, "I did it!") is a free website to practise Japanese verb and 
 
 **Try it: [dekita-verb-conjugation.vercel.app](https://dekita-verb-conjugation.vercel.app)**
 
-- **Four ways to practise**: Conjugation, Meaning Quiz, Particles and JLPT Drill
+- **Five ways to practise**: Conjugation, Meaning Quiz, Particles, JLPT Drill and Say It
 - **Thousands of Words**, from JLPT N5 to N1, with filters for level and Verb Group
 - **A reason after each answer**: the rule, with a link to its page
 - **A reference**: a Dictionary, and pages for every Form, Particle and Grammar Pattern
@@ -36,9 +36,10 @@ Other useful commands:
 
 # How to use
 
-- Choose one of the four modes: Conjugation, Meaning Quiz, Particles or JLPT Drill
-- Choose the Answer Style (Typed or 4 choices), the number of questions, and what to practise: Forms, Particles, or a JLPT level and section. Word filters hold the Verb Groups and JLPT Levels
+- Choose one of the five modes: Conjugation, Meaning Quiz, Particles, JLPT Drill or Say It
+- Choose the Answer Style (Typed or 4 choices), the number of questions, and what to practise: Forms, Particles, or a JLPT level and section. Say It is always Typed, and you choose its JLPT Levels. Word filters hold the Verb Groups and JLPT Levels
 - Press Start. In the Conjugation mode, each question asks you to change a Word into another Form
+- In Say It, you see an English sentence and type the whole Japanese sentence. The site corrects the grammar, says why, and shows the real sentence. Show the main words, take a hint of 4 patterns, or open the answer when you are stuck
 - Type your answer (romaji becomes kana as you type), or pick one of the 4 choices with the keys 1–4
 - Turn on Fill-in-the-Blank, under Display, to give the Word in the Form that a real Example Sentence uses
 - The quiz tells you if you're right or wrong and explains why, and a missed question comes back later until you get it right
@@ -64,6 +65,7 @@ So I forked it and figured I could continue that work and learn the code base a 
 - A mobile-friendly /practice with spoken pronunciation (Web Speech API)
 - Example sentences, and "Why" after each answer: the rule, with a link to its page
 - A Meaning Quiz, Particle Questions and JLPT Drills
+- Say It: English sentences to say in Japanese, with the grammar of each reply corrected
 - A Dictionary, and reference pages for every Form, Particle and Grammar Pattern
 - A full rewrite to React + TypeScript, with a unit-tested conjugation engine
 
@@ -82,7 +84,7 @@ Terms: see `GLOSSARY.md`. Decisions: see `docs/adr/`.
 - `scripts/build-words.mjs` — `npm run build-words` builds the JMdict Words (`data/jmdict-common.json`, `data/jmdict-uncommon.json`) and the meanings (`data/jmdict-meanings.json`) from the pinned JMdict, sets `common`, `sasou` (さ before そう: 申し訳なさそう) and `phrase` (no お〜になる: 風邪をひく) on the curated Words in `data/words.json`, keeps the old keys of Words that got a new key (`data/moved-words.json`, for old Dictionary links) and writes `scripts/word-build-report.md`. Never edit the JMdict files by hand; `data/words.json` holds the hand-curated Words and wins over JMdict
 - `scripts/jlpt-words.mjs` — `node scripts/jlpt-words.mjs` sorts the entries of the JLPT word lists that can be な-adjectives or する verbs: which of them are, by JMdict, IPADIC and Tatoeba. It writes `scripts/jlpt-word-report.md`, with the entries that are left out and the ones that `data/words.json` still lacks
 - `scripts/import-grammar.mjs` — `npm run import-grammar -- <slug...>` or `-- --level N5` creates Grammar Pattern files in `content/grammar/` from the OpenJLPT master list in `data/grammar/`; it never overwrites a file. `scripts/build-grammar-sentences.mjs` — `npm run build-grammar-sentences` adds up to 3 Tatoeba sentences to each Grammar Pattern with a `match` (skipping the IDs in its `exclude` list) and writes `data/grammar-sentences.json`. It does the same for each use of a Particle, and picks the sentences of the Particle Questions (`data/particle-sentences.json`, `data/particle-questions.json`)
-- `scripts/build-say-it.mjs` — `npm run build-say-it` builds the Say It questions from Tatoeba, one file for each JLPT Level in `data/say-it/`, and writes `scripts/say-it-report.md`. `npm run build-say-it -- --pattern <slug...>` prints the questions of some Grammar Patterns and writes nothing. Say It is not in the mode picker yet: open `/practice?mode=say-it`
+- `scripts/build-say-it.mjs` — `npm run build-say-it` builds the Say It questions from Tatoeba, one file for each JLPT Level in `data/say-it/`, and writes `scripts/say-it-report.md`. `npm run build-say-it -- --pattern <slug...>` prints the questions of some Grammar Patterns and writes nothing.
 - `scripts/say-it-check.mjs` — `npm run say-it-check` asks AI about each Say It question without a result, 60 in one call (it needs the `claude` command, signed in), and stores the results in `scripts/say-it-checks.json`. `npm run build-say-it` leaves out the questions that failed. It writes `scripts/say-it-check-report.md`.
 - `scripts/interchangeable.mjs` — writes the Interchangeable Patterns of each Say It question to `data/say-it/interchangeable/`: the same sentence with another pattern that says the same (`npm run build-say-it` runs it last). The pairs and the rules of the list are in `scripts/interchangeable-patterns.mjs`. `npm run interchangeable -- --check` asks AI about each pair without a result (it needs the `claude` command, signed in); only a pair that passed ships, and `scripts/interchangeable-report.md` has all results. `-- --list` prints the pairs with their sentences
 - `scripts/main-words.mjs` — finds the main words of each Say It sentence, with the meaning that each has in it, from JMdict and the English of the sentence. `npm run build-say-it` stores them with the question. A word whose meaning cannot be proved is left out
