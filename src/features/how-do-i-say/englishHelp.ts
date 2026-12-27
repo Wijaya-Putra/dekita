@@ -1,6 +1,7 @@
 // What the English of the learner tells without the translator (issue #224): its Grammar Patterns, the grammar that the Machine Translation lost, and real sentences like it.
 import type { PatternInfo } from './explain'
 import { makeFinder, plainQuotes, type FoundPhrase, type Phrase } from './phraseFinder'
+import type { Style } from './style'
 
 export type EnglishPattern = Omit<PatternInfo, 'match'>
 /** An Example Sentence from Tatoeba. Its Grammar Pattern stands between 【 】 in the Japanese. */
@@ -15,7 +16,7 @@ export interface EnglishData {
 /** What the Japanese on the page says now: the meanings of the English words that have several, and its style. */
 export interface Chosen {
   words: string[]
-  style: 'polite' | 'casual' | null
+  style: Style | null
 }
 
 export interface FromEnglish {
