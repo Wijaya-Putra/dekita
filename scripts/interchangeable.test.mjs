@@ -21,7 +21,7 @@ const files = LEVELS.map((level) => ({ level, file: `${level.toLowerCase()}.json
 /** The sentences with another pattern, by the list of candidates. */
 const changed = (ja, pattern, style = 'casual') => GROUPS.flatMap((group) => swap(ja, group, pattern, style).map((way) => way.ja))
 
-describe('a sentence with another pattern', () => {
+describe('a sentence with another pattern (issue #218)', () => {
   it('keeps the readings, the marks and the tense', () => {
     expect(changed('薬(くすり)を【飲(の)まなければなりませんでした】。', 'nakereba-naranai-nakute-wa-ikenai', 'polite')).toContain('薬(くすり)を【飲(の)まないといけませんでした】。')
     expect(changed('それは(わ)【星(ほし)についての】本(ほん)です。', 'ni-tsuite', 'polite')).toEqual(['それは(わ)【星(ほし)に関(かん)する】本(ほん)です。'])
@@ -48,7 +48,7 @@ describe('a sentence with another pattern', () => {
   })
 })
 
-describe('the list of Interchangeable Patterns', () => {
+describe('the list of Interchangeable Patterns (issue #218)', () => {
   it('names Grammar Patterns that exist, and one in each pair at least', () => {
     const slugs = GROUPS.flatMap((group) => [...(group.only ?? []), ...group.ways.map(([slug]) => slug)]).filter((slug) => slug !== null)
     expect(slugs.filter((slug) => !patterns[slug])).toEqual([])
@@ -70,7 +70,7 @@ describe('the list of Interchangeable Patterns', () => {
   })
 })
 
-describe('the shipped Interchangeable Patterns', () => {
+describe('the shipped Interchangeable Patterns (issue #218)', () => {
   it.each(files)('$level: are those of the shipped questions, from pairs that passed the AI check only (npm run interchangeable)', ({ file }) => {
     const shipped = readFileSync(join(root, 'data', 'say-it', 'interchangeable', file), 'utf8')
     expect(shipped === levelFile(read(file).questions, pairs, swap)).toBe(true)
