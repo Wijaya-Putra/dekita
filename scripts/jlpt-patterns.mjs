@@ -21,12 +21,12 @@ export const variantsOf = (pattern) =>
     .map((variant) => variant.replace(/（[^）]*）/g, '').replace(/^[〜～]/, '').trim())
     .filter((variant) => variant && !/[〜～A-Za-z(]/.test(variant))
 
-/** All Grammar Patterns: { slug, level, pattern, meaning, related, variants, re, exclude, known }; re is null for a pattern without a match. */
+/** All Grammar Patterns: { slug, level, pattern, meaning, related, formation, variants, re, exclude, known }; re is null for a pattern without a match. */
 export const readPatterns = (files) =>
   Object.entries(files).map(([slug, text]) => {
     const data = frontmatter(text)
     const known = (data.examples ?? []).map((e) => e.ja)
-    return { slug, level: data.level, pattern: String(data.pattern), meaning: String(data.meaning), related: data.related ?? [], variants: variantsOf(data.pattern), re: data.match ? new RegExp(data.match) : null, exclude: data.exclude ?? [], known }
+    return { slug, level: data.level, pattern: String(data.pattern), meaning: String(data.meaning), related: data.related ?? [], formation: data.formation, variants: variantsOf(data.pattern), re: data.match ? new RegExp(data.match) : null, exclude: data.exclude ?? [], known }
   })
 
 /**

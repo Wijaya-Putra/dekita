@@ -27,6 +27,14 @@ export interface SayItQuestion extends SayItRecord {
   /** The Target Pattern as the site writes it, such as 〜てもいい, and its meaning. */
   patternName: string
   patternMeaning: string
+  /** The Target Pattern among 3 patterns that are not correct for the sentence (issue #216). A session saved before has none. */
+  hint?: SayItPattern[]
+}
+
+export interface SayItPattern {
+  slug: string
+  name: string
+  meaning: string
 }
 
 export interface SayItOptions {
@@ -44,8 +52,20 @@ export interface SayItFile {
   questions: SayItRecord[]
 }
 
-export const sayItQuestions = ({ patterns, questions }: SayItFile, level: JlptLevel): SayItQuestion[] =>
-  questions.map((q) => ({ ...q, level, patternName: patterns[q.pattern].pattern, patternMeaning: patterns[q.pattern].meaning }))
+/** The hints of one JLPT Level: for each Target Pattern, the slugs of the 4 patterns by Tatoeba ID, in the order of the screen. */
+export interface SayItHintsFile {
+  patterns: SayItFile['patterns']
+  hints: Record<string, Record<string, string[]>>
+}
+
+export const sayItQuestions = ({ patterns, questions }: SayItFile, level: JlptLevel, hintsFile?: SayItHintsFile): SayItQuestion[] =>
+  questions.map((q) => ({
+    ...q,
+    level,
+    patternName: patterns[q.pattern].pattern,
+    patternMeaning: patterns[q.pattern].meaning,
+    hint: hintsFile?.hints[q.pattern]?.[q.tatoeba]?.map((slug) => ({ slug, name: hintsFile.patterns[slug].pattern, meaning: hintsFile.patterns[slug].meaning })),
+  }))
 
 /** Random questions, each of another Grammar Pattern while there are enough of them: a common pattern must not fill the session. */
 export function pickSayItQuestions(shuffled: SayItQuestion[], count: number): SayItQuestion[] {
