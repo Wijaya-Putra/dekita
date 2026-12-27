@@ -48,7 +48,7 @@ export const NOUNS: Choice[] = [
   { word: 'battery', as: 'noun', before: DET, not: /\b(?:car|phone|laptop|charge\w*)\b/, meanings: [{ ja: '電池', en: 'small, for a clock or a toy' }, { ja: 'バッテリー', en: 'in a phone or a car' }] },
   { word: 'bathroom', as: 'noun', meanings: [{ ja: 'トイレ', en: 'the toilet', also: ['お手洗い'] }, { ja: '浴室', en: 'the room with the bath', also: ['バスルーム', 'お風呂', '風呂場'] }] },
   { word: 'wall', as: 'noun', before: DET, not: /\b(?:on the|paint\w*|picture|poster|room)\b/, meanings: [{ ja: '壁', en: 'a side of a room or a house' }, { ja: '塀', en: 'around a garden or a house' }] },
-  { word: 'garden', as: 'noun', before: DET, not: /\b(?:grandmother|vegetable\w*|tomato\w*|behind)\b/, meanings: [{ ja: '庭', en: 'beside a house' }, { ja: '庭園', en: 'large, for visitors' }] },
+  { word: 'garden', as: 'noun', before: DET, not: /\b(?:grandmother|vegetable\w*|tomato\w*|behind|plant\w*)\b/, meanings: [{ ja: '庭', en: 'beside a house' }, { ja: '庭園', en: 'large, for visitors' }] },
   { word: 'gate', as: 'noun', before: DET, not: /\b(?:school|airport|flight|station|ticket|garden)\b/, meanings: [{ ja: '門', en: 'of a house, a school or a temple' }, { ja: 'ゲート', en: 'at an airport' }, { ja: '改札', en: 'at a station', also: ['改札口'] }] },
   // ---- Clothes and shopping ----
   { word: 'pants', forms: ['pants'], as: 'noun', meanings: [{ ja: 'ズボン', en: 'worn over your legs', also: ['長ズボン'] }, { ja: 'パンツ', en: 'underwear' }] },
@@ -182,7 +182,7 @@ export const NOUNS: Choice[] = [
   { word: 'english', forms: ['english'], as: 'noun', after: /^ (?:books?|newspapers?|magazines?|websites?|songs?|videos?|movies?|films?|novels?|comics?|poems?|games?|articles?)\b/, meanings: [{ ja: '英語', en: 'in English' }, { ja: 'イギリス', en: 'from England', also: ['英国'] }] },
   // ---- More people, things and words ----
   { word: 'life', forms: ['life'], as: 'noun', before: /\b(?:my|your|his|her)$/, not: /\b(?:save\w*|risk\w*|in|of|whole|daily|school|love|all)\b/, meanings: [{ ja: '命', en: 'being alive' }, { ja: '人生', en: 'all your years' }, { ja: '生活', en: 'how you live every day' }] },
-  { word: 'key', as: 'noun', before: /\b(?:this|that|the|a)$/, not: /\b(?:car|house|door|room|lock\w*|open\w*|press\w*|piano|computer|lost|to)\b/, meanings: [{ ja: '鍵', en: 'opens a door' }, { ja: 'キー', en: 'on a computer or a piano' }] },
+  { word: 'key', as: 'noun', before: /\b(?:this|that|the|a)$/, not: /\b(?:car|house|door|room|lock\w*|open\w*|press\w*|piano|computer|lost|hid|hide|to)\b/, meanings: [{ ja: '鍵', en: 'opens a door' }, { ja: 'キー', en: 'on a computer or a piano' }] },
   { word: 'tie', as: 'noun', before: /\b(?:it's a|it is a|it was a|is a|was a)$/, after: OVER, meanings: [{ ja: 'ネクタイ', en: 'you wear it with a suit' }, { ja: '引き分け', en: 'both teams have the same points', also: ['同点'] }] },
   { word: 'president', as: 'noun', not: /\b(?:united states|america\w*|country|company|vote\w*|election|class|club|bank)\b/, meanings: [{ ja: '大統領', en: 'the head of a country' }, { ja: '社長', en: 'the head of a company' }] },
   { word: 'gym', as: 'noun', before: /\b(?:the|this|that|a|our)$/, not: /\b(?:school|every|member\w*|muscles?|join\w*|train\w*)\b/, meanings: [{ ja: '体育館', en: 'at a school' }, { ja: 'ジム', en: 'a club to train your body', also: ['スポーツジム'] }] },
