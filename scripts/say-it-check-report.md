@@ -18,7 +18,7 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 7680. Passed: 7680. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 7681. Passed: 7681. Not checked: 0. Failed and still there: 0.
 
 Checked in all, with those that a later build changed or left out: 8954. Failed: 1143. By fault: pattern 504, english 257, words 197, reading 156, japanese 78, style 18, unsuitable 16, solvers 4, level 1.
 

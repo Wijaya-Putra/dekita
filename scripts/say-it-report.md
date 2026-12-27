@@ -6,11 +6,11 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 |---|---|---|---|---|---|
 | N5 | 81 | 81 | 0 | 2359 | 0 |
 | N4 | 98 | 98 | 0 | 2657 | 14 |
-| N3 | 101 | 101 | 0 | 1984 | 126 |
+| N3 | 101 | 101 | 0 | 1985 | 126 |
 | N2 | 123 | 88 | 105 | 475 | 0 |
 | N1 | 123 | 56 | 118 | 205 | 0 |
 
-Main words (main-words.mjs): 14194 in 7680 questions. 592 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 14197 in 7681 questions. 592 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -265,7 +265,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜につれて | ni-tsurete | 15 | 13 | 0 |
 | 〜によると / 〜によれば | ni-yoru-to-ni-yoreba | 16 | 13 | 0 |
 | 〜ということだ | to-iu-koto-da | 19 | 13 | 0 |
-| 〜わりに / 〜わりには | wari-ni-wari-ni-wa | 19 | 13 | 0 |
+| 〜わりに / 〜わりには | wari-ni-wari-ni-wa | 20 | 14 | 0 |
 | 〜ますように | masu-you-ni | 17 | 15 | 0 |
 | 〜に決まっている | ni-kimatte-iru | 18 | 15 | 0 |
 | 〜しかない | shika-nai-no-choice | 17 | 15 | 0 |
