@@ -8,6 +8,7 @@
 //    so that a rare pattern does not lose its only sentence to a common one.
 // 3. Marks the Target Pattern together with the word it stands on, and adds the readings and the style.
 // 4. Adds the main words with the meaning that each has in the sentence (main-words.mjs), from JMdict.
+// 5. Leaves out each question that failed the AI check (say-it-check.mjs), and takes the next sentence for it.
 // Writes data/say-it/<level>.json and scripts/say-it-report.md. The same export gives the same output.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -18,6 +19,7 @@ import { loadJmdict } from './check-words.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { makeWordsOf } from './main-words.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
+import { dropper, readStore } from './say-it-check.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'data', 'say-it')
@@ -35,7 +37,12 @@ const KANJI = /[\p{Script=Han}々]/u
 /** Quotes and brackets: a quoted sentence has its own style, and brackets hold the readings in the data. */
 const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
-const READ_AS = { 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが' }
+const READ_AS = {
+  この間: 'このあいだ', 町中: 'まちじゅう', 洗面所: 'せんめんじょ', 時の間: 'じのあいだ', 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
+  目と: 'めと', 仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
+}
+/** What a learner plays, not flicks: 弾く is ひく. */
+const INSTRUMENT = /ギター|ピアノ|バイオリン|ヴァイオリン|チェロ|オルガン|楽器|曲|ショパン|ベートーベン|モーツァルト|三味線|琴/
 
 // ---- Pure logic (exported for tests) ----
 
@@ -47,17 +54,58 @@ function kanaOf(ja, tokens, i, surface) {
   const start = t.word_position - 1
   const [before, after] = [ja.slice(0, start), ja.slice(start + surface.length)]
   const next = tokens[i + 1]?.surface_form ?? ''
-  if (surface === '何' && /^(?:だ|です|でし|の)/.test(after)) return 'なん'
+  if (surface === '何' && /^(?:だ|です|でし|でも|の|な[のん]|て|と(?!何))/.test(after)) return 'なん'
   // As in readTokens of build-sentences.mjs: 会を行って is おこなって, 駅に行って is いって.
   if (surface === '行っ') return /[^道]を$/.test(before) && !after.startsWith('たり') ? 'おこなっ' : 'いっ'
   // 専門家 is one token, so 家 alone is a house, except after a noun such as 努力.
-  if (surface === '家' && !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1))) return 'いえ'
+  if (surface === '家' && (/^[にへをが]/.test(after) || !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1)))) return 'いえ'
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
   // Money, except beside another metal and in the price of gold.
-  if (surface === '金' && t.pos_detail_1 === '一般') return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
-  if (surface === '後' && t.reading === 'ノチ') return 'あと'
-  if (surface === '他' && tokens[i + 1]?.pos !== '名詞') return 'ほか'
+  if (surface === '金' && (t.pos_detail_1 === '一般' || t.reading === 'キム')) return /[銀鉄]|金の(?:値段|価格|相場)/.test(ja) ? 'きん' : 'かね'
+  // そんな風に is ふう; the wind is かぜ.
+  if (surface === '風' && /(?:[こそあど]んな|という|[こそあど]ういう)$/.test(before)) return 'ふう'
+  // 晴れ後曇り.
+  if (surface === '後' && /(?:晴れ|雨|曇り|雪)$/.test(before)) return 'のち'
+  // kuromoji splits 今夜遊びに into 今 and 夜遊び.
+  if (surface === '夜遊び' && before.endsWith('今')) return 'やあそび'
+  // その後 is そのご, but その後で is そのあとで.
+  if (surface === '後' && (t.reading === 'ノチ' || (t.pos_detail_1 !== '接尾' && /^[でにはかを]/.test(after)))) return 'あと'
+  if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'
+  if (surface === '方' && /どんな$/.test(before)) return 'かた'
+  if (surface === '行' && t.pos === '名詞') return 'ぎょう'
+  if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
+  if (surface === '次' && t.reading === 'ジ' && !/^(?!何|誰|私|彼)\p{Script=Han}/u.test(after)) return 'つぎ'
+  // kuromoji takes these for a prefix or a suffix, and then reads them as in a compound: 今あまり, 一日中船に, 一番上.
+  if (surface === '今' && t.reading === 'コン' && next !== '夜遊び') return 'いま'
+  if (surface === '船' && t.reading === 'セン') return 'ふね'
+  if (surface === '車' && t.reading === 'シャ' && /^[はがをにでもの、。]/.test(after) && !/[\p{sc=Han}ァ-ヶー]$/u.test(before)) return 'くるま'
+  if (/^[上下]$/.test(surface) && /(?:一番|つ)$/.test(before)) return surface === '上' ? 'うえ' : 'した'
+  if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
+  if (surface === '人' && /料理$/.test(before)) return 'にん'
+  if (surface === '大' && next.startsWith('助かり')) return 'おお'
+  if (surface === '者' && /(?:人気|正直)$/.test(before)) return 'もの'
+  if (surface === '物' && /洗濯$/.test(before)) return 'もの'
+  if (surface === '入ろう') return 'はいろう'
+  if (surface === '供' && before.endsWith('お')) return 'とも'
+  if (surface === '夜' && after.startsWith('が明け')) return 'よ'
+  if (surface === '実' && /^(?:を言う|は)/.test(after)) return 'じつ'
+  if (surface === '所' && t.pos === '名詞' && t.reading === 'ショ' && !KANJI.test(before.at(-1) ?? '')) return 'ところ'
+  if (surface === '辺' && /[こそあど]の$/.test(before)) return 'へん'
+  if (surface === '頃' && before.endsWith('いつ')) return 'ごろ'
+  if (surface === '日' && after.startsWith('ごと')) return 'ひ'
+  if (surface === '年' && /^に(?:数|何|[一二三四五六1-6１-６])/.test(after) && !/[\d０-９一二三四五六七八九十毎]$/.test(before)) return 'ねん'
+  if (surface === '来る' && !/^(?:[\d０-９]|.?月|.?日)/.test(after)) return 'くる'
+  if (surface === '怒りっぽい' || (surface === '怒り' && after.startsWith('っぽ'))) return surface.replace('怒', 'おこ')
+  const { basic_form: verb } = t
+  if (verb === '来る' && t.reading.startsWith('キタラ')) return 'こら'
+  if (verb === '来る' && (surface === '来ん' || (surface === '来' && next === 'よう'))) return surface.replace('来', 'こ')
+  if (verb === '空く' && /[腹なか]が?$/.test(before)) return surface.replace('空', 'す')
+  if (verb === '開く' && t.reading.startsWith('ヒラ') && /店|館|銀行|郵便局|デパート|スーパー/.test(before)) return surface.replace('開', 'あ')
+  if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
+  if (verb === '降りる' && surface === '降り' && next === 'そう' && /[雨雪]/.test(before)) return 'ふり'
+  if (verb === '放す') return surface.replace('放', 'はな')
+  if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]
   return READ_AS[surface] ?? tokenKana({ ...t, surface_form: surface })
 }
@@ -75,6 +123,9 @@ export function tokensOf(ja, tokenize) {
     const kana = both && t.pos_detail_2 === '助数詞' && COUNTED[inKanji(both)]
     if (kana && tokens.at(-2)?.pos_detail_1 !== '数') {
       tokens[tokens.length - 1] = { ...last, surface_form: both, basic_form: both, pos_detail_1: '一般', reading: kana, pronunciation: kana }
+    // kuromoji takes 勝てっこない for the noun 勝 and てる.
+    } else if (both === '勝てっ') {
+      tokens[tokens.length - 1] = { ...t, surface_form: both, basic_form: '勝てる', reading: 'カテッ', pronunciation: 'カテッ', word_position: last.word_position }
     } else tokens.push(t)
   }
   return tokens.map((t, i) => {
@@ -98,7 +149,7 @@ export function tokensOf(ja, tokenize) {
   })
 }
 
-const POLITE = ['です', 'ます', 'くださる', '下さる']
+const POLITE = ['です', 'ます', 'すみません', 'すいません']
 const isPolite = (t) => POLITE.includes(t.basic) || ['ください', '下さい'].includes(t.surface)
 /** A word that only ends the word before it, or joins it to the next one. */
 const isDependent = (t) => ['助詞', '助動詞'].includes(t.pos) || ['接尾', '非自立'].includes(t.detail)
@@ -164,6 +215,13 @@ export function notate(tokens, targets = [], align) {
 /** Counters that never change the sound of the number: いちまい, but いっぷん and みっか. kuromoji reads a number and its counter apart. */
 const EVEN_COUNTERS = ['時', '時間', '度', '番', '枚', '台', '円', 'つ']
 
+/** Sex, suicide, drugs and crude words have no place on a site for every learner. Milder cases, such as an insult, are for the AI check (say-it-check.mjs). */
+const UNSUITED = [
+  /\b(?:sex(?:y|ual(?:ly)?|uality)?|nudes?|naked|porn\w*|prostitut\w*|whores?|sluts?|rap(?:ed?|ists?|ing)|virgin(?:ity)?|penis|vagina\w*|breasts?|boobs?|masturbat\w*|orgasms?|erections?|condoms?|menstruat\w*|fuck\w*|(?:bull)?shit\w*|bitch\w*|bastards?|assholes?|piss\w*|farts?|farted|suicid\w*|kill(?:ed)? (?:your|him|her|my|them)sel\w*|heroin|cocaine|marijuana|nigger\w*|fag(?:got)?s?|retard\w*|hentai|erotic\w*|brothels?|incest|furry|undershirt|underwear)\b/i,
+  /セックス|セクシー|おっぱい|巨乳|ちんこ|ちんぽ|チンコ|まんこ|オナニー|生理(?!学|的)|売春|遊女|風俗嬢|強姦|レイプ|童貞|処女|自殺|糞|うんこ|うんち|おなら|勃起|精子|避妊|コンドーム|大麻|覚醒剤|ヘロイン|コカイン|変態|ケモナー|下着/,
+]
+export const isUnsuited = (ja, en) => UNSUITED[0].test(en) || UNSUITED[1].test(ja)
+
 /** Why a sentence gives no question, or null. lastResort: the pattern has no better sentence, so quotes and a second sentence are fine. */
 export function dropReason(ja, tokens, lastResort = false) {
   if (/[()（）【】⟨⟩[\]]/.test(ja)) return 'has brackets'
@@ -171,6 +229,8 @@ export function dropReason(ja, tokens, lastResort = false) {
   if (!lastResort && /[。！？!?…].*[\p{L}\p{N}]/u.test(ja)) return 'is more than one sentence'
   if (/[\d０-９]{2}|[一二三四五六七八九]十|十[一二三四五六七八九]/.test(ja) || tokens.some((t) => t.isCounter && !EVEN_COUNTERS.includes(t.surface))) return 'has a number that kuromoji misreads'
   if (tokens.some((t) => KANJI.test(t.kana) || (t.basic === '*' && /^\p{Script=Hiragana}{4,}$/u.test(t.surface)))) return 'has a word that kuromoji does not know'
+  // お金は + いりません: kuromoji takes it for 入る.
+  if (/[^にへが]はいりません/.test(ja)) return 'has a word that kuromoji misreads'
   if (/[A-Za-zＡ-Ｚａ-ｚ]/.test(ja)) return 'has Latin letters'
   if (!styleOf(tokens)) return 'mixes polite and casual'
   return null
@@ -282,12 +342,12 @@ export async function loadSite() {
 const NOT_THE_PATTERN = new Set(['素晴らしい', 'すばらしい', '可愛らしい', 'いやらしい', '愛らしい', 'かわいらしい', 'いただける', 'やけど', 'ごめんなさい', 'さえずる', 'さえずり', 'さえぎる', 'おさえる', 'おおきに', 'だいたい', '何時の間にか', 'こそこそ', '根こそぎ', '気味が悪い', '頑として', '時として', 'できるだけ'])
 
 /** build(pattern, sentence) → a question, or null; the reasons are counted in `drops`. */
-export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], drops = {} }) {
+export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], isDropped = () => false, drops = {} }) {
   const cache = new Map()
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
   return (pattern, { id, ja, en, others }, lastResort) => {
     const tokens = tokensFor(ja)
-    const reason = dropReason(ja, tokens, lastResort)
+    const reason = isUnsuited(ja, en) ? 'is not suited for every learner' : dropReason(ja, tokens, lastResort)
     if (reason) {
       drops[reason] = (drops[reason] ?? 0) + 1
       return null
@@ -302,7 +362,7 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
     const words = highlightOf(pattern, ja).filter(([start, end]) => start < whole[1] && end > whole[0])
     const marked = words.length ? words : [whole]
     const targets = targetsOf(tokens, marked)
-    return {
+    const question = {
       tatoeba: id,
       pattern: pattern.slug,
       style: styleOf(tokens),
@@ -311,6 +371,11 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
       others: others.map((text) => notate(tokensFor(text), [], align)),
       words: wordsOf(tokens, en, marked),
     }
+    if (isDropped(question)) {
+      drops['failed the AI check'] = (drops['failed the AI check'] ?? 0) + 1
+      return null
+    }
+    return question
   }
 }
 
@@ -341,10 +406,15 @@ function writeReport(patterns, questions, found, drops) {
     '',
     ...Object.entries(drops).sort((a, b) => b[1] - a[1]).map(([reason, n]) => `- ${n}: the sentence ${reason}`),
     '',
-    '## No text search',
+    `## Grammar Patterns with fewer than ${FEW} questions`,
     '',
-    ...table(patterns.filter((p) => !p.re)),
-    ...LEVELS.flatMap((level) => ['', `## ${level}`, '', ...table(patterns.filter((p) => p.level === level && p.re).sort((a, b) => count(a) - count(b)))]),
+    'Every pattern has a text search. A pattern with 0 Tatoeba sentences has none that a native speaker owns, with an English translation and 8 to 40 characters.',
+    '',
+    ...LEVELS.flatMap((level) => {
+      const few = patterns.filter((p) => p.level === level && count(p) < FEW).sort((a, b) => count(a) - count(b))
+      return [`- ${level}: ${few.length ? few.map((p) => `${p.pattern} (${count(p)})`).join(', ') : 'none'}`]
+    }),
+    ...LEVELS.flatMap((level) => ['', `## ${level}`, '', ...table(patterns.filter((p) => p.level === level).sort((a, b) => count(a) - count(b)))]),
   ]
   writeFileSync(reportPath, text.join('\n') + '\n')
 }
@@ -362,7 +432,7 @@ async function main() {
   const drops = {}
   const suruWords = Object.assign({}, ...['jmdict-common', 'words'].map((file) => JSON.parse(readFileSync(join(root, 'data', `${file}.json`), 'utf8'))))
   const wordsOf = makeWordsOf({ entries: loadJmdict().words, suruWords, pairs: pairs.map(({ ja, en }) => ({ tokens: tokensOf(ja, tokenize), en })), align: site.align })
-  const build = makeBuilder({ ...site, tokenize, wordsOf, drops })
+  const build = makeBuilder({ ...site, tokenize, wordsOf, isDropped: dropper(readStore()), drops })
   const questions = shareOut(found, (slug, sentence, lastResort) => build(bySlug[slug], sentence, lastResort), (s) => [s.ja, s.en])
 
   if (only) {

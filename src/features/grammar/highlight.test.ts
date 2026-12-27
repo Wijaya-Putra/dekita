@@ -58,6 +58,7 @@ describe('the automatic highlight (issue #201)', () => {
     ['marks the potential verb', 'eru-rareru-potential', '兄は辛い料理が【食べられない】。'],
     ['marks the potential verb', 'eru-rareru-potential', '明日のパーティーに【来られます】か。'],
     ['marks the imperative verb', 'e-ro', '危ない！【止まれ】！'],
+    ['reads the polite form of the words', 'mono-dakara-mono-de', 'いつもの列車に乗り遅れた【ものですから】。'],
   ])('%s (%s): %s', (_, slug, sentence) => {
     expect(marked(grammarPattern(slug)!, sentence.replace(/[【】]/g, ''))).toBe(sentence)
   })
