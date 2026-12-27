@@ -27,17 +27,21 @@
 - The 2 fragments without a pattern were "how to" and "the more the better". Both got a phrase after this run, so they no longer count as new.
 - After this run, the words of a phrase stopped counting as the topic of a real sentence: "in order to" found "We didn't order that".
 
-## "should have" gives no warning
+## "should have": allowed by the owner for "I" and "we"
+
+On 28 December 2026 the owner allowed the test for "I" or "we" + "should have" or "shouldn't have", although the AI check refused it (`ALLOWED` in `scripts/english-phrase-list.mjs`). The refusal stays stored and in the report. "I should have studied more" (もっと勉強すべきだ) now gets the warning. On the saved Machine Translations of all the sets of this file and the tuning sentences, the test gives 27 warnings; an AI read them and found that all 27 had lost the past or the meaning. These sentences are not new: many were used to make the list. "You should have …" gives no warning. "You shouldn't have …" lost the one it had: without the "I" and "we" sentences, 4 of its 13 Tatoeba pairs have none of the texts.
+
+The text below is the history before that decision.
 
 "I should have studied more" shows 〜ばよかった, but the page does not say that the Japanese lost it. The design names this example. The AI check refused the test: "You should have seen his face!" is no regret, and a right translation has none of the texts. An earlier wording had passed the AI check, but 15% of its Tatoeba pairs had none of the texts, more than the 10% of the rule. On 29 new sentences, the test gave 8 warnings and all 8 were right, because the translator often writes すべきだ for the past. The owner can decide to allow it.
 
 ## A second try: the regret of the speaker, "about to" and "can't help"
 
-Three narrower tests, each asked once, with 4 more planted items beside them. The AI refused all 4.
+Three narrower tests, each asked once, with 4 more planted items beside them. The AI refused all 4 planted items.
 
 | Test | Tatoeba pairs without the texts | AI check | On the site |
 |---|---|---|---|
-| "I" or "we" + "should have" or "shouldn't have" | 0 of 102 | refused | no |
+| "I" or "we" + "should have" or "shouldn't have" | 0 of 102 | refused | yes, allowed by the owner later |
 | "can't help ~ing" | 0 of 29 | refused | no |
 | "was" or "were (just) about to" | 0 of 18 | passed | yes |
 
