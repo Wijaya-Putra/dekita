@@ -206,6 +206,7 @@ describe('A small word whose meaning depends on its place (issue #222)', () => {
     ['結婚するのだそうです。', '結婚する のだ そうです'],
     ['彼女は急に泣きだした。', '彼女は 急に 泣き だした'],
     ['さあ、歩きだそう。', 'さあ 歩き だそう'],
+    ['鼻がムズムズしだした。', '鼻が ムズムズ し だした'],
   ])('だ and そう are no Form of だす: %s', (japanese, expected) => {
     expect(texts(japanese).join(' ')).toBe(expected)
     expect(slugs(japanese).includes('sou-da-hearsay')).toBe(expected.includes('だ そう'))
@@ -217,6 +218,8 @@ describe('A small word whose meaning depends on its place (issue #222)', () => {
     ['今、食べているところです。', '', 'ところです', 'to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.'],
     ['もう少しで死ぬところだった。', '', 'ところだった', 'almost did ~; was about to ~', 'ところだった after the dictionary form means that it nearly happened, or was about to.'],
     ['ちょうど食べていたところだ。', '', 'ところだ', 'to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.'],
+    ['そのとき、お茶を入れているところだった。', '', 'ところだった', 'to be in the middle of ~ing', 'ところだった after 〜ている means that it went on at that moment.'],
+    ['今それをやっているところだ。', '', 'ところだ', 'to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.'],
     ['たった今着いたところだ。', '', 'ところだ', 'to have just done', 'ところだ after the past means that it ended a moment ago.'],
   ])('ところだ after a verb tells the moment when the sentence proves it: %s', (japanese, english, text, meaning, reason) => {
     expect(part(japanese, text, english)).toMatchObject({ meaning, why: [reason] })

@@ -304,14 +304,14 @@ class Reader {
     const before = this.tokens[i - 1]
     const place = this.tokens[i + 1]
     const text = this.tokens.slice(0, i).map((token) => token.text).join('')
-    const isPlace = /[こそあど]こ|これ|それ|あれ/.test(text) || /\b(?:where|place|spot)\b/i.test(this.english) || ['すむ', 'はたらく', 'いる', 'ある'].includes(readingOf(before))
+    const isPlace = /(?:[こそあど]こ|これ|それ|あれ)[はが]/.test(text) || /\b(?:where|place|spot)\b/i.test(this.english) || ['すむ', 'はたらく', 'いる', 'ある'].includes(readingOf(before))
     const say = (meaning: string, why: string, english: RegExp, japanese = NOW) => ({ meaning, why, isSure: !isPlace && (japanese.test(text) || english.test(this.english)) })
     if (isAdjective(before.uses[0]) || isCopula(before)) return null
     if (has(before, isNegative)) return null
     if (isPast(before) && has(before, (f) => f.aux === 'progressive')) return say('to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.', /\bin the middle\b|\bjust\b/i)
     if (isPast(before)) return say('to have just done', 'ところだ after the past means that it ended a moment ago.', /\bjust\b/i)
     if (!isPlainNonPast(before)) return null
-    if (has(before, (f) => f.aux === 'progressive')) return say('to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.', /\bin the middle\b|\bright now\b|\bjust\b/i)
+    if (has(before, (f) => f.aux === 'progressive')) return say('to be in the middle of ~ing', isPast(place) ? 'ところだった after 〜ている means that it went on at that moment.' : 'ところだ after 〜ている means that it goes on right now.', /\bin the middle\b|\bright now\b|\bjust\b/i)
     if (isPast(place)) return say('almost did ~; was about to ~', `${this.tokens[i].text}${place.text} after the dictionary form means that it nearly happened, or was about to.`, /\balmost\b|\bnearly\b|\babout to\b/i, /もう少し|もうちょっと|危うく|あやうく|危なく/)
     return say('to be about to ~', 'ところだ after the dictionary form means that it is about to start.', /\babout to\b|\bjust\b/i)
   }
@@ -690,7 +690,7 @@ class Reader {
 }
 
 /** Words that put the sentence at this moment. */
-const NOW = /今(?![日年月週度朝晩夜])|(?:^|[、。])いま(?![すしせ])|ちょうど|これから|まさに/
+const NOW = /今(?![日年月週度朝晩夜])|(?:^|[、。])いま(?![すしせ])|ちょうど|これから|まさに|そのとき|その時/
 const PAGES: Record<string, string> = { は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', から: 'kara', くらい: 'kurai', ぐらい: 'kurai', ばかり: 'bakari', でも: 'demo' }
 
 /** Every sentence has these, so the page shows them last and small. */
