@@ -61,8 +61,9 @@ interface Target {
   notation: string
 }
 
-/** The Form that a pattern is about, or ''. */
+/** The Form that a pattern is about, or ''. 〜ものなら is "if one can". */
 function auxOf({ pattern, patternName }: Pick<Naming, 'pattern' | 'patternName'>): string {
+  if (pattern === 'mono-nara') return 'potential'
   const name = `${pattern} ${patternName}`
   return ['causative passive', 'causative', 'passive', 'potential'].find((aux) => name.includes(aux)) ?? (/させられる/.test(name) ? 'causative passive' : /させる/.test(name) ? 'causative' : '')
 }
