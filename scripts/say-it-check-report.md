@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9523. Passed: 9523. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9675. Passed: 9675. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 11114. Failed: 1410. By fault: pattern 546, english 281, words 275, reading 206, japanese 114, solvers 58, unsuitable 18, style 18, level 3.
+Checked in all, with those that a later build changed or left out: 11299. Failed: 1439. By fault: pattern 548, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1652. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1652.
+On the site: 1804. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1804.
 
-Judged in all: 1892. Refused: 231. By fault: words 75, solvers 58, reading 40, japanese 33, pattern 22, english 17, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 2076. Refused: 260. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 24, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -109,6 +109,7 @@ The build leaves these out.
 | bakari-ni ai-cf252c5c | words | 好き here means liking or favourite, not "being in love with". |
 | bekarazu-bekarazaru ai-2cf03cf9 | solvers | haiku picked 〜まじき |
 | bekarazu-bekarazaru ai-9fa3cc50 | solvers | sonnet picked 〜な（prohibition） |
+| bekarazu-bekarazaru ai-da777dda | solvers | opus picked 〜な（prohibition） |
 | beki-da-beki-de-wa-nai 8579902 | reading | For quitting smoking, 止める is read やめる, not とめる. |
 | beku ai-d5e06400 | japanese, words | A police investigation is normally 捜査, not 調査, and 明らか means "clear", not "light". |
 | beku-mo-nai ai-24f12fb7 | pattern | 勝つべくもない is not a natural combination here; a native speaker would say 勝てるはずもない or 勝てるわけがない. |
@@ -1204,6 +1205,7 @@ The build leaves these out.
 | to-iedomo ai-34fcf82f | solvers | haiku picked 〜とはいえ, 〜ても / 〜でも |
 | to-iedomo ai-556099f7 | solvers | haiku picked 〜とはいえ, 〜ても / 〜でも |
 | to-iedomo ai-9fc38e89 | reading | 罰 meaning legal punishment is read ばつ here; ばち means divine retribution. |
+| to-iedomo ai-9fc38e89 | solvers | sonnet picked 〜ても / 〜でも, 〜としても |
 | to-iedomo ai-ce3cc02e | english | いかなる理由があるといえども means "no matter what reason there may be", not "even though there may be some reason or other". |
 | to-ii-to-ii ai-5a3ec3e0 | reading | 兄 on its own meaning older brother is read あに, not けい. |
 | to-itta-tokoro-da ai-46de1cf9 | reading | 十分 meaning ten minutes is read じゅっぷん or じっぷん; じゅうぶん means "enough". |
@@ -1256,6 +1258,7 @@ The build leaves these out.
 | to-wa 1845226 | pattern | Here とは is just quotative と plus contrastive は in a plain negative opinion (he didn't think it was funny), not surprise that something is so. |
 | to-wa 8724716 | pattern | This is just quotative と plus contrastive は with a negated 思う, with no surprise as in the N1 とは. |
 | to-wa-ie 10644033 | english | "Anyway" does not express the concessive とは言え, which means "that said" or "even so". |
+| to-wa-ie ai-56f9376a | solvers | haiku picked 〜ながら（も） |
 | to-with 10680245 | pattern | The marked word ずっと is an adverb meaning 'all the time', not a noun plus the particle と. |
 | to-with 12003526 | pattern | The marked word ずっと is an adverb meaning 'all the time', not a noun plus the particle と. |
 | toka-hearsay ai-1e8a32db | solvers | haiku picked 〜そうだ（hearsay）, 〜って |
@@ -1296,9 +1299,17 @@ The build leaves these out.
 | tokoro-ni-tokoro-e-tokoro-o 1232997 | english | The Japanese says the letter's shape looks like a smiling person seen from the side, not that you see one by looking at the letter from the side. |
 | tokoro-ni-tokoro-e-tokoro-o 2045724 | pattern | ところ here means the parts or points she got wrong, not "at the moment when". |
 | tokoro-ni-tokoro-e-tokoro-o 9700722 | words | 見られる here is the passive "to be seen", not "to see". |
+| tomo-arou ai-226feeff | reading | 者 in ともあろう者 is read もの, not しゃ. |
+| tomo-arou ai-249ac12a | words | 不正 here means dishonest or fraudulent, not injustice. |
+| tomo-arou ai-527efa04 | reading | 者 in ともあろう者 is read もの, not しゃ. |
+| tomo-arou ai-6293df49 | reading | 者 in ともあろう者 is read もの, not しゃ. |
+| tomo-arou ai-bc27dcf9 | reading | 方 meaning a person is read かた, not ほう. |
+| tomo-arou ai-e10571e1 | reading | 者 in ともあろう者 is read もの, not しゃ. |
 | toori-ni-doori-ni 168847 | pattern | いくとおりにも uses the counter 通り meaning 'number of ways', not 〜とおりに meaning 'exactly as'. |
 | toori-ni-doori-ni 85473 | words | 必ず here means 'without fail, be sure to', not 'always'. |
 | toori-ni-doori-ni 8973376 | japanese, english | 時間通りにそこにいました is unnatural for arriving (着きました is needed), and ほぼ時間通り means 'more or less on time', not 'almost got there on time'. |
+| tsu-tsu ai-b6e0d5f2 | words | 抜かれ is the passive of 抜く (to be passed), not 抜かる (to make a mistake). |
+| tsu-tsu ai-f82fca37 | words | 抜かれ is the passive of 抜く (to be passed), not 抜かる (to make a mistake). |
 | tsumori 109612 | pattern | 英雄のつもり here means 'believes/fancies himself to be', not 'intend to; plan to'. |
 | tsumori 201400 | english | "What are you driving at?" asks what someone means, but the Japanese asks what they intend to do. |
 | tsutsu-aru 3468867 | words | 向こう here means "beyond / the other side", not the broken gloss "coming ...". |
@@ -1315,6 +1326,8 @@ The build leaves these out.
 | uchi-ni 9679040 | pattern | うち here is the noun "house" plus the particle に, not 〜うちに "while". |
 | uchi-ni 9998982 | pattern | うち here is the noun "house" plus the particle に, not 〜うちに "while". |
 | ue-ni 184023 | words | 風 means "wind" here, not "cold". |
+| ue-wa ai-1db458af | reading | 後 in 後に戻る is read あと, not ご. |
+| ue-wa ai-350bda1a | pattern | 〜うえは leads to the speaker's resolve, duty or advice, not a guess about what another person will do, so 見つかった以上 or 見つかったのだから is natural here. |
 | uru-enai 1683883 | words | The word here is 塗りかえる (to break a record), not 塗る "to paint". |
 | wa 156912 | reading | 今 standing alone here is read いま, not こん. |
 | wa 79419 | pattern | The marked には belongs to the set expression 〜には程遠い ('far from'), not the plain topic marker は. |
@@ -1338,6 +1351,7 @@ The build leaves these out.
 | wari-ni-wari-ni-wa 10536837 | english | 細い means thin or slender, not small. |
 | ya 769164 | words | 侍 here means samurai (warrior), not "person with a strong backbone". |
 | ya-ina-ya 203692 | pattern | The marked たくや is a person's name, not 〜や否や. |
+| ya-ina-ya ai-248275ae | words | 上がる is glossed as "to be made", but here it means "to rise". |
 | yara-yara 9855965 | pattern | 〜のやら〜のやら here expresses uncertainty ("whether ... or ..."), not the listing "what with ... and ...". |
 | yasui-nikui 10588052 | words | 滑る here means 'to slip', and only 滑りやすい as a whole means 'slippery'. |
 | yasui-nikui 11016620 | words | 滑る here means 'to slip', and only 滑りやすい as a whole means 'slippery'. |
@@ -1375,12 +1389,14 @@ The build leaves these out.
 | you-de-wa-nai-ka 8831651 | pattern, words | そうじゃないか here is "what is not so" plus embedded-question か, not volitional 〜ようではないか, and 真実 means "truth/real", not "really". |
 | you-de-wa-nai-ka 894636 | pattern | 遅刻しちゃうじゃないか is a plain verb with じゃないか expressing complaint, not the volitional 〜ようではないか meaning let's. |
 | you-de-wa-nai-ka ai-c66c3175 | solvers | haiku picked 〜おう / 〜よう |
+| you-ga-mai-ga-you-to-mai-to ai-dda47b57 | reading | 降ろう is read ふろう here, not くだろう. |
 | you-ga-nai 2141993 | words | ばか is a noun meaning "fool, idiot" here, not "ridiculous". |
 | you-ga-nai 3399539 | reading | 手の下しようがない is read てのくだしようがない, from 手を下(くだ)す, not おろしようがない. |
 | you-ga-nai 9641509 | english | 愚息 means the speaker's own son, so the Japanese asks for kindness to a hopeless son, not to "me". |
 | you-ga-you-to 10982659 | reading | 何と言われようと is read なんと, not なにと. |
 | you-ga-you-to 8665407 | pattern | 見ようと here is the volitional plus と meaning "in order to see / trying to see", not "no matter what". |
 | you-ga-you-to 9941997 | words | 言う is glossed "to go", but it means "to say". |
+| you-mono-nara ai-e91cc2ac | words | にらまれる is glossed as "to have an eye kept on one", but here it means "to be glared at". |
 | you-na-you-ni-like 10726330 | pattern | いるようなら is the conditional 'if it turns out that you need', not ような meaning 'like' or 'such as'. |
 | you-na-you-ni-like 11013874 | pattern | どのような is a set question word meaning 'what kind of', not ような meaning 'like' or 'such as'. |
 | you-na-you-ni-like 11052284 | pattern | ようなら here means 'if it turns out that', not 'like' or 'such as'. |
@@ -1440,6 +1456,14 @@ The build leaves these out.
 | yue-ni 10905837 | japanese | 精神異常のゆえの無罪 is unnatural; a native would write 精神異常ゆえの無罪 or 精神異常を理由に無罪を主張した. |
 | yue-ni 1622306 | reading | 我 is read われ in 我思ふ and 我あり, not わが. |
 | yue-ni 3606283 | reading | 我 is read われ in 我思わず and 我なし, not わが. |
+| yue-ni ai-01b47e43 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-1343f36a | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-2627c8af | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-60851626 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-c264b703 | pattern | であるがゆえに is too literary for a plain everyday remark about one's own mother's health, where 病気がちなので or 病気がちで is natural. |
+| yue-ni ai-c748b3ab | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-c777b759 | solvers | sonnet picked 〜から（reason）, 〜ので |
+| yue-ni ai-d1551e55 | solvers | sonnet picked 〜から（reason）, 〜ので |
 | zenzen-nai 8802706 | english | The Japanese asks "Aren't you hungry at all?", but the English lacks the negative. |
 | zu-jimai 11479807 | words | 分かる here means "to find out / come to know", not "to understand". |
 | zu-ni 146354 | pattern | This is the separate pattern ずに(は)いられない, meaning cannot help doing, not ずに meaning without doing. |
@@ -1447,6 +1471,11 @@ The build leaves these out.
 | zu-ni 8579830 | japanese, pattern | いられなった is a misspelling of いられなかった, and 〜ずにはいられない means can't help doing, not without doing. |
 | zu-ni-sumu-naide-sumu 9672950 | words | 通り here means "as/just as" (言う通り = just as she said), not "street". |
 | zu-ni-wa-irarenai 2676089 | english | The Japanese says "I can't help completely denying my past self", not "I can't exist without denying everything from my past". |
+| zu-ni-wa-okanai-nai-de-wa-okanai ai-76d15dda | words | 必ず here means "definitely, without fail", not "always". |
+| zu-ni-wa-okanai-nai-de-wa-okanai ai-8c26027d | words | 必ず means "definitely; without fail" in this sentence, not "always". |
+| zu-ni-wa-okanai-nai-de-wa-okanai ai-f86d44f4 | reading | The verb 罰する is read ばっする, so 罰せずには must be read ばっせずには, not ばつせずには. |
+| zu-ni-wa-sumanai-nai-de-wa-sumanai ai-2616bbf0 | english | 事故を起こした社長 says the president himself caused the accident, not that his company did. |
+| zu-ni-wa-sumanai-nai-de-wa-sumanai ai-87c384b5 | reading | 罰 as a legal penalty in 罰を受ける is read ばつ, while ばち means divine retribution. |
 | zukume 11147921 | reading | 尽くめ is read ずくめ, not ことごとくめ. |
 | zurai 10465653 | reading | 雪深い is read ゆきぶかい, not ゆきふかい. |
 | zurai 10768339 | english | The Japanese says the question is hard to answer, which a learner could not get from 'embarrassing question'. |

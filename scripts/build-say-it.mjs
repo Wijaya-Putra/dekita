@@ -74,10 +74,13 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '後' && /(?:晴れ|雨|曇り|雪)$/.test(before)) return 'のち'
   // kuromoji splits 今夜遊びに into 今 and 夜遊び.
   if (surface === '夜遊び' && before.endsWith('今')) return 'やあそび'
+  if (surface === '後' && /^に(?:戻|引)/.test(after)) return 'あと'
   // その後 is そのご, but その後で is そのあとで.
   if (surface === '後' && (t.reading === 'ノチ' || (t.pos_detail_1 !== '接尾' && /^[でにはかを]/.test(after)))) return 'あと'
   if (surface === '他' && (tokens[i + 1]?.pos !== '名詞' || (next === 'の' && !before.endsWith('その')))) return 'ほか'
-  if (surface === '方' && /どんな$/.test(before)) return 'かた'
+  if (surface === '方' && /(?:どんな|ともあろう)$/.test(before)) return 'かた'
+  // Only 罰が当たる, a punishment from heaven, is ばち.
+  if (surface === '罰' && !/^[がは]?(?:当|あ)た/.test(after)) return 'ばつ'
   if (surface === '行' && t.pos === '名詞') return 'ぎょう'
   if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
   if (surface === '次' && t.reading === 'ジ' && !/^(?!何|誰|私|彼)\p{Script=Han}/u.test(after)) return 'つぎ'
@@ -94,7 +97,7 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
   if (surface === '人' && /料理$/.test(before)) return 'にん'
   if (surface === '大' && next.startsWith('助かり')) return 'おお'
-  if (surface === '者' && /(?:人気|正直|幸せ|たる)$/.test(before)) return 'もの'
+  if (surface === '者' && /(?:人気|正直|幸せ|たる|ともあろう)$/.test(before)) return 'もの'
   if (surface === '物' && /洗濯$/.test(before)) return 'もの'
   // 読み辛い.
   if (surface.startsWith('辛') && tokens[i - 1]?.pos === '動詞' && tokens[i - 1].conjugated_form === '連用形') return tokenKana({ ...t, surface_form: surface }).replace(/^(?:つら|から)/, 'づら')
@@ -118,6 +121,7 @@ function kanaOf(ja, tokens, i, surface) {
   if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
   if (verb === '降りる' && surface === '降り' && next === 'そう' && /[雨雪]/.test(before)) return 'ふり'
   // 聞くに堪えない. 寒さがこたえる is written in kana.
+  if (surface === '降ろ' && /[雨雪]が$/.test(before)) return 'ふろ'
   if (verb === '堪える' && /に[はも]?(?:十分)?$/.test(before)) return tokenKana({ ...t, surface_form: surface }).replace(/^こた/, 'た')
   if (verb === '放す') return surface.replace('放', 'はな')
   if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
