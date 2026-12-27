@@ -38,7 +38,7 @@ const stem = (word: string) => {
   const base = word.length > 4 ? word.replace(/(?:ies|ied)$/, 'y').replace(/(?:sses|ing|ed|es|s|ly)$/, (end) => (end === 'sses' ? 'ss' : '')) : word.replace(/(?<=[a-z]{3})s$/, '')
   return base.replace(/e$/, '').replace(/([^aeiouls])\1$/, '$1')
 }
-const wordsOf = (english: string) => new Set((plainQuotes(english).toLowerCase().match(/[a-z]+/g) ?? []).filter((word) => !STOP.has(word) && word.length > 1).map(stem))
+const wordsOf = (english: string) => new Set([...(plainQuotes(english).toLowerCase().match(/[a-z]+/g) ?? [])].filter((word) => !STOP.has(word) && word.length > 1).map(stem))
 
 const plain = (japanese: string) => japanese.replace(/[【】]/g, '')
 
