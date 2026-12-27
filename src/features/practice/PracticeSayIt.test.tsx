@@ -529,6 +529,7 @@ describe('the grammar of a Say It reply (issue #214)', () => {
       [{ ...BIKE, pattern: 'naide-kudasai', patternName: '〜ないでください', style: 'polite', en: "Don't make noise.", ja: '音(おと)を【立(た)てないでください】。', words: [] }, ['立(た)てるDictionary form', '→立(た)てないでTe-form negative', '→立(た)てないでくださいTe-form negative + ください']],
       [{ ...BIKE, pattern: 'koto-ga-aru', patternName: '〜ことがある', style: 'casual', en: 'The world sometimes seems meaningless.', ja: 'ときどき世界(せかい)が無意味(むいみ)に【見(み)えることがある】んだ。', words: [] }, ['見(み)えるDictionary form', '→見(み)えることがあるDictionary form + ことがある']],
       [{ ...BIKE, pattern: 'to', patternName: '〜と（conditional）', style: 'casual', en: 'When water is heated, it turns into gas.', ja: '水(みず)は(わ)【温(あたた)められると】、気体(きたい)になる。', words: [] }, ['温(あたた)めるDictionary form', '→温(あたた)められるPassive', '→温(あたた)められるとPassive + と']],
+      [{ ...BIKE, pattern: 'te-hajimete', patternName: '〜て初めて', style: 'casual', en: 'We never know the worth of water till the well is dry.', ja: '水(みず)の価値(かち)は(わ)井戸(いど)が【かれて初(はじ)めて】分(わ)かる。', words: [] }, ['かれるDictionary form', '→かれてTe-form', '→かれて初(はじ)めてTe-form + 初めて']],
       [{ ...BIKE, pattern: 'nakanaka-nai', patternName: 'なかなか〜ない', style: 'casual', en: 'English is not easy for him to learn.', ja: '彼(かれ)は(わ)英語(えいご)が【なかなか覚(おぼ)えられない】。', words: [] }, ['覚(おぼ)えるDictionary form', '→覚(おぼ)えられるPotential', '→覚(おぼ)えられないPotential negative']],
       [{ ...BIKE, pattern: 'kedo-keredomo', patternName: '〜けど', style: 'casual', en: 'I have some strawberries. Do you want some?', ja: 'いちご【あるけど】食(た)べる？', words: [] }, ['ある', '→あるけど']],
     ]

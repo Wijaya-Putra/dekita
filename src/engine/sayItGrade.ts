@@ -71,14 +71,14 @@ function auxOf({ pattern, patternName }: Pick<Naming, 'pattern' | 'patternName'>
 /** "is heated", "nearly run over", "unless spoken to": the English of 温められる when it is the passive. "is hot" and "is easy to learn" are not. */
 const IS_DONE = /\b(?:be|is|are|was|were|being|been)(?: nearly| almost)? (?:hit|run over|[a-z]+ed)\b|\bspoken to\b/i
 
-/** 立てない as the negative of 立てる, not as the potential of 立つ; 見える not as the honorific 来る: when neither the pattern nor the English has that Form, a Word that is spelled so by itself counts. */
-function byItself(found: FoundWord, asked: Naming, { words, rules }: SayItGrammar): FoundWord {
+/** 立てない as the negative of 立てる, not as the potential of 立つ; 見える not as the honorific 来る: when neither the pattern nor the English has that Form, a Word that is spelled so by itself counts. In kana the reading is enough: かれる is 枯れる, not the potential of 刈る. */
+function byItself(found: FoundWord, inKana: boolean, asked: Naming, { words, rules }: SayItGrammar): FoundWord {
   const form = formOf(found.forms, asked)
   const honorific = form.kind === 'sonkeigo'
   if (!(honorific || ['potential', 'causative'].includes(form.aux)) || auxOf(asked) || asked.pattern === 'sonkeigo' || (form.aux === 'potential' && AUX_EN.potential.test(asked.en))) return found
   const base = honorific ? form : wordForms(found.key, words, rules).find((f) => f.aux === form.aux && !f.kind && !f.polite && !f.negative && !f.past)
-  const key = base && Object.keys(words).find((k) => words[k].dictionary === base.kanji && words[k].reading === base.kana && !words[k].unverified)
-  const forms = key ? wordForms(key, words, rules).filter((f) => !f.aux && f.kanji === form.kanji && f.kana === form.kana) : []
+  const key = base && Object.keys(words).find((k) => (inKana || words[k].dictionary === base.kanji) && words[k].reading === base.kana && !words[k].unverified)
+  const forms = key ? wordForms(key, words, rules).filter((f) => !f.aux && (inKana || f.kanji === form.kanji) && f.kana === form.kana) : []
   return forms.length ? { ...found, key: key!, word: words[key!], forms } : found
 }
 
@@ -107,7 +107,7 @@ function targetsOf(asked: Pick<Asked, 'ja'> & Naming, { words, rules }: SayItGra
       return whole ? toHiragana(slice.map((part) => part.ruby ?? part.text).join('')) : null
     }
     const found = findWords(text, words, rules, kanaAt)
-    const main = found[0] && byItself(found[0], asked, { words, rules })
+    const main = found[0] && byItself(found[0], !/\p{sc=Han}/u.test(text.slice(found[0].start, found[0].end)), asked, { words, rules })
     if (!main || FIXED.has(asked.pattern) || (/^[ぁ-ん]/.test(text[main.start]) && NOT_THE_MAIN.test(text.slice(0, main.start)))) return [null]
     const last = found.length > 1 ? found.at(-1)! : main
     return [
