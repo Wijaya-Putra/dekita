@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8451. Passed: 8451. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8606. Passed: 8606. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 9858. Failed: 1240. By fault: pattern 533, english 264, words 227, reading 169, japanese 93, style 18, unsuitable 16, solvers 14, level 2.
+Checked in all, with those that a later build changed or left out: 10026. Failed: 1253. By fault: pattern 533, english 266, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 627. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 627.
+On the site: 782. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 782.
 
-Judged in all: 701. Refused: 74. By fault: words 27, pattern 14, solvers 14, japanese 12, reading 8, english 4, level 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 869. Refused: 87. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 6, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -894,6 +894,7 @@ The build leaves these out.
 | sou-da-hearsay 124956 | english | The hearsay そうですね means "I hear you changed schools", not "You say you changed schools". |
 | sou-da-hearsay 7220085 | pattern | 眠たそうだった is the appearance そうだ (looked sleepy), not hearsay. |
 | sou-ni-nai-sou-mo-nai 1101809 | words | 立て here is the potential form of 立つ (to be able to stand up), not the transitive verb 立てる (to stand something up). |
+| sue-ni ai-b45885a4 | level | 〜に及ぶ (to extend to) is N1-level vocabulary, and the English 'two years of construction' gives no hint of it. |
 | sugiru 11453639 | reading | 血中 is read けっちゅう, not ちちゅう. |
 | sugiru 9042014 | reading | 高すぎる is read たかすぎる, not だかすぎる. |
 | sura 11052847 | reading | The first は in the laugh ははっ is read は, not わ, because it is not a particle. |
@@ -907,7 +908,10 @@ The build leaves these out.
 | ta-bakari 189875 | reading | In the set phrase 緒に就く, 緒 is read しょ (or ちょ), not いとぐち. |
 | ta-koto-ga-aru 1458483 | words | In 強盗に遭う, 強盗 means the event 'robbery/mugging', not 'mugger'. |
 | ta-koto-ga-aru 1795110 | unsuitable | A sentence about killing people does not belong on a learning site for all ages. |
+| ta-tokoro ai-259d96a4 | reading, words | 空 here is read から and means 'empty', not そら 'sky'. |
+| ta-tokoro ai-35c7ecd6 | words | 言う here means 'to say/tell' (言われた = was told), not 'to call'. |
 | ta-tokoro-de 9596892 | words | 偽装工作 here means fabricating or faking (an alibi), not "diversionary tactics". |
+| ta-tokoro-de ai-13eabcdf | words | 間に合う here means 'to be in time', not 'to make do', and もう with the negative means 'no longer/too late', not 'now'. |
 | ta-totan-ta-totan-ni 118645 | words | わかる here means to know or realize, not "to see", which misleads because 会う is also given as "to see". |
 | ta-totan-ta-totan-ni 167433 | reading | For people ceasing to talk, 話を止めた is read やめた, not とめた. |
 | ta-totan-ta-totan-ni 81911 | words | 分かる here means to recognize or realize, not "to see", which misleads next to 見る = to see. |
@@ -1057,6 +1061,7 @@ The build leaves these out.
 | to-iu-koto-da 79822 | japanese | すべきかだということだ is ungrammatical; it should be すべきかということだ. |
 | to-iu-mono-da 10492583 | english | The Japanese only says "that's just reckless" and has nothing about a needle in a haystack or searching. |
 | to-iu-mono-de-wa-nai 10989331 | reading | 抹茶味 is read まっちゃあじ, not まっちゃみ. |
+| to-iu-mono-de-wa-nai ai-b41e2b98 | solvers | haiku picked 〜わけではない, 〜とは限らない |
 | to-iu-named 10579890 | japanese | 身に覚えがない means having no memory of doing something, so an unfamiliar name needs 聞き覚えがない. |
 | to-iu-named 141196 | reading, pattern | 洗面所 is normally read せんめんじょ, and という here links a clause to 意味 rather than meaning 'named'. |
 | to-iu-named 183633 | japanese, pattern | 顔を失う is not the natural idiom (面目を失う is), and という here links a clause to 意味 rather than meaning "called; named". |
@@ -1145,6 +1150,8 @@ The build leaves these out.
 | tsumori 201400 | english | "What are you driving at?" asks what someone means, but the Japanese asks what they intend to do. |
 | tsutsu-aru 3468867 | words | 向こう here means "beyond / the other side", not the broken gloss "coming ...". |
 | tsutsu-aru 8655735 | japanese | 兆候が高まる is an unnatural collocation; signs 強まる or 増える, while it is 不安 that 高まる. |
+| tsutsu-tsutsu-mo ai-1afe66a8 | words | 進む here means to go forward or advance, not "to be ahead". |
+| tsutsu-tsutsu-mo ai-ad4e2538 | reading, words | 夜更かし is read よふかし, not よるふかし, and 夜 is only part of that word, not a separate word meaning night. |
 | tte 10367748 | english | The Japanese reports hearsay ("I heard he canceled his trip"), but the English states it as a plain fact, so a learner could not know to use って. |
 | tte 10637682 | english | The English states a plain fact and leaves out the hearsay 'I heard' expressed by んだって. |
 | tte 11016376 | english | The English states a plain fact and leaves out the hearsay 'I heard' or 'she says' expressed by んだって. |
@@ -1160,7 +1167,9 @@ The build leaves these out.
 | wa 79419 | pattern | The marked には belongs to the set expression 〜には程遠い ('far from'), not the plain topic marker は. |
 | wa 83293 | words | 勉強 here means study or school work, not 'working hard'. |
 | wa 95355 | english | The Japanese says "She is too weak", so a learner could not get to it from "She is no match for me". |
+| wa-sateoki ai-48731823 | words | 自慢 here means bragging, not pride. |
 | wa-tomokaku 183637 | words | いい子 refers to a woman here, so "good boy" is wrong. |
+| wa-tomokaku ai-9a45a8ac | words | 丈夫 means "sturdy" for a bag here, not "healthy". |
 | wake-da 10979901 | pattern | できるわけねぇ is わけがない (no way that), not わけだ. |
 | wake-da 2747621 | pattern | んなわけねー is わけがない (no way that), not わけだ. |
 | wake-da ai-1ccb9f76 | words | the word here is the adverb どうりで, meaning "no wonder", not a noun どうり meaning "reason". |
@@ -1206,10 +1215,12 @@ The build leaves these out.
 | you-da 3496767 | pattern | ようだ here is a simile ("as if freezing"), not a judgement from evidence. |
 | you-da 8552977 | japanese | 天狗のようだ sounds like Tom resembles a tengu; "seems conceited" is naturally 天狗になっているようだ. |
 | you-da 8629815 | pattern | 氷のようだ is a simile meaning "like ice", not a judgement from evidence meaning "it seems". |
+| you-de-wa ai-f64360f6 | words | 相手にする here means "to deal with / take seriously", not "to listen to". |
 | you-de-wa-nai-ka 1101743 | pattern | 遅れちゃうじゃないか is a plain verb with じゃないか expressing complaint, not the volitional 〜ようではないか meaning let's. |
 | you-de-wa-nai-ka 8218415 | pattern | そうじゃないかい is a negative confirmation question ("isn't that so?"), not volitional 〜ようではないか. |
 | you-de-wa-nai-ka 8831651 | pattern, words | そうじゃないか here is "what is not so" plus embedded-question か, not volitional 〜ようではないか, and 真実 means "truth/real", not "really". |
 | you-de-wa-nai-ka 894636 | pattern | 遅刻しちゃうじゃないか is a plain verb with じゃないか expressing complaint, not the volitional 〜ようではないか meaning let's. |
+| you-de-wa-nai-ka ai-c66c3175 | solvers | haiku picked 〜おう / 〜よう |
 | you-ga-nai 2141993 | words | ばか is a noun meaning "fool, idiot" here, not "ridiculous". |
 | you-ga-nai 3399539 | reading | 手の下しようがない is read てのくだしようがない, from 手を下(くだ)す, not おろしようがない. |
 | you-ga-nai 9641509 | english | 愚息 means the speaker's own son, so the Japanese asks for kindness to a hopeless son, not to "me". |
@@ -1261,6 +1272,8 @@ The build leaves these out.
 | you-ni-suru 10240680 | english | The English is a command to someone else, but 飲まないようにするよ states the speaker's own intention. |
 | you-ni-suru 225647 | english | くどくど言わないようにしよう means "let's not go on and on about it", not "let's not go into details". |
 | you-ni-suru 9270731 | words | こまめに here means "frequently", not "diligent". |
+| you-ni-yotte-wa ai-01f49f1f | english | 広く使える means the room can be used as if it had more space, not that it "can feel spacious", which would lead a learner to 広く感じる. |
+| you-ni-yotte-wa ai-daab0672 | japanese, english | 〜ようによっては calls for a possibility ending such as 出してくれるかもしれない, but 出してくれるよ flatly asserts it and does not say "might". |
 | you-to-omou 10091760 | words | the word in the sentence is 立ち上げる (to start up), not 立つ, which means to stand. |
 | you-to-omou 166147 | english | 'I reckon we'll see him' is a prediction, but 会おうと思います expresses an intention to meet him. |
 | you-to-omou 222865 | words | こんがり here means nicely browned or tanned, not 'well-cooked'. |
