@@ -32,4 +32,8 @@ export const PLANTED = [
   sure(true, 'or not', 'ka-dou-ka', "I don't know if it is true or not.", 'か|かどうか|ない|わから|知ら'),
   sure(false, 'like', 'ga-suki-ga-kirai', 'I like older women.', '好き|好み|気に入|大好き|好く|愛'),
   sure(false, 'still', 'mada-te-inai', 'He is still sleeping.', 'まだ|今も|いまだ'),
+  link(false, 'we should have(?= {done})', 'nakute-mo-ii', 'We should have booked a table.'),
+  sure(false, 'you should have(?= {done})', 'ba-yokatta', 'You should have seen his face!', 'べき.{0,8}(?:た|っ)|よかっ|良かっ|のに|ものを|んだった|なければ|なきゃ'),
+  sure(false, 'i should have(?= {done})', 'ba-yokatta', 'I should have called you.', 'べきだった|べきでした'),
+  sure(false, 'should have {done} by now', 'hazu-da', 'He should have arrived by now.', 'べきだった|ばよかった|たらよかった'),
 ]

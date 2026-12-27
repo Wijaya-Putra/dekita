@@ -2,7 +2,7 @@
 
 Written by scripts/english-phrases.mjs. Do not edit by hand. The rules of the list are in [english-phrase-list.mjs](english-phrase-list.mjs).
 
-Phrases on the site: 318. Links from a phrase to a Grammar Pattern: 832, failed and dropped: 191. Tests for lost grammar: 76, on the site: 31, failed the AI check: 39. Without a result, so not on the site: 0. No native speaker checked the verdicts.
+Phrases on the site: 320. Links from a phrase to a Grammar Pattern: 838, failed and dropped: 191. Tests for lost grammar: 76, on the site: 32, failed the AI check: 38. Without a result, so not on the site: 0. No native speaker checked the verdicts.
 
 | Level | Grammar Patterns | With a phrase | Without, by rule 2 | Without, because the links failed |
 |---|---|---|---|---|
@@ -14,9 +14,9 @@ Phrases on the site: 318. Links from a phrase to a Grammar Pattern: 832, failed 
 
 ## The trial
 
-Before the check, the same AI judged 28 planted links and tests (english-phrase-planted.mjs). It refused 19 of the 19 false ones and passed 8 of the 9 good ones.
+Before the check, the same AI judged 32 planted links and tests (english-phrase-planted.mjs). It refused 23 of the 23 false ones and passed 8 of the 9 good ones.
 
-- Refused, but planted as good: sure “I don't know if it is true or not.” → test. the direct patterns 〜ても〜なくても (遅れても遅れなくても同じだ) and 〜(よ)うと〜まいと are missing.
+- Refused, but planted as good: sure “I don't know if it is true or not.” → test. The common patterns 〜ても〜なくても (勝っても勝たなくても), 〜ても〜ても (勝っても負けても) and 〜ようが〜まいが are missing.
 
 ## Tests for lost grammar
 
@@ -52,7 +52,7 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | Have you ever been to Japan? | 350 | 19 (5.4%) | passed | yes |
 | I have never eaten sushi. | 312 | 8 (2.6%) | passed | yes |
 | I have just arrived at the station. | 136 | 13 (9.6%) | english: In "she'd just shut up", the words mean "if she would only be quiet" (黙っていれば), not a recently finished action. | no |
-| I was about to go out. | 91 | 6 (6.6%) | japanese: The common まもなく / 間もなく is missing, as in まもなくここを出発します. | no |
+| I was about to go out. | 18 | 0 (0.0%) | passed | yes |
 | He does nothing but play games. | 26 | 2 (7.7%) | passed | yes |
 | Wash your hands before you eat. | 502 | 47 (9.4%) | japanese: The conditional 〜ば is missing, as in 何度言えば分かるの for "how many times ... before you understand", though its twin たら is listed. | no |
 | Eat your soup before it gets cold. | 13 | 0 (0.0%) | passed | yes |
@@ -166,8 +166,8 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | He tried to open the door. | te-miru | 開けてみた means that he actually opened the door to see what would happen, not that he attempted to open it. |
 | This film will definitely make you cry. | hazu-da | 〜はずだ gives a reasoned expectation ('should'), not the firm assurance of 'will definitely'. |
 | I have never eaten sushi. | mada-te-inai | まだ食べていない says "have not eaten yet", not the lifetime "have never eaten", which needs 食べたことがない. |
-| I was about to go out. | sou-da-appearance | 出かけそうだった describes how something looks from outside, so it cannot say that I myself was about to go out. |
-| I was about to go out. | n-bakari | 〜んばかり means "as if about to" as a figurative degree, not that I was actually about to go out. |
+| The plane is about to take off. | kakeru | 離陸しかけている says the take-off has already begun or is half-done, not that the plane is about to take off. |
+| The plane is about to take off. | n-bakari | 〜んばかり means "as if about to" in a figurative or exaggerated way, so 離陸せんばかり does not say that a plane is really about to take off. |
 | It started to rain. | kakeru | 雨が降りかけた suggests that it nearly rained or started and broke off, not simply that it started to rain. |
 | She kept talking for two hours. | te-bakari-iru | 話してばかりいる criticises someone for doing nothing but talk, and does not say that she talked on without stopping for two hours. |
 | She kept talking for two hours. | te-iku | 話していく means going on from now into the future or talking before leaving, not having kept talking for two hours. |
