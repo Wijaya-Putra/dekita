@@ -27,8 +27,8 @@ export function SayItReview({ label, groups, completed = false }: { label: strin
             <StackedCell label="Your answer">
               <Replies attempts={attempts} />
             </StackedCell>
-            <StackedCell label="The real sentence">
-              <span lang="ja" className="text-17 leading-[1.9] font-medium">
+            <StackedCell label="The real sentence" className="max-md:pt-2">
+              <span lang="ja" className="text-17 block leading-[1.9] font-medium">
                 {/* A session that was saved before issue #217 has the sentence without its furigana. */}
                 {last.sayIt ? <SayItSentence ja={last.sayIt.ja} /> : last.answer[0]}
               </span>
