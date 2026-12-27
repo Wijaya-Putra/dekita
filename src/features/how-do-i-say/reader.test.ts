@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { browserReader } from './reader'
+import type { Sentence } from './sentence'
 import * as siteReader from './siteReader'
 
 /** Stand-in for a Worker that the test answers. */
@@ -13,7 +14,7 @@ class StandIn {
     StandIn.last = this
   }
 }
-const SENTENCE = { read: { parts: [], unsure: [] }, explanation: { parts: [], patterns: [] } }
+const SENTENCE: Sentence = { japanese: '', choices: [], style: { now: null, can: false }, read: { parts: [], unsure: [] }, explanation: { parts: [], patterns: [] } }
 
 afterEach(() => {
   vi.unstubAllGlobals()

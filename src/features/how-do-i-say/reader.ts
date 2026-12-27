@@ -1,9 +1,10 @@
+import type { Change } from './change'
 import type { Sentence } from './sentence'
 import { readHere, type FromReader, type ToReader } from './siteReader'
 
-/** Reads a Japanese sentence: the furigana and how it is built, or null when the data of the site does not load. */
+/** Reads a Japanese sentence, with the meaning and the style that the learner chose: the furigana and how it is built, or null when the data of the site does not load. */
 export interface Reader {
-  read(japanese: string, english: string): Promise<Sentence | null>
+  read(japanese: string, english: string, wanted?: Change): Promise<Sentence | null>
   close(): void
 }
 
@@ -34,18 +35,18 @@ export function browserReader(): Reader {
   }
 
   return {
-    async read(japanese, english) {
+    async read(japanese, english, wanted) {
       if (!isBroken) {
         const sentence = await new Promise<Sentence | null | undefined>((resolve) => {
           const id = ++lastId
           waiting.set(id, resolve)
           worker ??= start()
-          worker.postMessage({ id, japanese, english } satisfies ToReader)
+          worker.postMessage({ id, japanese, english, wanted } satisfies ToReader)
         })
         if (sentence !== undefined || !isBroken) return sentence ?? null
       }
       // Without a worker the page still explains the sentence, only slower.
-      return readHere(japanese, english)
+      return readHere(japanese, english, wanted)
     },
     close,
   }

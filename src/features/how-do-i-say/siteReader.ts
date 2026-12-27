@@ -1,3 +1,4 @@
+import type { Change } from './change'
 import type { NounRow } from './nounRows'
 import type { ReadingData } from './readings'
 import { readSentence, type Sentence } from './sentence'
@@ -25,15 +26,16 @@ async function loadData(): Promise<SiteData | null> {
 }
 
 /** Reads a Japanese sentence in this thread. */
-export async function readHere(japanese: string, english: string): Promise<Sentence | null> {
+export async function readHere(japanese: string, english: string, wanted?: Change): Promise<Sentence | null> {
   const site = await loadData()
-  return site && readSentence(japanese, english, site.readings, site.nouns, browserSplitter)
+  return site && readSentence(japanese, english, site.readings, site.nouns, browserSplitter, wanted)
 }
 
 export interface ToReader {
   id: number
   japanese: string
   english: string
+  wanted?: Change
 }
 export interface FromReader {
   id: number
