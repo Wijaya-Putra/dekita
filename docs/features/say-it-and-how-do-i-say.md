@@ -80,7 +80,8 @@ Known limit: the site can miss a mistake outside the Target Pattern.
 | N1 | 123 | 2 | 117 |
 
 - For the rare patterns, write sentences with AI in advance and ship only those that pass the AI check of ADR 0006. This comes last.
-- The list of Interchangeable Patterns is new content and needs the AI check too. Some expressions that say the same thing, such as 〜てもかまわない, are not among the 526 Grammar Patterns; the list must decide what to do with them.
+- The list of Interchangeable Patterns is content and has its own AI check: `scripts/interchangeable-patterns.mjs` has the pairs, their limits and the rules, and `scripts/interchangeable-report.md` the results. A pair that depends on the sentence is left out, or has a limit that a script can check. A pair that fails is dropped.
+- An expression that is not one of the 526 Grammar Patterns, such as 〜かも or 〜てもらえませんか, can be on the list only as another way to say a Grammar Pattern. It passes the same check, the note names it, and it is never a Target Pattern or a choice of a hint. 〜てもかまわない needs no such rule: it is a Grammar Pattern (〜ても構わない).
 
 ## How do I say…?
 
@@ -114,7 +115,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | exists: `data/nouns/`, read with `loadNouns` in `src/lib/nouns.ts` (issue #215) |
 | Sentence data for Say It | new |
 | Comparing a reply with a sentence | new |
-| Interchangeable Patterns | new |
+| Interchangeable Patterns | exists: `data/say-it/interchangeable/` (issue #218) |
 | English phrases for each Grammar Pattern ("have to", "should have") | new; starts from the pattern meanings |
 | Translation model in the browser | new; tried in Chrome and Edge |
 | Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |

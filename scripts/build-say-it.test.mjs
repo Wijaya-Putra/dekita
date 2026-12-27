@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { dropReason, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
+import { dropReason, isUnsuited, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
 import { makeTokenizer } from './reading.mjs'
 
 let build, tokenize
@@ -43,14 +43,57 @@ describe('a question of Say It (issue #213)', () => {
     ['金を', '金(かね)を'],
     ['お米を', 'お米(こめ)を'],
     ['日本人と', '日本人(にほんじん)と'],
+    ['そんな風に', 'そんな風(ふう)に'],
+    ['風に', '風(かぜ)に'],
+    ['金というものは', '金(かね)というものは(わ)'],
+    ['その後で', 'その後(あと)で'],
+    ['その後、', 'その後(ご)、'],
+    ['他のを', '他(ほか)のを'],
+    ['その他の人と', 'その他(た)の人(ひと)と'],
+    ['どんな方と', 'どんな方(かた)と'],
+    ['行の間で', '行(ぎょう)の間(あいだ)で'],
+    ['目と目が合って', '目(め)と目(め)が合(あ)って'],
+    ['実を言うと', '実(じつ)を言(い)うと'],
+    ['ギターを弾いて', 'ギターを弾(ひ)いて'],
+    ['この辺で', 'この辺(へん)で'],
+    ['日ごとに', '日(ひ)ごとに'],
+    ['来る前に', '来(く)る前(まえ)に'],
+    ['何時まで', '何時(なんじ)まで'],
+    ['何と言って', '何(なん)と言(い)って'],
+    ['今夜遊びに', '今(こん)夜遊(やあそ)びに'],
+    ['今あまり', '今(いま)あまり'],
+    ['今家に', '今(いま)家(いえ)に'],
+    ['一日中船に', '一日中(いちにちじゅう)船(ふね)に'],
+    ['5つ上の', '5(いつ)つ上(うえ)の'],
+    ['一番上で', '一番(いちばん)上(うえ)で'],
+    ['次何を', '次(つぎ)何(なに)を'],
+    ['何なのか', '何(なん)なのか'],
+    ['どこから来られて', 'どこから来(こ)られて'],
+    ['彼が来ようが', '彼(かれ)が来(こ)ようが'],
+    ['夕食後に', '夕食(ゆうしょく)後(ご)に'],
+    ['この間、', 'この間(あいだ)、'],
+    ['人気者と', '人気(にんき)者(もの)と'],
+    ['雨が降りそうで', '雨(あめ)が降(ふ)りそうで'],
+    ['お腹が空いて', 'お腹(なか)が空(す)いて'],
+    ['絵を描いて', '絵(え)を描(か)いて'],
+    ['日本中で', '日本(にほん)中(じゅう)で'],
+    ['手を放して', '手(て)を放(はな)して'],
+    ['夜中に', '夜中(よなか)に'],
+    ['大勢で', '大勢(おおぜい)で'],
   ])('reads %s right', (text, notation) => {
     const ja = text === '行って' ? '駅に行って' : text
     expect(build('x', '^.', `${ja}寝た。`).ja.replace(/[【】]/g, '')).toBe(`${notation}寝(ね)た。`)
   })
 
+  it('reads 勝てっこない as one verb, which kuromoji takes for a noun and てる (issue #219)', () => {
+    expect(build('〜っこない', 'っこない', '絶対勝てっこないよ。').ja).toBe('絶対(ぜったい)【勝(か)てっこない】よ。')
+  })
+
   it.each([
     ['水をください。', 'polite'],
     ['行きませんでしたよね？', 'polite'],
+    ['遅れてすみません。', 'polite'],
+    ['先生が教えてくださる。', 'casual'],
     ['雨が降るだろう。', 'casual'],
     ['いい日ですね、今日は。', null],
   ])('%s is %s', (ja, style) => expect(styleOf(tokens(ja))).toBe(style))
@@ -66,6 +109,15 @@ describe('a question of Say It (issue #213)', () => {
   it('leaves out a sentence that has the pattern only inside another word', () => {
     expect(build('〜だけ', 'だけ', '鍵をいただけますか。')).toBeNull()
     expect(build('〜だけ', 'だけ', '見るだけです。').ja).toContain('だけ】')
+  })
+
+  it('leaves out a sentence that is not suited for every learner (issue #219)', () => {
+    expect([['生理がありません。', "I don't menstruate."], ['彼は亡くなった。', 'He committed suicide.'], ['生理学を勉強した。', 'I studied physiology.'], ['男女は平等だ。', 'The sexes are equal.']].map((s) => isUnsuited(...s))).toEqual([true, true, false, false])
+  })
+
+  it('leaves out a question that failed the AI check (issue #219)', async () => {
+    const make = (isDropped) => makeBuilder({ tokenize, highlightOf: () => [], align: (text) => text, isDropped })({ slug: 'x', pattern: '〜た', re: /た/ }, { id: 7, ja: '本を読んだり見た。', en: 'E.', others: [] })
+    expect([make((q) => q.tatoeba === 7), make((q) => q.tatoeba === 8)?.tatoeba]).toEqual([null, 7])
   })
 
   it('a pattern with no better sentence takes one with quotes', () => {

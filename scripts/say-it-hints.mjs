@@ -11,14 +11,15 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readDir } from './build-grammar-sentences.mjs'
 import { hash } from './build-jlpt.mjs'
+import { interchangeableSlugs } from './interchangeable.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
 import { NEVER_WRONG, sensesInEnglish, sensesOf } from './pattern-senses.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = join(root, 'data', 'say-it')
 
-/** The Interchangeable Patterns, as pairs of slugs. shortcut: empty until the checked list of issue #218; read that list here, and a hint never offers one. */
-export const INTERCHANGEABLE = []
+/** The Interchangeable Patterns (issue #218), as pairs of slugs. */
+export const INTERCHANGEABLE = interchangeableSlugs()
 
 /** The sentence without readings and marks. は(わ) and へ(え) are in the same notation. */
 export const plainText = (ja) => ja.replace(/\([^)]*\)|[【】]/g, '')
@@ -78,6 +79,17 @@ export function hintsFile(questions, patterns, wrongChoices) {
   return `{"patterns":{\n${names.join(',\n')}\n},"hints":{\n${Object.entries(hints).map(([slug, of]) => line(slug, of)).join(',\n')}\n}}\n`
 }
 
+/** Writes data/say-it/hints/ for the questions of data/say-it/. */
+export function writeHints(patterns, wrongChoices = makeHints(patterns)) {
+  mkdirSync(join(dataDir, 'hints'), { recursive: true })
+  for (const level of LEVELS) {
+    const questions = read(level)
+    writeFileSync(join(dataDir, 'hints', `${level.toLowerCase()}.json`), hintsFile(questions, patterns, wrongChoices))
+    const without = questions.filter((q) => !hintOf(q, wrongChoices)).length
+    console.log(`${level}: ${questions.length - without} hints; ${without} questions have fewer than 3 wrong patterns and get no hint.`)
+  }
+}
+
 function main() {
   const patterns = readPatterns(readDir(join(root, 'content', 'grammar')))
   const wrongChoices = makeHints(patterns)
@@ -91,13 +103,7 @@ function main() {
     }
     return
   }
-  mkdirSync(join(dataDir, 'hints'), { recursive: true })
-  for (const level of LEVELS) {
-    const questions = read(level)
-    writeFileSync(join(dataDir, 'hints', `${level.toLowerCase()}.json`), hintsFile(questions, patterns, wrongChoices))
-    const without = questions.filter((q) => !hintOf(q, wrongChoices)).length
-    console.log(`${level}: ${questions.length - without} hints; ${without} questions have fewer than 3 wrong patterns and get no hint.`)
-  }
+  writeHints(patterns, wrongChoices)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()
