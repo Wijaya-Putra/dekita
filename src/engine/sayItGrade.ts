@@ -96,7 +96,8 @@ const FIXED = new Set(['nomi-narazu', 'to-wa-ie', 'muki-muke', 'de-are-de-are-de
 const NOT_THE_MAIN = /\p{sc=Han}(?![はがをにもでとのへか])[ぁ-ん]|わけ|しょう|よう|はず|こと|ほか|どころ|しか|せい|おかげ|次第|限り/u
 
 function targetsOf(asked: Pick<Asked, 'ja'> & Naming, { words, rules }: SayItGrammar): Array<Target | null> {
-  const pieces = asked.ja.replace(PARTICLE, '$1').split(/[【】]/)
+  const marked = asked.ja.split(/[【】]/)
+  const pieces = marked.map((piece) => piece.replace(PARTICLE, '$1'))
   return pieces.flatMap((piece, i) => {
     if (i % 2 === 0) return []
     const parts = rubyParts(piece)
@@ -116,8 +117,8 @@ function targetsOf(asked: Pick<Asked, 'ja'> & Naming, { words, rules }: SayItGra
         form: formOf(main.forms, asked),
         tail: cut(parts, main.end),
         last: last !== main ? { found: last, form: formOf(last.forms, asked), before: cut(parts, main.end, last.start), after: cut(parts, last.end) } : undefined,
-        before: pieces.slice(0, i).join('') + cut(parts, 0, main.start),
-        after: pieces.slice(i + 1).join(''),
+        before: marked.slice(0, i).join('') + cut(parts, 0, main.start),
+        after: marked.slice(i + 1).join(''),
         text,
         notation: cut(parts, main.start, main.end),
       },
@@ -287,14 +288,55 @@ interface Verdict {
   end?: number
 }
 
-/** What the reply lost when it has the Word in another Form at the place of the Target Pattern. Null: the Forms say the same. */
-function compare(needed: WordForm, used: WordForm, neededText: string, word: Word, asked: Asked, whole = neededText): { result: 'wrong' | 'different'; note: string } | null {
+/** A part of the sentence as a RegExp that also takes it without its Particles は, が and を, or with another of them. In another voice they tell who does it, so they must stay. */
+const loose = (ja: string, sameVoice: boolean) =>
+  ja
+    .split(/(は\(わ\)|を|(?<=[)\p{sc=Han}\p{sc=Katakana}ー])[はが])/u)
+    .map((part, i) => (i % 2 === 0 ? source(part) : sameVoice ? '[はわがお]?' : { が: '[がお]', を: 'お?' }[part] ?? '[はわ]?'))
+    .join('')
+
+const TOPIC = /^.*?(?:は\(わ\)|(?<=[)\p{sc=Han}\p{sc=Katakana}ー])は)/u
+const PERSON = /(?:私|僕|俺|彼|彼女|君|あなた)(?:\([^)]*\))?(?:たち|ら)?は(?:\(わ\))?$/
+const I_AM = '(?:(?:私|わたし|僕|ぼく|俺|おれ)[はわ]?)?'
+
+/** True when the reply is the sentence but for the Form at start to end. Any other word can turn the meaning round: 年より若く見える is 年に見えない. */
+function onlyFormDiffers(reply: string, start: number, end: number, { before, after }: Target, sameVoice: boolean): boolean {
+  const topic = (sameVoice && TOPIC.exec(before)?.[0]) || ''
+  const lead = `(?:${loose(topic, true)})?${loose(before.slice(topic.length), sameVoice)}`
+  const rest = reply.slice(end)
+  return new RegExp(`^${I_AM}${lead}$`, 'u').test(reply.slice(0, start)) && ((END.test(rest) && !rest.includes('か')) || new RegExp(`^${loose(after, sameVoice)}$`, 'u').test(rest))
+}
+
+/** True when the Word without the Form of the pattern can still say the English: 走らない！ is also a command, and 何を食べますか also asks "what do you want to eat?". */
+function canDoWithout(needed: WordForm, used: WordForm, { en, pattern }: Asked, before: string): boolean {
+  if (needed.kind === 'volitional') return used.negative || isQuestion(en)
+  if (needed.kind === 'imperative' || ['naide-kudasai', 'te-wa-ikenai'].includes(pattern)) return !used.polite && !used.past && (used.negative || !needed.negative)
+  if (['potential', 'desire'].includes(needed.aux)) return isQuestion(en)
+  // 夕食はもう作りました is also "dinner has been made": a topic that is no person can be what the action is done to.
+  const topic = TOPIC.exec(before)?.[0]
+  return needed.aux === 'passive' && !!topic && !PERSON.test(topic)
+}
+
+/** A Word of the Target Pattern that the reply has in another Form. */
+interface Change {
+  word: Word
+  needed: WordForm
+  used: WordForm
+  neededText: string
+  /** “You used the dictionary form 使う.” */
+  usedText: string
+  /** The rest of the reply is the sentence. */
+  isOnly: boolean
+}
+
+/** What the reply lost with the other Form. Null: the Forms say the same. */
+function compare({ word, needed, used, neededText, usedText, isOnly }: Change, { before, text }: Target, asked: Asked): { result: 'wrong' | 'different'; note: string } | null {
   if (sameForm(needed, used)) return null
   const name = bare(asked.patternName)
-  const usedText = `You used ${aForm(used)} ${spell(used, neededText)}${meaningOf(word, used)}.`
+  const different = { result: 'different' as const, note: `${usedText} ${NOT_A_MISTAKE} The real sentence uses ${name}: ${text}.` }
+  if (!isOnly) return different
   const wrong = { result: 'wrong' as const, note: `${usedText} This sentence needs ${aForm(needed)} ${neededText}.` }
-  const lost = { result: 'wrong' as const, note: `${usedText} This sentence needs ${name}, ${aForm(needed)} ${neededText}.` }
-  const different = { result: 'different' as const, note: `${usedText} ${NOT_A_MISTAKE} The real sentence uses ${name}: ${whole}.` }
+  const lost = canDoWithout(needed, used, asked, before) ? different : { result: 'wrong' as const, note: `${usedText} This sentence needs ${name}, ${aForm(needed)} ${neededText}.` }
   if (used.aux || used.kind) {
     if (used.aux !== needed.aux || used.kind !== needed.kind) return different
   } else {
@@ -333,6 +375,8 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
   for (const { form: used, start, end } of usesOf(reply, target, grammar)) {
     const rest = reply.slice(end)
     const usedText = `You used ${aForm(used)} ${spell(used, neededText)}${meaningOf(word, used)}.`
+    const isOnly = (to: number, sameVoice = needed.aux === used.aux) => onlyFormDiffers(reply, start, to, target, sameVoice)
+    const change = { word, needed, used, neededText, usedText }
     const add = (verdict: Omit<Verdict, 'start' | 'end'> | null, to = end) => verdicts.push({ ...(verdict ?? { result: 'fine', note: '', style: styleNote(needed, used, neededText) }), start, end: to })
     const said =
       tail && sameForm(needed, used) && needed.polite === used.polite
@@ -368,14 +412,17 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
       if (!sameForm(needed, used)) {
         const sameKind = needed.kind === used.kind
         if (sameKind ? takesOnly && used.aux === needed.aux : !alsoReal(needed, used, plainTail, reply.slice(0, start))) add({ result: 'wrong', tried: true, note: `${usedText} ${name} needs ${aForm(needed)} ${neededText}.` })
-        else if (sameKind) add(compare(needed, used, neededText, word, asked, target.text), tailEnd)
+        else if (sameKind) add(compare({ ...change, isOnly: isOnly(tailEnd) }, target, asked), tailEnd)
         else add(different, tailEnd)
       } else if (lastUse) {
         const lastText = sayItText(tail).slice(sayItText(last!.before).length)
         // いけません is not "can't go" here.
         const own = (form: WordForm) => (last!.found.word.reading === 'いく' && form.aux === 'potential' ? { ...form, aux: '' } : form)
-        const verdict = compare(own(last!.form), own(lastUse.form), lastText, last!.found.word, asked, target.text)
-        verdicts.push({ ...(verdict ?? { result: 'fine', note: '', style: styleNote(own(last!.form), own(lastUse.form), lastText) }), start: end + lastUse.from, end: tailEnd })
+        const [lastNeeded, lastUsed] = [own(last!.form), own(lastUse.form)]
+        // Without its meaning: あげる after a te-form is not "to raise".
+        const lastSaid = `You used ${aForm(lastUsed)} ${spell(lastUsed, lastText)}.`
+        const verdict = compare({ word: last!.found.word, needed: lastNeeded, used: lastUsed, neededText: lastText, usedText: lastSaid, isOnly: isOnly(tailEnd, lastNeeded.aux === lastUsed.aux) }, target, asked)
+        verdicts.push({ ...(verdict ?? { result: 'fine', note: '', style: styleNote(lastNeeded, lastUsed, lastText) }), start: end + lastUse.from, end: tailEnd })
       } else add(null, tailEnd)
       continue
     }
@@ -408,8 +455,8 @@ function judge(reply: string, target: Target, asked: Asked, grammar: SayItGramma
     }
     if (!tail && sameForm(needed, used) && (goesOnAs(rest, target.after) || !GOES_ON.some(([ending, goesOn]) => ending.test(reply.slice(start, end)) && goesOn.test(rest)))) add(null)
     else if (!END.test(rest)) add(different)
-    else if (!tail) add(compare(needed, used, neededText, word, asked))
-    else if (!used.aux && isPlain(used) && NEEDED.has(asked.pattern) && !isPlain(needed)) add({ result: 'wrong', note: `${usedText} That leaves out ${name}, “${asked.patternMeaning}”: it needs ${aForm(needed)} ${neededText}.` })
+    else if (!tail) add(compare({ ...change, isOnly: isOnly(end) }, target, asked))
+    else if (!used.aux && isPlain(used) && NEEDED.has(asked.pattern) && !isPlain(needed) && isOnly(end) && !canDoWithout(needed, used, asked, target.before)) add({ result: 'wrong', note: `${usedText} That leaves out ${name}, “${asked.patternMeaning}”: it needs ${aForm(needed)} ${neededText}.` })
     else add(different)
   }
   const order = ['fine', 'wrong', 'different']
