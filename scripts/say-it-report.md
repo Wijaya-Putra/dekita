@@ -10,11 +10,11 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N2 | 123 | 88 | 105 | 474 | 0 |
 | N1 | 123 | 56 | 119 | 203 | 0 |
 
-Main words (main-words.mjs): 14175 in 7676 questions. 592 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 14176 in 7676 questions. 592 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
-- 796: the sentence failed the AI check
+- 797: the sentence failed the AI check
 - 552: the sentence has a number that kuromoji misreads
 - 167: the sentence is more than one sentence
 - 115: the sentence has quotes
