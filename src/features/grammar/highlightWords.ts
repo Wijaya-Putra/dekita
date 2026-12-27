@@ -68,6 +68,7 @@ export const NAMES: Record<string, string> = {
   '〜と相まって': '〜と相まって / 〜も相まって / 〜相まって',
   '〜といったらない': '〜といったらない / 〜ったらない / 〜ったらありゃしない',
   '〜や否や': '〜や否や / 〜や',
+  '〜ものだから / 〜もので': '〜ものだから / 〜ものですから / 〜もので',
 }
 
 /** The spellings of the same words: a pattern name uses one of them, a sentence may use another. */
