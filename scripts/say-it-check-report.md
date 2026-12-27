@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9675. Passed: 9675. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9686. Passed: 9686. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 11299. Failed: 1439. By fault: pattern 548, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
+Checked in all, with those that a later build changed or left out: 11310. Failed: 1439. By fault: pattern 548, english 282, words 282, reading 215, japanese 114, solvers 68, unsuitable 18, style 18, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1804. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1804.
+On the site: 1815. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1815.
 
-Judged in all: 2076. Refused: 260. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 24, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 2087. Refused: 260. By fault: words 82, solvers 68, reading 49, japanese 33, pattern 24, english 18, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 

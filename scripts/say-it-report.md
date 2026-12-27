@@ -8,9 +8,9 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1976 | 126 |
 | N2 | 123 | 123 | 0 | 1441 | 668 |
-| N1 | 123 | 123 | 13 | 1247 | 996 |
+| N1 | 123 | 123 | 8 | 1258 | 1007 |
 
-Main words (main-words.mjs): 20347 in 9675 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20378 in 9686 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜こととて (5), 〜ゆえ(に) (6), 〜たりとも (7), 〜めく (8), 〜ないまでも (8), 〜を皮切りに (8), 〜てはばからない (8), 〜手前 (8), 〜といえども (8), 〜ともあろう (8), 〜ことなしに (9), 〜ないものでもない (9), 〜を禁じ得ない (9)
+- N1: 〜ゆえ(に) (6), 〜たりとも (7), 〜を皮切りに (8), 〜てはばからない (8), 〜手前 (8), 〜といえども (8), 〜ともあろう (8), 〜を禁じ得ない (9)
 
 ## N5
 
@@ -462,18 +462,13 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
-| 〜こととて | koto-tote | 0 | 0 | 5 |
 | 〜ゆえ(に) | yue-ni | 5 | 2 | 4 |
 | 〜たりとも | tari-tomo | 6 | 1 | 6 |
-| 〜めく | meku | 2 | 1 | 7 |
-| 〜ないまでも | nai-made-mo | 0 | 0 | 8 |
 | 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 8 |
 | 〜てはばからない | te-habakaranai | 0 | 0 | 8 |
 | 〜手前 | temae | 0 | 0 | 8 |
 | 〜といえども | to-iedomo | 0 | 0 | 8 |
 | 〜ともあろう | tomo-arou | 0 | 0 | 8 |
-| 〜ことなしに | koto-nashi-ni | 0 | 0 | 9 |
-| 〜ないものでもない | nai-mono-de-mo-nai | 0 | 0 | 9 |
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
 | 〜ばこそ | ba-koso | 1 | 1 | 9 |
@@ -501,14 +496,19 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜きっての | kitte-no | 0 | 0 | 10 |
 | 〜極まる / 〜極まりない | kiwamaru-kiwamari-nai | 3 | 3 | 7 |
 | 〜ことこの上ない | koto-kono-ue-nai | 0 | 0 | 10 |
+| 〜ことなしに | koto-nashi-ni | 0 | 0 | 10 |
+| 〜こととて | koto-tote | 0 | 0 | 10 |
 | 〜までだ / 〜までのことだ | made-da-made-no-koto-da | 8 | 8 | 2 |
 | 〜まじき | majiki | 0 | 0 | 10 |
 | 〜まみれ | mamire | 10 | 9 | 1 |
+| 〜めく | meku | 2 | 1 | 9 |
 | 〜もさることながら | mo-saru-koto-nagara | 1 | 1 | 9 |
 | 〜ものを | mono-o | 0 | 0 | 10 |
 | 〜んばかり | n-bakari | 4 | 3 | 7 |
 | 〜んがため(に) | n-ga-tame-ni | 0 | 0 | 10 |
 | 〜ながらに / 〜ながらの | nagara-ni-nagara-no | 6 | 5 | 5 |
+| 〜ないまでも | nai-made-mo | 0 | 0 | 10 |
+| 〜ないものでもない | nai-mono-de-mo-nai | 0 | 0 | 10 |
 | 〜ないとも限らない | nai-to-mo-kagiranai | 0 | 0 | 10 |
 | 〜なくして(は) | nakushite-wa | 3 | 3 | 7 |
 | 〜ならでは | nara-de-wa | 2 | 2 | 8 |
