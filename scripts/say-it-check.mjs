@@ -257,6 +257,20 @@ function storeSample(sample, store) {
   return rows
 }
 
+/** The AI-written questions (issue #227): what the judge and the solvers said. */
+function writtenReport(items, store) {
+  const all = Object.values(store).filter((r) => / ai-[0-9a-f]{8}$/.test(r.key))
+  if (!all.length) return []
+  const failed = all.filter((r) => r.faults)
+  const shipped = items.filter(({ question }) => isWritten(question))
+  return [
+    '## AI-written questions', '',
+    `On the site: ${shipped.length}. With a passed judge and 3 passed solvers (${SOLVERS.join(', ')}): ${shipped.filter(({ question }) => passed(question, store)).length}.`, '',
+    `Judged in all: ${all.length}. Refused: ${failed.length}. By fault: ${countOf(failed.flatMap((r) => r.faults)).map(([name, n]) => `${name} ${n}`).join(', ') || 'none'}. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.`, '',
+    'The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.', '',
+  ]
+}
+
 function writeReport(items, store) {
   const cell = (text) => String(text).replace(/\|/g, '/').replace(/\n/g, ' ')
   const results = Object.values(store)
@@ -281,8 +295,9 @@ function writeReport(items, store) {
     'The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.', '',
     '## How well the AI judges', '',
     'On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) were found with 1, 40 and 120 questions in one call. Of 16 good questions, 0 or 1 was refused: the one with 乞食, a word that many Japanese media avoid. Of the sample, 33 failed and 29 passed questions were asked again one by one: 31 of the 33 failed again, and all 29 passed again. So many questions in one call are judged as well as one.', '',
+    ...writtenReport(items, store),
     '## Questions that failed', '', 'The build leaves these out.', '',
-    '| Grammar Pattern and Tatoeba ID | Fault | Reason |', '|---|---|---|', ...failed.map((r) => `| ${cell(r.key)} | ${r.faults.join(', ')} | ${cell(r.why)} |`),
+    '| Grammar Pattern and sentence ID | Fault | Reason |', '|---|---|---|', ...failed.map((r) => `| ${cell(r.key)} | ${r.faults.join(', ')} | ${cell(r.why)} |`),
   )
   writeFileSync(reportPath, lines.join('\n') + '\n')
 }
@@ -312,7 +327,7 @@ async function main(args) {
       const judged = await checkAll(written, store, { ask, by: MODEL, prompt: writtenPrompt, save })
       say('AI-written: judged', judged.checked, judged)
       const solved = judged.stopped ? { asked: 0, left: written.length, stopped: null } : await solveAll(withChoices(written), store, { ask: askSolver, save: () => saveStore(store) })
-      say(`AI-written ($${solverCost.toFixed(2)}): solved`, solved.asked, solved)
+      say(`AI-written ($${solverCost.toFixed(2)}): asked the solvers about`, solved.asked, solved)
       run.left += judged.left + solved.left
     }
     if (args.includes('--sample') && !run.left) console.log(needsFullCheck(storeSample(chosen, store)) ? 'All questions need the check.' : 'The other questions do not need the check.')

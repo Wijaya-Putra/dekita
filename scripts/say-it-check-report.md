@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 7540. Passed: 7540. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 7670. Passed: 7670. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 8795. Failed: 1124. By fault: pattern 501, english 254, words 192, reading 154, japanese 75, style 18, unsuitable 16.
+Checked in all, with those that a later build changed or left out: 8944. Failed: 1143. By fault: pattern 504, english 257, words 197, reading 156, japanese 78, style 18, unsuitable 16, solvers 4, level 1.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -28,11 +28,19 @@ The AI checks the Japanese, the English, the readings, the Target Pattern, the s
 
 On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) were found with 1, 40 and 120 questions in one call. Of 16 good questions, 0 or 1 was refused: the one with 乞食, a word that many Japanese media avoid. Of the sample, 33 failed and 29 passed questions were asked again one by one: 31 of the 33 failed again, and all 29 passed again. So many questions in one call are judged as well as one.
 
+## AI-written questions
+
+On the site: 130. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 130.
+
+Judged in all: 149. Refused: 19. By fault: words 5, solvers 4, english 3, japanese 3, pattern 3, reading 2, level 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+
+The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
+
 ## Questions that failed
 
 The build leaves these out.
 
-| Grammar Pattern and Tatoeba ID | Fault | Reason |
+| Grammar Pattern and sentence ID | Fault | Reason |
 |---|---|---|
 | ageru-kureru-morau 1680712 | japanese | 電子読本 is not a natural word for an eReader; Japanese says 電子書籍リーダー. |
 | aida-aida-ni 10191514 | pattern | 間に here means physically between people, not while or during. |
@@ -144,6 +152,8 @@ The build leaves these out.
 | de-gozaimasu 11557405 | reading, words | 料理人 is read りょうりにん, not りょうりじん, and 料理 here means dishes, not cooking. |
 | de-gozaimasu 11561274 | english | "In the floor below ground level" is not correct English; it should be "on the first basement floor". |
 | de-gozaimasu 3450257 | words | いたす does not mean "to do" here, because といたしまして is a set phrase meaning "as". |
+| de-gozaimasu ai-6e24f2f3 | level | 満席 and 申し訳ございません are clearly harder than N4. |
+| de-gozaimasu ai-854089cd | english | "How may I help you?" is not in the Japanese, which only says "Yes, this is the front desk." |
 | de-means 10586066 | english | The Japanese only says カード, which with 遊ぶ is naturally understood as playing or game cards, not a credit card. |
 | de-mo-suggestion 12593234 | pattern | 生でも means "even raw", not a softened suggestion. |
 | de-mo-suggestion 1488026 | pattern | どんな天気でも means "no matter what the weather", not a softened suggestion. |
@@ -258,6 +268,7 @@ The build leaves these out.
 | hodo-wa-nai 9963867 | pattern | 昔ほど怖くはない is the plain comparison "not as scary as before", not "nothing is as ... as". |
 | hou-ga-ii 188744 | reading | 止めた meaning "give up (smoking)" is read やめた, not とめた. |
 | hou-ga-ii 199061 | pattern | 安いほうがいい here states a preference for the cheaper one, not the advice "had better; should". |
+| ippou-de ai-8e1f9d83 | words | 大変 here means "hard, tough", not "very". |
 | ka-embedded-question 10607393 | pattern, style | 何か here means "something", not an embedded question, and 知ってるんでしょ is casual speech. |
 | ka-embedded-question 158162 | pattern | 何か here means "something", not an embedded question. |
 | ka-embedded-question 188069 | pattern | 何か here means "anything/something", not an embedded question. |
@@ -288,6 +299,10 @@ The build leaves these out.
 | kanenai 11623841 | reading | 大事になる in the sense of becoming a serious matter is read おおごと, not だいじ. |
 | kara-from 201016 | reading | 来られましたか is read こられましたか, not きたられましたか. |
 | kara-from 213755 | english | そこから means "from there", but the English says "from here". |
+| kara-ni-kakete ai-6ee57b08 | words | 雨 means "rain"; only the whole phrase 雨の日 means "rainy day". |
+| kara-ni-kakete ai-a464a02f | solvers | haiku picked 〜にわたって, 〜まで（until） |
+| kara-ni-kakete ai-b5259204 | solvers | opus picked 〜まで（until）, 〜から（from）, 〜にわたって |
+| kara-ni-kakete ai-f8fe322d | english, words | ずっと here means "continuously, all the time", not "all the way" across an area. |
 | kara-reason 10699199 | pattern | いいから is a set phrase meaning "never mind that, just do it", not a reason clause. |
 | kara-reason 10790123 | pattern | だから here is a set conjunction in the retort "so what?", not から giving a reason. |
 | kara-reason 11053698 | words | 巣ごもり here means staying at home, not "to nest". |
@@ -339,6 +354,7 @@ The build leaves these out.
 | koso 10508875 | english | The Japanese says "I'm the one who wants to know", which a learner could not reach from "You tell me". |
 | koso 10677081 | english | The Japanese means "I am who I am because of my hardships", which "I am my struggles" does not convey. |
 | koso 1790069 | english | 必要な事 means "necessary things", not "important things", so the English changes the meaning. |
+| koto-da ai-360c6ed8 | japanese | 間に合いたいなら is unnatural because 間に合う is not a controllable action; 遅れたくないなら is what people say. |
 | koto-ga-aru 11532936 | pattern | こんなこと is a noun phrase meaning "this kind of thing" with ある meaning happen, not a verb plus ことがある. |
 | koto-ga-dekiru 11900727 | pattern | Here こと is the noun "things" in やりたいこと plus ができる, not the verb + ことができる ability pattern. |
 | koto-ga-dekiru 2110635 | japanese, words | 貸してくれることができる is unnatural because くれる does not combine with ことができる, and 貸す means "to lend", not "to hand". |
@@ -508,6 +524,7 @@ The build leaves these out.
 | na-prohibition 195802 | pattern | The な in 無理ですな is a sentence-ending particle like ね, not a prohibition. |
 | nado 148832 | pattern | など here is the dismissive/emphatic use with a negative ("never any such thing as"), not "etc.; such as". |
 | nado 3464951 | words | 山 here is part of 山ほど ("heaps of"), and it never means "forest". |
+| nado ai-81f923f1 | japanese | 祭りには歌や踊りなどがあります sounds like a textbook; a speaker would say something like お祭りでは歌や踊りなどが楽しめます. |
 | nagara 10697620 | reading, words | 駄弁った is the verb 駄弁る, read だべった (not だべんった) and meaning to chat, not the noun だべん 'foolish tale'. |
 | nagara 11029781 | pattern | いいながら is the concessive ながら (although I say), not two actions done at the same time. |
 | nagara 2561738 | pattern | 恥ずかしながら is a set phrase meaning 'though I'm embarrassed to say', not two actions at the same time. |
@@ -520,6 +537,7 @@ The build leaves these out.
 | nai 2432348 | pattern | The ない in 危ない is part of the i-adjective itself, not the plain negative of a verb. |
 | nai-kagiri 1058312 | words | 聞く耳 in 聞く耳を持たない means willingness to listen, not "acute ear". |
 | nai-kagiri 1650127 | words | 連絡 means contact or getting in touch, not "meeting". |
+| nai-koto-wa-nai ai-3fd10034 | reading | 辛い means spicy here and must be read からい, not つらい. |
 | nai-to-ikenai-nakucha 11064137 | english | The English says "together", but the Japanese has no 一緒に or similar word. |
 | nai-to-ikenai-nakucha 182600 | english | "Make some time" reads as setting time aside, while the Japanese means "we have to hurry and go". |
 | nai-to-ikenai-nakucha 5065477 | english | The Japanese means "I have to work again", but "I can't not work again" reads as "I can't be without work again". |
@@ -585,6 +603,10 @@ The build leaves these out.
 | ni-shitagatte 2226031 | pattern | 従ってさえいれば is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 2904879 | pattern | 従っているだけ is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 3179571 | pattern | 従っておけばよかった is the main verb 従う with ておく, not the adverbial pattern 〜に従って. |
+| ni-shite-mo ai-4b2071d5 | pattern | 子どもにしても reads as 'children too' or 'from the child's standpoint', and a native speaker would say 子どもでも for 'even a child'. |
+| ni-shite-mo ai-75c36cb2 | pattern | For wanting to try despite possible failure, a native speaker would say 失敗してもいいから or たとえ失敗しても, not 失敗するにしても. |
+| ni-shite-mo ai-b17efdeb | solvers | sonnet picked 〜にしても, 〜にしろ / 〜にせよ, 〜とすれば / 〜としたら |
+| ni-shite-mo ai-da6238c7 | pattern | For refusing to buy too many just because they are cheap, a native speaker would say 安くても or 安いからって, not 安いにしても. |
 | ni-shite-wa 10982597 | pattern | This is 蔑ろにする plus the prohibition 〜てはいけない, not 〜にしては meaning 'for (considering)'. |
 | ni-shite-wa 144802 | pattern | This is あてにする plus the prohibition 〜てはいけない, not 〜にしては meaning 'for (considering)'. |
 | ni-shite-wa 149863 | pattern | This is 人のせいにする plus the prohibition 〜てはいけない, not 〜にしては meaning 'for (considering)'. |
@@ -845,6 +867,7 @@ The build leaves these out.
 | tari-tomo 11919535 | words | 負わす with 怪我 means "to inflict (an injury)", not "to impose". |
 | tari-tomo 205938 | pattern | The marked words are ゆったりと plus もたれかかった (leaned back), not the pattern 〜たりとも. |
 | tatte-datte 164755 | english | The Japanese means 'No matter how I think about it, I don't understand', not 'I don't know what to think'. |
+| tatte-datte ai-3f6605eb | words | 間に合う means 'to be in time' here, not 'to make do'. |
 | te 10014748 | pattern | トムって is the casual topic marker って after a noun, not the て-form of a verb. |
 | te 10899514 | english, pattern | The Japanese says 'I will return the book tomorrow without forgetting', not a reminder to someone else, and 忘れないで is 〜ないで (without doing), not linking 〜て. |
 | te 11018024 | pattern | 行かなきゃいけないんで is 'must' plus the reason marker んで (ので), not the て-form linking actions. |
@@ -984,6 +1007,8 @@ The build leaves these out.
 | to-wa-ie 10644033 | english | "Anyway" does not express the concessive とは言え, which means "that said" or "even so". |
 | to-with 10680245 | pattern | The marked word ずっと is an adverb meaning 'all the time', not a noun plus the particle と. |
 | to-with 12003526 | pattern | The marked word ずっと is an adverb meaning 'all the time', not a noun plus the particle と. |
+| toka-hearsay ai-1e8a32db | solvers | haiku picked 〜そうだ（hearsay）, 〜って |
+| toka-hearsay ai-b1be327c | japanese, english | もうすぐ閉まる normally means the shop is about to close for the day, while closing down for good would be 閉店する, なくなる or つぶれる. |
 | toka-toka 191581 | japanese, reading, pattern | The text is garbled with stray punctuation, 脚 is given the reading の instead of あし, and the marked words are broken fragments with only one とか. |
 | toka-toka 3255973 | reading | 初見 meaning sight reading is read しょけん, not はつみ. |
 | toki 10212316 | english | "Came out of my shell" is too free for 心を開きました (opened my heart), so a learner could not reach this Japanese from it. |
@@ -1044,6 +1069,8 @@ The build leaves these out.
 | wa-tomokaku 183637 | words | いい子 refers to a woman here, so "good boy" is wrong. |
 | wake-da 10979901 | pattern | できるわけねぇ is わけがない (no way that), not わけだ. |
 | wake-da 2747621 | pattern | んなわけねー is わけがない (no way that), not わけだ. |
+| wake-da ai-1ccb9f76 | words | the word here is the adverb どうりで, meaning "no wonder", not a noun どうり meaning "reason". |
+| wake-da ai-6cdb9542 | reading | 入れなかった here means "couldn't enter" and must be read はいれなかった, not いれなかった. |
 | wake-de-wa-nai 1172805 | reading | 類い is read たぐい, not るいい. |
 | wake-de-wa-nai 149166 | english | "Doesn't see anybody" means he sees no one, but the Japanese means he doesn't see just anybody. |
 | wake-de-wa-nai 217739 | english | "All these eggs are not fresh" reads as "none are fresh", but the Japanese means "not all of these eggs are fresh". |

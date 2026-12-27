@@ -80,6 +80,7 @@ Known limit: the site can miss a mistake outside the Target Pattern.
 | N1 | 123 | 2 | 117 |
 
 - For the rare patterns, write sentences with AI in advance and ship only those that pass the AI check of ADR 0006. This comes last.
+- An AI-written sentence fills a place only where a pattern has fewer than 10 real ones. The result calls it "The example sentence", with "Written by AI" in place of the Tatoeba source.
 - The list of Interchangeable Patterns is content and has its own AI check: `scripts/interchangeable-patterns.mjs` has the pairs, their limits and the rules, and `scripts/interchangeable-report.md` the results. A pair that depends on the sentence is left out, or has a limit that a script can check. A pair that fails is dropped.
 - An expression that is not one of the 526 Grammar Patterns, such as 〜かも or 〜てもらえませんか, can be on the list only as another way to say a Grammar Pattern. It passes the same check, the note names it, and it is never a Target Pattern or a choice of a hint. 〜てもかまわない needs no such rule: it is a Grammar Pattern (〜ても構わない).
 

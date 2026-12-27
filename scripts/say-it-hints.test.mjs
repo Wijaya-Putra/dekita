@@ -62,11 +62,11 @@ describe('the shipped hints', () => {
       const file = `${level.toLowerCase()}.json`
       const { hints } = JSON.parse(read('hints', file))
       return JSON.parse(read(file)).questions.flatMap((q) => {
-        const slugs = hints[q.pattern]?.[q.tatoeba] ?? []
+        const slugs = hints[q.pattern]?.[q.tatoeba ?? q.id] ?? []
         const wrong = slugs.filter((slug) => slug !== q.pattern)
         const texts = [q.ja, ...q.others].map(plainText)
         const good = new Set(slugs).size === 4 && wrong.length === 3 && !wrong.some((slug) => texts.some((text) => bySlug[slug].re.test(text)))
-        return good ? [] : [`${q.pattern} ${q.tatoeba}`]
+        return good ? [] : [`${q.pattern} ${q.tatoeba ?? q.id}`]
       })
     })
     expect(bad).toEqual([])
