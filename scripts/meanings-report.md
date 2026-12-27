@@ -2,7 +2,7 @@
 
 Written by scripts/meanings-check.mjs. Do not edit by hand.
 
-The list has 243 English words, in 285 places of a sentence, with 628 meanings. Passed: 625. Not passed: 3.
+The list has 243 English words, in 285 places of a sentence, with 628 meanings. Passed: 628. Not passed: 0.
 
 The AI sees the Japanese word, its label, the other meanings beside it, and one or two sentences that the code of the site built. It does not see every sentence that a learner can type. No native speaker checked its verdicts.
 
@@ -64,8 +64,8 @@ Each was taken out of the list as it stood.
 | hard 大変だ | words | 厳しい, given as also written, means harsh or severe, not that something takes a lot of effort. |
 | heart 胸 | words | English "heart" does not mean the chest, and 胸が痛む here expresses the same feeling as 心が痛む, so the label misleads. |
 | hold 押さえる | words | 抑える means to suppress or restrain (a feeling, a cost), not to hold an object so that it does not move. |
-| hold 持つ | words, japanese | 抱える means to hold in the arms, not in the hand, and "Hold the door" is naturally ドアを押さえて, not ドアを持って. |
 | hold 持つ | words | 保持する means to retain or maintain something, not simply to hold it in your hand. |
+| hold 持つ | words, japanese | 抱える means to hold in the arms, not in the hand, and "Hold the door" is naturally ドアを押さえて, not ドアを持って. |
 | iron アイロン | words | "I need iron" without an article cannot mean the appliance, which would need "an iron". |
 | iron 鉄 | words | 鉄分 means iron as a nutrient or iron content, not the metal itself. |
 | italian イタリア料理 | words | 和食 and 日本食 mean Japanese food and 中国料理 means Chinese food, not Italian food. |
