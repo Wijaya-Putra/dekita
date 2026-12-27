@@ -2,7 +2,7 @@
 
 Written by scripts/english-phrases.mjs. Do not edit by hand. The rules of the list are in [english-phrase-list.mjs](english-phrase-list.mjs).
 
-Phrases on the site: 316. Links from a phrase to a Grammar Pattern: 830, failed and dropped: 191. Tests for lost grammar: 76, on the site: 31, failed the AI check: 38. Without a result, so not on the site: 0. No native speaker checked the verdicts.
+Phrases on the site: 318. Links from a phrase to a Grammar Pattern: 832, failed and dropped: 191. Tests for lost grammar: 76, on the site: 31, failed the AI check: 39. Without a result, so not on the site: 0. No native speaker checked the verdicts.
 
 | Level | Grammar Patterns | With a phrase | Without, by rule 2 | Without, because the links failed |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | She must have forgotten our meeting. | 57 | 6 (10.5%) | passed | no |
 | You don't have to come tomorrow. | 247 | 11 (4.5%) | passed | yes |
 | You must not smoke in this room. | 53 | 4 (7.5%) | passed | yes |
-| I should have studied more. | 79 | 12 (15.2%) | passed | no |
+| I should have studied more. | 77 | 10 (13.0%) | english: in everyday exclamations of the same shape as "You should have seen the film", such as "You should have seen his face!", the words express amazement and not regret or blame, and the normal translation 彼の顔を見せたかったよ has none of the texts. | no |
 | I shouldn't have said that. | 51 | 4 (7.8%) | passed | yes |
 | You had better stay home today. | 189 | 5 (2.6%) | passed | yes |
 | It's okay to eat in this room. | 65 | 0 (0.0%) | passed | yes |

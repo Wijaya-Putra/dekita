@@ -51,14 +51,17 @@ function sentenceFinder(sentences: RealSentence[]) {
   /** One common word, such as "day", does not make two sentences alike. */
   const isRare = (word: string) => count.get(word)! <= Math.max(1, sentences.length * 0.01)
 
-  return (english: string, wanted: Map<string, number>) => {
-    const own = wordsOf(english)
+  /** topic: the English without the words of its grammar. */
+  return (english: string, topic: string, wanted: Map<string, number>) => {
+    const all = wordsOf(english)
+    const about = wordsOf(topic)
     const scored = sentences.flatMap((sentence, i) => {
       if (plainQuotes(sentence[0]).toLowerCase() === english.toLowerCase()) return [{ sentence, like: 100, same: 0 }]
-      const shared = [...words[i]].filter((word) => own.has(word))
+      const same = wanted.get(sentence[3]) ?? 0
+      // The words of the grammar help only among sentences with that grammar: "in order to" is not about an order.
+      const shared = [...words[i]].filter((word) => (same ? all : about).has(word))
       const isLike = shared.length > 1 || shared.some(isRare)
       const like = isLike ? shared.reduce((sum, word) => sum + weight(word), 0) / Math.sqrt(1 + words[i].size / 4) : 0
-      const same = wanted.get(sentence[3]) ?? 0
       return like || same ? [{ sentence, like, same }] : []
     })
     // A word that both sentences have also helps to choose between sentences with the same pattern. The shorter one is easier to compare.
@@ -81,10 +84,12 @@ export function makeFromEnglish({ patterns, phrases, sentences }: EnglishData): 
   return (english) => {
     const found = findPhrases(english)
     const textOf = ({ marks }: FoundPhrase) => marks.map(([start, end]) => english.slice(start, end)).join(' … ')
+    /** Only a phrase inside a sentence can be lost, not a phrase that stands alone. */
     const isWhole = (one: FoundPhrase) => {
       const marked = one.marks.reduce((sum, [start, end]) => sum + (english.slice(start, end).match(/[\w']+/g)?.length ?? 0), 0)
       return (english.match(/[\w'’]+/g)?.length ?? 0) - marked >= 2
     }
+    const topic = found.flatMap(({ marks }) => marks).reduce((text, [start, end]) => text.slice(0, start) + ' '.repeat(end - start) + text.slice(end), english)
     // The first pattern of every phrase, then the second ones: each phrase gets its turn.
     const ranked = new Map<string, number>()
     for (const { phrase } of found) for (const [i, slug] of phrase.patterns.entries()) ranked.set(slug, Math.min(ranked.get(slug) ?? 99, i + (COMMON.has(slug) ? 1.5 : 0)))
@@ -92,7 +97,7 @@ export function makeFromEnglish({ patterns, phrases, sentences }: EnglishData): 
     return {
       phrases: found,
       patterns: known([...ranked].sort(([, a], [, b]) => a - b).map(([slug]) => slug)),
-      sentences: findSentences(english, new Map([...ranked].map(([slug, rank]) => [slug, 1 / (1 + rank)]))),
+      sentences: findSentences(english, topic, new Map([...ranked].map(([slug, rank]) => [slug, 1 / (1 + rank)]))),
       lostIn: (japanese) =>
         found
           .filter((one) => one.phrase.sure && isWhole(one) && !new RegExp(one.phrase.sure).test(japanese))

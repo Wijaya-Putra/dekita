@@ -161,6 +161,15 @@ describe('How do I say…?: real sentences like yours (issue #224)', () => {
     expect(screen.queryByRole('region', { name: 'Grammar in your sentence' })).toBeNull()
   })
 
+  it('does not take the words of the grammar for the topic', async () => {
+    const phrases = FILES['phrases.json'] as { phrases: object[] }
+    FILES['phrases.json'] = { ...phrases, phrases: [...phrases.phrases, { en: 'as beautiful as', patterns: [] }] }
+    render(<HowDoISay translator={standIn({}, 'unsupported').translator} />)
+    await ask('as beautiful as')
+    FILES['phrases.json'] = phrases
+    expect(screen.queryByRole('region', { name: 'Real sentences like yours' })).toBeNull()
+  })
+
   it('asks for a shorter part when nothing matches and there is no translator', async () => {
     render(<HowDoISay translator={standIn({}, 'unsupported').translator} />)
     await ask('Zebras yawn')
