@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest'
+import type { Sentence } from './sentence'
+import { AFTER_TE, FIXED, HELPERS, NI_VERBS } from './grammarWords'
+import { buildNounRows, buildReadingData } from './readingData'
+import { readSentence } from './sentence'
+import type { Splitter } from './splitter'
+import { browserSplitter } from './splitter'
+
+const data = buildReadingData()
+const rows = buildNounRows()
+const read = (japanese: string, english = '', split: Splitter = browserSplitter): Sentence => readSentence(japanese, english, data, rows, split)
+const parts = (japanese: string, english?: string) => read(japanese, english).explanation.parts
+const texts = (japanese: string) => parts(japanese).map((part) => part.text)
+const part = (japanese: string, text: string, english?: string) => parts(japanese, english).find((one) => one.text === text)!
+const why = (japanese: string, text: string) => part(japanese, text).why.join(' ')
+
+describe('How a Machine Translation is built (issue #222)', () => {
+  it('explains the sentence of the ticket: な after 綺麗, の after 年上, が before 好き', () => {
+    const { parts, patterns } = read('綺麗な年上の女性が好きです。', 'I like pretty older women.').explanation
+    expect(parts.map(({ text, meaning }) => [text, meaning])).toEqual([
+      ['綺麗な', 'pretty or clean'],
+      ['年上の', 'older; senior'],
+      ['女性', 'woman; female'],
+      ['が好きです', 'to like'],
+    ])
+    expect(parts[0].why.join(' ')).toContain('綺麗 is a な-adjective, so it takes な before a noun.')
+    expect(parts[1].why).toEqual(['年上 is a noun, so it takes の before another noun.'])
+    expect(parts[2].why).toEqual([])
+    expect(parts[3].why.join(' ')).toContain('The person or thing that you like takes が, not を.')
+    expect(patterns).toContainEqual(expect.objectContaining({ slug: 'ga-suki-ga-kirai', level: 'N5' }))
+  })
+
+  it('covers the whole sentence, whatever the browser cuts', () => {
+    const japanese = '母が私に部屋を掃除させてくれました。'
+    for (const split of [browserSplitter, (text: string) => [...text], (text: string) => [text]]) {
+      const all = read(japanese, '', split).explanation.parts
+      expect(all.map(({ text }) => text)).toEqual(['母が', '私に', '部屋を', '掃除させて', 'くれました'])
+      for (const { text, start, end } of all) expect(japanese.slice(start, end)).toBe(text)
+    }
+  })
+
+  it.each([
+    ['部屋を掃除させてください。', '掃除させて', '掃除させて is the causative te-form of 掃除する.'],
+    ['昨日は眠れなかった。', '眠れなかった', '眠れなかった is the potential past negative Form of 眠る: “could not ~”. It is made in steps: 眠る → 眠れる (potential) → 眠れなかった.'],
+    ['空を飛べたらいいな。', '飛べたら', '飛べたら is the potential conditional Form of 飛ぶ.'],
+    ['この本を返さなければならない。', '返さなければならない', '返さなければならない is the obligation Form of 返す: “must ~”.'],
+    ['本を読んでいました。', '読んでいました', '読んでいました is the polite progressive past Form of 読む'],
+  ])('explains a Form that Practice does not ask: %s', (japanese, text, reason) => {
+    expect(why(japanese, text)).toContain(reason)
+  })
+
+  it('gives both Forms when one spelling is two of them', () => {
+    expect(why('写真が見られる。', '見られる')).toBe('見られる can be the potential (“can ~”) or the passive (“is ~ed”) of 見る.')
+  })
+
+  it.each([
+    ['お金はないが、本を買う。', 'が', 'が after a whole sentence means “but”, or leads to the next one.'],
+    ['犬が庭にいる。', '庭に', 'に marks where something or somebody is, with いる.'],
+    ['電車で東京に行く。', '電車で', 'で marks how you travel, before 行く.'],
+    ['公園で遊ぶ。', '公園で', 'で marks the place where it happens.'],
+    ['先生に叱られた。', '先生に', 'With the passive 叱られた, に marks who or what does it.'],
+    ['家を出る。', '家を', 'With 出る, を marks what you leave.'],
+    ['明日来ると思う。', 'と', 'と marks what somebody says or thinks, before 思う.'],
+  ])('tells the use of a Particle at its place: %s', (japanese, text, reason) => {
+    expect(why(japanese, text)).toBe(reason)
+  })
+
+  it('gives no reason for a Particle when the sentence does not tell its use, but links to its page', () => {
+    const one = part('息子に傘を選ぶ。', '息子に')
+    expect(one).toMatchObject({ meaning: 'son', why: [], link: { href: '/particles/ni', text: 'に has more than one use' } })
+  })
+
+  it('chooses the meaning of a noun that the English of the learner has', () => {
+    expect(part('主人が来た。', '主人が', 'My husband came.').meaning).toContain('husband')
+  })
+
+  it('names only Grammar Patterns that are there, with their pages', () => {
+    const slugs = (japanese: string) => read(japanese).explanation.patterns.map(({ slug }) => slug)
+    expect(slugs('雨が降るかもしれない。')).toContain('kamo-shirenai')
+    expect(slugs('日本語を話すことができる。')).toContain('koto-ga-dekiru')
+    // らしい in 素晴らしい, だけ in だけど and は in ではない are no patterns.
+    expect(slugs('素晴らしい本だ。')).not.toContain('rashii')
+    expect(slugs('雪だけど行く。')).not.toContain('dake')
+    expect(slugs('本ではない。')).not.toContain('wa')
+  })
+
+  it('has a page for every Grammar Pattern that a small word names', () => {
+    const known = new Set(data.patterns.map(({ slug }) => slug))
+    const named = [...Object.values(FIXED), ...Object.values(AFTER_TE), ...Object.values(HELPERS)].map(({ slug }) => slug).concat(NI_VERBS.map(([, , slug]) => slug))
+    expect(named.filter((slug) => slug && !known.has(slug))).toEqual([])
+  })
+})
+
+describe('Japanese that is wrong or that the site does not know (issue #222)', () => {
+  it('warns of a Form that does not exist and gives the right one', () => {
+    const one = part('明日、この本を返しなければならない。', '返しなければならない')
+    expect(one.warning).toContain('返しなければならない is not a Form of 返す.')
+    expect(one.warning).toContain('The right Form is 返さなければならない.')
+    expect(one.why).toEqual([])
+  })
+
+  it('warns of a word that no list has, with no meaning and no reason', () => {
+    for (const [japanese, text] of [['部屋が沈くなる。', '沈く'], ['仕事を変えよいと思う。', '変えよいと'], ['この駅で迷気になる。', '迷気に']]) {
+      const one = part(japanese, text)
+      expect(one.meaning).toBe('')
+      expect(one.warning).toMatch(/^The site does not know /)
+      expect(one.why.join(' ')).not.toMatch(/ Form of | is a noun/)
+    }
+  })
+
+  it('says that an unknown word in katakana can be a name', () => {
+    const one = part('トムは学生です。', 'トムは')
+    expect(one).toMatchObject({ meaning: '', note: 'The site does not have トム. It can be a name.' })
+    expect(one.warning).toBeUndefined()
+  })
+
+  it('has no warning in right sentences', () => {
+    for (const japanese of ['飲めない。', '返さない。', '食べられます。', '読まなければなりません。', '見てもいいですか。', '話せますか。', '行きたくない。', '起きられなかった。']) {
+      expect(parts(japanese).filter((one) => one.warning)).toEqual([])
+    }
+  })
+})
+
+describe('The parts of a sentence (issue #222)', () => {
+  it.each([
+    ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],
+    ['もっと勉強するべきだ。', 'もっと 勉強する べき だ'],
+    ['彼はまるで知っているかのように話す。', '彼は まるで 知っている か の ように 話す'],
+    ['使い方を教えてください。', '使い方を 教えて ください'],
+    ['医者に診てもらったほうがいい。', '医者に 診て もらった ほうがいい'],
+  ])('%s', (japanese, expected) => {
+    expect(texts(japanese).join(' ')).toBe(expected)
+  })
+})
+
+describe('Furigana from the parts and the JMdict nouns (issue #222)', () => {
+  const furigana = (japanese: string) => read(japanese).read.parts.filter(({ ruby }) => ruby).map(({ text, ruby }) => `${text}=${ruby}`)
+  it('reads nouns that the JLPT Drill does not have, and two words side by side', () => {
+    expect(furigana('年上の看護師が好きです。')).toEqual(['年上=としうえ', '看護師=かんごし', '好=す'])
+    expect(furigana('来月彼女が結婚する。')).toEqual(['来月=らいげつ', '彼女=かのじょ', '結婚=けっこん'])
+    expect(furigana('誕生日プレゼントを買う。')[0]).toBe('誕生日=たんじょうび')
+  })
+  it('gives no furigana to a kanji that can change its reading beside another', () => {
+    expect(furigana('財布は電車内で盗まれた。')).toEqual(['財布=さいふ', '盗=ぬす'])
+  })
+})
