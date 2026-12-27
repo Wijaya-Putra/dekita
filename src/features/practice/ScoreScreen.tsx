@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
-import { answerDiff, isJapanese, isSayItEntry, type AnswerDiff, type LogEntry } from '@/engine'
+import { answerDiff, isJapanese, isSayItEntry, sentenceName, type AnswerDiff, type LogEntry } from '@/engine'
 import { JlptText } from '@/features/practice/JlptText'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
 import { SayItReview } from '@/features/practice/SayItReview'
@@ -93,7 +93,7 @@ export function ScoreScreen(engine: Engine) {
       )}
       {toReview.length > 0 &&
         (sayIt ? (
-          <Section title="To review" size={toReview.length} note={toReview.flat().some(({ grade }) => grade?.marked) ? 'The highlights show the mistake and the pattern of the real sentence' : undefined}>
+          <Section title="To review" size={toReview.length} note={toReview.flat().some(({ grade }) => grade?.marked) ? `The highlights show the mistake and the pattern of the ${sentenceName(toReview.flat().map(({ sayIt }) => sayIt?.source))}` : undefined}>
             <SayItReview label="To review" groups={toReview} />
           </Section>
         ) : (

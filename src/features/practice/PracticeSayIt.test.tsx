@@ -526,6 +526,17 @@ const rows = (name: string) =>
 const headers = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('columnheader').map((h) => h.textContent)
 
 describe('the score of a Say It session (issue #217)', () => {
+  it('says which sentence AI wrote, and calls none of that list real (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }, COFFEE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    press('Show answer')
+    press('End session')
+    expect(headers('To review')).toEqual(['Question', 'Your answer', 'The example sentence', 'Learn the pattern'])
+    expect(rows('To review').map(([question, , sentence]) => [question.textContent!.includes(BIKE.en), sentence.textContent!.includes('Written by AI')])).toEqual([[true, true], [false, false]])
+    expect(screen.getByRole('main')).not.toHaveTextContent(/real sentence/i)
+  })
+
   it('lists each missed sentence with the replies, what was wrong, the real sentence and its pattern', () => {
     openSession([BIKE])
     reply('この自転車を使うもいいですか')
@@ -533,6 +544,7 @@ describe('the score of a Say It session (issue #217)', () => {
     press('Show answer')
     press('End session')
     expect(headers('To review')).toEqual(['Question', 'Your answer', 'The real sentence', 'Learn the pattern'])
+    expect(screen.getByRole('main')).not.toHaveTextContent('Written by AI')
     const [[question, mine, real, learn]] = rows('To review')
     expect(question).toHaveTextContent('Can I use this bike? in polite Japanese')
     expect(question).not.toHaveTextContent('自転車')

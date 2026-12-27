@@ -17,8 +17,8 @@ export interface LogEntry {
   shown?: boolean
   /** The grade of a Say It reply: what was wrong, and where. A session that was saved before issue #214 has none. */
   grade?: SayItGrade
-  /** The real sentence of a Say It question with its readings and its Target Pattern, and the style. A session that was saved before issue #217 has none. */
-  sayIt?: Pick<SayItQuestion, 'ja' | 'style'>
+  /** The Example Sentence of a Say It question with its readings and its Target Pattern, and the style. A session that was saved before issue #217 has none. */
+  sayIt?: Pick<SayItQuestion, 'ja' | 'style' | 'source'>
   // For the score screen. A session that was saved before issue #195 has none of these.
   /** The Accepted Answers in kanji and in kana, in pairs, to mark where the learner's answer differs. */
   answerKanji?: string[]

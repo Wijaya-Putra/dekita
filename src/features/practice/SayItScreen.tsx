@@ -3,7 +3,7 @@ import { Fragment, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
-import { isSayItReply, sayItId, sayItParts, sayItText, type SayItQuestion } from '@/engine'
+import { isSayItReply, sayItId, sayItParts, sayItText, sentenceName, type SayItQuestion } from '@/engine'
 import { QuestionScreen } from '@/features/practice/QuestionScreen'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
@@ -149,7 +149,7 @@ function RealSentence({ question }: { question: SayItQuestion }) {
   return (
     <section aria-labelledby="real-sentence" className="mt-5.5 rounded-lg border-2 px-5 py-3.5">
       <h2 id="real-sentence" className="text-ink-soft text-15 font-semibold">
-        {question.source === 'ai' ? 'The example sentence' : 'The real sentence'}
+        The {sentenceName([question.source])}
       </h2>
       <p lang="ja" className="text-28 mt-2 leading-[1.9] font-semibold wrap-anywhere">
         <SayItSentence ja={question.ja} />

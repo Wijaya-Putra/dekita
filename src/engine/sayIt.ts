@@ -39,6 +39,9 @@ export interface SayItWay {
 /** The Tatoeba ID, or the ID of a sentence that AI wrote. */
 export const sayItId = ({ tatoeba, id }: Pick<SayItRecord, 'tatoeba' | 'id'>): string => String(tatoeba ?? id)
 
+/** What these Example Sentences are called: one that AI wrote is not a real one (issue #227). */
+export const sentenceName = (sources: Array<'ai' | undefined>) => (sources.includes('ai') ? 'example sentence' : 'real sentence')
+
 export interface SayItQuestion extends SayItRecord {
   level: JlptLevel
   /** The Target Pattern as the site writes it, such as 〜てもいい, and its meaning. */
