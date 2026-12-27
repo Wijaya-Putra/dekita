@@ -617,6 +617,7 @@
 "ecae0e7768e2be1a":{"key":"darou 234451","by":"opus","faults":["english"],"why":"Without any mention of weather, \"It will be fine\" reads as \"it will be OK\" (大丈夫), and it also omits the \"probably\" of だろう, so a learner would not reach 晴れるだろう."},
 "1c08cc4055ca2522":{"key":"darou 3366944","by":"opus"},
 "de5de8d62fc0ec64":{"key":"darou 3366945","by":"opus"},
+"a3a146a77d633736":{"key":"darou 3507422","by":"opus"},
 "465b1fa58f46c7b7":{"key":"darou 3573633","by":"opus"},
 "3894f0158a6d2e33":{"key":"darou 423649","by":"opus"},
 "1e4d5ee334822cc0":{"key":"darou 4870358","by":"reader","faults":["pattern"],"why":"The mark starts in the middle of the Word どろぼう."},

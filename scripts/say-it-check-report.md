@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 7676. Passed: 7675. Not checked: 0. Failed and still there: 1.
+The questions of the site now: 7676. Passed: 7676. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 8955. Failed: 1150. By fault: pattern 506, english 260, words 197, reading 156, japanese 78, unsuitable 18, style 18, solvers 4, level 1. A person or an agent who read the questions refused 6 of them after the AI passed them.
+Checked in all, with those that a later build changed or left out: 8956. Failed: 1150. By fault: pattern 506, english 260, words 197, reading 156, japanese 78, unsuitable 18, style 18, solvers 4, level 1. A person or an agent who read the questions refused 6 of them after the AI passed them.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 

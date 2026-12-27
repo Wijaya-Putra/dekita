@@ -307,7 +307,7 @@
 {"tatoeba":107339,"pattern":"darou","style":"casual","en":"He will not go.","ja":"彼(かれ)は(わ)【行(い)かないだろう】。","others":[],"words":[["行(い)く","to go"]]},
 {"tatoeba":214764,"pattern":"darou","style":"casual","en":"Will it clear up soon?","ja":"すぐ【晴(は)れるだろう】か。","others":[],"words":[["すぐ","soon"],["晴(は)れる","to clear up"]]},
 {"tatoeba":218086,"pattern":"darou","style":"casual","en":"Can it be true?","ja":"これは(わ)【本当(ほんとう)だろう】か。","others":["それは(わ)本当(ほんとう)なのだろうか。"],"words":[]},
-{"tatoeba":234451,"pattern":"darou","style":"casual","en":"It will be fine tomorrow.","ja":"明日(あした)は(わ)【晴(は)れるだろう】。","others":["明日(あした)は(わ)いい天気(てんき)だ。","明日(あした)は(わ)よい天気(てんき)でしょう。","明日(あした)は(わ)晴(は)れるよ。"],"words":[["明日(あした)","tomorrow"],["晴(は)れる","to clear up"]]},
+{"tatoeba":3507422,"pattern":"darou","style":"casual","en":"Is Tom safe?","ja":"トムは(わ)【無事(ぶじ)だろう】か。","others":[],"words":[["無事(ぶじ)","safely"]]},
 {"tatoeba":189839,"pattern":"dasu","style":"polite","en":"It began to sprinkle.","ja":"雨(あめ)がぱらぱら【降(ふ)り出(だ)しました】。","others":[],"words":[["ぱらぱら","sprinkling"]]},
 {"tatoeba":108446,"pattern":"dasu","style":"casual","en":"He began to cry.","ja":"彼(かれ)は(わ)【泣(な)き出(だ)した】。","others":[],"words":[["泣(な)く","to cry"]]},
 {"tatoeba":2055082,"pattern":"dasu","style":"polite","en":"I thought for a moment Tom was going to start laughing.","ja":"トムが【笑(わら)い出(だ)す】のだと一瞬(いっしゅん)思(おも)いました。","others":[],"words":[["笑(わら)う","to laugh"],["一瞬(いっしゅん)","moment"],["思(おも)う","to think"]]},
