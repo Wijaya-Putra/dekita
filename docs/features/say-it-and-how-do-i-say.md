@@ -100,6 +100,27 @@ There is no "nothing found" page: the page always gives a sentence to work from.
 
 Example: "I like pretty older woman" gives 綺麗な年上の女性が好きです。 "pretty" can be 綺麗な (beautiful), 可愛い (cute) or かなり (quite, so "much older"). The page explains why 綺麗 takes な, 年上 takes の and 好き takes が. The model alone picked かなり, so this step matters.
 
+### How the choices work
+
+Code: `meanings.ts`, `choices.ts`, `rebuild.ts`, `style.ts` and `change.ts` in `src/features/how-do-i-say/` (issue #223).
+
+1. **From the English word to its part.** `meanings.ts` lists English words that learners often mean in two or more ways, each with Japanese Words and the English around it that lets the word have those meanings. An offer needs the English word exactly once and exactly one part of the Machine Translation that is one of its meanings. In "return this book", 帰る is not in the list, because the verb has an object.
+2. **Where the meanings come from.** JMdict senses alone do not say which Words an English word can mean in a sentence, so the list and its short English labels are written by AI. A test proves that each Japanese word is in the site's Words or nouns. The labels have had no separate AI check.
+3. **Rebuilding.** The new part gets the same Form from the conjugation engine. な, い, の and the end of the sentence follow the kind of word, the Particle follows the verb, and いる or ある follows the noun.
+4. **Proof.** The changed sentence is split again. It is offered only when it has no new unknown or broken part and nothing else in it changed. Otherwise the page offers nothing.
+5. **Style.** The page changes the sentence end, and the clause before a "but", between polite and casual Forms. When it cannot prove the result, as with honorific speech, it leaves the sentence alone and says why.
+
+A changed sentence is still a Machine Translation and keeps the line that it can be wrong.
+
+Measured with the real translator. The expected offers were written down before each run, and an AI agent judged the results, not a native speaker:
+
+| Sentences | Offers expected | Right | Missing | Offered without need | Unnatural | Style changes right |
+|---|---|---|---|---|---|---|
+| Set A, 50 new, first run | 26 | 22 (1 unplanned) | 5 | 2 | 0 | 48 of 50 |
+| Set C, 50 new, first run after the fixes from A | 29 | 19 (1 unplanned) | 10 | 5 | 1 (寒く見える) | 49 of 50; the other was already broken by the translator |
+
+The faults were then fixed where possible, so a second run of the same sentences does not measure new ones: the numbers above are the ones to trust. About one expected choice in three is missing on new sentences. A missing choice means only that the word is not in the list, or not with that English around it; add it to `meanings.ts`.
+
 The site should also use the English to catch lost grammar. If the learner types "should have" and the Japanese has no 〜べきだった or 〜ばよかった, the page says so and shows the pattern.
 
 Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.md).
@@ -118,6 +139,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Comparing a reply with a sentence | new |
 | Interchangeable Patterns | exists: `data/say-it/interchangeable/` (issue #218) |
 | English phrases for each Grammar Pattern ("have to", "should have") | new; starts from the pattern meanings |
+| Choosing the meaning and the style | exists: `src/features/how-do-i-say/change.ts` (issue #223) |
 | Translation model in the browser | new; tried in Chrome and Edge |
 | Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
 
