@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import rules from '@/data/rules.json'
 import words from '@/data/words.json'
 import type { WordsMap } from '@/engine'
+import { buildPhrases } from './englishData'
 import type { Translator } from './translator'
 
 const ALL = words as unknown as WordsMap
@@ -144,6 +145,33 @@ describe('How do I say…?: grammar that the Machine Translation lost (issue #22
     await ask(english)
     expect(japanese()).toHaveTextContent(ja.slice(-3))
     expect(screen.queryByText(/may have lost/)).toBeNull()
+  })
+})
+
+describe('How do I say…?: with the English phrases of the site (issue #224)', () => {
+  const open = async (english: string, ja: string) => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('phrases.json') ? buildPhrases() : FILES[nameOf(url)]))))
+    render(<HowDoISay translator={standIn({ [english]: ja }).translator} />)
+    await ask(english)
+  }
+
+  it.each([
+    ['I should have studied more', '〜ばよかった'],
+    ['The more I study, the more I forget', '〜ば〜ほど'],
+    ['have you ever', '〜たことがある'],
+  ])('shows the grammar of “%s”', async (english, pattern) => {
+    await open(english, '本。')
+    expect(names()[0]).toBe(pattern)
+  })
+
+  it.each([
+    ['I was just about to leave', '私は立ち去った。', true],
+    ['I was just about to leave', '私は立ち去るところだった。', false],
+    ["I shouldn't have said that", 'そう言った。', true],
+    ["I shouldn't have said that", 'そう言うんじゃなかった。', false],
+  ])('checks “%s” against %s', async (english, ja, isLost) => {
+    await open(english, ja)
+    expect(screen.queryAllByText(/may have lost/)).toHaveLength(isLost ? 1 : 0)
   })
 })
 
