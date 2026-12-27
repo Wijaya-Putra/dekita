@@ -95,7 +95,9 @@ function placeAt(tokens: Token[], i: number, text: string, english: string): Pic
   const at = (wanted: string): WordUse | null | undefined => {
     if (token.kind !== 'word') return token.text === wanted ? null : undefined
     if (token.text === wanted && token.uses.every(({ forms }) => forms.every((f) => f.kind === 'bare form'))) return null
-    return wordsAt(tokens, i, english).find(({ word, forms }) => word.dictionary === wanted || (isKana(wanted) && word.reading === wanted && forms.some((f) => f.kana === token.text)))
+    const named = ({ word, forms }: WordUse) => word.dictionary === wanted || (isKana(wanted) && word.reading === wanted && forms.some((f) => f.kana === token.text))
+    // 折れました can also be the potential of 折る.
+    return wordsAt(tokens, i, english).find(named) ?? token.uses.find((use) => !use.helper && use.word.dictionary === wanted && use.forms.some((f) => !f.aux))
   }
   const whole = at(text)
   if (whole !== undefined) return { from: i, to: i, use: whole ?? undefined }

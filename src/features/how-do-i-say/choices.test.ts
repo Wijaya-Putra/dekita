@@ -90,6 +90,7 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['It does not work.', 'うまくいかない。', '動く', '動かない。'],
     ['This works.', 'これは効きます。', 'うまくいく', 'これはうまくいきます。'],
     ['I left my phone on the table.', '私はテーブルの上に携帯電話を置いていった。', '忘れる', '私はテーブルの上に携帯電話を忘れた。'],
+    ['It broke.', '壊れました。', '折れる', '折れました。'],
     ["I can't accept this.", 'これは受け入れられない。', '受け取る', 'これは受け取れない。'],
     ['There is a bat in the room.', '部屋にはコウモリがいる。', 'バット', '部屋にはバットがある。'],
   ])('%s keeps the grammar right: %s ⇒ %s', (english, japanese, value, expected) => expect(changed(english, japanese, value)).toBe(expected))
