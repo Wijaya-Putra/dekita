@@ -251,7 +251,14 @@ class Reader {
     }
     if (texts(i, 'わけ', 'が') && isWord(tokens[i + 2]) && tokens[i + 2].text.startsWith('な')) return say(i + 2, 'there is no way that', 'わけがない after a plain Form says that something cannot be true.', 'wake-ga-nai')
     if (texts(i, 'わけ', 'に', 'は') && isWord(tokens[i + 3]) && reads(i + 3, 'いく')) return say(i + 3, 'cannot (it would be wrong)', 'わけにはいかない after the dictionary form says that you cannot do it, because it would not be right.', 'wake-ni-wa-ikanai')
-    if (texts(i, 'ところ') && isCopula(tokens[i + 1]) && isPast(before)) return say(i + 1, 'to have just done', 'ところだ after the past means that it ended a moment ago.', 'ta-tokoro')
+    if ((texts(i, 'ところ') || texts(i, '所')) && isWord(before) && isCopula(tokens[i + 1])) {
+      const moment = this.momentOf(i)
+      if (moment) {
+        this.add(i, i + 1, `${moment.meaning}${moment.isSure ? '' : '; or: the place where'}`, [moment.isSure ? moment.why : `${moment.why} It can also be a place.`])
+        this.found(...(moment.isSure ? ['tokoro-da'] : []))
+        return i + 1
+      }
+    }
     if (texts(i, 'そう') && isPredicate(before) && (before!.kind === 'fixed' || has(before, (f) => !f.kind && !f.polite))) {
       const last = isCopula(tokens[i + 1]) || isParticle(tokens[i + 1], 'で') ? i + 1 : i
       this.add(i, last, 'I hear that; they say that', ['そうだ after a plain Form says what you heard.'])
@@ -290,6 +297,23 @@ class Reader {
     }
     if (texts(i, 'より', 'も')) return say(i + 1, 'than', 'より marks what you compare with, and も makes it stronger.', 'yori')
     return null
+  }
+
+  /** The moment that ところだ after a verb names. Only a word such as 今 or the English proves it: ここは私が働くところだ is a place. */
+  momentOf(i: number): { meaning: string; why: string; isSure: boolean } | null {
+    const before = this.tokens[i - 1]
+    const place = this.tokens[i + 1]
+    const text = this.tokens.slice(0, i).map((token) => token.text).join('')
+    const isPlace = /[こそあど]こ|これ|それ|あれ/.test(text) || /\b(?:where|place|spot)\b/i.test(this.english) || ['すむ', 'はたらく', 'いる', 'ある'].includes(readingOf(before))
+    const say = (meaning: string, why: string, english: RegExp, japanese = NOW) => ({ meaning, why, isSure: !isPlace && (japanese.test(text) || english.test(this.english)) })
+    if (isAdjective(before.uses[0]) || isCopula(before)) return null
+    if (has(before, isNegative)) return null
+    if (isPast(before) && has(before, (f) => f.aux === 'progressive')) return say('to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.', /\bin the middle\b|\bjust\b/i)
+    if (isPast(before)) return say('to have just done', 'ところだ after the past means that it ended a moment ago.', /\bjust\b/i)
+    if (!isPlainNonPast(before)) return null
+    if (has(before, (f) => f.aux === 'progressive')) return say('to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.', /\bin the middle\b|\bright now\b|\bjust\b/i)
+    if (isPast(place)) return say('almost did ~; was about to ~', `${this.tokens[i].text}${place.text} after the dictionary form means that it nearly happened, or was about to.`, /\balmost\b|\bnearly\b|\babout to\b/i, /もう少し|もうちょっと|危うく|あやうく|危なく/)
+    return say('to be about to ~', 'ところだ after the dictionary form means that it is about to start.', /\babout to\b|\bjust\b/i)
   }
 
   one(i: number): number {
@@ -652,6 +676,8 @@ class Reader {
   }
 }
 
+/** Words that put the sentence at this moment. */
+const NOW = /今(?![日年月週度朝晩夜])|(?:^|[、。])いま(?![すしせ])|ちょうど|これから|まさに/
 const PAGES: Record<string, string> = { は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', から: 'kara', くらい: 'kurai', ぐらい: 'kurai', ばかり: 'bakari', でも: 'demo' }
 
 /** Every sentence has these, so the page shows them last and small. */

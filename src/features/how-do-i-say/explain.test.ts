@@ -211,6 +211,24 @@ describe('A small word whose meaning depends on its place (issue #222)', () => {
     expect(slugs(japanese).includes('sou-da-hearsay')).toBe(expected.includes('だ そう'))
   })
 
+  it.each([
+    ['今から行くところです。', '', 'ところです', 'to be about to ~', 'ところだ after the dictionary form means that it is about to start.'],
+    ['出かけるところだ。', 'I was just about to go out.', 'ところだ', 'to be about to ~', 'ところだ after the dictionary form means that it is about to start.'],
+    ['今、食べているところです。', '', 'ところです', 'to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.'],
+    ['もう少しで死ぬところだった。', '', 'ところだった', 'almost did ~; was about to ~', 'ところだった after the dictionary form means that it nearly happened, or was about to.'],
+    ['ちょうど食べていたところだ。', '', 'ところだ', 'to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.'],
+    ['たった今着いたところだ。', '', 'ところだ', 'to have just done', 'ところだ after the past means that it ended a moment ago.'],
+  ])('ところだ after a verb tells the moment when the sentence proves it: %s', (japanese, english, text, meaning, reason) => {
+    expect(part(japanese, text, english)).toMatchObject({ meaning, why: [reason] })
+    expect(slugs(japanese)).toContain('tokoro-da')
+  })
+
+  it.each(['ここは私が働くところです。', '彼が住んでいるところです。', '今住んでいるところです。', 'ここは彼と会ったところです。'])('ところ can also be a place, and the page does not decide without a proof: %s', (japanese) => {
+    const one = part(japanese, 'ところです')
+    expect(one.meaning).toMatch(/; or: the place where$/)
+    expect(one.why.join(' ')).toContain('It can also be a place.')
+  })
+
   it('そう by itself is still “so”, and 〜そう after a stem says how it looks', () => {
     expect(part('そうです。', 'そうです').meaning).toBe('so; that way')
     expect(part('そう思う。', 'そう').meaning).toBe('so; that way')
