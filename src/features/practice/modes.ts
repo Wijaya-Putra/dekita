@@ -2,7 +2,7 @@
 
 /** The Practice modes; the options store the mode as the flags meaning_quiz, particle_quiz, jlpt_drill and say_it. */
 export type Mode = 'conjugation' | 'meaning' | 'particles' | 'jlpt' | 'say-it'
-/** The modes that the site offers. Say It opens only by its link until it goes live (issue #225). */
+/** The modes that the site offers. Say It opens only by its link until it goes live (issue #220). */
 export type OfferedMode = Exclude<Mode, 'say-it'>
 
 export const MODES: ReadonlyArray<{ id: OfferedMode; label: string; description: string }> = [
@@ -24,9 +24,10 @@ export const modeOf = (flags: Flags): Mode => (flags.say_it ? 'say-it' : flags.j
 /** The option flags that select a mode. */
 export const modeFlags = (mode: Mode) => ({ meaning_quiz: mode === 'meaning', particle_quiz: mode === 'particles', jlpt_drill: mode === 'jlpt', say_it: mode === 'say-it' })
 
-/** The mode of a link such as /practice?mode=particles. Null without one, and for a removed mode (scenes, review: issue #115). */
+/** The mode of a link such as /practice?mode=particles. Null without one, and for a removed mode (scenes, review: issue #115). A link with only a Grammar Pattern is for Say It. */
 export function modeInUrl(search: string): Mode | null {
-  const mode = new URLSearchParams(search).get('mode')
+  const params = new URLSearchParams(search)
+  const mode = params.get('mode') ?? (params.has('pattern') ? 'say-it' : null)
   return mode === 'say-it' ? mode : (MODES.find((m) => m.id === mode)?.id ?? null)
 }
 

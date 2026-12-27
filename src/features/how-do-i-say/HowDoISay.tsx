@@ -6,7 +6,10 @@ import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import { cn } from '@/lib/utils'
 import { browserTranslator } from './browserTranslator'
+import type { Change } from './change'
+import { ChooseMeaning } from './ChooseMeaning'
 import { Explained } from './Explained'
+import { loadPractisable } from './practisable'
 import { browserReader } from './reader'
 import type { ReadText } from './readings'
 import type { Sentence } from './sentence'
@@ -21,8 +24,8 @@ const SIZE = inMb(DOWNLOAD_BYTES)
 type State =
   | { name: 'start' | 'offer' | 'working' | 'failed' | 'unsupported' }
   | { name: 'downloading'; bytes: number }
-  /** Without `sentence`, the data for the furigana and the explanation did not load. */
-  | { name: 'done'; japanese: string; english: string; sentence: Sentence | null }
+  /** Without `sentence`, the data for the furigana and the explanation did not load. `japanese` is what the translator wrote, and `wanted` what the learner chose. */
+  | { name: 'done'; japanese: string; english: string; sentence: Sentence | null; wanted: Change }
 
 /** What a screen reader says when the state changes. The box of a failed download is an alert of its own. */
 const SPOKEN: Partial<Record<State['name'], string>> = {
@@ -72,7 +75,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
       const english = sentence.current
       const japanese = await translator.translate(english)
       const known = await reader.read(japanese, english).catch(() => null)
-      if (isLast()) setState({ name: 'done', japanese, english, sentence: known })
+      if (isLast()) setState({ name: 'done', japanese, english, sentence: known, wanted: {} })
     } catch (error) {
       if (isLast()) setState({ name: error instanceof DownloadError ? 'failed' : 'unsupported' })
     } finally {
@@ -87,6 +90,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     setInvalid(!isEnglish)
     if (!isEnglish) return inputRef.current!.focus()
     sentence.current = text
+    loadPractisable()
     if (download.current) return // The sentence shows when the download is done.
     const run = ++lastRun.current
     const found = await translator.check()
@@ -122,9 +126,12 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     setState({ name: 'offer' })
   }
 
-  async function readAgain(japanese: string, english: string) {
-    const known = await reader.read(japanese, english).catch(() => null)
-    setState((now) => (now.name === 'done' && now.japanese === japanese ? { ...now, sentence: known } : now))
+  /** Reads the sentence again: with what the learner chose, or because the data did not load. */
+  async function readAgain(done: State & { name: 'done' }, wanted: Change = done.wanted) {
+    const run = ++lastRun.current
+    setState({ ...done, wanted })
+    const known = await reader.read(done.japanese, done.english, wanted).catch(() => null)
+    if (run === lastRun.current) setState(known ? { ...done, sentence: known, wanted } : done)
   }
 
   return (
@@ -166,7 +173,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
         <p className="text-17 mt-3 leading-[1.65]">This page needs JavaScript, because the translator runs in your browser.</p>
       </noscript>
       <p role="status" className="sr-only">
-        {state.name === 'done' ? <span lang="ja">{state.japanese}</span> : SPOKEN[state.name]}
+        {state.name === 'done' ? <span lang="ja">{state.sentence?.japanese ?? state.japanese}</span> : SPOKEN[state.name]}
       </p>
       {state.name !== 'start' && (
         <section aria-labelledby="ja" className="mt-11">
@@ -202,7 +209,8 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
               To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
             </Box>
           )}
-          {state.name === 'done' && <Japanese text={state.japanese} read={state.sentence?.read ?? null} onReadAgain={() => readAgain(state.japanese, state.english)} />}
+          {state.name === 'done' && <Japanese text={state.sentence?.japanese ?? state.japanese} read={state.sentence?.read ?? null} onReadAgain={() => readAgain(state)} />}
+          {state.name === 'done' && state.sentence && <ChooseMeaning sentence={state.sentence} wanted={state.wanted} onChange={(wanted) => readAgain(state, wanted)} />}
         </section>
       )}
       {state.name === 'done' && state.sentence && <Explained explanation={state.sentence.explanation} />}
