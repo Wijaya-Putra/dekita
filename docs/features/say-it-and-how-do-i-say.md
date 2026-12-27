@@ -62,6 +62,8 @@ Every result shows the real sentence with its Tatoeba source, why the Form is ri
 
 Example: for "Can I use this bike?" (この自転車を使ってもいいですか。), the reply この自転車を使うもいいですか is wrong: it has the dictionary form 使う, and 〜てもいい needs the te-form 使って.
 
+A reply with another negation, tense or voice is Wrong only when nothing else in it differs from the real sentence. Another word can turn the meaning round: 年より若く見える says the same as 年に見えない. Such a reply is Different grammar.
+
 Known limit: the site can miss a mistake outside the Target Pattern.
 
 ### Sentences
@@ -140,32 +142,23 @@ The site should also use the English to catch lost grammar. If the learner types
 
 Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.md).
 
-## What exists and what is new
+## Where each part is
 
-| Part | Status |
+| Part | Where |
 |---|---|
-| Conjugation engine, all Forms | exists |
-| 526 Grammar Patterns, with the text search that finds each one in a sentence | exists for 506; 20 have no search yet |
-| Romaji input, furigana, marking the wrong part of an answer | exists for single Words; whole sentences are new |
-| Practice setup, session, result bar and score | exists, with Say It as the fifth mode (issue #220) |
-| Verbs and adjectives with meanings | exists |
-| **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | exists: `data/nouns/`, read with `loadNouns` in `src/lib/nouns.ts` (issue #215) |
-| Sentence data for Say It | new |
-| Comparing a reply with a sentence | new |
-| Interchangeable Patterns | exists: `data/say-it/interchangeable/` (issue #218) |
-| English phrases for each Grammar Pattern ("have to", "should have") | exists: `scripts/english-phrase-list.mjs`; only checked links ship, in `data/how-do-i-say/phrases.json` ([results](../research/english-phrases.md), issue #224) |
-| Choosing the meaning and the style | exists: `src/features/how-do-i-say/change.ts` (issue #223) |
-| Translation model in the browser | exists; [tried on the finished page](../research/how-do-i-say-trial.md) in Chrome, Edge and Firefox (issue #226) |
-| Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
-
-## Suggested order
-
-1. **Say It** with the sentences that exist, for all levels.
-2. **Sentence filter and check**, which Say It needs before it goes live.
-3. **How do I say…?**
-4. **Sentences for the rare patterns.**
-
-Try the two unknowns early, before the work that depends on them: the translation model in Firefox, Safari and on a phone, and splitting Japanese into parts.
+| Conjugation engine, all Forms | `src/engine/conjugate.ts`; every Form of a Word with its parts: `src/engine/wordForms.ts` (issue #214) |
+| 526 Grammar Patterns, with the text search that finds each one in a sentence | `content/grammar/`, the field `match`; all 526 have one (issue #219) |
+| Romaji input, furigana, marking the wrong part of an answer | `src/engine/romaji.ts` and `furigana.ts`; for whole sentences `sayIt.ts` (issue #213) and `sayItGrade.ts` (issue #214) |
+| Practice setup, session, result bar and score | `src/features/practice/`, with Say It as the fifth mode (issue #220) |
+| Verbs and adjectives with meanings | `data/words.json` and the JMdict files beside it |
+| **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | `data/nouns/`, read with `loadNouns` in `src/lib/nouns.ts` (issue #215) |
+| Sentence data for Say It | `data/say-it/`, built by `scripts/build-say-it.mjs` (issue #213); the AI-written ones start in `scripts/say-it-written.json` (issue #227) |
+| Comparing a reply with a sentence | `checkSayIt` in `src/engine/sayIt.ts` finds the right replies (issue #213); `gradeSayIt` in `sayItGrade.ts` names what is wrong with the others (issue #214) |
+| Interchangeable Patterns | `data/say-it/interchangeable/` (issue #218) |
+| English phrases for each Grammar Pattern ("have to", "should have") | `scripts/english-phrase-list.mjs`; only checked links ship, in `data/how-do-i-say/phrases.json` ([results](../research/english-phrases.md), issue #224) |
+| Choosing the meaning and the style | `src/features/how-do-i-say/change.ts` (issue #223) |
+| Translation model in the browser | `src/features/how-do-i-say/translator.ts`; [tried on the finished page](../research/how-do-i-say-trial.md) in Chrome, Edge and Firefox (issue #226) |
+| Splitting Japanese into explained parts | `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
 
 ## Tests
 
