@@ -18,7 +18,7 @@ beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 describe('/practice (issue #190)', () => {
-  it('has its heading, the 4 modes and their descriptions in the HTML before scripts run, and no Words', () => {
+  it('has its heading, the 5 modes and their descriptions in the HTML before scripts run, and no Words', () => {
     const page = document.createElement('div')
     page.innerHTML = renderToString(<PracticeRoute />)
     expect(page.querySelector('h1')).toHaveTextContent('Practice')
@@ -27,6 +27,7 @@ describe('/practice (issue #190)', () => {
       'Meaning QuizSee a Form such as 食べなかった. Pick its meaning.',
       'ParticlesFill in the missing Particle in a real sentence.',
       'JLPT DrillOriginal questions in the style of the JLPT, from N5 to N1.',
+      'Say ItSee an English sentence. Build it in Japanese.',
     ])
     expect(page.innerHTML.length).toBeLessThan(6000)
   })

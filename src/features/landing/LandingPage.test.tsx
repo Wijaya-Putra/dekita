@@ -22,15 +22,16 @@ describe('LandingPage (issue #99)', () => {
     expect(sample.getByRole('textbox', { name: 'Your answer' })).toBeInTheDocument()
   })
 
-  it('links each of the four modes to Practice in that mode, with its description and a real example (issue #196)', () => {
+  it('links each of the five modes to Practice in that mode, with its description and a real example (issues #196, #220)', () => {
     render(<LandingPage />)
-    const cards = region('Four ways to practise').getAllByRole('link')
-    expect(cards.map((card) => card.getAttribute('href'))).toEqual(['/practice?mode=conjugation', '/practice?mode=meaning', '/practice?mode=particles', '/practice?mode=jlpt'])
+    const cards = region('Five ways to practise').getAllByRole('link')
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual(['/practice?mode=conjugation', '/practice?mode=meaning', '/practice?mode=particles', '/practice?mode=jlpt', '/practice?mode=say-it'])
     const texts: Array<[name: string, description: string, example: string]> = [
       ['Conjugation', 'Change a Word into the Form that the question asks for.', '食べる→食べた'],
       ['Meaning Quiz', 'See a Form such as 食べなかった. Pick its meaning.', '食べなかった→did not eat'],
       ['Particles', 'Fill in the missing Particle in a real sentence.', '晴れると思うよ。'],
       ['JLPT Drill', 'Original questions in the style of the JLPT, from N5 to N1.', 'わかくない→若くない'],
+      ['Say It', 'See an English sentence. Build it in Japanese.', 'May I take a rest?→休(やす)んでもいいですか。'],
     ]
     for (const [i, [name, description, example]] of texts.entries()) {
       expect(cards[i]).toHaveAccessibleName(name)

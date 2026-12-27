@@ -63,6 +63,8 @@ import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './
 
 const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
+/** Say It explains a sentence with the curated Words only: the Words that another mode loads would change what a reply gets, and 損だ is not the そんな of そんな気がする. */
+const SAY_IT_GRAMMAR = { words: curatedWords, rules }
 type Screen = 'options' | 'quiz' | 'score'
 
 /** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode, a Word or a Grammar Pattern always opens the setup or its own quiz, and ends the score. */
@@ -624,12 +626,12 @@ export function useQuizEngine(search: string = window.location.search) {
 
   function submitSayIt(response: string, q: SayItQuestion) {
     const spec = currentSpec(session!)!
-    const grade = gradeSayIt(response, q, { words, rules })
+    const grade = gradeSayIt(response, q, SAY_IT_GRAMMAR)
     const correct = grade.result === 'correct'
     const neutral = !correct && grade.result !== 'wrong'
     setSession(recordAnswer(session!, spec, { ...sayItEntry(spec, q), response, correct, neutral, grade }))
     // The result always stays until Next, also with automatic next: it shows the real sentence.
-    setFeedback({ correct, neutral, response, note: grade.note, grade, steps: sayItSteps(q, { words, rules }) })
+    setFeedback({ correct, neutral, response, note: grade.note, grade, steps: sayItSteps(q, SAY_IT_GRAMMAR) })
   }
 
   /** Show answer: the question is missed and comes back later in the session. */
@@ -637,7 +639,7 @@ export function useQuizEngine(search: string = window.location.search) {
     if (!session || !sayItQuestion || feedback) return
     const spec = currentSpec(session)!
     setSession(recordAnswer(session, spec, { ...sayItEntry(spec, sayItQuestion), response: '', correct: false, shown: true }))
-    setFeedback({ correct: false, shown: true, response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, { words, rules }) })
+    setFeedback({ correct: false, shown: true, response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, SAY_IT_GRAMMAR) })
   }
 
   function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {

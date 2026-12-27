@@ -143,7 +143,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Conjugation engine, all Forms | exists |
 | 526 Grammar Patterns, with the text search that finds each one in a sentence | exists for 506; 20 have no search yet |
 | Romaji input, furigana, marking the wrong part of an answer | exists for single Words; whole sentences are new |
-| Practice setup, session, result bar and score | exists; needs a fifth mode |
+| Practice setup, session, result bar and score | exists, with Say It as the fifth mode (issue #220) |
 | Verbs and adjectives with meanings | exists |
 | **Nouns and adverbs** with reading and meaning (自転車, 年上, 女性) | exists: `data/nouns/`, read with `loadNouns` in `src/lib/nouns.ts` (issue #215) |
 | Sentence data for Say It | new |
