@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8295. Passed: 8295. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8451. Passed: 8451. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 9682. Failed: 1220. By fault: pattern 528, english 263, words 222, reading 167, japanese 90, style 18, unsuitable 16, solvers 9, level 2.
+Checked in all, with those that a later build changed or left out: 9858. Failed: 1240. By fault: pattern 533, english 264, words 227, reading 169, japanese 93, style 18, unsuitable 16, solvers 14, level 2.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 471. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 471.
+On the site: 627. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 627.
 
-Judged in all: 525. Refused: 54. By fault: words 22, pattern 9, solvers 9, japanese 9, reading 6, english 3, level 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 701. Refused: 74. By fault: words 27, pattern 14, solvers 14, japanese 12, reading 8, english 4, level 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -640,6 +640,7 @@ The build leaves these out.
 | ni-kanshite-ni-kansuru 2245125 | english | "Have no ear for music" means lacking musical sense, while 門外漢 means being a layman or outsider to the field. |
 | ni-kimatte-iru 10679070 | words | 好き here means "to like/love (food)", not "being in love with". |
 | ni-kurabete 2494100 | reading | 幸せ者 is read しあわせもの, not しあわせしゃ. |
+| ni-kuwaete ai-c4ca68b6 | reading | 今学期 is read こんがっき, not いまがっき. |
 | ni-location 136938 | reading | 家 in 誰か家に is read いえ (or うち), not か. |
 | ni-mukete 81816 | reading | 的 meaning "target" is read まと here, not てき. |
 | ni-mukete 9106961 | japanese | に向けて goes with verbs of departing or heading, so アルジェリアに向けて旅行しました sounds unnatural for a completed trip to Algeria. |
@@ -647,7 +648,14 @@ The build leaves these out.
 | ni-oite-ni-okeru 176788 | english | 自らの責任において means "on your own responsibility", not "decisions about your responsibility". |
 | ni-oite-ni-okeru 79178 | pattern | 手元においてある is the verb 置く (to put/keep) in 〜てある, not the grammar pattern 〜において. |
 | ni-oujite 11307492 | english | The Japanese says the plans may change depending on the situation, which a learner could not get from "in a state of flux". |
+| ni-oujite ai-4858b02f | words | もらう here means to receive or get points, not to get someone to do something. |
+| ni-saishite ai-7b7b9979 | words | 相手 here means "the other party", not "company", which is 会社. |
+| ni-saishite ai-90d38858 | reading | 保証人 is read ほしょうにん, not ほしょうじん. |
+| ni-sakidatte ai-71c816e1 | solvers | haiku picked 〜に先立って, 〜にあたって |
+| ni-sakidatte ai-9eb2c4de | solvers | sonnet picked 〜前に |
+| ni-sakidatte ai-9f1ecba4 | japanese, words | The national anthem is 国歌, not 国の歌, and 歌 here means song, not singing. |
 | ni-shiro-ni-seyo 1794532 | pattern | 楽にせよ is the imperative of 楽にする ("make it easy"), not the concessive 〜にせよ. |
+| ni-shiro-ni-seyo ai-3ef4977e | pattern | For this everyday advice a native speaker would say たとえ少しでも, not 少しにせよ. |
 | ni-shitagatte 120273 | pattern | 従っていたら is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 1529495 | pattern | 従っておくべきだった is the main verb 従う with ておく, not the adverbial pattern 〜に従って. |
 | ni-shitagatte 177250 | pattern | 従ってさえいれば is the main verb 従う in the ている form, not the adverbial pattern 〜に従って. |
@@ -666,7 +674,13 @@ The build leaves these out.
 | ni-shite-wa 2101469 | pattern | This is 無駄にする plus the prohibition 〜てはいけない, not 〜にしては meaning 'for (considering)'. |
 | ni-shite-wa 2935006 | pattern | This is 鵜呑みにする plus the prohibition 〜てはならない, not 〜にしては meaning 'for (considering)'. |
 | ni-sotte 3598254 | english | お乗り継ぎのお客様 means transfer passengers, not "if you are crossing". |
+| ni-soui-nai ai-242126a9 | words | かかる here means to cost or be required, not to deal with. |
+| ni-soui-nai ai-45ed3d70 | pattern | に相違ない is a stiff, written expression, and a native speaker would say に違いない for a casual remark about a shop. |
+| ni-soui-nai ai-7e9a11c1 | pattern | 〜に相違ない is stiff, formal written language, so a native speaker would say に違いない or きっと〜 about their own mother's worry. |
+| ni-soui-nai ai-806d7ab2 | pattern | 内容に相違ありません here literally says there is no discrepancy in the contents, not the conjecture pattern meaning must be. |
 | ni-suginai 4865224 | reading | 政治家 is read せいじか, not せいじいえ. |
+| ni-sureba-ni-shitara ai-5a2b43a4 | words | 決まる here is part of に決まっている, meaning surely or of course, not to be a custom. |
+| ni-sureba-ni-shitara ai-b8fbbe92 | pattern | For something being too difficult for a child, a native speaker would say 子どもには, not 子どもにすれば. |
 | ni-suru 10087709 | pattern | 後回しにする means 'put off', not 'decide on; choose'. |
 | ni-suru 10087713 | reading, pattern | 止めて meaning to quit a habit is read やめて, not とめて, and 先延ばしにする means 'to put off', not 'decide on'. |
 | ni-suru 10457197 | pattern | 耳にする is a set phrase meaning 'hear', not 'decide on'. |
@@ -722,8 +736,12 @@ The build leaves these out.
 | ni-tsuite 164794 | pattern | Here ついて is the verb つく (to follow after someone), not 〜について "about". |
 | ni-tsuite 191141 | pattern | 位置について is the verb つく 'to take one's position', not 'about; concerning'. |
 | ni-tsuite 194978 | pattern | Here ついて is the verb つく (to sit down at a table), not 〜について "about". |
+| ni-tsuki ai-47662feb | english | The Japanese only says "per time" (一回) and never mentions a phone call, so a learner could not get from "per call" to this sentence. |
+| ni-tsuki ai-eaa10351 | solvers | haiku picked none |
 | ni-tsurete 225478 | words | The word in the sentence is いくらか 'somewhat', not いくら 'how much'. |
 | ni-tsurete 79769 | reading | 夜が更ける is a set phrase read よがふける, not よるがふける. |
+| ni-watatte ai-2c4760f2 | japanese | 細かい点にわたって is unnatural; a native speaker would say 細部にわたって or 細かい点にまでわたって. |
+| ni-watatte ai-952e5354 | solvers | sonnet picked 〜にわたって, 〜を通じて / 〜を通して |
 | ni-yoru-to-ni-yoreba 145174 | reading | 大火事 is read おおかじ, not だいかじ. |
 | ni-yoru-to-ni-yoreba 8888418 | english | The Japanese says 'According to the news, Hong Kong will no longer be free', not 'When it comes to the news' or 'has already lost'. |
 | ni-yotte-ni-yoru 10901542 | words | The word in the sentence is 何者か 'someone', not 何者 'who'. |
@@ -762,6 +780,8 @@ The build leaves these out.
 | noni-although 9826648 | pattern | 見つけるのに here means "in finding" (purpose), not "although". |
 | noni-although 9964935 | pattern | 作るのに here means "in order to make" (purpose/cost), not "although". |
 | noni-purpose 9852751 | reading | 来る before a noun meaning "coming, upcoming" is read きたる here, not くる. |
+| o-megutte ai-4d54a188 | solvers | haiku picked 〜について |
+| o-moto-ni ai-8612c23b | japanese | Manga is drawn, so a native writer uses 描かれた(かかれた), not 書かれた. |
 | o-ni-naru 10326400 | pattern | This is the noun お姫様 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 10489073 | pattern | This is the noun お友達 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 11015549 | pattern | お金持ちになる is the noun お金持ち plus なる "to become", not the honorific お〜になる. |
