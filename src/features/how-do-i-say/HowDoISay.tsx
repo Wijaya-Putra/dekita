@@ -9,11 +9,13 @@ import { browserTranslator } from './browserTranslator'
 import type { Change } from './change'
 import { ChooseMeaning } from './ChooseMeaning'
 import { Explained } from './Explained'
+import { GrammarAndSentences, LostGrammar } from './FromEnglish'
 import { loadPractisable } from './practisable'
 import { browserReader } from './reader'
 import type { ReadText } from './readings'
 import type { Sentence } from './sentence'
 import { DOWNLOAD_BYTES, DownloadError, type Translator } from './translator'
+import { useFromEnglish } from './useFromEnglish'
 
 /** Longer than this, the wait for the Japanese gets a message. */
 const SHORT_WAIT = 300
@@ -42,6 +44,10 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
   const [english, setEnglish] = useState('')
   const [invalid, setInvalid] = useState(false)
   const [state, setState] = useState<State>({ name: 'start' })
+  const [asked, setAsked] = useState('')
+  const shown = state.name === 'done' ? state.english : asked
+  const from = useFromEnglish(shown)
+  const hasBelow = Boolean(from.found?.phrases.length || from.found?.sentencesLike().length)
   const inputRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const sentence = useRef('')
@@ -90,6 +96,8 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     setInvalid(!isEnglish)
     if (!isEnglish) return inputRef.current!.focus()
     sentence.current = text
+    setAsked(text)
+    void from.load()
     loadPractisable()
     if (download.current) return // The sentence shows when the download is done.
     const run = ++lastRun.current
@@ -201,19 +209,21 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
           {state.name === 'working' && <Box title="Getting your sentence">This takes a few seconds.</Box>}
           {state.name === 'failed' && (
             <Box title="The download did not finish" className="bg-wrong-tint" role="alert" action={<Button onClick={startDownload}>Try again</Button>}>
-              Check your internet connection, then try again.
+              Check your internet connection, then try again.{hasBelow && ' The grammar and the real sentences below work without the translator.'}
             </Box>
           )}
           {state.name === 'unsupported' && (
             <Box title="This browser cannot run the translator" className="bg-slot">
-              To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
+              {hasBelow && 'You still get the grammar and real sentences for your English below. '}To see your whole sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.
             </Box>
           )}
           {state.name === 'done' && <Japanese text={state.sentence?.japanese ?? state.japanese} read={state.sentence?.read ?? null} onReadAgain={() => readAgain(state)} />}
+          {state.name === 'done' && <LostGrammar found={from.found} japanese={state.sentence?.japanese ?? state.japanese} />}
           {state.name === 'done' && state.sentence && <ChooseMeaning sentence={state.sentence} wanted={state.wanted} onChange={(wanted) => readAgain(state, wanted)} />}
         </section>
       )}
       {state.name === 'done' && state.sentence && <Explained explanation={state.sentence.explanation} />}
+      {state.name !== 'start' && <GrammarAndSentences english={shown} from={from} sentence={state.name === 'done' ? state.sentence : null} hasJapanese={state.name === 'done'} />}
     </>
   )
 }

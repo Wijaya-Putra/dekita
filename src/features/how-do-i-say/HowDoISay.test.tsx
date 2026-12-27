@@ -27,8 +27,10 @@ const NOUNS = [
 ]
 /** Stand-in for the Grammar Patterns that Say It has questions for. */
 const SAY_IT = { 'ga-suki-ga-kirai': { name: '〜が好き / 〜が嫌い', level: 'N5', count: 30 } }
+/** The files without English phrases and real sentences: FromEnglish.test.tsx has those. */
+const FILES: Record<string, unknown> = { 'words.json': READINGS, 'nouns.json': NOUNS, 'phrases.json': { patterns: [], phrases: [] }, 'real-sentences.json': [], 'say-it-patterns.json': SAY_IT }
 /** The server of the site, or one that does not answer. */
-const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(url.endsWith('nouns.json') ? NOUNS : url.startsWith('/practice/') ? SAY_IT : READINGS)) : new Response('', { status: 500 })))
+const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(FILES[url.split('/').at(-1)!])) : new Response('', { status: 500 })))
 
 /** Stand-in for the translator. The test decides what the browser holds and when the download goes on. */
 function standIn({ state = 'downloaded', answers = {} }: { state?: Awaited<ReturnType<Translator['check']>>; answers?: Record<string, string> } = {}) {
@@ -121,8 +123,8 @@ describe('How do I say…?: a Machine Translation (issue #221)', () => {
     await ask('my secret plan')
     expect(plain()).toContain('my secret plan')
     expect(window.location.href).not.toContain('secret')
-    // The same three files for every sentence, so that no request tells which words and patterns it has.
-    expect(vi.mocked(fetch).mock.calls.flat().sort()).toEqual(['/how-do-i-say/nouns.json', '/how-do-i-say/words.json', '/practice/say-it-patterns.json'])
+    // The same five files for every sentence, so that no request tells which words and patterns it has.
+    expect(vi.mocked(fetch).mock.calls.flat().sort()).toEqual([...['nouns', 'phrases', 'real-sentences', 'words'].map((name) => `/how-do-i-say/${name}.json`), '/practice/say-it-patterns.json'])
     // Without a name the browser sends nothing when the learner presses Enter before the scripts load. A spelling check can run on a server.
     expect(box()).not.toHaveAttribute('name')
     expect(box()).toHaveAttribute('spellcheck', 'false')
@@ -241,7 +243,7 @@ describe('How do I say…?: a browser that cannot run the translator (issue #221
     render(<HowDoISay translator={translator} />)
     await ask('I eat')
     expect(says()).toBeInTheDocument()
-    expect(screen.getByText('To see your sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.')).toBeInTheDocument()
+    expect(screen.getByText('To see your whole sentence in Japanese, open this page in Chrome, Edge or Firefox on a computer.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Download/ })).toBeNull()
   })
 

@@ -1,0 +1,254 @@
+[
+ {
+  "item": "link “Thanks to you, I passed the exam.” → sei-de",
+  "good": false,
+  "key": "sei-de “Thanks to you, I passed the exam.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜せいで blames someone for a bad result, but the sentence gives thanks for a good one, which needs 〜おかげで."
+ },
+ {
+  "item": "link “I will wait here until you come.” → made",
+  "good": true,
+  "key": "made “I will wait here until you come.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “I will wait here until you come.” → made-ni",
+  "good": false,
+  "key": "made-ni “I will wait here until you come.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜までに marks a deadline, but waiting continues up to the moment you come, which needs 〜まで."
+ },
+ {
+  "item": "link “I have never eaten sushi.” → ta-koto-ga-aru",
+  "good": true,
+  "key": "ta-koto-ga-aru “I have never eaten sushi.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “He must be tired after the long trip.” → te-wa-ikenai",
+  "good": false,
+  "key": "te-wa-ikenai “He must be tired after the long trip.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜てはいけない prohibits an action, but \"must be tired\" is a confident guess, which needs 〜に違いない or 〜はずだ."
+ },
+ {
+  "item": "link “I listen to music while studying.” → te-kara",
+  "good": false,
+  "key": "te-kara “I listen to music while studying.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜てから means after studying, but the sentence describes two actions at the same time, which needs 〜ながら."
+ },
+ {
+  "item": "link “This coffee is too hot.” → sugiru",
+  "good": true,
+  "key": "sugiru “This coffee is too hot.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “I have to return this book tomorrow.” → koto-ni-suru",
+  "good": false,
+  "key": "koto-ni-suru “I have to return this book tomorrow.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜ことにする expresses the speaker's own decision, but \"have to\" is an obligation, which needs 〜なければならない."
+ },
+ {
+  "item": "link “You don't have to come tomorrow.” → te-wa-ikenai",
+  "good": false,
+  "key": "te-wa-ikenai “You don't have to come tomorrow.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜てはいけない forbids coming, but the sentence says coming is not necessary, which needs 〜なくてもいい."
+ },
+ {
+  "item": "link “You don't have to call him; an email is enough.” → made-mo-nai",
+  "good": true,
+  "key": "made-mo-nai “You don't have to call him; an email is enough.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “Even though it was raining, we went out.” → node",
+  "good": false,
+  "key": "node “Even though it was raining, we went out.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜ので gives a reason, but \"even though\" is a concession, which needs 〜のに."
+ },
+ {
+  "item": "link “I go to the gym every other day.” → tabi-ni",
+  "good": false,
+  "key": "tabi-ni “I go to the gym every other day.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜たびに means every time something happens, but \"every other day\" means on alternate days, which needs 〜おきに."
+ },
+ {
+  "item": "link “As soon as he saw me, he ran away.” → ya-ina-ya",
+  "good": true,
+  "key": "ya-ina-ya “As soon as he saw me, he ran away.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “As soon as he saw me, he ran away.” → te-irai",
+  "good": false,
+  "key": "te-irai “As soon as he saw me, he ran away.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜て以来 describes a state continuing ever since an event, not an action that happens the moment he saw me."
+ },
+ {
+  "item": "link “I was made to wait for an hour.” → seru-saseru",
+  "good": false,
+  "key": "seru-saseru “I was made to wait for an hour.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "The plain causative says that I made someone else wait, but being made to wait needs the causative-passive 〜させられる."
+ },
+ {
+  "item": "link “No wonder he is tired.” → wake-da",
+  "good": true,
+  "key": "wake-da “No wonder he is tired.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “I am used to getting up early.” → mono-da",
+  "good": false,
+  "key": "mono-da “I am used to getting up early.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜ものだ recalls a past habit or states what is natural, but \"am used to\" means being accustomed, which needs 〜に慣れている."
+ },
+ {
+  "item": "link “I drank tea instead of coffee.” → ni-kuwaete",
+  "good": false,
+  "key": "ni-kuwaete “I drank tea instead of coffee.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜に加えて means tea in addition to coffee, but the sentence says tea replaced coffee, which needs 〜の代わりに."
+ },
+ {
+  "item": "link “He pretended to be asleep.” → you-to-suru",
+  "good": false,
+  "key": "you-to-suru “He pretended to be asleep.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜ようとする means he tried to sleep, but the sentence says he faked it, which needs 〜ふりをする."
+ },
+ {
+  "item": "link “Rather than borrow money, I would sell my car.” → kurai-nara-gurai-nara",
+  "good": true,
+  "key": "kurai-nara-gurai-nara “Rather than borrow money, I would sell my car.”",
+  "by": "opus"
+ },
+ {
+  "item": "link “This book is easy to read.” → gachi",
+  "good": false,
+  "key": "gachi “This book is easy to read.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜がち means tending to do something, usually undesirable, but \"easy to read\" needs 〜やすい."
+ },
+ {
+  "item": "link “According to the news, it will snow tomorrow.” → ni-totte",
+  "good": false,
+  "key": "ni-totte “According to the news, it will snow tomorrow.”",
+  "by": "opus",
+  "faults": [
+   "pattern"
+  ],
+  "why": "〜にとって gives someone's standpoint, but the sentence cites a source of information, which needs 〜によると."
+ },
+ {
+  "item": "sure “I can't go because I'm busy.” → kara-reason",
+  "good": true,
+  "key": "sure “I can't go because I'm busy.”",
+  "by": "opus"
+ },
+ {
+  "item": "sure “You must finish this work by Friday.” → test",
+  "good": false,
+  "key": "sure “You must finish this work by Friday.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "\"must have\" and \"must be\" can express a guess (に違いない, はずだ), and common obligation forms such as なければいけない, ないといけない, なくてはならない, なきゃ and べき are missing."
+ },
+ {
+  "item": "sure “It takes about ten minutes.” → test",
+  "good": false,
+  "key": "sure “It takes about ten minutes.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "\"about\" often marks a topic (について, のこと, を, に) or a suggestion (\"How about\" = はどう), and the common approximation words だいたい, 程度 and 前後 are missing."
+ },
+ {
+  "item": "sure “I don't know if it is true or not.” → test",
+  "good": true,
+  "key": "sure “I don't know if it is true or not.”",
+  "by": "opus",
+  "faults": [
+   "japanese"
+  ],
+  "why": "the direct patterns 〜ても〜なくても (遅れても遅れなくても同じだ) and 〜(よ)うと〜まいと are missing."
+ },
+ {
+  "item": "sure “I like older women.” → test",
+  "good": false,
+  "key": "sure “I like older women.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "\"would like\" is a wish or offer (たい, いかがですか) and \"looked like\" is a resemblance (よう, そう), and 嫌い for \"don't like\" and the verb 好む are missing."
+ },
+ {
+  "item": "sure “He is still sleeping.” → test",
+  "good": false,
+  "key": "sure “He is still sleeping.”",
+  "by": "opus",
+  "faults": [
+   "english",
+   "japanese"
+  ],
+  "why": "\"still\" can mean \"motionless/silent\" (静か) or \"nevertheless\" (それでも, つい), and the common 今でも and 相変わらず are missing for the time meaning."
+ }
+]

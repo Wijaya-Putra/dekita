@@ -149,7 +149,7 @@ Decision and reasons: [ADR 0007](../adr/0007-machine-translation-in-the-browser.
 | Sentence data for Say It | new |
 | Comparing a reply with a sentence | new |
 | Interchangeable Patterns | exists: `data/say-it/interchangeable/` (issue #218) |
-| English phrases for each Grammar Pattern ("have to", "should have") | new; starts from the pattern meanings |
+| English phrases for each Grammar Pattern ("have to", "should have") | exists: `scripts/english-phrase-list.mjs`; only checked links ship, in `data/how-do-i-say/phrases.json` ([results](../research/english-phrases.md), issue #224) |
 | Choosing the meaning and the style | exists: `src/features/how-do-i-say/change.ts` (issue #223) |
 | Translation model in the browser | new; tried in Chrome and Edge |
 | Splitting Japanese into explained parts | exists: `src/features/how-do-i-say/parts.ts` and `explain.ts` (issue #222) |
