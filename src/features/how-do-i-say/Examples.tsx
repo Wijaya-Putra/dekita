@@ -20,13 +20,13 @@ export function Examples({ onAsk }: { onAsk: (english: string) => void }) {
         </thead>
         <tbody>
           {EXAMPLES.map(({ english, pattern }) => (
-            <tr key={english} className="border-b align-baseline">
+            <tr key={english} className="border-b align-top">
               <th scope="row" className="py-1.5 pr-4 font-normal">
                 <button type="button" className="min-h-11 text-left text-base font-bold leading-[1.5] underline underline-offset-4" onClick={() => onAsk(english)}>
                   {english}
                 </button>
               </th>
-              <td lang="ja" className="text-19 py-1.5 leading-[1.5] font-medium wrap-anywhere">
+              <td lang="ja" className="text-19 pt-3.5 pb-1.5 leading-[1.5] font-medium wrap-anywhere">
                 {pattern}
               </td>
             </tr>
