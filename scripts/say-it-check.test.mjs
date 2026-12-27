@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkAll, dropper, hashOf, needsFullCheck, passed, pickSample, UsageLimit, writtenPrompt } from './say-it-check.mjs'
+import { checkAll, dropByReader, dropper, hashOf, needsFullCheck, passed, pickSample, UsageLimit, writtenPrompt } from './say-it-check.mjs'
 
 const PATTERN = { level: 'N5', pattern: '〜てもいい', meaning: 'may' }
 const question = (n, more = {}) => ({ tatoeba: n, pattern: 'te-mo-ii', style: 'polite', en: `Sentence ${n}.`, ja: '【見(み)てもいい】ですか。', others: [], words: [['見(み)る', 'to look']], ...more })
@@ -82,6 +82,16 @@ describe('the AI check of the Say It questions (issue #219)', () => {
   it('asks more of an AI-written question: a daily situation and the level of the pattern (issue #227)', () => {
     const question = { source: 'ai', id: 'ai-1', pattern: 'wake-da', style: 'casual', en: 'E.', ja: '【わけだ】。', others: [], words: [] }
     expect(writtenPrompt([{ question, pattern: PATTERN }])).toMatch(/- level: /)
+  })
+
+  it('leaves out a question that a reader refused, also when the AI passed it, and says who refused it (issue #220)', () => {
+    const store = { [hashOf(question(1))]: { key: 'te-mo-ii 1', by: 'opus' } }
+    dropByReader(items(2), store, ['te-mo-ii', '1', 'unsuitable', 'Gossip about a person.'])
+    expect(store[hashOf(question(1))]).toEqual({ key: 'te-mo-ii 1', by: 'reader', faults: ['unsuitable'], why: 'Gossip about a person.' })
+    const drop = dropper(store)
+    expect([1, 2].map((n) => drop(question(n)))).toEqual([true, false])
+    expect(() => dropByReader(items(2), store, ['te-mo-ii', '3', 'unsuitable', 'No such question.'])).toThrow('te-mo-ii 3')
+    expect(() => dropByReader(items(2), store, ['te-mo-ii', '2', 'ugly', 'No such fault.'])).toThrow('faults')
   })
 
   it('takes the same random questions of each JLPT Level every time', () => {

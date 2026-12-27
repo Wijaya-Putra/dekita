@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 7681. Passed: 7681. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 7676. Passed: 7676. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 8954. Failed: 1143. By fault: pattern 504, english 257, words 197, reading 156, japanese 78, style 18, unsuitable 16, solvers 4, level 1.
+Checked in all, with those that a later build changed or left out: 8954. Failed: 1148. By fault: pattern 505, english 259, words 197, reading 156, japanese 78, unsuitable 18, style 18, solvers 4, level 1. A person or an agent who read the questions refused 5 of them after the AI passed them.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -271,6 +271,7 @@ The build leaves these out.
 | hou-ga-ii 188744 | reading | 止めた meaning "give up (smoking)" is read やめた, not とめた. |
 | hou-ga-ii 199061 | pattern | 安いほうがいい here states a preference for the cheaper one, not the advice "had better; should". |
 | ippou-de ai-8e1f9d83 | words | 大変 here means "hard, tough", not "very". |
+| jimiru-jimita 2512945 | english | "treated as child" is missing the article. |
 | ka-embedded-question 10607393 | pattern, style | 何か here means "something", not an embedded question, and 知ってるんでしょ is casual speech. |
 | ka-embedded-question 158162 | pattern | 何か here means "something", not an embedded question. |
 | ka-embedded-question 188069 | pattern | 何か here means "anything/something", not an embedded question. |
@@ -287,6 +288,7 @@ The build leaves these out.
 | ka-or 191936 | pattern | 今か今かと is a set phrase meaning 'eagerly, impatiently', not a choice between nouns with か. |
 | ka-or 215046 | english | The English leaves out the whole question どちらにいたしましょう ("which would you like?"). |
 | ka-or 228803 | pattern | いつの日か means "some day", with か marking indefiniteness, not "or" between nouns. |
+| ka-or 2752681 | unsuitable | It guesses at a person's sexuality. |
 | ka-or 3491404 | reading | 開いている for a museum being open until late is read あいている, not ひらいている. |
 | ka-or 9665672 | words | 世界 here means "world", not "sphere". |
 | ka-question 10953672 | unsuitable | てめえら with 馬鹿 is abusive, vulgar language aimed at a group of people. |
@@ -822,6 +824,7 @@ The build leaves these out.
 | sugiru 9042014 | reading | 高すぎる is read たかすぎる, not だかすぎる. |
 | sura 11052847 | reading | The first は in the laugh ははっ is read は, not わ, because it is not a particle. |
 | sura 3447494 | reading | 解さない meaning does not understand is read かいさない, not ほぐさない. |
+| sura 4292088 | unsuitable | "the whites" names a group of people by their colour, and the sentence complains about another group. |
 | ta 5093 | pattern | 来なかった is the negative past 〜なかった (did not), not the affirmative 〜た meaning "did". |
 | ta 83808 | english | 物価 means the general level of prices, but "The price rose" refers to the price of one thing (値段). |
 | ta 90722 | english | "was graded up" is not correct English; it should be "was promoted". |
@@ -973,6 +976,7 @@ The build leaves these out.
 | to-iu-named 2419383 | pattern | だという follows a clause describing the person, not a name, so it does not mean "called; named". |
 | to-iu-named 772405 | pattern | という here gives the content of 意味 ("the meaning 'freedom'"), not "called; named". |
 | to-iu-no-wa 10017263 | words | 固める means "to harden" or "to solidify", not "to freeze". |
+| to-iu-no-wa 122219 | pattern | というのは makes a clause a noun here. It does not define a term or give a reason. |
 | to-iu-no-wa 152028 | reading | 夕食後 is read ゆうしょくご, not ゆうしょくあと. |
 | to-iu-no-wa 152028 | pattern | というのは here only turns the clause into a topic ("doing X is a good idea") and does not mean "what is meant by" or "the reason is". |
 | to-iu-say 8210820 | english | "It's Japanese name" is wrong and should be "Its Japanese name". |
@@ -1054,6 +1058,7 @@ The build leaves these out.
 | tsumori 201400 | english | "What are you driving at?" asks what someone means, but the Japanese asks what they intend to do. |
 | tsutsu-aru 3468867 | words | 向こう here means "beyond / the other side", not the broken gloss "coming ...". |
 | tsutsu-aru 8655735 | japanese | 兆候が高まる is an unnatural collocation; signs 強まる or 増える, while it is 不安 that 高まる. |
+| tsutsu-tsutsu-mo 76250 | english | "I slept drowsily with a good feeling" is not natural English. |
 | tte 10367748 | english | The Japanese reports hearsay ("I heard he canceled his trip"), but the English states it as a plain fact, so a learner could not know to use って. |
 | tte 10637682 | english | The English states a plain fact and leaves out the hearsay 'I heard' expressed by んだって. |
 | tte 11016376 | english | The English states a plain fact and leaves out the hearsay 'I heard' or 'she says' expressed by んだって. |
