@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8632. Passed: 8632. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8678. Passed: 8678. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10053. Failed: 1254. By fault: pattern 533, english 267, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
+Checked in all, with those that a later build changed or left out: 10114. Failed: 1266. By fault: pattern 537, english 271, words 235, reading 176, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -234,6 +234,7 @@ The build leaves these out.
 | goro 79088 | english | The English leaves out 'about', so it does not express the tested ごろ. |
 | goto-ni 10906819 | words | ちょうだい here means "please (do)", not "getting". |
 | goto-ni 149228 | english | 習慣 means customs, not "institution". |
+| gotoki-gotoku 186516 | english | The proverb means "too much is as bad as too little", which "Never too much of anything" does not say clearly. |
 | hajimeru-owaru-tsuzukeru 11365000 | pattern | 始めました is the main verb "started (a job)", not the auxiliary 〜始める attached to a verb stem. |
 | hajimeru-owaru-tsuzukeru 214889 | pattern | 始めた here is the independent verb 始める in 〜たほうがよい, not the compound 〜始める attached to a verb stem. |
 | hajimeru-owaru-tsuzukeru 79757 | reading | In the set phrase 夜が明ける, 夜 is read よ, not よる. |
@@ -505,6 +506,7 @@ The build leaves these out.
 | mashou-ka 8953857 | words | 貸す means "to lend", not "to hand". |
 | masu 192771 | english | The Japanese says よく (often), but the English gives no hint of it. |
 | me 1166280 | english | 二年目 means the car is in its second year, not that it is two years old. |
+| meku 11178738 | pattern | 時めく here is a set verb meaning "be at the height of fame", not the suffix 〜めく "show signs of". |
 | mitai 11110344 | english | The English states a plain fact, but the Japanese says he "seems" to be interested, so a learner would not know to use みたい. |
 | mitai 83925 | english | The English states a cold is coming on, but the Japanese says "it seems I've caught a cold", so the "seems" of みたい is missing. |
 | mo 1284071 | english | The Japanese says "Let me in, too", but the English leaves out the "too" that 私も expresses. |
@@ -609,6 +611,7 @@ The build leaves these out.
 | nari-ni-nari-no 10329997 | pattern | 言いなりになる is a set noun meaning doing as one is told, not 〜なりに 'in one's own way'. |
 | nasai 164338 | words | 任せる here means to entrust or leave something to someone, not "to let". |
 | nasai 7430477 | english | "Watch yourselves!" means "be careful", but the Japanese tells people to look at something by themselves. |
+| nashi-ni-wa 4899 | reading | 術 in 生きる術 is read すべ, not じゅつ. |
 | ne 1278406 | pattern | Here ね softens a request ("keep smiling, okay?") and does not seek agreement or share a feeling. |
 | ne 2312105 | pattern | ね here softens a negative request (〜ないでね) and does not seek agreement or share a feeling as "isn't it?; right?" says. |
 | ne 98914 | english | "He is cool" is normally read as stylish (かっこいい), whereas 冷静 means calm and level-headed. |
@@ -715,6 +718,7 @@ The build leaves these out.
 | ni-suru 9431892 | pattern | 秘密にする here means "keep/make something a secret", not "decide on" or "choose". |
 | ni-suru 9671655 | pattern | 1つにします means 'make into one', not 'decide on' or 'choose'. |
 | ni-suru 96837 | pattern | 粉にする means 'turn into flour' (change of state), not 'decide on'. |
+| ni-taeru-ni-taenai 236790 | reading, pattern | 堪えます should be read たえます here, and it means physically withstanding shock, not "be worth" or "unbearable to". |
 | ni-taishite 10901634 | english | 繊維に対して直角に means across the grain, the opposite of 'along the grain'. |
 | ni-taishite 180573 | words | 出る here means 'to be paid or given', not 'to get to'. |
 | ni-taishite 184681 | words | 鈍感 here means insensitive, not "thickheaded" (stupid). |
@@ -783,6 +787,8 @@ The build leaves these out.
 | noni-purpose 9852751 | reading | 来る before a noun meaning "coming, upcoming" is read きたる here, not くる. |
 | o-megutte ai-4d54a188 | solvers | haiku picked 〜について |
 | o-moto-ni ai-8612c23b | japanese | Manga is drawn, so a native writer uses 描かれた(かかれた), not 書かれた. |
+| o-motte 123437 | english | "Diamond cuts diamond" is about evenly matched rivals, not using poison to control poison, so a learner could not reach this Japanese. |
+| o-motte 148399 | english | The English omits 三顧の礼をもって (courteously asking him repeatedly), so a learner could never reach this Japanese. |
 | o-ni-naru 10326400 | pattern | This is the noun お姫様 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 10489073 | pattern | This is the noun お友達 + になりたい 'want to become', not honorific お〜になる. |
 | o-ni-naru 11015549 | pattern | お金持ちになる is the noun お金持ち plus なる "to become", not the honorific お〜になる. |
@@ -844,6 +850,8 @@ The build leaves these out.
 | rashii-typical-of 10778217 | pattern | The marking joins 最近 to らしくない as if it meant 'not typical of recently', but 最近 is a separate time adverb and the 'you' is left out. |
 | rashii-typical-of 11013804 | pattern, english | 馬鹿らしい is a set adjective meaning 'absurd, not worth it', not 'typical of an idiot', so the sentence means 'it started to seem silly', not 'I feel like an idiot'. |
 | rashii-typical-of 9981610 | pattern | 喧嘩したらしくて is the hearsay/conjecture らしい ('it seems that'), not らしい meaning 'typical of'. |
+| reru-rareru-passive 11572917 | pattern | With 方が as the subject, 書かれた is the honorific ("a famous person wrote"), not the passive. |
+| reru-rareru-passive 12616981 | english | のはごめんだ means "I refuse to be / I won't stand being laughed at", not "I will not forgive", which would lead a learner to 許さない. |
 | reru-rareru-passive 4055090 | pattern | 読まれました here is the honorific use of 〜れる ("have you read"), not the passive. |
 | sa 220500 | japanese | この長さ means "this length", so asking how long a thing is needs これの長さ or これはどれくらいの長さですか. |
 | sa 221239 | japanese | この重さ means "this weight", so asking to weigh a thing needs これの重さを量って or これを量って. |
@@ -1185,6 +1193,7 @@ The build leaves these out.
 | wake-ni-wa-ikanai 11735159 | english | やりたがる describes a third person's wish, so the English should say 'he' or 'they', not 'you'. |
 | wari-ni-wari-ni-wa 10536837 | english | 細い means thin or slender, not small. |
 | ya 769164 | words | 侍 here means samurai (warrior), not "person with a strong backbone". |
+| ya-ina-ya 203692 | pattern | The marked たくや is a person's name, not 〜や否や. |
 | yara-yara 9855965 | pattern | 〜のやら〜のやら here expresses uncertainty ("whether ... or ..."), not the listing "what with ... and ...". |
 | yasui-nikui 10588052 | words | 滑る here means 'to slip', and only 滑りやすい as a whole means 'slippery'. |
 | yasui-nikui 11016620 | words | 滑る here means 'to slip', and only 滑りやすい as a whole means 'slippery'. |
@@ -1285,6 +1294,8 @@ The build leaves these out.
 | you-to-suru 6850125 | japanese | For what I'm going to do, natural Japanese needs しようとしていること, not しようとすること. |
 | you-to-suru 98764 | english | The Japanese says they are not trying to do so simply out of selfishness, which a learner could not reach from 'have a less selfish reason for trying it'. |
 | yue-ni 10905837 | japanese | 精神異常のゆえの無罪 is unnatural; a native would write 精神異常ゆえの無罪 or 精神異常を理由に無罪を主張した. |
+| yue-ni 1622306 | reading | 我 is read われ in 我思ふ and 我あり, not わが. |
+| yue-ni 3606283 | reading | 我 is read われ in 我思わず and 我なし, not わが. |
 | zenzen-nai 8802706 | english | The Japanese asks "Aren't you hungry at all?", but the English lacks the negative. |
 | zu-jimai 11479807 | words | 分かる here means "to find out / come to know", not "to understand". |
 | zu-ni 146354 | pattern | This is the separate pattern ずに(は)いられない, meaning cannot help doing, not ずに meaning without doing. |
@@ -1292,6 +1303,7 @@ The build leaves these out.
 | zu-ni 8579830 | japanese, pattern | いられなった is a misspelling of いられなかった, and 〜ずにはいられない means can't help doing, not without doing. |
 | zu-ni-sumu-naide-sumu 9672950 | words | 通り here means "as/just as" (言う通り = just as she said), not "street". |
 | zu-ni-wa-irarenai 2676089 | english | The Japanese says "I can't help completely denying my past self", not "I can't exist without denying everything from my past". |
+| zukume 11147921 | reading | 尽くめ is read ずくめ, not ことごとくめ. |
 | zurai 10465653 | reading | 雪深い is read ゆきぶかい, not ゆきふかい. |
 | zurai 10768339 | english | The Japanese says the question is hard to answer, which a learner could not get from 'embarrassing question'. |
 | zurai 7290237 | reading | 読み辛い is read よみづらい, so 辛 must be づら, not つら. |
