@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readDir } from './build-grammar-sentences.mjs'
-import { NO_PHRASE, PHRASES } from './english-phrase-list.mjs'
+import { ALLOWED, NO_PHRASE, PHRASES } from './english-phrase-list.mjs'
 import { passedPairs } from './interchangeable.mjs'
 import { readPatterns } from './jlpt-patterns.mjs'
 import { askJudge, checkAll, hashOf } from './say-it-check.mjs'
@@ -101,6 +101,8 @@ async function check(items, store, patterns, save) {
 
 const keyOf = (row) => row.example
 const isOk = (question, store) => !!store[hashOf(question)] && !store[hashOf(question)].faults
+/** A `sure` ships when the AI passed it, or when it refused it and the owner allowed it (rule 5). */
+const isAllowed = (row, question, store) => isOk(question, store) || (!!store[hashOf(question)] && !!ALLOWED[keyOf(row)])
 /** Rule 4: enough real pairs, and nearly all of them say it. A phrase of #224's own test cases with few pairs needs the AI check alone. */
 const isMeasured = (row, measure) => (measure[keyOf(row)]?.lacking ?? 1) <= MAX_LACKING * (measure[keyOf(row)]?.pairs ?? 0)
 
@@ -112,7 +114,7 @@ export function shipped(rows, store, measure) {
     const slugs = own.filter(({ kind, question }) => kind === 'link' && isOk(question, store)).map(({ slug }) => slug)
     const sure = own.find(({ kind }) => kind === 'sure')
     if (!slugs.length) return []
-    return [{ en: row.en, patterns: slugs, ...(sure && isOk(sure.question, store) && isMeasured(row, measure) ? { sure: row.sure } : {}), ...(row.tense ? { tense: true } : {}) }]
+    return [{ en: row.en, patterns: slugs, ...(sure && isAllowed(row, sure.question, store) && isMeasured(row, measure) ? { sure: row.sure } : {}), ...(row.tense ? { tense: true } : {}) }]
   })
 }
 
@@ -144,7 +146,7 @@ function writeReport(rows, store, measure, patterns) {
       ...measured.map((row) => {
         const { pairs = 0, lacking = 0 } = measure[keyOf(row)] ?? {}
         const verdict = store[hashOf(items.find((item) => item.kind === 'sure' && item.row === row).question)]
-        return `| ${cell(row.example)} | ${pairs} | ${lacking} (${pairs ? ((100 * lacking) / pairs).toFixed(1) : '-'}%) | ${verdict ? (verdict.faults ? `${verdict.faults.join(', ')}: ${cell(verdict.why)}` : 'passed') : 'no result'} | ${out.some((o) => o.en === row.en && o.sure) ? 'yes' : 'no'} |`
+        return `| ${cell(row.example)} | ${pairs} | ${lacking} (${pairs ? ((100 * lacking) / pairs).toFixed(1) : '-'}%) | ${verdict ? (verdict.faults ? `${verdict.faults.join(', ')}: ${cell(verdict.why)}${ALLOWED[keyOf(row)] ? ` **${cell(ALLOWED[keyOf(row)])}**` : ''}` : 'passed') : 'no result'} | ${out.some((o) => o.en === row.en && o.sure) ? 'yes' : 'no'} |`
       }), '',
       '## Links that failed', '', '| Example | Grammar Pattern | Reason |', '|---|---|---|', ...failed('link').map(({ row, slug, question }) => `| ${cell(row.example)} | ${slug} | ${cell(store[hashOf(question)].why)} |`), '',
     ].join('\n'),
