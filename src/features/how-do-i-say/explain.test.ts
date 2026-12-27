@@ -229,6 +229,26 @@ describe('A small word whose meaning depends on its place (issue #222)', () => {
     expect(one.why.join(' ')).toContain('It can also be a place.')
   })
 
+  it.each([
+    ['三日で終わります。', '', '三日', 'three days'],
+    ['二日間休みました。', '', '二日間', 'days'],
+    ['十日かかる。', 'It takes ten days.', '十日', 'ten days'],
+    ['五月三日に会います。', '', '三日に', '3rd day of the month'],
+    ['十日に会いましょう。', "Let's meet on the 10th.", '十日に', '10th day of the month'],
+    ['三日に会います。', '', '三日に', 'three days; or: 3rd day of the month'],
+    ['二十日は休みです。', '', '二十日は', '20 days; or: 20th day of the month'],
+    ['一日勉強した。', '', '一日', 'one day; or: first day of the month'],
+    ['りんごを三つ買った。', '', '三つ', 'three (things)'],
+    ['りんごを六つください。', '', '六つ', 'six (things)'],
+    ['一分待って。', '', '一分', 'one minute'],
+    ['五分で着く。', '', '五分', 'five minutes'],
+    ['五月に行く。', '', '五月に', 'May'],
+    ['何分かかりますか。', '', '何分', 'how many minutes'],
+    ['二度会った。', '', '二度', 'twice; two degrees'],
+  ])('a number has the meaning that the sentence proves, or both: %s', (japanese, english, text, meaning) => {
+    expect(parts(japanese, english).find((one) => one.text.startsWith(text))!.meaning).toBe(meaning)
+  })
+
   it('そう by itself is still “so”, and 〜そう after a stem says how it looks', () => {
     expect(part('そうです。', 'そうです').meaning).toBe('so; that way')
     expect(part('そう思う。', 'そう').meaning).toBe('so; that way')

@@ -367,11 +367,24 @@ class Reader {
     return Boolean(TAKES_GA[readingOf(pred)]) && !(readingOf(pred) === 'いる' && pred.uses[0].word.dictionary !== '要る')
   }
 
+  /** 三日 is “three days” and “the 3rd”: one of them when the words around it or the English prove it, or else both. */
+  dayMeaning(i: number): string | null {
+    const all = this.tokens[i].nouns.flatMap((noun) => noun.meanings)
+    const days = all.find((meaning) => /\bdays?$/.test(meaning))
+    const date = all.find((meaning) => /^(?:\d+(?:st|nd|rd|th)|first) day of the month/.test(meaning))?.split('; ')[0]
+    if (!days || !date) return null
+    const next = this.tokens[i + 1]?.text ?? ''
+    if (/月$/.test(this.tokens[i - 1]?.text ?? '') || /\b\d+(?:st|nd|rd|th)\b/.test(this.english)) return date
+    if (/^(?:で$|間|ほど|くらい|ぐらい|以内|以上|後|前|目|ごと|おき|かか)/.test(next) || /\bdays\b|\b(?:a|one|all|whole) day\b/i.test(this.english)) return days
+    return `${days}; or: ${date}`
+  }
+
   noun(i: number): number {
     const token = this.tokens[i]
     const { end, why, link } = this.particles(i)
     const meaning =
-      token.kind === 'number' ? (token.nouns.length ? nounMeaning(token.text, token.nouns, this.english) : countMeaning(token.text)) : token.kind === 'fixed' ? token.fixed!.meaning : token.nouns.length || !token.uses.length ? nounMeaning(token.text, token.nouns, this.english) : wordMeaning(token.uses[0])
+      this.dayMeaning(i) ??
+      (token.kind === 'number' ? (token.nouns.length ? nounMeaning(token.text, token.nouns, this.english) : countMeaning(token.text)) : token.kind === 'fixed' ? token.fixed!.meaning : token.nouns.length || !token.uses.length ? nounMeaning(token.text, token.nouns, this.english) : wordMeaning(token.uses[0]))
     const own: string[] = []
     if (token.kind === 'number' && !token.nouns.length && COUNTERS[token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')]) own.push(`After a number, ${token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')} means “${meaning}”.`)
     if (token.kind === 'fixed') own.push(token.fixed!.why ?? '')

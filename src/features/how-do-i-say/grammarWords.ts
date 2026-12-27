@@ -290,7 +290,8 @@ export const NOT_NOUNS = new Set('ジョン いいね いるか よりも まで
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
 /** Nouns whose first JMdict meaning is a rare one. */
 export const NOUN_MEANINGS: Record<string, string> = {
-  僕: 'I; me (used by men)', 前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
+  僕: 'I; me (used by men)', 前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 一つ: 'one (thing)', 二つ: 'two (things)', 三つ: 'three (things)', 四つ: 'four (things)', 五つ: 'five (things)', 六つ: 'six (things)', 七つ: 'seven (things)', 八つ: 'eight (things)', 九つ: 'nine (things)', 一分: 'one minute', 二分: 'two minutes', 五分: 'five minutes', 十分: 'ten minutes; enough', 十二分: 'twelve minutes', 何分: 'how many minutes', 五月: 'May', 二度: 'twice; two degrees', 一時: 'one o’clock; for a time',
+  目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
 }
 /** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
 export const VARIANTS: Record<string, string> = {
