@@ -7,16 +7,16 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N5 | 81 | 81 | 0 | 2358 | 0 |
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1976 | 126 |
-| N2 | 123 | 123 | 0 | 1440 | 668 |
-| N1 | 123 | 103 | 55 | 879 | 628 |
+| N2 | 123 | 123 | 0 | 1441 | 668 |
+| N1 | 123 | 115 | 33 | 1095 | 844 |
 
-Main words (main-words.mjs): 19151 in 9306 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 19852 in 9523 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
-- 838: the sentence failed the AI check
-- 579: the sentence has a number that kuromoji misreads
-- 174: the sentence is more than one sentence
+- 834: the sentence failed the AI check
+- 578: the sentence has a number that kuromoji misreads
+- 173: the sentence is more than one sentence
 - 121: the sentence has quotes
 - 88: the sentence has the pattern only inside another word
 - 27: the sentence mixes polite and casual
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜をおいて (0), 〜をよそに (0), 〜始末だ (0), 〜たら最後 / 〜が最後 (0), 〜てはばからない (0), 〜手前 (0), 〜と相まって (0), 〜とあって (0), 〜とばかりに (0), 〜といえども (0), 〜といい〜といい (0), 〜ときたら (0), 〜としたところで / 〜にしたところで (0), 〜ともあろう (0), 〜ともなると / 〜ともなれば (0), 〜うえは (0), 〜ずじまい (0), 〜ずにはおかない / 〜ないではおかない (0), 〜ずにはすまない / 〜ないではすまない (0), 〜ずとも (0), 〜そばから (1), ただ〜のみ (1), 〜たりとも (1), 〜たる (1), 〜てもさしつかえない (1), 〜てしかるべきだ (1), 〜てやまない (1), 〜とみえる / 〜とみえて (1), 〜とはいえ (1), 〜はおろか (1), 〜(よ)うにも〜ない (1), 〜ずくめ (1), 〜つ〜つ (2), 〜(よ)うものなら (2), 〜ゆえ(に) (2), 〜とあれば (3), 〜に堪える / 〜に堪えない (4), 〜を余儀なくされる (4), 〜ともなく / 〜ともなしに (4), 〜(よ)うが〜まいが / 〜(よ)うと〜まいと (4), 〜こととて (5), 〜てからというもの (5), 〜といったらない (5), 〜といったところだ (6), 〜めく (8), 〜ないまでも (8), 〜を皮切りに (8), 〜や否や (8), 〜べからず / 〜べからざる (9), 〜だの〜だの (9), 〜かぎりだ (9), 〜かたがた (9), 〜ことなしに (9), 〜ないものでもない (9), 〜を禁じ得ない (9)
+- N1: 〜としたところで / 〜にしたところで (0), 〜ともあろう (0), 〜ともなると / 〜ともなれば (0), 〜うえは (0), 〜ずじまい (0), 〜ずにはおかない / 〜ないではおかない (0), 〜ずにはすまない / 〜ないではすまない (0), 〜ずとも (0), 〜とはいえ (1), 〜はおろか (1), 〜(よ)うにも〜ない (1), 〜ずくめ (1), 〜つ〜つ (2), 〜(よ)うものなら (2), 〜ゆえ(に) (2), 〜ともなく / 〜ともなしに (4), 〜(よ)うが〜まいが / 〜(よ)うと〜まいと (4), 〜こととて (5), 〜たりとも (7), 〜めく (8), 〜ないまでも (8), 〜を皮切りに (8), 〜てはばからない (8), 〜手前 (8), 〜といえども (8), 〜や否や (8), 〜べからず / 〜べからざる (9), 〜だの〜だの (9), 〜かぎりだ (9), 〜かたがた (9), 〜ことなしに (9), 〜ないものでもない (9), 〜を禁じ得ない (9)
 
 ## N5
 
@@ -450,7 +450,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | たとえ〜ても | tatoe-te-mo | 25 | 18 | 0 |
 | 〜つつある | tsutsu-aru | 22 | 18 | 0 |
 | 〜にもかかわらず | ni-mo-kakawarazu | 19 | 19 | 0 |
-| 〜に過ぎない | ni-suginai | 24 | 21 | 0 |
+| 〜に過ぎない | ni-suginai | 24 | 22 | 0 |
 | 〜かのようだ | ka-no-you-da | 34 | 25 | 0 |
 | 〜ずにはいられない | zu-ni-wa-irarenai | 29 | 26 | 0 |
 | 〜ざるを得ない | zaru-o-enai | 29 | 27 | 0 |
@@ -462,18 +462,6 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
-| 〜をおいて | o-oite | 0 | 0 | 0 |
-| 〜をよそに | o-yoso-ni | 0 | 0 | 0 |
-| 〜始末だ | shimatsu-da | 0 | 0 | 0 |
-| 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 0 |
-| 〜てはばからない | te-habakaranai | 0 | 0 | 0 |
-| 〜手前 | temae | 0 | 0 | 0 |
-| 〜と相まって | to-aimatte | 0 | 0 | 0 |
-| 〜とあって | to-atte | 0 | 0 | 0 |
-| 〜とばかりに | to-bakari-ni | 0 | 0 | 0 |
-| 〜といえども | to-iedomo | 0 | 0 | 0 |
-| 〜といい〜といい | to-ii-to-ii | 0 | 0 | 0 |
-| 〜ときたら | to-kitara | 0 | 0 | 0 |
 | 〜としたところで / 〜にしたところで | to-shita-tokoro-de-ni-shita-tokoro-de | 0 | 0 | 0 |
 | 〜ともあろう | tomo-arou | 0 | 0 | 0 |
 | 〜ともなると / 〜ともなれば | tomo-naru-to-tomo-nareba | 0 | 0 | 0 |
@@ -482,14 +470,6 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜ずにはおかない / 〜ないではおかない | zu-ni-wa-okanai-nai-de-wa-okanai | 0 | 0 | 0 |
 | 〜ずにはすまない / 〜ないではすまない | zu-ni-wa-sumanai-nai-de-wa-sumanai | 0 | 0 | 0 |
 | 〜ずとも | zu-tomo | 0 | 0 | 0 |
-| 〜そばから | soba-kara | 1 | 1 | 0 |
-| ただ〜のみ | tada-nomi | 1 | 1 | 0 |
-| 〜たりとも | tari-tomo | 6 | 1 | 0 |
-| 〜たる | taru | 1 | 1 | 0 |
-| 〜てもさしつかえない | te-mo-sashitsukae-nai | 2 | 1 | 0 |
-| 〜てしかるべきだ | te-shikaru-beki-da | 1 | 1 | 0 |
-| 〜てやまない | te-yamanai | 1 | 1 | 0 |
-| 〜とみえる / 〜とみえて | to-mieru-to-miete | 1 | 1 | 0 |
 | 〜とはいえ | to-wa-ie | 2 | 1 | 0 |
 | 〜はおろか | wa-oroka | 1 | 1 | 0 |
 | 〜(よ)うにも〜ない | you-ni-mo-nai | 1 | 1 | 0 |
@@ -497,18 +477,16 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜つ〜つ | tsu-tsu | 2 | 2 | 0 |
 | 〜(よ)うものなら | you-mono-nara | 2 | 2 | 0 |
 | 〜ゆえ(に) | yue-ni | 5 | 2 | 0 |
-| 〜とあれば | to-areba | 3 | 3 | 0 |
-| 〜に堪える / 〜に堪えない | ni-taeru-ni-taenai | 3 | 2 | 2 |
-| 〜を余儀なくされる | o-yogi-naku-sareru | 4 | 4 | 0 |
 | 〜ともなく / 〜ともなしに | to-mo-naku-to-mo-nashi-ni | 4 | 4 | 0 |
 | 〜(よ)うが〜まいが / 〜(よ)うと〜まいと | you-ga-mai-ga-you-to-mai-to | 5 | 4 | 0 |
 | 〜こととて | koto-tote | 0 | 0 | 5 |
-| 〜てからというもの | te-kara-to-iu-mono | 7 | 5 | 0 |
-| 〜といったらない | to-ittara-nai | 5 | 5 | 0 |
-| 〜といったところだ | to-itta-tokoro-da | 7 | 6 | 0 |
+| 〜たりとも | tari-tomo | 6 | 1 | 6 |
 | 〜めく | meku | 2 | 1 | 7 |
 | 〜ないまでも | nai-made-mo | 0 | 0 | 8 |
 | 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 8 |
+| 〜てはばからない | te-habakaranai | 0 | 0 | 8 |
+| 〜手前 | temae | 0 | 0 | 8 |
+| 〜といえども | to-iedomo | 0 | 0 | 8 |
 | 〜や否や | ya-ina-ya | 8 | 8 | 0 |
 | 〜べからず / 〜べからざる | bekarazu-bekarazaru | 3 | 3 | 6 |
 | 〜だの〜だの | dano-dano | 0 | 0 | 9 |
@@ -567,6 +545,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜に則って | ni-nottotte | 0 | 0 | 10 |
 | 〜にして | ni-shite | 2 | 1 | 9 |
 | 〜に即して | ni-sokushite | 0 | 0 | 10 |
+| 〜に堪える / 〜に堪えない | ni-taeru-ni-taenai | 3 | 2 | 8 |
 | 〜に足る | ni-taru | 1 | 1 | 9 |
 | 〜にとどまらず | ni-todomarazu | 1 | 0 | 10 |
 | 〜には当たらない | ni-wa-ataranai | 2 | 2 | 8 |
@@ -579,7 +558,28 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜を機に | o-ki-ni | 0 | 0 | 10 |
 | 〜をものともせず | o-mono-tomo-sezu | 0 | 0 | 10 |
 | 〜をもって | o-motte | 4 | 2 | 8 |
+| 〜をおいて | o-oite | 0 | 0 | 10 |
+| 〜を余儀なくされる | o-yogi-naku-sareru | 4 | 4 | 6 |
+| 〜をよそに | o-yoso-ni | 0 | 0 | 10 |
+| 〜始末だ | shimatsu-da | 0 | 0 | 10 |
+| 〜そばから | soba-kara | 1 | 1 | 9 |
 | 〜すら | sura | 13 | 10 | 0 |
+| ただ〜のみ | tada-nomi | 1 | 1 | 9 |
+| 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 10 |
+| 〜たる | taru | 1 | 1 | 9 |
+| 〜てからというもの | te-kara-to-iu-mono | 7 | 5 | 5 |
+| 〜てもさしつかえない | te-mo-sashitsukae-nai | 2 | 1 | 9 |
+| 〜てしかるべきだ | te-shikaru-beki-da | 1 | 1 | 9 |
+| 〜てやまない | te-yamanai | 1 | 1 | 9 |
+| 〜と相まって | to-aimatte | 0 | 0 | 10 |
+| 〜とあれば | to-areba | 3 | 3 | 7 |
+| 〜とあって | to-atte | 0 | 0 | 10 |
+| 〜とばかりに | to-bakari-ni | 0 | 0 | 10 |
+| 〜といい〜といい | to-ii-to-ii | 0 | 0 | 10 |
+| 〜といったところだ | to-itta-tokoro-da | 7 | 6 | 4 |
+| 〜といったらない | to-ittara-nai | 5 | 5 | 5 |
+| 〜ときたら | to-kitara | 0 | 0 | 10 |
+| 〜とみえる / 〜とみえて | to-mieru-to-miete | 1 | 1 | 9 |
 | 〜かれ〜かれ | kare-kare | 14 | 13 | 0 |
 | 〜までもない | made-mo-nai | 16 | 15 | 0 |
 | 〜なりに / 〜なりの | nari-ni-nari-no | 17 | 15 | 0 |

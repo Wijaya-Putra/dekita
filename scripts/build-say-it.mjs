@@ -43,6 +43,7 @@ const BRACKETS = /[()（）「」『』【】⟨⟩[\]"“”]/g
 /** kuromoji reads these in a way that a learner does not expect. */
 const READ_AS = {
   この間: 'このあいだ', 町中: 'まちじゅう', 洗面所: 'せんめんじょ', 時の間: 'じのあいだ', 日本: 'にほん', 日本人: 'にほんじん', 米: 'こめ', 白髪: 'しらが', 何時: 'なんじ', 何分: 'なんぷん', 夜中: 'よなか', 大勢: 'おおぜい', 鶏肉: 'とりにく', 啄木鳥: 'きつつき', 稲妻: 'いなずま',
+  山道: 'やまみち', 港町: 'みなとまち',
   目と: 'めと', 仏: 'ほとけ', 甲: 'こう', 角: 'かど', 朝: 'あさ', 奴: 'やつ',
 }
 /** What a learner plays, not flicks: 弾く is ひく. */
@@ -62,7 +63,7 @@ function kanaOf(ja, tokens, i, surface) {
   // As in readTokens of build-sentences.mjs: 会を行って is おこなって, 駅に行って is いって.
   if (surface === '行っ') return /[^道]を$/.test(before) && !after.startsWith('たり') ? 'おこなっ' : 'いっ'
   // 専門家 is one token, so 家 alone is a house, except after a noun such as 努力.
-  if (surface === '家' && (/^[にへをが]/.test(after) || !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1)))) return 'いえ'
+  if (surface === '家' && !/(?:政治|専門|小説|芸術|音楽|建築|写真|評論)$/.test(before) && (/^[にへをが]/.test(after) || !(tokens[i - 1]?.pos === '名詞' && ['一般', 'サ変接続', '形容動詞語幹'].includes(tokens[i - 1].pos_detail_1)))) return 'いえ'
   // 病気の間に and この間 are あいだ, いつの間に is ま.
   if (surface === '間' && (before.endsWith('の') || ['動詞', '助動詞', '形容詞'].includes(tokens[i - 1]?.pos)) && !/(?:いつの|という)$/.test(before)) return 'あいだ'
   // Money, except beside another metal and in the price of gold.
@@ -81,14 +82,19 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === 'その後' && after.startsWith('で')) return 'そのあと'
   if (surface === '次' && t.reading === 'ジ' && !/^(?!何|誰|私|彼)\p{Script=Han}/u.test(after)) return 'つぎ'
   // kuromoji takes these for a prefix or a suffix, and then reads them as in a compound: 今あまり, 一日中船に, 一番上.
+  if (surface === '今' && next.startsWith('学期')) return 'こん'
   if (surface === '今' && t.reading === 'コン' && next !== '夜遊び') return 'いま'
+  if (surface === '水' && t.reading === 'スイ' && /^[はがをにでも]/.test(after)) return 'みず'
   if (surface === '船' && t.reading === 'セン') return 'ふね'
+  if (surface === '親' && t.reading === 'シン' && !KANJI.test(after[0] ?? '')) return 'おや'
+  if (surface === '兄' && t.reading === 'ケイ' && !KANJI.test(before.at(-1) ?? '') && !KANJI.test(after[0] ?? '')) return 'あに'
+  if (surface === '人' && t.reading === 'ジン' && after.startsWith('のせい')) return 'ひと'
   if (surface === '車' && t.reading === 'シャ' && /^[はがをにでもの、。]/.test(after) && !/[\p{sc=Han}ァ-ヶー]$/u.test(before)) return 'くるま'
   if (/^[上下]$/.test(surface) && /(?:一番|つ)$/.test(before)) return surface === '上' ? 'うえ' : 'した'
   if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
   if (surface === '人' && /料理$/.test(before)) return 'にん'
   if (surface === '大' && next.startsWith('助かり')) return 'おお'
-  if (surface === '者' && /(?:人気|正直|幸せ)$/.test(before)) return 'もの'
+  if (surface === '者' && /(?:人気|正直|幸せ|たる)$/.test(before)) return 'もの'
   if (surface === '物' && /洗濯$/.test(before)) return 'もの'
   // 読み辛い.
   if (surface.startsWith('辛') && tokens[i - 1]?.pos === '動詞' && tokens[i - 1].conjugated_form === '連用形') return tokenKana({ ...t, surface_form: surface }).replace(/^(?:つら|から)/, 'づら')
@@ -111,6 +117,8 @@ function kanaOf(ja, tokens, i, surface) {
   if (verb === '開く' && t.reading.startsWith('ヒラ') && /店|館|銀行|郵便局|デパート|スーパー/.test(before)) return surface.replace('開', 'あ')
   if (verb === '描く' && /絵|漫画/.test(ja)) return surface.replace('描', 'か')
   if (verb === '降りる' && surface === '降り' && next === 'そう' && /[雨雪]/.test(before)) return 'ふり'
+  // 聞くに堪えない. 寒さがこたえる is written in kana.
+  if (verb === '堪える' && /に[はも]?(?:十分)?$/.test(before)) return tokenKana({ ...t, surface_form: surface }).replace(/^こた/, 'た')
   if (verb === '放す') return surface.replace('放', 'はな')
   if (['弾く', '弾ける'].includes(t.basic_form) && INSTRUMENT.test(ja)) return tokenKana({ ...t, surface_form: surface }).replace(/^はじ/, 'ひ')
   if (t.pos_detail_1 === '数' && next.startsWith('時') && FOUR_SEVEN_NINE[surface]) return FOUR_SEVEN_NINE[surface]

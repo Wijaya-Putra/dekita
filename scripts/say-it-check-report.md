@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 9306. Passed: 9306. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 9523. Passed: 9523. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10853. Failed: 1377. By fault: pattern 543, english 280, words 269, reading 194, japanese 112, solvers 48, style 18, unsuitable 17, level 3.
+Checked in all, with those that a later build changed or left out: 11114. Failed: 1410. By fault: pattern 546, english 281, words 275, reading 206, japanese 114, solvers 58, unsuitable 18, style 18, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 1436. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1436.
+On the site: 1652. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1652.
 
-Judged in all: 1634. Refused: 198. By fault: words 69, solvers 48, japanese 31, reading 28, pattern 19, english 16, level 3, unsuitable 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 1892. Refused: 231. By fault: words 75, solvers 58, reading 40, japanese 33, pattern 22, english 17, level 3, unsuitable 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -915,6 +915,8 @@ The build leaves these out.
 | o-ni-naru 8602049 | pattern, words | お世話になる is a set phrase and not honorific お〜になる, and 立てる here means 'to make (a plan)', not 'to give'. |
 | o-ni-naru 889671 | pattern | お世話になる is a set phrase for receiving help, not honorific お〜になる. |
 | o-ni-naru 9930450 | pattern | This is the noun お金持ち + になった 'became rich', not honorific お〜になる. |
+| o-oite ai-2555bc3e | words | 人 here means "person" (someone who can be entrusted), not "others". |
+| o-oite ai-5a979969 | solvers | haiku picked 〜しか〜ない |
 | o-suru 100016 | pattern | お辞儀する is the ordinary word 'to bow', not humble お〜する. |
 | o-suru 10877334 | style | The sentence is labelled polite but ends in the plain form とのことだった. |
 | o-suru 13176269 | pattern | お祝いした here is just the polite noun お祝い + する 'celebrated', not a humble act for someone respected. |
@@ -934,6 +936,7 @@ The build leaves these out.
 | o-to-shite 97607 | reading | 捧げ物 is read ささげもの, not ささげぶつ. |
 | o-towazu 11592320 | japanese, reading | 日中 means 'daytime' and is read にっちゅう, so 'day and night' should be 昼夜問わず. |
 | o-towazu 77331 | english | The Japanese says they were looking forward to being together at the bathhouse, not that they regularly get together. |
+| o-yogi-naku-sareru ai-f7af6056 | words | 明らか means "clear" or "evident", not "light", which is only a piece of the English idiom "came to light". |
 | okage-de 13066055 | words | 急ぎ in 急ぎの依頼 means 'urgent', not 'quickly'. |
 | okage-de 163623 | reading | In 私の今日がある, meaning 'what I am today', 今日 is read こんにち, not きょう. |
 | okage-de 174908 | words | 現在 means 'present' or 'modern' here, not 'this life'. |
@@ -999,6 +1002,7 @@ The build leaves these out.
 | shika-nai 12314093 | reading | 一店舗 is normally read いってんぽ, not いちてんぽ. |
 | shika-nai 235534 | words | ごくわずか means 'very slight', not 'derisory'. |
 | shika-nai-no-choice 4865464 | japanese, words | 選挙を通った独裁者 wrongly says a dictator who passed an election instead of 選挙を通して (by means of elections), and 通る does not mean to use. |
+| shimatsu-da ai-483872c8 | solvers | haiku picked 〜あげく, 〜末（に） |
 | sonkeigo 10484034 | words | 大いに here means "heartily" or "a lot", not "very". |
 | sonkeigo 187583 | english | The Japanese asks "What do you intend to do?", not "What are you driving at?", which asks what someone means. |
 | sonkeigo 2912698 | words | 通り here means "as" or "just the way", not "street". |
@@ -1057,6 +1061,7 @@ The build leaves these out.
 | tara-dou 8587014 | pattern | This is conditional たら plus どうする ("what will one do if"), not the suggestion 〜たらどう. |
 | tara-dou 8588635 | pattern | したらどうしよう here means "what will I do if...", not a suggestion "why don't you / how about". |
 | tara-dou 8950307 | pattern | This is conditional たら plus どうする ("what will you do if"), not the suggestion 〜たらどう. |
+| tara-saigo-ga-saigo ai-d6a16377 | words | 離す here means "to let go", not "to separate". |
 | tara-ta 11013847 | pattern | かと思ったら is the separate 'I thought it was A, but' pattern, not 〜たら〜た for discovery upon doing something. |
 | tara-ta 11014027 | english, pattern | 別の仕事 means a different job, not going 'back to work', and 〜たと思ったら is the separate 'no sooner than' pattern, not discovery. |
 | tara-ta 11014054 | english | The Japanese says the delivery stopped in front of the house, not that the delivery person was found standing in front of the door. |
@@ -1068,6 +1073,15 @@ The build leaves these out.
 | tari-tari-suru 79672 | reading | 雨 standing alone here is read あめ, not う. |
 | tari-tomo 11919535 | words | 負わす with 怪我 means "to inflict (an injury)", not "to impose". |
 | tari-tomo 205938 | pattern | The marked words are ゆったりと plus もたれかかった (leaned back), not the pattern 〜たりとも. |
+| taru ai-121f3753 | reading | 者 in たる者 is read もの, not しゃ. |
+| taru ai-72148ee7 | reading | 者 in たる者 is read もの, not しゃ. |
+| taru ai-76023225 | reading | the 者 after たる is read もの, not しゃ. |
+| taru ai-a78ce915 | reading | 親 is read おや, not しん, and 者 in たる者 is read もの, not しゃ. |
+| taru ai-a8eb4ca1 | reading, japanese | 者 in たる者 is read もの, not しゃ, and 破るとは許されない is unnatural for 破ることは許されない. |
+| taru ai-b249d44f | reading | 者 in たる者 is read もの, not しゃ. |
+| taru ai-c3c565fd | reading | 者 in たる者 is read もの, not しゃ. |
+| taru ai-cd080335 | reading | 者 in たる者 is read もの, not しゃ. |
+| taru ai-ed9c7a3c | words | 風格 here means "presence" or "dignified air", not "personality". |
 | tatte-datte 164755 | english | The Japanese means 'No matter how I think about it, I don't understand', not 'I don't know what to think'. |
 | tatte-datte ai-3f6605eb | words | 間に合う means 'to be in time' here, not 'to make do'. |
 | te 10014748 | pattern | トムって is the casual topic marker って after a noun, not the て-form of a verb. |
@@ -1082,6 +1096,8 @@ The build leaves these out.
 | te-aru 11621730 | reading | 蔵書印 is read ぞうしょいん, not ぞうしょしるし. |
 | te-aru 159951 | pattern | 知り合いである is a noun plus the copula である, not the resulting-state 〜てある. |
 | te-aru 9483104 | reading | 何て before 書いてある is read なんて, not なにて. |
+| te-habakaranai ai-0dcc4e1f | words | 上 here means "better" or "above", not "senior". |
+| te-habakaranai ai-c7137233 | unsuitable | the sentence presents a demeaning claim that women are not suited to management. |
 | te-hajimete 234911 | japanese | 〜てはじめて is unnatural for simply coming home at a clock time; 9時になってようやく or 9時まで帰ってこなかった is natural. |
 | te-hoshii 12524635 | reading | 今日中 is read きょうじゅう, not きょうちゅう. |
 | te-hoshii 8960512 | japanese | A third person's wish needs ほしがっている or ほしいと思っている, so トムは…結婚してほしい is unnatural and can be misread. |
@@ -1132,6 +1148,7 @@ The build leaves these out.
 | te-mo-de-mo 229116 | pattern | いずれにしても is a set phrase meaning 'at any rate', not 〜ても meaning 'even if'. |
 | te-mo-de-mo 8539501 | pattern | 誰でも is a set word meaning 'everyone/anyone', not 〜でも meaning 'even if'. |
 | te-mo-kamawanai 12461912 | unsuitable | The sentence expresses not caring about one's own death, which does not suit a learning site for all ages. |
+| te-mo-sashitsukae-nai ai-0773b7bf | solvers | haiku picked 〜てやまない |
 | te-morau 11263459 | pattern | 言わせてもらう is the causative 〜させてもらう meaning 'let me say', not having someone do something. |
 | te-morau 1754041 | reading | 何て is read なんて here, not なにて. |
 | te-morau 2112297 | reading | 留まって meaning "to stay" is read とどまって here, not とまって. |
@@ -1167,14 +1184,29 @@ The build leaves these out.
 | te-wa-irarenai 8960494 | japanese, english | 開けてはいられなかった means he could not keep his mouth open, not that he did not dare to open it. |
 | te-wa-irarenai 8993573 | pattern | Here 開けていられなかった means being physically unable to keep the eyes open, not "can't afford to / can't just". |
 | te-wa-irarenai 9359893 | pattern | 着てられない is the plain potential of 着ている (physically unable to keep it on because of the heat), not 〜てはいられない "can't afford to; can't just". |
+| te-yamanai ai-461d44f8 | japanese, pattern | てやまない goes with verbs of feeling such as 願う or 愛する, and 待ってやまなかった is unnatural where a native would say 待ち続けた. |
+| te-yamanai ai-c0daf112 | words | 活躍 here means success or doing great work, not "activity". |
 | teki 11741923 | english | 家庭的 means domestic or family-oriented, not a "homebody" who likes staying at home. |
 | teki 204943 | english | The English "still" has no counterpart in the Japanese, which only says "That is immoral". |
 | teki 90205 | english | 個性的な人 means a person with a distinctive personality, not an "individualist" (個人主義者). |
+| temae ai-0c6125da | solvers | haiku picked 〜以上（は）, 〜わけにはいかない |
+| temae ai-1ec07363 | solvers | haiku picked 〜以上（は）, 〜わけにはいかない |
+| temae ai-bba97d6e | solvers | haiku picked 〜以上（は）, 〜わけにはいかない |
+| temae ai-ec100ecc | solvers | haiku picked 〜以上（は）, 〜わけにはいかない |
 | to 10623513 | unsuitable | デブる is built on デブ, a rude, insulting word for fat people. |
 | to 10996884 | words | 大きくなる here means to get louder, not to grow up. |
+| to-aimatte ai-0b7e1b8d | pattern | と相まって needs a second factor that combines with the quiet surroundings, but the sentence names none, so a native speaker would just say 環境が静かで. |
+| to-aimatte ai-65c3dbc9 | pattern | a recession is the direct cause of unemployment and no second factor is given, so a native would say 不況で or 不況の影響で, not と相まって. |
 | to-and 175333 | english | "A cat contrasts with a dog well" is not natural English; it should be something like "Dogs and cats are a contrast to each other". |
+| to-atte ai-883829e0 | solvers | haiku picked 〜だけあって / 〜だけに |
 | to-ieba-to-iu-to 194861 | words | しばらく means "for a long time" here, not "for the time being". |
 | to-ieba-to-iu-to 3449149 | japanese | Repeating 私は right after 私はと言えば is redundant and unnatural. |
+| to-iedomo ai-34fcf82f | solvers | haiku picked 〜とはいえ, 〜ても / 〜でも |
+| to-iedomo ai-556099f7 | solvers | haiku picked 〜とはいえ, 〜ても / 〜でも |
+| to-iedomo ai-9fc38e89 | reading | 罰 meaning legal punishment is read ばつ here; ばち means divine retribution. |
+| to-iedomo ai-ce3cc02e | english | いかなる理由があるといえども means "no matter what reason there may be", not "even though there may be some reason or other". |
+| to-ii-to-ii ai-5a3ec3e0 | reading | 兄 on its own meaning older brother is read あに, not けい. |
+| to-itta-tokoro-da ai-46de1cf9 | reading | 十分 meaning ten minutes is read じゅっぷん or じっぷん; じゅうぶん means "enough". |
 | to-iu-koto-da 1173409 | japanese | 全ての兆候は…ということだ does not connect naturally; it needs something like 兆候は…ことを示している. |
 | to-iu-koto-da 1230888 | words | 他 here means "other" or "else" (another person), not "somewhere else". |
 | to-iu-koto-da 12392583 | words | 大事 here means "important", not "great thing". |
@@ -1193,6 +1225,7 @@ The build leaves these out.
 | to-iu-no-wa 152028 | pattern | というのは here only turns the clause into a topic ("doing X is a good idea") and does not mean "what is meant by" or "the reason is". |
 | to-iu-say 8210820 | english | "It's Japanese name" is wrong and should be "Its Japanese name". |
 | to-iu-say 84749 | reading | 者 in 助くる者 is read もの here, not しゃ. |
+| to-kitara ai-9c223b46 | reading | 人 in 人のせいにする is read ひと, not じん. |
 | to-omou 12360646 | words | 間に合う here means "to make it in time", not "to make do". |
 | to-omou 199355 | english | ないと思うけど means "I don't think there is (any)", while "I don't think so" would be そう思わない or 違うと思う. |
 | to-shite 10491299 | pattern | 閑散としている is a たる/と adjective plus している describing a state, not "as". |
