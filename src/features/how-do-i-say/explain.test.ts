@@ -121,6 +121,72 @@ describe('Japanese that is wrong or that the site does not know (issue #222)', (
   })
 })
 
+describe('What a trial with 40 new sentences showed (issue #226)', () => {
+  const slugs = (japanese: string) => read(japanese).explanation.patterns.map(({ slug }) => slug)
+
+  it('explains とする after the volitional as an attempt, not として as a role', () => {
+    expect(texts('私はベッドに行こうとしていた。')).toEqual(['私は', 'ベッドに', '行こう', 'としていた'])
+    expect(why('私はベッドに行こうとしていた。', 'としていた')).toContain('とする after the volitional Form means that somebody tries to do it, or is about to do it.')
+    expect(slugs('私はベッドに行こうとしていた。')).toContain('you-to-suru')
+    expect(slugs('私はベッドに行こうとしていた。')).not.toEqual(expect.arrayContaining(['to-shite']))
+    expect(slugs('私はベッドに行こうとしていた。')).not.toContain('you-to-omou')
+    expect(slugs('明日行こうと思う。')).toContain('you-to-omou')
+    expect(why('教師として働く。', 'として')).toContain('names a role')
+  })
+
+  it('reads で after 出身 as “is ~, and”, not as a place', () => {
+    expect(why('私はインドネシア出身で、デザイナーです。', '出身で')).toBe('で after 出身 is the te-form of だ: “is ~, and…”.')
+    expect(slugs('私はインドネシア出身で、デザイナーです。')).not.toContain('de-place')
+  })
+
+  it('finds no だけ in いただけますか', () => {
+    expect(slugs('メニューをいただけますか。')).not.toContain('dake')
+    expect(slugs('水だけください。')).toContain('dake')
+  })
+
+  it.each([
+    ['上司が私に仕事をさせてくれました。', 'くれました', 'to let me ~', 'somebody lets me do it, not that somebody makes me'],
+    ['先生に早く帰らせてもらった。', 'もらった', 'to be allowed to ~', 'somebody lets you do it, not that somebody makes you'],
+    ['私に行かせてください。', 'ください', 'please let me ~', 'asks somebody to let you do it'],
+  ])('says that a causative with a verb of giving is “let”, not “make”: %s', (japanese, text, meaning, reason) => {
+    expect(part(japanese, text).meaning).toBe(meaning)
+    expect(why(japanese, text)).toContain(reason)
+  })
+
+  it('says that 誰も with a negative is “nobody”, also before 〜ずに, and names the way to say “to nobody”', () => {
+    for (const japanese of ['誰も言わずに帰った。', '誰も来ない。']) expect(why(japanese, '誰も')).toBe('With a negative, 誰も means “nobody”. “To nobody” is 誰にも.')
+    expect(why('何も言わずに帰った。', '何も')).toContain('with a negative, means “nothing”')
+  })
+
+  it.each([
+    ['また会えるのが待ちきれない。', 'また 会える のが 待ち きれない'],
+    ['全部食べ切れなかった。', '全部 食べ 切れなかった'],
+    ['夏休みを書き留めておくべきだった。', '夏休みを 書き留めて おく べき だった'],
+    ['名前を書き留めました。', '名前を 書き留めました'],
+    ['これは切符です。', 'これは 切符です'],
+    ['花がきれいです。', '花が きれいです'],
+  ])('knows a verb that is made of two verbs, and gives no false warning: %s', (japanese, expected) => {
+    expect(texts(japanese).join(' ')).toBe(expected)
+    expect(parts(japanese).filter((one) => one.warning)).toEqual([])
+  })
+
+  it('explains the two verbs', () => {
+    expect(why('また会えるのが待ちきれない。', 'きれない')).toContain('After the ます stem of a verb, きる means “to do it completely”.')
+    expect(slugs('また会えるのが待ちきれない。')).toContain('kiru-kirenai')
+    expect(why('書き留めておくべきだった。', '書き留めて')).toContain('書き留めて is the te-form of 書き留める.')
+    expect(part('書き留めておくべきだった。', 'おく').meaning).toBe('to do in advance')
+  })
+
+  it('reads 僕 as “I”, not as a servant', () => {
+    expect(part('僕は学生です。', '僕は').meaning).toBe('I; me (used by men)')
+  })
+
+  it('gives やめる in kana its common meaning', () => {
+    expect(part('犬は吠えるのをやめない。', 'やめない').meaning).toBe('to stop; to quit')
+    expect(part('会社を辞めた。', '辞めた').meaning).toBe('to resign')
+  })
+})
+
 describe('The parts of a sentence (issue #222)', () => {
   it.each([
     ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],
