@@ -56,6 +56,7 @@ import {
 import { ownValue } from '@/lib/utils'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
 import { loadSayItLevel } from './sayItContent'
+import { loadSayItPatterns, type SayItPatterns } from './sayItPatterns'
 import { isWordSpec, loadScore, loadStoredOptions, loadUnfinishedQuiz, quizToSave, saveScore, saveUnfinishedQuiz } from './savedQuiz'
 import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
 
@@ -63,21 +64,29 @@ const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
 type Screen = 'options' | 'quiz' | 'score'
 
-/** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode or a Word always opens the setup or its own quiz, and ends the score. */
+/** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode, a Word or a Grammar Pattern always opens the setup or its own quiz, and ends the score. */
 function openPractice(search: string) {
   const params = new URLSearchParams(search)
   const stored = loadStoredOptions()
   const unfinished = loadUnfinishedQuiz(stored)
-  if (params.has('mode') || params.has('word')) {
+  if (params.has('mode') || params.has('word') || params.has('pattern')) {
     // A link such as /practice?mode=meaning selects its mode as a click does.
     const mode = modeInUrl(search)
     const options = mode ? { ...stored, flags: { ...stored.flags, ...modeFlags(mode) } } : stored
-    return { screen: 'options' as const, session: null, options, unfinishedQuiz: unfinished, words: unfinished?.words }
+    return { screen: 'options' as const, session: null, options, unfinishedQuiz: unfinished, words: unfinished?.words, pattern: mode === 'say-it' ? params.get('pattern') : null }
   }
   const score = loadScore(stored)
   if (score) return { ...score, screen: 'score' as const, unfinishedQuiz: unfinished, words: { ...unfinished?.words, ...score.words } }
   if (unfinished) return { ...unfinished, screen: 'quiz' as const, unfinishedQuiz: null }
-  return { screen: 'options' as const, session: null, options: stored, unfinishedQuiz: null, words: {} }
+  return { screen: 'options' as const, session: null, options: stored, unfinishedQuiz: null, words: {}, pattern: null }
+}
+
+/** The one Grammar Pattern of Say It as the setup shows it. 'none': the site has no question for it, or no such pattern. */
+function limitTo(pattern: string, patterns: SayItPatterns | 'failed' | null) {
+  if (!patterns) return { status: 'loading' as const }
+  if (patterns === 'failed') return { status: 'failed' as const }
+  const found = ownValue(patterns, pattern)
+  return found ? { status: 'known' as const, ...found } : { status: 'none' as const }
 }
 
 /** The Particle Question on screen: its sentence, the Particle's slug for the link to its page, and the 4 choices in Choice style. */
@@ -128,13 +137,6 @@ export interface Feedback {
 export function useQuizEngine(search: string = window.location.search) {
   const [opened] = useState(() => openPractice(search))
   const [options, setOptions] = useState(opened.options)
-  // The mode leaves the URL, so that a reload keeps the learner's next choice.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (!params.has('mode')) return
-    params.delete('mode')
-    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
-  }, [])
 
   // The JMdict Words have no JLPT Level, so they load only when the Learner turns "No level" on; the uncommon ones only when the Learner also widens the Quiz Pool.
   const wantCommon = options.flags.nolevel === true
@@ -181,6 +183,30 @@ export function useQuizEngine(search: string = window.location.search) {
 
   const [screen, setScreen] = useState<Screen>(opened.screen)
   const [session, setSession] = useState<SessionState | null>(opened.session)
+  /** The slug of the one Grammar Pattern that Say It asks about, or null for all patterns (issue #225). It comes from the link, so it can be anything. */
+  const [pattern, setPattern] = useState(opened.pattern)
+  // The mode leaves the URL, so that a reload keeps the learner's next choice. The pattern is only there for a reload of the setup: a session saves its own.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const before = params.toString()
+    params.delete('mode')
+    if (pattern !== null && screen === 'options') params.set('pattern', pattern)
+    else params.delete('pattern')
+    if (params.toString() !== before) window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
+  }, [screen, pattern])
+  const [sayItPatterns, setSayItPatterns] = useState<SayItPatterns | 'failed' | null>(null)
+  useEffect(() => {
+    if (pattern === null || screen !== 'options' || sayItPatterns) return
+    let cancelled = false
+    loadSayItPatterns().then(
+      (found) => !cancelled && setSayItPatterns(found),
+      () => !cancelled && setSayItPatterns('failed'),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [pattern, screen, sayItPatterns])
+  const sayItLimit = pattern === null ? null : limitTo(pattern, sayItPatterns)
   /** The unfinished quiz while the learner is not in it: the setup offers to continue it, and a new quiz replaces it. */
   const [unfinishedQuiz, setUnfinishedQuiz] = useState(opened.unfinishedQuiz)
   const [firstSpec] = useState(() => (opened.screen === 'quiz' ? currentSpec(opened.session!)! : null))
@@ -210,13 +236,13 @@ export function useQuizEngine(search: string = window.location.search) {
   // The setup and a score that comes back leave the unfinished quiz alone: another tab can be busy with it.
   useEffect(() => {
     if (!session) return saveScore(null)
-    const quiz = quizToSave(session, options, words)
+    const quiz = quizToSave(session, options, words, pattern)
     // After the last right answer the session is over, though its question is still on screen.
     const over = screen === 'score' || isSessionComplete(session)
     saveScore(over ? quiz : null)
     if (!over) saveUnfinishedQuiz(quiz)
     else if (opened.screen !== 'score' || session !== opened.session) saveUnfinishedQuiz(null)
-  }, [screen, session, options, words, opened])
+  }, [screen, session, options, words, pattern, opened])
 
   // options.flags is a stable reference unless a checkbox actually changes
   // (setNumQuestions/setQuestionFocus don't touch it), so depending on it
@@ -353,7 +379,15 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function setMode(next: Mode) {
+    setPattern(null)
     changeOptions((prev) => ({ ...prev, flags: { ...prev.flags, ...modeFlags(next) } }))
+  }
+
+  /** Say It asks about every Grammar Pattern again. */
+  function removeSayItLimit() {
+    setPattern(null)
+    setStartError(null)
+    cancelStart()
   }
 
   function setJlpt(change: Partial<JlptOptions>) {
@@ -422,17 +456,26 @@ export function useQuizEngine(search: string = window.location.search) {
     beginSession(randomPart(jlptPool).flat().map(jlptSpec))
   }
 
-  /** A Say It session. Its sentences load now, and only for the levels that are on. */
+  /** A Say It session. Its sentences load now, and only for the levels that are on, or for the level of its one Grammar Pattern. */
   async function startSayIt() {
-    const levels = JLPT_LEVELS.filter((level) => !options.sayIt.off.includes(level))
-    if (levels.length === 0 || pendingStart.current) return
+    let levels = JLPT_LEVELS.filter((level) => !options.sayIt.off.includes(level))
+    if ((pattern === null ? levels.length === 0 : sayItLimit?.status === 'none') || pendingStart.current) return
     const start = (pendingStart.current = {})
     setStartError(null)
     setStarting(true)
     let questions: SayItQuestion[] = []
     let failed = false
     try {
-      questions = (await Promise.all(levels.map(loadSayItLevel))).flat()
+      if (pattern !== null) {
+        const patterns = sayItPatterns && sayItPatterns !== 'failed' ? sayItPatterns : await loadSayItPatterns()
+        if (pendingStart.current !== start) return
+        setSayItPatterns(patterns)
+        const only = ownValue(patterns, pattern)
+        // The setup now says that the pattern has no sentences.
+        if (!only) return cancelStart()
+        levels = [only.level]
+      }
+      questions = (await Promise.all(levels.map(loadSayItLevel))).flat().filter((q) => pattern === null || q.pattern === pattern)
     } catch {
       failed = true
     }
@@ -512,6 +555,7 @@ export function useQuizEngine(search: string = window.location.search) {
   function continueQuiz() {
     if (!unfinishedQuiz) return
     setOptions(unfinishedQuiz.options)
+    setPattern(unfinishedQuiz.pattern)
     showSession(unfinishedQuiz.session, unfinishedQuiz.options)
   }
 
@@ -671,6 +715,8 @@ export function useQuizEngine(search: string = window.location.search) {
     setMode,
     setJlpt,
     setSayIt,
+    sayItLimit,
+    removeSayItLimit,
     setQuestionFocus,
     setNumQuestions,
     setDisplayMode,

@@ -9,6 +9,7 @@ import { browserTranslator } from './browserTranslator'
 import type { Change } from './change'
 import { ChooseMeaning } from './ChooseMeaning'
 import { Explained } from './Explained'
+import { loadPractisable } from './practisable'
 import { browserReader } from './reader'
 import type { ReadText } from './readings'
 import type { Sentence } from './sentence'
@@ -89,6 +90,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     setInvalid(!isEnglish)
     if (!isEnglish) return inputRef.current!.focus()
     sentence.current = text
+    loadPractisable()
     if (download.current) return // The sentence shows when the download is done.
     const run = ++lastRun.current
     const found = await translator.check()
