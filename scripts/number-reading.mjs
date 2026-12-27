@@ -1,5 +1,5 @@
 // The kana of a number and its counter, which sound different together: 10分 is じゅっぷん, not いちゼロふん as kuromoji reads it (issue #227).
-// Only numbers from 1 to 99 and the counters below: for any other one there is no reading, and the caller leaves the sentence out.
+// shortcut: only numbers from 1 to 99 and the counters below, and the caller leaves a sentence with any other one out; add numbers or counters when a pattern runs short of sentences.
 
 const ONES = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう']
 const KANJI_DIGITS = '〇一二三四五六七八九'
