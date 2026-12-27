@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8678. Passed: 8678. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8899. Passed: 8899. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10114. Failed: 1266. By fault: pattern 537, english 271, words 235, reading 176, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
+Checked in all, with those that a later build changed or left out: 10372. Failed: 1303. By fault: pattern 539, english 273, words 248, reading 180, japanese 100, solvers 28, style 18, unsuitable 17, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 808. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 808.
+On the site: 1029. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 1029.
 
-Judged in all: 896. Refused: 88. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 7, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 1153. Refused: 124. By fault: words 48, solvers 28, japanese 19, pattern 15, reading 14, english 9, level 3, unsuitable 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -89,6 +89,7 @@ The build leaves these out.
 | ba-hodo 223194 | pattern | 比べものにならないほど means 'to a degree beyond comparison' and is not the 〜ば〜ほど pattern. |
 | ba-ii 187454 | english | 'What time can I be there?' asks about ability to arrive, but the Japanese asks what time I should go there. |
 | ba-ii 200878 | japanese | 駐車する takes に for the place, so どこへ駐車すれば is unnatural and should be どこに. |
+| ba-koso ai-173965d0 | words | 注意する here means to warn or reprimand someone, not "care". |
 | ba-yokatta 188615 | english | Without のに or a subject, 買っておけばよかった expresses the speaker's own regret, "I should have bought", not "He should have". |
 | ba-yokatta 3567598 | unsuitable | Wishing never to have been born suggests suicidal despair and does not suit a site for all ages. |
 | baai-wa 13146791 | reading, words | 除湿器 is read じょしつき, not じょしめうつわ, and 除 here means 'removing', not 'division'. |
@@ -106,7 +107,11 @@ The build leaves these out.
 | bakari-ni ai-ba2c7b1c | words | 進学 is glossed only as "going on to", which is cut off and does not convey going on to higher education. |
 | bakari-ni ai-bd46b77e | solvers | haiku picked 〜反面 / 〜半面, 〜せいで |
 | bakari-ni ai-cf252c5c | words | 好き here means liking or favourite, not "being in love with". |
+| bekarazu-bekarazaru ai-2cf03cf9 | solvers | haiku picked 〜まじき |
+| bekarazu-bekarazaru ai-9fa3cc50 | solvers | sonnet picked 〜な（prohibition） |
 | beki-da-beki-de-wa-nai 8579902 | reading | For quitting smoking, 止める is read やめる, not とめる. |
+| beku ai-d5e06400 | japanese, words | A police investigation is normally 捜査, not 調査, and 明らか means "clear", not "light". |
+| beku-mo-nai ai-24f12fb7 | pattern | 勝つべくもない is not a natural combination here; a native speaker would say 勝てるはずもない or 勝てるわけがない. |
 | buri 11508422 | english | The Japanese says the speaker went to see their grandmother for the first time in a long while, but the English says they have not visited her for a long time. |
 | buri 11638356 | japanese | 矢面に立つ takes a person who faces criticism, so 暮らしぶりが矢面に立った is unnatural; 批判の的になった would be natural. |
 | buri 195897 | english | "It's been quite ages" is not correct English. |
@@ -131,6 +136,12 @@ The build leaves these out.
 | dake-de-naku 214352 | words | 好き here means liking or being fond of music, not "being in love with". |
 | dake-de-naku 91066 | english | The languages are swapped, as the Japanese says not only English but also French. |
 | dake-no-koto-wa-aru ai-5f6b6f05 | japanese | The topic 彼の説明 does not match 専門家, since an explanation is not an expert; 彼の説明はさすが専門家だ or 彼は専門家だけのことはある would be natural. |
+| dani 91300 | pattern | The marked words are the noun らくだ (camel) plus the particle に, not the pattern 〜だに meaning 'even'. |
+| dani ai-b589a6e0 | japanese | 考えるだに is set with words like 恐ろしい, and 〜とは、考えるだに寂しい sounds contrived; a native speaker would say 考えるだけで寂しい. |
+| dano-dano ai-143a3a5a | solvers | haiku picked 〜やら〜やら |
+| dano-dano ai-1714ec1f | words | 薄い here means bland or weak in taste, not "little". |
+| dano-dano ai-6007bd1b | reading | 足の踏み場 is read あしのふみば, so 場 must be ば, not じょう. |
+| dano-dano ai-721707b4 | solvers | sonnet picked 〜やら〜やら, 〜とか〜とか |
 | darake 11052441 | reading | 体中 meaning "all over the body" is read からだじゅう, not からだちゅう. |
 | darake 2951728 | words | 長靴 means rubber or rain boots, not "leather boots". |
 | darake 84153 | english | ゴミだらけ means full of trash, while "covered with dust" would be ほこりだらけ. |
@@ -162,6 +173,9 @@ The build leaves these out.
 | dasu 88833 | pattern | 差し出す is a compound verb meaning "to hold out", not "suddenly start doing". |
 | dasu 9257758 | pattern | 取り出す means 'take out', not 'suddenly start'. |
 | dasu 95896 | pattern | 思い出す is the word 'to remember', not 'suddenly start'. |
+| de-are-de-are-de-are ai-b443b799 | english | "whatever the case" is not in the Japanese, which only says "even if it is a joke". |
+| de-are-de-are-de-are ai-c3ed80d8 | reading | 何であれ is read なんであれ, not なにであれ. |
+| de-are-de-are-de-are ai-d041643d | words | 人 here means person or someone of either sex, not "man". |
 | de-gozaimasu 11557405 | reading, words | 料理人 is read りょうりにん, not りょうりじん, and 料理 here means dishes, not cooking. |
 | de-gozaimasu 11561274 | english | "In the floor below ground level" is not correct English; it should be "on the first basement floor". |
 | de-gozaimasu 3450257 | words | いたす does not mean "to do" here, because といたしまして is a set phrase meaning "as". |
@@ -184,6 +198,8 @@ The build leaves these out.
 | de-wa-arimasen-ja-nai 12698649 | unsuitable | デブ is a derogatory insult for fat people, not a neutral word for "fat". |
 | de-wa-arimasen-ja-nai 2446673 | english | あれ means "that" and is rude when used of a person, so a learner would not get it from "he" (彼). |
 | de-wa-aru-mai-shi 9795443 | words | すんな is a contraction of するな (don't do), not a form of すむ meaning to end. |
+| de-wa-aru-mai-shi ai-5ba1d036 | solvers | haiku picked 〜ではあるまいし, 〜てしかるべきだ |
+| de-wa-aru-mai-shi ai-92cf2978 | japanese, words | A native speaker would say もう会えないわけではあるまいし, since 会わない sounds like a choice not to meet, and もう here means 'anymore', not 'again'. |
 | deshita 1063557 | english | A bare "Thank you!" would lead to ありがとうございます, not お疲れさまでした, which acknowledges someone's hard work. |
 | deshita 11571777 | english | "An everyday day" is not natural English; it should be "an ordinary day". |
 | deshita 123931 | english | The Japanese says "The answer was simple", not "It was easy to answer". |
@@ -235,6 +251,11 @@ The build leaves these out.
 | goto-ni 10906819 | words | ちょうだい here means "please (do)", not "getting". |
 | goto-ni 149228 | english | 習慣 means customs, not "institution". |
 | gotoki-gotoku 186516 | english | The proverb means "too much is as bad as too little", which "Never too much of anything" does not say clearly. |
+| gotoki-gotoku ai-0f1c410f | solvers | haiku picked まるで〜ようだ |
+| gotoki-gotoku ai-71810379 | reading | In the set phrase 水を得た魚, 魚 is read うお, not さかな. |
+| gotoki-gotoku ai-fd5fca7f | solvers | haiku picked none |
+| gurumi ai-6695e782 | words | なくす here means "to eliminate", not "to lose". |
+| gurumi ai-7cb496ef | words | 見られる here means "to be regarded as", not "to see". |
 | hajimeru-owaru-tsuzukeru 11365000 | pattern | 始めました is the main verb "started (a job)", not the auxiliary 〜始める attached to a verb stem. |
 | hajimeru-owaru-tsuzukeru 214889 | pattern | 始めた here is the independent verb 始める in 〜たほうがよい, not the compound 〜始める attached to a verb stem. |
 | hajimeru-owaru-tsuzukeru 79757 | reading | In the set phrase 夜が明ける, 夜 is read よ, not よる. |
@@ -289,7 +310,13 @@ The build leaves these out.
 | hou-ga-ii 188744 | reading | 止めた meaning "give up (smoking)" is read やめた, not とめた. |
 | hou-ga-ii 199061 | pattern | 安いほうがいい here states a preference for the cheaper one, not the advice "had better; should". |
 | ijou-wa ai-86aa0824 | words | もらう here means "to receive" (pay), not "to get someone to do something". |
+| ikan-de-ikan-ni-yorazu ai-1b9d9e45 | words | 決まる means "to be decided", not "to succeed". |
+| ikan-de-ikan-ni-yorazu ai-47fec6e3 | japanese | いかんによっては introduces one possible outcome, so it needs an ending like 中止することもある, not the flat 中止する. |
+| ikan-de-ikan-ni-yorazu ai-98c07b6e | solvers | haiku picked 〜を問わず |
+| ikan-de-ikan-ni-yorazu ai-9f952a7e | solvers | haiku picked 〜を問わず |
 | ippou-de ai-8e1f9d83 | words | 大変 here means "hard, tough", not "very". |
+| jimiru-jimita ai-0dda7bae | unsuitable | 気違い is a discriminatory slur for mentally ill people and is avoided in Japanese media. |
+| jimiru-jimita ai-7c8f7cfd | japanese | どこか ("somehow") does not go with the negative ところがない, so the sentence sounds unnatural. |
 | jou 2410367 | words | 限る does not mean "to be best" here; とは限らない means "not necessarily". |
 | ka-embedded-question 10607393 | pattern, style | 何か here means "something", not an embedded question, and 知ってるんでしょ is casual speech. |
 | ka-embedded-question 158162 | pattern | 何か here means "something", not an embedded question. |
@@ -314,11 +341,17 @@ The build leaves these out.
 | ka-question 176844 | words | 部員 means a club member here, not "staff". |
 | ka-question 81538 | english | The English leaves out 本当に ("really"), which is a main word of the Japanese. |
 | ka-question 886090 | english, pattern | 何やってんだか is an exasperated remark like "what on earth are they doing", not a real question asking "What are you doing?". |
+| ka-to-omoikiya ai-c8849c57 | words | 反対 here means "objection", not "contrary". |
 | ka-to-omottara-ka-to-omou-to 190011 | words | 雷 here means thunder (it sounded), not lightning, which is 稲妻 in this sentence. |
 | ka-to-omottara-ka-to-omou-to ai-1fc12fbe | words | すぐ here means "right away", not "just". |
 | ka-to-omottara-ka-to-omou-to ai-5bc0f6a3 | words | もう here means "already", not "soon", and 行く means "to go", not "to come". |
 | ka-to-omottara-ka-to-omou-to ai-61187849 | words | もう here means "already", not "soon". |
 | ka-to-omottara-ka-to-omou-to ai-e3d15b4f | pattern | かと思ったら is not used for the speaker's own deliberate action, so it does not fit "I had tidied the room". |
+| kagiri-da ai-2974e483 | solvers | haiku picked 〜てたまらない, 〜といったらない |
+| kagiri-da ai-3048d339 | solvers | sonnet picked 〜てたまらない, 〜といったらない |
+| kagiri-da ai-37971f87 | solvers | haiku picked 〜てたまらない, 〜といったらない |
+| kai-mo-naku ai-58dbe14b | words | 選ばれる here means 'to be chosen' for a team, not 'to be elected'. |
+| kai-mo-naku ai-c5122271 | reading | 水 should be read みず here, not すい. |
 | kana-kashira 10671677 | english | The Japanese means "I wonder if (someone) is reading" or "I'd probably be reading", but the English is a plain statement with no sense of かな. |
 | kana-kashira 11063168 | english | 私でもいいかな means "I wonder if even I would be all right", which a learner could not reach from the bare "May I?". |
 | kana-kashira 4793378 | english | 話すのかな means "I wonder if (someone) will tell him", not "if I should tell him", which would be 話すべきかな or 話そうかな. |
@@ -351,6 +384,10 @@ The build leaves these out.
 | kata 127129 | pattern | 高い方(ほう) means "the more expensive one", not "how to" or "way of doing". |
 | kata 183864 | words, japanese | The word in the sentence is 看護婦 "nurse", not 看護 "nursing", and 看護婦 is an outdated term now replaced by 看護師. |
 | kata 8056934 | reading | In 絵の描き方, 描き方 is normally read かきかた, not えがきかた. |
+| katagata ai-c6d905fe | words | 伺う here means "to visit", not "to ask". |
+| katagata ai-c87d850b | words | お宅 here means the teacher's house, not "your house". |
+| katagata ai-e7354abc | words | お邪魔 is glossed as "hindrance", but here お邪魔する means to visit or call at someone's home. |
+| katagata ai-ff898d64 | japanese, english | かたがた needs an action done for both purposes, such as お願いに伺いました, so it does not connect to お願いしたいことがございます, and the English is equally illogical. |
 | kawari-ni 11512882 | reading | Directly after a noun, 代わり is voiced, so 鏡代わり is read かがみがわり, not かがみかわり. |
 | kawari-ni 185519 | reading | Cotton as a plant that is planted is read わた, while めん is the fibre or fabric. |
 | kawari-ni 198641 | style | The sentence ends in くださる, an honorific form of ください, so it is not casual. |
