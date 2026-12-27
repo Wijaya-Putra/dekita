@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8628. Passed: 8628. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8632. Passed: 8632. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 10049. Failed: 1254. By fault: pattern 533, english 267, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
+Checked in all, with those that a later build changed or left out: 10053. Failed: 1254. By fault: pattern 533, english 267, words 235, reading 171, japanese 94, style 18, unsuitable 16, solvers 16, level 3.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 804. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 804.
+On the site: 808. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 808.
 
-Judged in all: 892. Refused: 88. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 7, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 896. Refused: 88. By fault: words 35, solvers 16, pattern 14, japanese 13, reading 10, english 7, level 3. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
