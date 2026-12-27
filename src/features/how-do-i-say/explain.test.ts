@@ -18,7 +18,7 @@ describe('How a Machine Translation is built (issue #222)', () => {
   it('explains the sentence of the ticket: な after 綺麗, の after 年上, が before 好き', () => {
     const { parts, patterns } = read('綺麗な年上の女性が好きです。', 'I like pretty older women.').explanation
     expect(parts.map(({ text, meaning }) => [text, meaning])).toEqual([
-      ['綺麗な', 'pretty or clean'],
+      ['綺麗な', 'beautiful'],
       ['年上の', 'older; senior'],
       ['女性', 'woman; female'],
       ['が好きです', 'to like'],
@@ -126,6 +126,7 @@ describe('The parts of a sentence (issue #222)', () => {
     ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],
     ['もっと勉強するべきだ。', 'もっと 勉強する べき だ'],
     ['彼はまるで知っているかのように話す。', '彼は まるで 知っている か の ように 話す'],
+    ['彼女はやめた。', '彼女は やめた'],
     ['使い方を教えてください。', '使い方を 教えて ください'],
     ['医者に診てもらったほうがいい。', '医者に 診て もらった ほうがいい'],
   ])('%s', (japanese, expected) => {

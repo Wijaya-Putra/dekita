@@ -184,7 +184,9 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
         // The noun 泳ぎ, not the stem of 泳ぐ, when nothing after it needs the stem.
         const isOneOf = (kind: string) => best.every((use) => use.forms.every((form) => form.kind === kind))
         const asNoun = nouns.length && ((onlyStem && !AFTER_STEM.test(next)) || (isOneOf('く form') && /^(?:に|まで|から|の|は|が|を|で)/.test(next)))
-        add(start, spelled, (known.length ? 1 : isOwn(spelled) ? 1.45 : 1.7) + (onlyStem && !asNoun ? 0.2 : 0), asNoun ? 'noun' : 'word', { uses: best, nouns, unsure: !known.length })
+        // 彼女は|やめた, not 早めた in kana.
+        const takesParticle = !known.length && /^[はがをにでとも]/.test(spelled) && /[\p{sc=Han}\p{sc=Katakana}ー]$/u.test(before)
+        add(start, spelled, (known.length ? 1 : isOwn(spelled) ? 1.45 : 1.7) + (takesParticle ? 0.6 : 0) + (onlyStem && !asNoun ? 0.2 : 0), asNoun ? 'noun' : 'word', { uses: best, nouns, unsure: !known.length })
       } else if (nouns.length) {
         // One kanji beside another is more often a part of a longer word.
         const alone = spelled.length === 1 && HAN.test(spelled) && (HAN.test(before.at(-1) ?? '') || HAN.test(next[0] ?? ''))

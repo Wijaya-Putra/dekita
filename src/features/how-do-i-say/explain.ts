@@ -7,8 +7,7 @@ import {
   AFTER_TE, ASK_VERBS, CAUSES, COUNTERS, HELPERS, KUDASAI, LEAVE_VERBS, MEANINGS, MOVE_VERBS, NI_VERBS, NOUN_MEANINGS, PAIRS, PATH_VERBS, PLACE_MEANING, PRONOUNS, PURPOSES, QUESTION_WORDS, QUOTE_VERBS,
   TAKES_GA, TIME_WORDS, TOGETHER_VERBS, TOOLS, VEHICLES,
 } from './grammarWords'
-import { splitParts, type SplitData, type Token, type WordUse } from './parts'
-import type { Splitter } from './splitter'
+import type { SplitData, Token, WordUse } from './parts'
 
 export interface Part {
   text: string
@@ -49,17 +48,17 @@ export interface ExplainData extends SplitData {
 
 const STEMS = /stem$/
 const formsOf = (token: Token | undefined) => token?.uses[0]?.forms ?? []
-const has = (token: Token | undefined, test: (form: WordForm) => boolean) => formsOf(token).some(test)
-const isWord = (token: Token | undefined): token is Token => token?.kind === 'word'
-const isCopula = (token: Token | undefined) => isWord(token) && token.uses[0].word.group === 'copula'
-const isParticle = (token: Token | undefined, text?: string) => token?.kind === 'fixed' && Boolean(token.fixed!.particle) && (text === undefined || token.text === text)
-const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && !(isAdjective(token.uses[0]) && token.text.endsWith('で')) && has(token, (f) => f.kind === 'te-form')
-const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
+export const has = (token: Token | undefined, test: (form: WordForm) => boolean) => formsOf(token).some(test)
+export const isWord = (token: Token | undefined): token is Token => token?.kind === 'word'
+export const isCopula = (token: Token | undefined) => isWord(token) && token.uses[0].word.group === 'copula'
+export const isParticle = (token: Token | undefined, text?: string) => token?.kind === 'fixed' && Boolean(token.fixed!.particle) && (text === undefined || token.text === text)
+export const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && !(isAdjective(token.uses[0]) && token.text.endsWith('で')) && has(token, (f) => f.kind === 'te-form')
+export const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
 const isBare = (token: Token | undefined) => isWord(token) && formsOf(token).every((f) => f.kind === 'bare form')
 /** A noun, or a な-adjective that stands as one. */
-const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|多く|とおり|通り|たち|さん)$/.test(token.text))
+export const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|多く|とおり|通り|たち|さん)$/.test(token.text))
 /** A Word that can end a sentence: a verb, an い-adjective, or a な-adjective or a noun with だ. */
-const isPredicate = (token: Token | undefined) =>
+export const isPredicate = (token: Token | undefined) =>
   (isWord(token) && !isBare(token) && has(token, (f) => !STEMS.test(f.kind) && !['な form', 'に form', 'く form', 'bare form', 'te-form', 'nagara'].includes(f.kind))) || (token?.kind === 'fixed' && /^(?:でしょう|だろう|かもしれな|かもしれま|んで|んだ|ので|のだ|べき|ある$|である|みたい)/.test(token.text) && token.text !== 'ので')
 const isPlainNonPast = (token: Token | undefined) => isWord(token) && has(token, (f) => !f.kind && !f.polite && !f.past)
 const isPlain = (token: Token | undefined) => isWord(token) && !isCopula(token) && has(token, (f) => !f.kind && !f.polite)
@@ -88,7 +87,7 @@ function nounMeaning(text: string, nouns: Noun[], english: string): string {
 const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.dictionary] ?? word.meaning
 
 /** 行った is 行く or 行う: を before it tells which. */
-function usesOf(token: Token, before: Token | undefined, english: string): WordUse[] {
+export function usesOf(token: Token, before: Token | undefined, english: string): WordUse[] {
   const uses = token.uses.filter((use, i) => token.uses.findIndex((one) => one.word.dictionary === use.word.dictionary && one.word.reading === use.word.reading) === i)
   if (uses.length < 2) return uses
   // 開けます is 開ける before it is the potential of 開く, and 見える is a verb of its own before it is a respectful 来る.
@@ -675,10 +674,9 @@ function patternsIn(text: string, tokens: Token[], proved: string[], patterns: P
   return patterns.filter(({ slug }) => found.has(slug))
 }
 
-/** How a Japanese sentence is built. The English is what the learner typed: it helps to choose between the meanings of a noun. */
-export function explain(japanese: string, english: string, data: ExplainData, split: Splitter): Explanation & { tokens: Token[] } {
-  const tokens = splitParts(japanese, data, split)
+/** How a Japanese sentence is built, from its tokens. The English is what the learner typed: it helps to choose between the meanings of a noun. */
+export function explainTokens(japanese: string, tokens: Token[], english: string, data: ExplainData): Explanation {
   const reader = new Reader(tokens, english, data)
   reader.read()
-  return { parts: reader.parts, patterns: patternsIn(japanese, tokens, reader.slugs, data.patterns), tokens }
+  return { parts: reader.parts, patterns: patternsIn(japanese, tokens, reader.slugs, data.patterns) }
 }

@@ -281,7 +281,7 @@ export const NOUN_MEANINGS: Record<string, string> = {
 }
 /** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
 export const VARIANTS: Record<string, string> = {
-  温かい: '暖かい', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
+  温かい: '暖かい', 貯める: '溜める', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
 }
 /** A verb whose meaning depends on its noun, as “noun reading”. */
 export const PAIRS: Record<string, string> = {

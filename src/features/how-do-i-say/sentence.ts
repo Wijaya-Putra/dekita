@@ -1,11 +1,13 @@
 import type { WordsMap } from '@/engine'
-import { explain, type Explanation } from './explain'
+import { change, type Change, type Changed } from './change'
+import { explainTokens, type Explanation } from './explain'
 import { nounsIn, type NounRow } from './nounRows'
-import type { Token } from './parts'
+import { splitParts, type Token } from './parts'
 import { addReadings, type ReadingData, type ReadText } from './readings'
 import type { Splitter } from './splitter'
 
-export interface Sentence {
+/** A Machine Translation with the choices of the learner in it (issue #223): japanese is the sentence as it is now. */
+export interface Sentence extends Pick<Changed, 'japanese' | 'choices' | 'style'> {
   read: ReadText
   explanation: Explanation
 }
@@ -19,10 +21,23 @@ function wordsOf(data: ReadingData): WordsMap {
   return maps.get(data)!
 }
 
-/** The furigana of a Japanese sentence and how it is built. It needs only its arguments, so a changed sentence can be read again. */
-export function readSentence(japanese: string, english: string, data: ReadingData, rows: NounRow[], split: Splitter): Sentence {
-  const { tokens, ...explanation } = explain(japanese, english, { words: wordsOf(data), rules: data.rules, patterns: data.patterns, nouns: nounsIn(japanese, rows) }, split)
-  return { read: addReadings(japanese, { ...data, nouns: withNouns(tokens, data) }, () => tokens.map((token) => token.text), sureCuts(tokens)), explanation }
+/** The furigana of a Japanese sentence and how it is built, with the meaning and the style that the learner chose. It needs only its arguments, so a changed sentence can be read again. */
+export function readSentence(machine: string, english: string, data: ReadingData, rows: NounRow[], split: Splitter, wanted: Change = {}): Sentence {
+  const cuts = new Map<string, ReturnType<typeof cutOnce>>()
+  const cutOnce = (text: string) => {
+    const known = { words: wordsOf(data), rules: data.rules, patterns: data.patterns, nouns: nounsIn(text, rows) }
+    return { tokens: splitParts(text, known, split), data: known }
+  }
+  const cut = (text: string) => cuts.get(text) ?? cuts.set(text, cutOnce(text)).get(text)!
+  const { japanese, tokens, choices, style, name } = change(machine, english, wanted, cut)
+  const { parts, patterns } = explainTokens(japanese, tokens, english, cut(japanese).data)
+  return {
+    japanese,
+    choices,
+    style,
+    read: addReadings(japanese, { ...data, nouns: withNouns(tokens, data) }, () => tokens.map((token) => token.text), sureCuts(tokens)),
+    explanation: { parts: name(parts), patterns },
+  }
 }
 
 /** The readings of the site, and those of JMdict for a noun that the site does not have. */
