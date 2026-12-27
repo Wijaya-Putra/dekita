@@ -97,7 +97,7 @@ function kanaOf(ja, tokens, i, surface) {
   if (surface === '中' && /(?:日本|世界|町|街|国|今日)$/.test(before)) return 'じゅう'
   if (surface === '人' && /料理$/.test(before)) return 'にん'
   if (surface === '大' && next.startsWith('助かり')) return 'おお'
-  if (surface === '者' && /(?:人気|正直|幸せ|たる|ともあろう)$/.test(before)) return 'もの'
+  if (surface === '者' && /(?:人気|正直|幸せ|たる)$/.test(before)) return 'もの'
   if (surface === '物' && /洗濯$/.test(before)) return 'もの'
   // 読み辛い.
   if (surface.startsWith('辛') && tokens[i - 1]?.pos === '動詞' && tokens[i - 1].conjugated_form === '連用形') return tokenKana({ ...t, surface_form: surface }).replace(/^(?:つら|から)/, 'づら')

@@ -8,9 +8,9 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1976 | 126 |
 | N2 | 123 | 123 | 0 | 1441 | 668 |
-| N1 | 123 | 123 | 3 | 1270 | 1019 |
+| N1 | 123 | 123 | 1 | 1275 | 1024 |
 
-Main words (main-words.mjs): 20423 in 9698 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20438 in 9703 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜ゆえ(に) (6), 〜を禁じ得ない (9), 〜ともあろう (9)
+- N1: 〜を禁じ得ない (9)
 
 ## N5
 
@@ -462,9 +462,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
-| 〜ゆえ(に) | yue-ni | 5 | 2 | 4 |
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
-| 〜ともあろう | tomo-arou | 0 | 0 | 9 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
 | 〜ばこそ | ba-koso | 1 | 1 | 9 |
 | 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 10 |
@@ -567,6 +565,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜ともなく / 〜ともなしに | to-mo-naku-to-mo-nashi-ni | 4 | 4 | 6 |
 | 〜としたところで / 〜にしたところで | to-shita-tokoro-de-ni-shita-tokoro-de | 0 | 0 | 10 |
 | 〜とはいえ | to-wa-ie | 2 | 1 | 9 |
+| 〜ともあろう | tomo-arou | 0 | 0 | 10 |
 | 〜ともなると / 〜ともなれば | tomo-naru-to-tomo-nareba | 0 | 0 | 10 |
 | 〜つ〜つ | tsu-tsu | 2 | 2 | 8 |
 | 〜うえは | ue-wa | 0 | 0 | 10 |
@@ -575,6 +574,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜(よ)うが〜まいが / 〜(よ)うと〜まいと | you-ga-mai-ga-you-to-mai-to | 5 | 4 | 6 |
 | 〜(よ)うものなら | you-mono-nara | 2 | 2 | 8 |
 | 〜(よ)うにも〜ない | you-ni-mo-nai | 1 | 1 | 9 |
+| 〜ゆえ(に) | yue-ni | 5 | 2 | 8 |
 | 〜ずじまい | zu-jimai | 1 | 0 | 10 |
 | 〜ずにはおかない / 〜ないではおかない | zu-ni-wa-okanai-nai-de-wa-okanai | 0 | 0 | 10 |
 | 〜ずにはすまない / 〜ないではすまない | zu-ni-wa-sumanai-nai-de-wa-sumanai | 0 | 0 | 10 |
