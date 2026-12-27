@@ -71,7 +71,7 @@ The [ ] mark the words that led to the pattern.
 
 Report this fault:
 - pattern: the pattern, in the given meaning, does not say what the marked words say in the first sentence, so that a learner who uses it says something else, or something that no native speaker would say in such a sentence. Report it too when it fits none of the other sentences.
-These are NOT faults: the pattern is formal, literary, old or casual; it needs another word order or another part of speech; it fits only some of the other sentences; another pattern is more usual.
+These are NOT faults: the pattern must be negative, past or a question here (〜たことがない for "have never"); it is formal, literary, old or casual; it needs another word order or another part of speech; it fits only some of the other sentences; another pattern is more usual.
 
 ${ANSWER}`
 const SURE_RULES = `A learner types an English sentence, and a translation program writes the Japanese. The program sometimes loses grammar: it writes もっと勉強した for "I should have studied more". The site warns the learner when the Japanese has none of the texts that can say the marked words. A wrong warning is worse than none. Each numbered item below is one such test:
@@ -182,9 +182,9 @@ async function main(args) {
   const { makeFinder } = await loadFinder()
   if (args.some((arg) => ['--measure', '--check', '--trial'].includes(arg))) {
     const found = pairsByRow(rows, makeFinder)
-    const linesFrom = (count) => (row) => {
+    const linesFrom = (count, from = found) => (row) => {
       const [own] = makeFinder([row])(row.example)
-      const real = found.get(row)?.map(({ line }) => line) ?? []
+      const real = from.get(row).map(({ line }) => line)
       return [mark(row.example, own.marks), ...[...new Set(real)].sort((a, b) => (order(a) < order(b) ? -1 : 1)).slice(0, count)]
     }
     if (args.includes('--measure')) {
@@ -198,9 +198,10 @@ async function main(args) {
     if (args.includes('--trial')) {
       const { PLANTED } = await import('./english-phrase-planted.mjs')
       const planted = rowsOf(PLANTED.map(({ row }) => row), patterns, passedPairs())
-      const lines = linesFrom(8)
-    
-      const items = itemsOf(planted, (row) => lines(rows.find((r) => r.en === row.en) ?? row)).filter(({ kind, row }) => kind === PLANTED[planted.indexOf(row)].kind)
+      // Each planted row has its own sentences, as if it stood in the list alone.
+      const foundAlone = new Map(planted.map((row) => [row, pairsByRow([row], makeFinder).get(row)]))
+      const lines = linesFrom(8, foundAlone)
+      const items = itemsOf(planted, lines).filter(({ kind, row }) => kind === PLANTED[planted.indexOf(row)].kind)
       const results = {}
       const run = await check(items, results, patterns, () => {})
       const verdicts = items.map(({ kind, row, slug, question }) => ({ item: `${kind} “${row.example}” → ${slug ?? PHRASES.find(([en]) => en === row.en)?.[1].split(' ')[0] ?? 'test'}`, good: PLANTED[planted.indexOf(row)].good, ...results[hashOf(question)] }))
