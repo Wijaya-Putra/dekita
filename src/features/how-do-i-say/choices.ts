@@ -26,8 +26,9 @@ function formsOf({ word, forms, as }: Choice): Set<string> {
   if (forms) return new Set([word, ...forms])
   const short = word.replace(/e$/, '')
   const plural = /(?:s|x|ch|sh)$/.test(word) ? `${word}es` : /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`
+  const past = /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}ied` : `${short}ed`
   const double = VOWEL_END.test(word) && word.length < 5 ? word + word.at(-1) : short
-  return new Set(as === 'noun' ? [word, plural] : [word, plural, `${short}ed`, `${short}ing`, `${double}ed`, `${double}ing`])
+  return new Set(as === 'noun' ? [word, plural] : [word, plural, past, `${short}ing`, `${double}ed`, `${double}ing`])
 }
 
 /** The words of the English that can have more than one meaning in their place. */
@@ -51,7 +52,7 @@ export function ambiguousWords(english: string): FoundChoice[] {
 
 // ---- Japanese ----
 
-const LEAD = /^(.+[をがにて])(.{2,})$/
+const LEAD = /^(.+[をがにてく])(.{2,})$/
 const isKana = (text: string) => /^[\p{sc=Hiragana}\p{sc=Katakana}ー]+$/u.test(text)
 
 interface Target {
@@ -94,7 +95,9 @@ function placeAt(tokens: Token[], i: number, text: string, english: string): Pic
   const at = (wanted: string): WordUse | null | undefined => {
     if (token.kind !== 'word') return token.text === wanted ? null : undefined
     if (token.text === wanted && token.uses.every(({ forms }) => forms.every((f) => f.kind === 'bare form'))) return null
-    return wordsAt(tokens, i, english).find(({ word, forms }) => word.dictionary === wanted || (isKana(wanted) && word.reading === wanted && forms.some((f) => f.kana === token.text)))
+    const named = ({ word, forms }: WordUse) => word.dictionary === wanted || (isKana(wanted) && word.reading === wanted && forms.some((f) => f.kana === token.text))
+    // 折れました can also be the potential of 折る.
+    return wordsAt(tokens, i, english).find(named) ?? token.uses.find((use) => !use.helper && use.word.dictionary === wanted && use.forms.some((f) => !f.aux))
   }
   const whole = at(text)
   if (whole !== undefined) return { from: i, to: i, use: whole ?? undefined }
@@ -118,7 +121,9 @@ export function placeOf({ meanings }: Choice, tokens: Token[], english: string):
     const longest = here.sort((a, b) => a.from - b.from)[0]
     if (longest) found.push(longest)
   }
-  return found.length === 1 ? found[0] : null
+  // 置いていく has 置く in it.
+  const whole = found.filter((one) => !found.some((other) => other !== one && other.from <= one.from && other.to >= one.to))
+  return whole.length === 1 ? whole[0] : null
 }
 
 /** What a な-adjective takes at this place, where an い-adjective takes nothing. Null when the site is not sure. */
@@ -151,13 +156,15 @@ const isNa = (group: string) => group === 'na-adjective'
 const isI = (group: string) => group === 'i-adjective' || group === 'ii'
 
 /** The target Word in the Form that the old Word has in the sentence, or null. */
-function inSameForm(tokens: Token[], i: number, use: WordUse, target: Target, data: ExplainData): string | null {
+function inSameForm(tokens: Token[], i: number, use: WordUse, target: Target, english: string, data: ExplainData): string | null {
   const word = data.words[target.key]
   const all = wordForms(target.key, data.words, data.rules)
   const from = use.word.group
   if ((isNa(from) || isI(from)) !== (isNa(word.group) || isI(word.group))) return null
   const other = isNa(from) !== isNa(word.group)
-  const texts = use.forms.map((form: WordForm): string | null => {
+  // 受け入れられない is “cannot accept” or “is not accepted”: the English tells which.
+  const can = /\b(?:can|can't|cannot|could|couldn't|able)\b/.test(english.toLowerCase()) ? use.forms.filter(({ aux }) => aux === 'potential') : []
+  const texts = (can.length ? can : use.forms).map((form: WordForm): string | null => {
     // 可愛そう reads as 可哀想, “pitiful”.
     if (form.kind === 'sou' && word.reading === 'かわいい') return null
     let kind: string | null = form.kind
@@ -182,9 +189,15 @@ function objectParticle(tokens: Token[], i: number, particle: string): number | 
 }
 
 const THERE = ['ある', 'いる']
+/** い-adjectives that have a second form before a noun. */
+const ATTRIBUTIVE = /^(?:大きな|小さな)$/
+/** 本当 with nothing after it, or with a form of だ. */
+const COPULA_END = /^(?:$|だ|で)/
+/** They stand before a noun and say how much; they are no part of it. */
+const AMOUNT = /^(?:もっと|少し|たくさん|十分|いくつか|全部|ちょっと)$/
 
 /** The changes that give the sentence another meaning of the word, or null when the site cannot prove that the result is right. */
-export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: ExplainData): Swap[] | null {
+export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, english: string, data: ExplainData): Swap[] | null {
   const { from, to, use } = place
   const start = tokens[from].start
   const end = tokens[to].end
@@ -193,7 +206,7 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: 
   const target = wordOf(meaning.ja, data)
   if (use && target) {
     const { word } = use
-    const text = inSameForm(tokens, to, use, target, data)
+    const text = inSameForm(tokens, to, use, target, english, data)
     if (!text) return null
     // 綺麗|なので and 可愛い|ので: the small word belongs to the adjective before it.
     const because = /^な?(ので|のに)$/.exec(next?.text ?? '')?.[1]
@@ -212,9 +225,9 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: 
     return swaps
   }
 
-  // かなり年上の女性 and 綺麗な年上の女性.
-  if (place.meaning.ja === 'かなり' && target) {
-    if (!next || !describes(tokens, to + 1)) return null
+  // かなり年上の女性 and 綺麗な年上の女性, 大きな家 and 広い家.
+  if ((place.meaning.ja === 'かなり' || ATTRIBUTIVE.test(place.written)) && target) {
+    if (!next || !(describes(tokens, to + 1) || (place.meaning.ja !== 'かなり' && isNoun(next)))) return null
     const word = data.words[target.key]
     const text = formsWith(wordForms(target.key, data.words, data.rules), { kind: isNa(word.group) ? 'な form' : '' })[0]?.kanji
     return text ? [{ start, end, text }] : null
@@ -226,11 +239,21 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: 
     const first = isParticle(before, 'の') && tokens[from - 2]?.kind === 'noun' ? from - 2 : before && describes(tokens, from - 1) ? from - 1 : null
     return first === null ? null : [{ start, end, text: '' }, { start: tokens[first].start, end: tokens[first].start, text: meaning.ja }]
   }
+  // 事故だった and 偶然だった: the noun has the copula after it, and the な-adjective has it as its own end.
+  if (use && isNa(use.word.group) && !target) {
+    const stem = use.word.dictionary.slice(0, -1)
+    return COPULA_END.test(tokens[to].text.slice(stem.length)) && tokens[to].text.startsWith(stem) && !describes(tokens, to) ? [{ start, end, text: meaning.ja + tokens[to].text.slice(stem.length) }] : null
+  }
+  if (!use && target && tokens[to].kind === 'noun' && isNa(data.words[target.key].group)) {
+    const stem = meaning.ja.slice(0, -1)
+    if (isCopula(next)) return [{ start, end: next.end, text: stem + next.text }]
+    return !next || next.kind === 'mark' || isParticle(next, 'か') ? [{ start, end, text: stem }] : null
+  }
   if (use || target) return null
 
   // A noun, or その and あの. Beside another noun it can be a part of a longer one.
   if (tokens[to].kind === 'noun') {
-    if (before?.kind === 'noun' && !TIME_WORDS.test(before.text)) return null
+    if (before?.kind === 'noun' && !TIME_WORDS.test(before.text) && !AMOUNT.test(before.text)) return null
     if (next && !isParticle(next) && next.kind !== 'mark' && !isCopula(next) && !/^(?:たち|達|です|だ)$/.test(next.text) && next.kind !== 'fixed') return null
   } else if (!(tokens[to].kind === 'fixed' && isNoun(next) && !TIME_WORDS.test(next.text))) return null
   const swaps: Swap[] = [{ start, end, text: meaning.ja }]
