@@ -156,6 +156,26 @@ describe('a Say It question (issue #213)', () => {
     expect(screen.getByRole('link', { name: 'See this pattern' })).toHaveAttribute('href', '/grammar/te-mo-ii')
   })
 
+  it('a sentence that AI wrote says so, never calls itself real or from Tatoeba, and can be reported (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }])
+    reply('この車を使ってもいいですか')
+    expect(result()).toHaveTextContent('Correct')
+    const sentence = screen.getByRole('region', { name: 'The example sentence' })
+    expect(sentence).toHaveTextContent('Written by AI')
+    expect(sentence).toHaveTextContent('Can I use this bike?')
+    expect(document.body).not.toHaveTextContent(/real sentence|Tatoeba/i)
+    const report = new URL(screen.getByRole('link', { name: 'Report a problem' }).getAttribute('href')!)
+    const text = [...report.searchParams.values()].join('\n')
+    expect(text).toContain('ai-12345678')
+    expect(text).toContain('この自転車を使ってもいいですか。')
+    expect(text).not.toMatch(/tatoeba|undefined/i)
+  })
+
+  it('takes a number in digits or in kanji (issue #227)', () => {
+    const bus = (number: string, text: string): SayItQuestion => ({ ...COFFEE, pattern: 'oki-ni', patternName: '〜おきに', ja: `バスは(わ)${number}(${text})分(ふん)【おきに】来(く)る。` })
+    expect(resultsOf([[bus('15', 'じゅうご'), 'バスは十五分おきに来る'], [bus('二十五', 'にじゅうご'), 'バスは25分おきに来る']])).toEqual([REAL, REAL])
+  })
+
   it('asks again for a typing mistake that is no Japanese, and keeps the text', () => {
     openSession([BIKE])
     reply('konojitensmha')

@@ -260,7 +260,7 @@ export function levelFile(questions, pairs, swap) {
         return [{ a, b, ja }]
       }),
     )
-    if (found.length) (out[q.pattern] ??= {})[q.tatoeba] = [idOf(found[0].a[0], found[0].a[1]), ...found.map(({ b, ja }) => [idOf(b[0], b[1]), ja])]
+    if (found.length) (out[q.pattern] ??= {})[q.tatoeba ?? q.id] = [idOf(found[0].a[0], found[0].a[1]), ...found.map(({ b, ja }) => [idOf(b[0], b[1]), ja])]
   }
   const line = ([slug, of]) => `${JSON.stringify(slug)}:${JSON.stringify(of)}`
   return `{"ways":${JSON.stringify(ways)},"questions":{\n${Object.entries(out).map(line).join(',\n')}\n}}\n`

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { dropReason, isUnsuited, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
+import { dropReason, fillUp, isUnsuited, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
 import { makeTokenizer } from './reading.mjs'
 
 let build, site, tokenize
@@ -169,6 +169,13 @@ describe('the choice of sentences (issue #213)', () => {
     const { few, enough } = shareOut({ few: [...second, ...good], enough: [second[0], ...Array.from({ length: 13 }, (_, i) => sentence(`good ${i}`))] }, strict, (s) => [s.ja])
     expect(few).toEqual(['few:a', 'few:b', ...second.slice(0, 8).map((s) => `few:${s.ja}`)])
     expect(enough).toHaveLength(13)
+  })
+
+  it('fills a pattern up to 10 with AI-written sentences, after the real ones, and leaves out those that failed (issue #227)', () => {
+    const questions = { few: Array.from({ length: 8 }, (_, i) => `real ${i}`), enough: Array(10).fill('real') }
+    const written = ['failed', 'a', 'b', 'c'].flatMap((ja) => ['few', 'enough', 'none'].map((pattern) => ({ pattern, ja })))
+    fillUp(questions, written, (_, { ja }) => (ja === 'failed' ? null : ja))
+    expect(questions).toEqual({ few: [...Array.from({ length: 8 }, (_, i) => `real ${i}`), 'a', 'b'], enough: Array(10).fill('real'), none: ['a', 'b', 'c'] })
   })
 
   it('stops at the limit', () => {

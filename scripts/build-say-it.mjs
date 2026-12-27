@@ -23,18 +23,19 @@ import { readNumber } from './number-reading.mjs'
 import { makeTokenizer, tokenKana } from './reading.mjs'
 import { dropper, readStore } from './say-it-check.mjs'
 import { writeHints } from './say-it-hints.mjs'
+import { asSentence, readWritten } from './say-it-written.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'data', 'say-it')
 const reportPath = join(root, 'scripts', 'say-it-report.md')
 const tatoebaDir = join(root, 'scripts', '.cache', 'tatoeba')
 const pairsPath = join(tatoebaDir, 'say-it-pairs.json')
-const MIN_LENGTH = 8
-const MAX_LENGTH = 40
+export const MIN_LENGTH = 8
+export const MAX_LENGTH = 40
 /** Enough that two sessions rarely ask the same sentence, and small enough to load all levels at once. */
 const PER_PATTERN = 30
-/** The report names the patterns with fewer sentences. */
-const FEW = 10
+/** The report names the patterns with fewer sentences, and AI-written ones fill up to this number. */
+export const FEW = 10
 
 const KANJI = /[\p{Script=Han}々]/u
 /** Quotes and brackets: a quoted sentence has its own style, and brackets hold the readings in the data. */
@@ -309,6 +310,15 @@ export function shareOut(found, build, keyOf, limit = PER_PATTERN) {
   return questions
 }
 
+/** Fills the patterns with fewer than FEW questions with AI-written sentences (issue #227), in the order of their file. */
+export function fillUp(questions, written, build) {
+  for (const { pattern, ...sentence } of written) {
+    if ((questions[pattern]?.length ?? 0) >= FEW) continue
+    const question = build(pattern, sentence)
+    if (question) (questions[pattern] ??= []).push(question)
+  }
+}
+
 /** Adds to each Japanese sentence its English, the lowest ID first, and the other Japanese sentences of the same English. */
 export function pairUp({ japanese, links, english }) {
   const enOf = new Map()
@@ -389,7 +399,7 @@ const NOT_THE_PATTERN = new Set(['素晴らしい', 'すばらしい', '可愛�
 export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], isDropped = () => false, drops = {} }) {
   const cache = new Map()
   const tokensFor = (ja) => cache.get(ja) ?? cache.set(ja, tokensOf(ja, tokenize)).get(ja)
-  return (pattern, { id, ja, en, others }, lastResort) => {
+  return (pattern, { id, source, ja, en, others }, lastResort) => {
     const tokens = tokensFor(ja)
     // Counted at the first try.
     const drop = (why) => lastResort || (drops[why] = (drops[why] ?? 0) + 1)
@@ -399,6 +409,10 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
       return null
     }
     const match = pattern.re.exec(ja)
+    if (!match) {
+      drop('does not have the pattern')
+      return null
+    }
     const whole = [match.index, match.index + match[0].length]
     if (tokens.some((t) => NOT_THE_PATTERN.has(t.basic) && t.start <= whole[0] && t.end >= whole[1] && t.surface !== match[0])) {
       drop('has the pattern only inside another word')
@@ -409,7 +423,7 @@ export function makeBuilder({ tokenize, highlightOf, align, wordsOf = () => [], 
     const marked = words.length ? words : [whole]
     const targets = targetsOf(tokens, marked)
     const question = {
-      tatoeba: id,
+      ...(source === 'ai' ? { source, id } : { tatoeba: id }),
       pattern: pattern.slug,
       style: styleOf(tokens),
       en,
@@ -431,24 +445,25 @@ function mainWordsReport(questions) {
 }
 
 function writeReport(patterns, questions, found, drops) {
-  const rows = (list) => list.map((p) => `| ${p.pattern} | ${p.slug} | ${found[p.slug]?.length ?? 0} | ${questions[p.slug]?.length ?? 0} |`)
+  const writtenOf = (p) => (questions[p.slug] ?? []).filter((q) => q.source === 'ai').length
+  const rows = (list) => list.map((p) => `| ${p.pattern} | ${p.slug} | ${found[p.slug]?.length ?? 0} | ${count(p) - writtenOf(p)} | ${writtenOf(p)} |`)
   const count = (p) => questions[p.slug]?.length ?? 0
-  const table = (list) => ['| Grammar Pattern | Slug | Tatoeba sentences | Questions |', '|---|---|---|---|', ...rows(list)]
+  const table = (list) => ['| Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |', '|---|---|---|---|---|', ...rows(list)]
   const text = [
     '# Say It: questions for each Grammar Pattern',
     '',
-    `Written by scripts/build-say-it.mjs. A pattern gets up to ${PER_PATTERN} questions, and each sentence has one Target Pattern.`,
+    `Written by scripts/build-say-it.mjs. A pattern gets up to ${PER_PATTERN} questions, and each sentence has one Target Pattern. AI-written sentences (say-it-written.mjs) fill a pattern up to ${FEW} where real ones are too few.`,
     '',
-    '| Level | Patterns | With a question | With fewer than ' + FEW + ' | Questions |',
-    '|---|---|---|---|---|',
+    '| Level | Patterns | With a question | With fewer than ' + FEW + ' | Questions | Of these AI-written |',
+    '|---|---|---|---|---|---|',
     ...LEVELS.map((level) => {
       const of = patterns.filter((p) => p.level === level)
-      return `| ${level} | ${of.length} | ${of.filter(count).length} | ${of.filter((p) => count(p) < FEW).length} | ${of.reduce((sum, p) => sum + count(p), 0)} |`
+      return `| ${level} | ${of.length} | ${of.filter(count).length} | ${of.filter((p) => count(p) < FEW).length} | ${of.reduce((sum, p) => sum + count(p), 0)} | ${of.reduce((sum, p) => sum + writtenOf(p), 0)} |`
     }),
     '',
     ...mainWordsReport(Object.values(questions).flat()),
     '',
-    'Sentences that the build left out, counted once for each pattern that wanted them:',
+    'Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:',
     '',
     ...Object.entries(drops).sort((a, b) => b[1] - a[1]).map(([reason, n]) => `- ${n}: the sentence ${reason}`),
     '',
@@ -480,6 +495,8 @@ async function main() {
   const wordsOf = makeWordsOf({ entries: loadJmdict().words, suruWords, pairs: pairs.map(({ ja, en }) => ({ tokens: tokensOf(ja, tokenize), en })), align: site.align })
   const build = makeBuilder({ ...site, tokenize, wordsOf, isDropped: dropper(readStore()), drops })
   const questions = shareOut(found, (slug, sentence, lastResort) => build(bySlug[slug], sentence, lastResort), (s) => [s.ja, s.en])
+  // say-it-written.mjs keeps the rules of these sentences.
+  fillUp(questions, readWritten().filter((s) => !only || only.includes(s.pattern)).map((s) => ({ pattern: s.pattern, ...asSentence(s) })), (slug, sentence) => build(bySlug[slug], sentence, true))
 
   if (only) {
     for (const [slug, list] of Object.entries(questions)) {

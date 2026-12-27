@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ChangedPart } from '@/components/ui/changed-part'
 import { MixedText } from '@/components/ui/mixed-text'
 import { RubyText } from '@/components/ui/ruby-text'
-import { isSayItReply, sayItParts, sayItText, type SayItQuestion } from '@/engine'
+import { isSayItReply, sayItId, sayItParts, sayItText, type SayItQuestion } from '@/engine'
 import { QuestionScreen } from '@/features/practice/QuestionScreen'
 import { ChoiceButtons } from '@/features/practice/ChoiceButtons'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
@@ -29,7 +29,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
   const marked = feedback?.grade?.marked
 
   return (
-    <QuestionScreen engine={engine} ref={topRef} note={<span className="py-2">JLPT {question.level} (est.)</span>} report={{ subject: `Say It sentence ${question.tatoeba}`, lines: reportLines(question) }}>
+    <QuestionScreen engine={engine} ref={topRef} note={<span className="py-2">JLPT {question.level} (est.)</span>} report={{ subject: `Say It sentence ${sayItId(question)}`, lines: reportLines(question) }}>
       <div className="pt-5 pb-4.5 text-center md:pt-8 md:pb-6">
         <h1 ref={askRef} id="say-it-ask" className="text-lg md:text-xl md:leading-normal">
           Say this in <strong className="text-blue-ink font-extrabold">{question.style}</strong> Japanese.
@@ -138,12 +138,12 @@ const TargetPattern = ({ ja }: { ja: string }) => (
   </span>
 )
 
-/** The Example Sentence with its furigana, its Target Pattern marked, its translation and its source. */
+/** The Example Sentence with its furigana, its Target Pattern marked, its translation and its source. One that AI wrote says so (issue #227). */
 function RealSentence({ question }: { question: SayItQuestion }) {
   return (
     <section aria-labelledby="real-sentence" className="mt-5.5 rounded-lg border-2 px-5 py-3.5">
       <h2 id="real-sentence" className="text-ink-soft text-15 font-semibold">
-        The real sentence
+        {question.source === 'ai' ? 'The example sentence' : 'The real sentence'}
       </h2>
       <p lang="ja" className="text-28 mt-2 leading-[1.9] font-semibold wrap-anywhere">
         {sayItParts(question.ja).map(({ target, parts }, i) =>
@@ -158,9 +158,13 @@ function RealSentence({ question }: { question: SayItQuestion }) {
       </p>
       <p className="text-ink-soft text-15">
         {question.en}{' '}
-        <a href={`https://tatoeba.org/sentences/show/${question.tatoeba}`} target="_blank" rel="noreferrer" className="inline-block py-1 underline underline-offset-4">
-          Tatoeba {question.tatoeba}
-        </a>
+        {question.source === 'ai' ? (
+          <span className="inline-block py-1">(Written by AI)</span>
+        ) : (
+          <a href={`https://tatoeba.org/sentences/show/${question.tatoeba}`} target="_blank" rel="noreferrer" className="inline-block py-1 underline underline-offset-4">
+            Tatoeba {question.tatoeba}
+          </a>
+        )}
       </p>
     </section>
   )
@@ -170,6 +174,6 @@ function RealSentence({ question }: { question: SayItQuestion }) {
 const reportLines = (question: SayItQuestion): string[] => [
   `Say It: ${question.level}, ${question.patternName}, ${question.style}`,
   `English: ${question.en}`,
-  `Tatoeba sentence: https://tatoeba.org/sentences/show/${question.tatoeba}`,
+  question.source === 'ai' ? `Sentence written by AI: ${sayItId(question)}` : `Tatoeba sentence: https://tatoeba.org/sentences/show/${question.tatoeba}`,
   `Sentence: ${sayItText(question.ja)}`,
 ]

@@ -9,8 +9,12 @@ export type SayItStyle = 'polite' | 'casual'
  * この自転車(じてんしゃ)は(わ)【使(つか)ってもいい】ですか。 は(わ) and へ(え) are the Particles that romaji can spell as they sound.
  */
 export interface SayItRecord {
-  /** The Tatoeba ID of the real sentence. */
-  tatoeba: number
+  /** The Tatoeba ID of the real sentence. A sentence that AI wrote has none (issue #227). */
+  tatoeba?: number
+  /** Only for a sentence that AI wrote, for a pattern with too few real ones. It passed the AI check of ADR 0006. */
+  source?: 'ai'
+  /** The ID of a sentence that AI wrote: ai-1a2b3c4d. */
+  id?: string
   /** The slug of the Target Pattern. */
   pattern: string
   style: SayItStyle
@@ -31,6 +35,9 @@ export interface SayItWay {
   /** The whole sentence with it, in the notation of the question. */
   ja: string
 }
+
+/** The Tatoeba ID, or the ID of a sentence that AI wrote. */
+export const sayItId = ({ tatoeba, id }: Pick<SayItRecord, 'tatoeba' | 'id'>): string => String(tatoeba ?? id)
 
 export interface SayItQuestion extends SayItRecord {
   level: JlptLevel
@@ -64,7 +71,7 @@ export interface SayItFile {
   questions: SayItRecord[]
 }
 
-/** The hints of one JLPT Level: for each Target Pattern, the slugs of the 4 patterns by Tatoeba ID, in the order of the screen. */
+/** The hints of one JLPT Level: for each Target Pattern, the slugs of the 4 patterns by the ID of the sentence, in the order of the screen. */
 export interface SayItHintsFile {
   patterns: SayItFile['patterns']
   hints: Record<string, Record<string, string[]>>
@@ -76,10 +83,10 @@ export const sayItQuestions = ({ patterns, questions }: SayItFile, level: JlptLe
     level,
     patternName: patterns[q.pattern].pattern,
     patternMeaning: patterns[q.pattern].meaning,
-    hint: hintsFile?.hints[q.pattern]?.[q.tatoeba]?.map((slug) => ({ slug, name: hintsFile.patterns[slug].pattern, meaning: hintsFile.patterns[slug].meaning })),
+    hint: hintsFile?.hints[q.pattern]?.[sayItId(q)]?.map((slug) => ({ slug, name: hintsFile.patterns[slug].pattern, meaning: hintsFile.patterns[slug].meaning })),
   }))
 
-/** The Interchangeable Patterns of one JLPT Level (issue #218): for each Target Pattern and Tatoeba ID, the way that the sentence has, then the other ways with their sentences. */
+/** The Interchangeable Patterns of one JLPT Level (issue #218): for each Target Pattern and sentence ID, the way that the sentence has, then the other ways with their sentences. */
 export interface SayItWaysFile {
   ways: Array<[pattern: string | null, name: string]>
   questions: Record<string, Record<string, [from: number, ...others: Array<[way: number, ja: string]>]>>
@@ -87,7 +94,7 @@ export interface SayItWaysFile {
 
 export const withWays = (questions: SayItQuestion[], { ways, questions: known }: SayItWaysFile): SayItQuestion[] =>
   questions.map((q) => {
-    const [from, ...others] = known[q.pattern]?.[q.tatoeba] ?? []
+    const [from, ...others] = known[q.pattern]?.[sayItId(q)] ?? []
     if (from === undefined) return q
     return { ...q, same: { name: ways[from][1], ways: others.map(([way, ja]) => ({ pattern: ways[way][0], name: ways[way][1], ja })) } }
   })
@@ -154,6 +161,16 @@ const KANA_WORDS = new RegExp(Object.keys(IN_KANJI).sort((a, b) => b.length - a.
 const ALSO_READ: Record<string, string[]> = { 私: ['わたくし', 'あたし'], 何: ['なに', 'なん'], 明日: ['あす', 'みょうにち'], 家: ['うち', 'いえ'], 日本: ['にっぽん'], 開: ['あ', 'ひら'], 方: ['かた', 'ほう'], 他: ['た', 'ほか'], 良: ['い', 'よ'], 後: ['のち', 'あと'], 言: ['ゆ'] }
 const DIGITS = '一二三四五六七八九'
 
+/** A number from 1 to 99 in digits and in kanji: 15 and 十五. Nothing for any other text. */
+function numberTexts(text: string): string[] {
+  const [, tens, ten, ones] = /^([二三四五六七八九]?)(十)([一二三四五六七八九]?)$/u.exec(text) ?? /^()()([一二三四五六七八九])$/u.exec(text) ?? []
+  const digitOf = (kanji: string) => DIGITS.indexOf(kanji) + 1
+  const number = /^[1-9]\d?$/.test(text) ? Number(text) : ones === undefined ? 0 : (ten ? (digitOf(tens) || 1) * 10 : 0) + digitOf(ones)
+  if (!number) return []
+  const [high, low] = [Math.floor(number / 10), number % 10]
+  return [String(number), `${high > 1 ? DIGITS[high - 1] : ''}${high ? '十' : ''}${low ? DIGITS[low - 1] : ''}`]
+}
+
 /** RegExp source for one text of a sentence, in kanji or in kana. A known sentence has no RegExp characters left after plain(). */
 const kanaSource = (text: string) => plain(text).replace(KANA_WORDS, (word) => `(?:${[word, ...IN_KANJI[word]].join('|')})`)
 
@@ -163,9 +180,7 @@ export function source(ja: string): string {
     .map(({ text, ruby }) => {
       if (!ruby) return kanaSource(text)
       const base = plain(text)
-      const digit = DIGITS.indexOf(base) + 1 || Number(base)
-      const numbers = base.length === 1 && digit > 0 && digit < 10 ? [String(digit), DIGITS[digit - 1]] : []
-      return `(?:${[...new Set([base, plain(ruby), ...(ALSO_READ[text] ?? []), ...numbers])].join('|')})`
+      return `(?:${[...new Set([base, plain(ruby), ...(ALSO_READ[text] ?? []), ...numberTexts(base)])].join('|')})`
     })
     .join('')
     .replaceAll(WA, '[はわ]')

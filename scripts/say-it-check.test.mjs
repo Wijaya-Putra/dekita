@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkAll, dropper, hashOf, needsFullCheck, passed, pickSample, UsageLimit } from './say-it-check.mjs'
+import { checkAll, dropper, hashOf, needsFullCheck, passed, pickSample, UsageLimit, writtenPrompt } from './say-it-check.mjs'
 
 const PATTERN = { level: 'N5', pattern: '〜てもいい', meaning: 'may' }
 const question = (n, more = {}) => ({ tatoeba: n, pattern: 'te-mo-ii', style: 'polite', en: `Sentence ${n}.`, ja: '【見(み)てもいい】ですか。', others: [], words: [['見(み)る', 'to look']], ...more })
@@ -65,6 +65,23 @@ describe('the AI check of the Say It questions (issue #219)', () => {
     expect([question(2, { words: [] }), question(2, { pattern: 'desu' })].map(isDropped)).toEqual([true, false])
     // A fault of our scripts: when a script gives another word, the question gets a new check.
     expect([question(3), question(3, { words: [] })].map(isDropped)).toEqual([true, false])
+  })
+
+  it('needs all 3 solvers for an AI-written question, and drops a failed one for good, also with other main words (issue #227)', () => {
+    const written = (more = {}) => ({ source: 'ai', id: 'ai-1', pattern: 'wake-da', style: 'casual', en: 'E.', ja: '【わけだ】。', others: [], words: [], ...more })
+    const store = { [hashOf(written())]: { key: 'wake-da ai-1', by: 'opus' } }
+    expect(passed(written(), store)).toBe(false)
+    store[hashOf(written())].solvers = ['opus', 'sonnet', 'haiku']
+    expect(passed(written(), store)).toBe(true)
+    for (const fault of ['level', 'solvers', 'japanese', 'pattern']) {
+      const isDropped = dropper({ [hashOf(written())]: { key: 'wake-da ai-1', by: 'opus', faults: [fault], why: '' } })
+      expect(isDropped(written({ words: [['x', 'y']] }))).toBe(true)
+    }
+  })
+
+  it('asks more of an AI-written question: a daily situation and the level of the pattern (issue #227)', () => {
+    const question = { source: 'ai', id: 'ai-1', pattern: 'wake-da', style: 'casual', en: 'E.', ja: '【わけだ】。', others: [], words: [] }
+    expect(writtenPrompt([{ question, pattern: PATTERN }])).toMatch(/- level: /)
   })
 
   it('takes the same random questions of each JLPT Level every time', () => {

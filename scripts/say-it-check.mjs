@@ -2,10 +2,12 @@
 //   npm run say-it-check -- --trial 40   (checks the questions of say-it-planted.json, with faults put in on purpose, 40 in one call)
 //   npm run say-it-check -- --sample     (checks SAMPLE random questions of each JLPT Level, the same ones every time)
 //   npm run say-it-check                 (checks every question without a result)
+//   npm run say-it-check -- --solver-trial  (tests the solvers on real questions, and on the same ones with the key of another pattern)
 //   npm run say-it-check -- --report     (only writes scripts/say-it-check-report.md)
 // Each result is stored in scripts/say-it-checks.json by a hash of what the AI saw, after each call: a run that stops goes on where it stopped,
 // and an unchanged question is never checked again. build-say-it.mjs leaves out every question that failed. So: build, check, and build again
 // until no question is unchecked. Do not repair a failed question by hand; correct the script that made the fault, or let it go.
+// An AI-written question (issue #227) needs more: the judge is stricter, and 3 solvers must get from the English to the pattern (say-it-solvers.mjs).
 // Before you use another model or more questions in one call, run the trial: it must find the planted faults.
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -13,7 +15,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LEVELS } from './jlpt-patterns.mjs'
+import { readDir } from './build-grammar-sentences.mjs'
+import { interchangeableSlugs } from './interchangeable.mjs'
+import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
+import { choicesOf, solveAll, SOLVER_SCHEMA, SOLVER_SYSTEM, SOLVERS } from './say-it-solvers.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const storePath = join(root, 'scripts', 'say-it-checks.json')
@@ -29,11 +34,13 @@ const SAMPLE = 70
 // ---- The stored results ----
 
 /** What the AI sees of a question. The other translations are not in it: they only accept a reply, and the learner never sees them. */
-export const hashOf = ({ tatoeba, pattern, style, en, ja, words }) => createHash('sha256').update(JSON.stringify([tatoeba, pattern, style, en, ja, words])).digest('hex').slice(0, 16)
-/** An AI-written question (#227) has no Tatoeba ID, so its own text names it. */
-const keyOf = (q) => `${q.pattern} ${q.tatoeba ?? q.ja}`
+export const hashOf = ({ tatoeba, id, pattern, style, en, ja, words }) => createHash('sha256').update(JSON.stringify([tatoeba ?? id, pattern, style, en, ja, words])).digest('hex').slice(0, 16)
+/** The Tatoeba ID, or the ID of an AI-written question. */
+const idOf = (q) => String(q.tatoeba ?? q.id)
+const keyOf = (q) => `${q.pattern} ${idOf(q)}`
+const isWritten = (q) => q.source === 'ai'
 
-/** { [hash]: { key, by, faults?, why? } } */
+/** { [hash]: { key, by, faults?, why?, solvers? } }; solvers: the models that solved an AI-written question. */
 export const readStore = () => (existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) : {})
 function saveStore(store) {
   const rows = Object.entries(store).sort(([a, x], [b, y]) => (x.key < y.key ? -1 : x.key > y.key ? 1 : a < b ? -1 : 1))
@@ -41,10 +48,13 @@ function saveStore(store) {
   writeFileSync(storePath, `{\n${rows.map(([hash, result]) => `${JSON.stringify(hash)}:${JSON.stringify(result)}`).join(',\n')}\n}\n`)
 }
 
-export const passed = (q, store) => !!store[hashOf(q)] && !store[hashOf(q)].faults
+export function passed(q, store) {
+  const result = store[hashOf(q)]
+  return !!result && !result.faults && (!isWritten(q) || SOLVERS.every((model) => result.solvers?.includes(model)))
+}
 
-/** Faults of the Tatoeba pair itself: no script can mend them. */
-const OF_SENTENCE = ['japanese', 'english', 'unsuitable']
+/** Faults of the sentence itself: no script can mend them. */
+const OF_SENTENCE = ['japanese', 'english', 'unsuitable', 'level', 'solvers']
 /** A function that says if a question failed. A bad sentence is out for every pattern, and a sentence without the pattern is out for that pattern. A wrong reading, style or word comes from our scripts: when they make another question of it, it gets a new check. */
 export function dropper(store) {
   const sentences = new Set()
@@ -53,12 +63,12 @@ export function dropper(store) {
     if (faults?.some((f) => OF_SENTENCE.includes(f))) sentences.add(key.slice(key.indexOf(' ') + 1))
     if (faults?.includes('pattern')) pairs.add(key)
   }
-  return (q) => sentences.has(String(q.tatoeba ?? q.ja)) || pairs.has(keyOf(q)) || !!store[hashOf(q)]?.faults
+  return (q) => sentences.has(idOf(q)) || pairs.has(keyOf(q)) || !!store[hashOf(q)]?.faults
 }
 
 // ---- The question to the AI ----
 
-export const FAULTS = ['japanese', 'english', 'reading', 'pattern', 'style', 'words', 'unsuitable']
+export const FAULTS = ['japanese', 'english', 'reading', 'pattern', 'style', 'words', 'unsuitable', 'level']
 const SCHEMA = { type: 'object', properties: { verdicts: { type: 'array', items: { type: 'string' } } }, required: ['verdicts'] }
 const SYSTEM = 'You are a strict native Japanese editor who also knows English and JLPT grammar. You check practice questions for a Japanese learning site. Answer only in the JSON shape you are given.'
 const RULES = `In each question below, a learner sees the English, the style and the grammar pattern's level, and types the Japanese. The site then shows the Japanese with its readings.
@@ -81,6 +91,13 @@ Give one string for each question, in order, and skip none: "<number> ok", or "<
 const lineOf = ({ question: q, pattern: p }, i) => `${i + 1}. [${q.style}] ${q.en} | ${q.ja} | ${p.pattern} (${p.level}): ${p.meaning} | ${q.words.map(([word, meaning]) => `${word} = ${meaning}`).join('; ') || '-'}`
 const promptOf = (batch) => `${RULES}\n\n${batch.map(lineOf).join('\n')}`
 
+const WRITTEN_RULES = `An AI wrote all of these sentences to practise the pattern, so be stricter than with a sentence by a native speaker. Report these too:
+- japanese: the grammar is right, but no native speaker would say or write this in daily life: it sounds like a textbook or a translation, a word does not go with another one, or the situation makes no sense.
+- pattern: the pattern is there, but a native speaker would not choose it for this situation.
+- level: another word or another piece of grammar is clearly harder than the JLPT level of the pattern, so that a learner of that level could not say the sentence.`
+/** The judge's question for AI-written sentences. */
+export const writtenPrompt = (batch) => promptOf(batch).replace('Report only real faults', `${WRITTEN_RULES}\nReport only real faults`)
+
 /** "3 english, words: The reason." → [3, { faults, why }]; "3 ok" → [3, {}]; null when it cannot be read. */
 function readVerdict(text) {
   const [, n, ok, faults, why] = /^(\d+)\.? (?:(ok)\.?|([a-z, ]+): ?(.*))$/s.exec(text.trim()) ?? []
@@ -92,8 +109,8 @@ function readVerdict(text) {
 export class UsageLimit extends Error {}
 
 /** Asks a new headless Claude Code session without tools, settings or project files, as in ai-check.mjs. */
-export function askJudge(prompt, { system = SYSTEM, schema = SCHEMA } = {}) {
-  const args = ['-p', '--model', MODEL, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--system-prompt', system]
+export function askJudge(prompt, { system = SYSTEM, schema = SCHEMA, model = MODEL } = {}) {
+  const args = ['-p', '--model', model, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--system-prompt', system]
   return new Promise((done, reject) => {
     const child = execFile('claude', args, { cwd: tmpdir(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
       let out
@@ -160,6 +177,48 @@ const shippedItems = () =>
     const { patterns, questions } = JSON.parse(readFileSync(join(root, 'data', 'say-it', `${level.toLowerCase()}.json`), 'utf8'))
     return questions.map((question) => ({ question, pattern: { level, ...patterns[question.pattern] } }))
   })
+
+/** The items with what the solvers see. The hint is the one of the site. */
+function withChoices(items) {
+  const names = Object.fromEntries(readPatterns(readDir(join(root, 'content', 'grammar'))).map((p) => [p.slug, p]))
+  const same = interchangeableSlugs()
+  const hints = Object.assign({}, ...LEVELS.map((level) => JSON.parse(readFileSync(join(root, 'data', 'say-it', 'hints', `${level.toLowerCase()}.json`), 'utf8')).hints))
+  return items.flatMap((item) => {
+    const { question: q } = item
+    const hint = hints[q.pattern]?.[idOf(q)]
+    // An Interchangeable Pattern is right too, so it says nothing about the key.
+    const related = names[q.pattern].related.filter((slug) => names[slug] && !same.some((pair) => pair.includes(slug) && pair.includes(q.pattern)))
+    return hint ? [{ ...item, choices: choicesOf(q, hint, related, names) }] : []
+  })
+}
+
+/**
+ * Tests the solvers. Real questions that passed must be solved, and the same ones with a wrong pattern of the hint as the key must not. Stores nothing.
+ */
+async function solverTrial() {
+  const store = readStore()
+  const real = withChoices(pickSample(shippedItems().filter(({ question }) => !isWritten(question) && passed(question, store)), 12))
+  const planted = real.map(({ question, choices }) => {
+    const other = choices.find((c) => c.isWrong).slug
+    return { question: { ...question, pattern: other }, choices: choices.map((c) => ({ ...c, isWrong: c.isWrong && c.slug !== other })) }
+  })
+  const results = {}
+  for (const model of SOLVERS) {
+    const trial = Object.fromEntries([...real, ...planted].map(({ question }) => [hashOf(question), { key: keyOf(question) }]))
+    const run = await solveAll([...real, ...planted], trial, { ask: askSolver, models: [model], save: () => {} })
+    const solved = (list) => list.filter(({ question }) => trial[hashOf(question)].solvers).length
+    console.log(`${model}: ${solved(real)} of ${real.length} real questions solved, ${solved(planted)} of ${planted.length} with a wrong key.`, run)
+    for (const { question } of real) if (trial[hashOf(question)].faults) (results[keyOf(question)] ??= [question.en]).push(trial[hashOf(question)].why)
+  }
+  console.log(results)
+}
+
+let solverCost = 0
+async function askSolver(prompt, model) {
+  const answer = await askJudge(prompt, { system: SOLVER_SYSTEM, schema: SOLVER_SCHEMA, model })
+  solverCost += answer.cost
+  return answer
+}
 
 /** Checks the planted faults with `size` questions in one call, and says which faults the AI found and which good questions it refused. Stores nothing. */
 async function trial(size) {
@@ -229,6 +288,7 @@ function writeReport(items, store) {
 }
 
 async function main(args) {
+  if (args.includes('--solver-trial')) return solverTrial()
   if (args.includes('--trial')) return trial(Number(args[args.indexOf('--trial') + 1]))
   const items = shippedItems()
   const store = readStore()
@@ -244,8 +304,17 @@ async function main(args) {
       saveStore(store)
       console.log(`${checked} of ${all} checked, $${cost.toFixed(2)}`)
     }
-    const run = await checkAll(chosen, store, { ask, by: MODEL, save })
-    console.log(`Checked ${run.checked}; ${run.left} left.${run.stopped ? ` Stopped: ${run.stopped}` : ''}`)
+    const say = (what, n, { left, stopped }) => console.log(`${what} ${n}; ${left} left.${stopped ? ` Stopped: ${stopped}` : ''}`)
+    const run = await checkAll(chosen.filter(({ question }) => !isWritten(question)), store, { ask, by: MODEL, save })
+    say('Checked', run.checked, run)
+    const written = chosen.filter(({ question }) => isWritten(question))
+    if (written.length && !run.stopped) {
+      const judged = await checkAll(written, store, { ask, by: MODEL, prompt: writtenPrompt, save })
+      say('AI-written: judged', judged.checked, judged)
+      const solved = judged.stopped ? { asked: 0, left: written.length, stopped: null } : await solveAll(withChoices(written), store, { ask: askSolver, save: () => saveStore(store) })
+      say(`AI-written ($${solverCost.toFixed(2)}): solved`, solved.asked, solved)
+      run.left += judged.left + solved.left
+    }
     if (args.includes('--sample') && !run.left) console.log(needsFullCheck(storeSample(chosen, store)) ? 'All questions need the check.' : 'The other questions do not need the check.')
     if (run.left) process.exitCode = 1
   }
