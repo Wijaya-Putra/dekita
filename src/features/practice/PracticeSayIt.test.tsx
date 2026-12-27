@@ -681,6 +681,56 @@ describe('an unfinished Say It session, and practising again (issue #217)', () =
   })
 })
 
+const PILL: SayItQuestion = {
+  ...BIKE,
+  tatoeba: 4,
+  pattern: 'nakereba-naranai-nakute-wa-ikenai',
+  patternName: '〜なければならない / 〜なくてはいけない',
+  patternMeaning: 'must; have to',
+  level: 'N4',
+  en: 'You must take this medicine.',
+  ja: 'この薬(くすり)を【飲(の)まなければなりません】。',
+  others: [],
+  same: {
+    name: '〜なければならない',
+    ways: [
+      { pattern: 'nai-to-ikenai-nakucha', name: '〜ないといけない', ja: 'この薬(くすり)を【飲(の)まないといけません】。' },
+      { pattern: 'nakereba-naranai-nakute-wa-ikenai', name: '〜なくてはいけない', ja: 'この薬(くすり)を【飲(の)まなくては(わ)いけません】。' },
+    ],
+  },
+}
+
+describe('Interchangeable Patterns in a Say It reply (issue #218)', () => {
+  it('another pattern that says the same is Correct, and the note names both', () => {
+    const note = (name: string, more = '') => `Correct You used ${name}. In this sentence it says the same as 〜なければならない.${more}`
+    expect(
+      resultsOf([
+        [PILL, 'この薬を飲まないといけません'],
+        [PILL, 'konokusuriwonomanakutehaikemasen'],
+        [PILL, 'その薬を飲まないといけません'],
+      ]),
+    ).toEqual([note('〜ないといけない'), note('〜なくてはいけない'), note('〜ないといけない', ' The other words differ from the real sentence.')])
+  })
+
+  it('in the wrong Form or the wrong style it is Wrong, as the Target Pattern is', () => {
+    const said = resultsOf([
+      [PILL, 'この薬を飲むないといけません'],
+      [PILL, 'この薬を飲まないといけない'],
+    ])
+    expect(said[0]).toMatch(/^Wrong.*〜ないといけない needs/)
+    expect(said[1]).toMatch(/^Wrong style: use polite Japanese.*this is casual Japanese/)
+  })
+
+  it('does not change what the site says of other replies', () => {
+    const { same: _, ...alone } = PILL
+    const replies = ['この薬を飲みます', 'この薬を飲みたいです', 'この薬を飲むなければなりません', '薬は嫌いです']
+    const said = resultsOf(replies.map((text) => [alone, text]))
+    cleanup()
+    localStorage.clear()
+    expect(resultsOf(replies.map((text) => [PILL, text]))).toEqual(said)
+  })
+})
+
 describe('the Say It setup (issue #213)', () => {
   const level = (name: string) => screen.getByRole('checkbox', { name })
   const session = () => within(screen.getByRole('region', { name: 'Your session' }))
