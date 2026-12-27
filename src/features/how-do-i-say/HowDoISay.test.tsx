@@ -25,8 +25,10 @@ const NOUNS = [
   [['私'], ['わたし'], ['I; me']],
   [['外国人'], ['がいこくじん', 'がいこくびと'], ['foreigner']],
 ]
+/** Stand-in for the Grammar Patterns that Say It has questions for. */
+const SAY_IT = { 'ga-suki-ga-kirai': { name: '〜が好き / 〜が嫌い', level: 'N5', count: 30 } }
 /** The server of the site, or one that does not answer. */
-const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(url.endsWith('nouns.json') ? NOUNS : READINGS)) : new Response('', { status: 500 })))
+const serve = (ok = true) => vi.fn(async (url: string) => (ok ? new Response(JSON.stringify(url.endsWith('nouns.json') ? NOUNS : url.startsWith('/practice/') ? SAY_IT : READINGS)) : new Response('', { status: 500 })))
 
 /** Stand-in for the translator. The test decides what the browser holds and when the download goes on. */
 function standIn({ state = 'downloaded', answers = {} }: { state?: Awaited<ReturnType<Translator['check']>>; answers?: Record<string, string> } = {}) {
@@ -119,8 +121,8 @@ describe('How do I say…?: a Machine Translation (issue #221)', () => {
     await ask('my secret plan')
     expect(plain()).toContain('my secret plan')
     expect(window.location.href).not.toContain('secret')
-    // The same two files for every sentence, so that no request tells which words it has.
-    expect(vi.mocked(fetch).mock.calls).toEqual([['/how-do-i-say/words.json'], ['/how-do-i-say/nouns.json']])
+    // The same three files for every sentence, so that no request tells which words and patterns it has.
+    expect(vi.mocked(fetch).mock.calls.flat().sort()).toEqual(['/how-do-i-say/nouns.json', '/how-do-i-say/words.json', '/practice/say-it-patterns.json'])
     // Without a name the browser sends nothing when the learner presses Enter before the scripts load. A spelling check can run on a server.
     expect(box()).not.toHaveAttribute('name')
     expect(box()).toHaveAttribute('spellcheck', 'false')
@@ -351,6 +353,39 @@ describe('How do I say…?: how the sentence is built (issue #222)', () => {
     await ask('b')
     expect(built()).toHaveTextContent('好きです')
     expect(built()).not.toHaveTextContent('食べた')
+  })
+})
+
+describe('How do I say…?: Practise a Grammar Pattern (issue #225)', () => {
+  const pattern = (name: string) => within(screen.getByRole('heading', { level: 4, name: new RegExp(name) }).closest('article')!)
+
+  it('opens Say It with only that pattern, and a pattern without questions has no button', async () => {
+    READINGS.patterns.push({ slug: 'no-questions', pattern: '〜女性が', level: 'N1', meaning: 'only in this test', match: '女性が' })
+    try {
+      const { translator } = standIn({ answers: { 'I like women.': '女性が好きです。' } })
+      render(<HowDoISay translator={translator} />)
+      await ask('I like women.')
+      const practise = pattern('〜が好き').getByRole('link', { name: 'Practise' })
+      expect(practise).toHaveAttribute('href', '/practice?mode=say-it&pattern=ga-suki-ga-kirai')
+      expect(practise).toHaveAccessibleDescription(/〜が好き \/ 〜が嫌い/)
+      expect(pattern('〜女性が').getByRole('link', { name: 'See pattern' })).toBeInTheDocument()
+      expect(pattern('〜女性が').queryByRole('link', { name: 'Practise' })).not.toBeInTheDocument()
+    } finally {
+      READINGS.patterns.pop()
+    }
+  })
+
+  it('without the file of the patterns the rest still shows, and the next sentence loads it again', async () => {
+    const { translator } = standIn({ answers: { 'I like women.': '女性が好きです。' } })
+    const site = serve()
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url.startsWith('/practice/') ? Promise.reject(new Error('offline')) : site(url))))
+    render(<HowDoISay translator={translator} />)
+    await ask('I like women.')
+    expect(pattern('〜が好き').getByRole('link', { name: 'See pattern' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Practise' })).not.toBeInTheDocument()
+    vi.stubGlobal('fetch', site)
+    await ask('I like women.')
+    expect(await screen.findByRole('link', { name: 'Practise' })).toBeInTheDocument()
   })
 })
 

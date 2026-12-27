@@ -30,7 +30,10 @@ export function PracticeScreen(engine: ReturnType<typeof useQuizEngine>) {
 /** The quiz engine and its screens. search: the URL query. picked: the mode that the learner picked while this code loaded; it wins over the link. */
 export function PracticeApp({ search, picked }: { search: string; picked: Mode | null }) {
   const params = new URLSearchParams(search)
-  if (picked) params.set('mode', picked)
+  if (picked) {
+    params.set('mode', picked)
+    params.delete('pattern')
+  }
   const engine = useQuizEngine(params.toString())
 
   // The picked card had the focus, and this screen replaced it.

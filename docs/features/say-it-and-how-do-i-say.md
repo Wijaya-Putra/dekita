@@ -56,7 +56,7 @@ The site compares the reply with the known Example Sentence and its Target Patte
 | Uses real grammar that is not the Target Pattern | **Different grammar**: not a mistake; shows the real sentence |
 | Cannot be recognised | **We can't check this one**: not a mistake; shows the real sentence |
 
-"Different grammar" and "We can't check this one" move on to the next question. They count neither as correct nor as missed. A wrong answer comes back later in the session, as in the other modes.
+"Different grammar" and "We can't check this one" move on to the next question. They count neither as correct nor as missed. A wrong answer comes back later in the session, as in the other modes. When its next reply is one of these two, the question does not come back in that session, but it stays missed: the score lists it under "To review", and Practise again asks it.
 
 Every result shows the real sentence with its Tatoeba source, why the Form is right, step by step, and a link to the Grammar Pattern.
 
@@ -80,6 +80,7 @@ Known limit: the site can miss a mistake outside the Target Pattern.
 | N1 | 123 | 2 | 117 |
 
 - For the rare patterns, write sentences with AI in advance and ship only those that pass the AI check of ADR 0006. This comes last.
+- An AI-written sentence fills a place only where a pattern has fewer than 10 real ones. The result calls it "The example sentence", with "Written by AI" in place of the Tatoeba source.
 - The list of Interchangeable Patterns is content and has its own AI check: `scripts/interchangeable-patterns.mjs` has the pairs, their limits and the rules, and `scripts/interchangeable-report.md` the results. A pair that depends on the sentence is left out, or has a limit that a script can check. A pair that fails is dropped.
 - An expression that is not one of the 526 Grammar Patterns, such as 〜かも or 〜てもらえませんか, can be on the list only as another way to say a Grammar Pattern. It passes the same check, the note names it, and it is never a Target Pattern or a choice of a hint. 〜てもかまわない needs no such rule: it is a Grammar Pattern (〜ても構わない).
 
@@ -92,7 +93,7 @@ A page of its own under Resources. The Say It setup links to it.
 3. **Choose the meaning**: when an English word has several meanings, the learner picks one and the sentence changes.
 4. **Style**: polite or casual.
 5. **How it is built**: each part, its meaning, and why it has that Form or Particle. A part gets a reason only when the words around it prove it; otherwise it has its meaning alone. A part that the site does not know, or a Form that does not exist, gets a line that asks the learner to check it.
-6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. This line is not on the canvas yet.
+6. **Grammar Patterns** in the sentence, each with "See pattern" and "Practise". Practise opens the Say It setup with the line "Only 〜が好き" and a button to go back to all patterns. A pattern without a question has no Practise button. The link (`/practice?mode=say-it&pattern=<slug>`) sets the limit; the remembered setup never has it, but a running session keeps its own. Which patterns have questions, and how many, is in `/practice/say-it-patterns.json`, built from `data/say-it/`: one file for every sentence, so that its request does not hint at what the learner typed.
 7. **Real sentences like yours**: Example Sentences with similar words or the same pattern.
 
 There is no "nothing found" page: the page always gives a sentence to work from.

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_OPTIONS, startSession, type LogEntry, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { GET as patternsFile } from '../../../app/practice/say-it-patterns.json/route'
+import { DEFAULT_OPTIONS, startSession, type JlptLevel, type LogEntry, type QuestionSpec, type SayItOptions, type SayItQuestion } from '@/engine'
 import { furigana } from '@/test/furigana'
 import { PracticeScreen } from './PracticeApp'
 import * as content from './sayItContent'
@@ -157,6 +158,26 @@ describe('a Say It question (issue #213)', () => {
     expect(real).toHaveTextContent('Can I use this bike?')
     expect(within(real).getByRole('link', { name: 'Tatoeba 221549' })).toHaveAttribute('href', 'https://tatoeba.org/sentences/show/221549')
     expect(screen.getByRole('link', { name: 'See this pattern' })).toHaveAttribute('href', '/grammar/te-mo-ii')
+  })
+
+  it('a sentence that AI wrote says so, never calls itself real or from Tatoeba, and can be reported (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }])
+    reply('この車を使ってもいいですか')
+    expect(result()).toHaveTextContent('Correct')
+    const sentence = screen.getByRole('region', { name: 'The example sentence' })
+    expect(sentence).toHaveTextContent('Written by AI')
+    expect(sentence).toHaveTextContent('Can I use this bike?')
+    expect(document.body).not.toHaveTextContent(/real sentence|Tatoeba/i)
+    const report = new URL(screen.getByRole('link', { name: 'Report a problem' }).getAttribute('href')!)
+    const text = [...report.searchParams.values()].join('\n')
+    expect(text).toContain('ai-12345678')
+    expect(text).toContain('この自転車を使ってもいいですか。')
+    expect(text).not.toMatch(/tatoeba|undefined/i)
+  })
+
+  it('takes a number in digits or in kanji (issue #227)', () => {
+    const bus = (number: string, text: string): SayItQuestion => ({ ...COFFEE, pattern: 'oki-ni', patternName: '〜おきに', ja: `バスは(わ)${number}(${text})分(ふん)【おきに】来(く)る。` })
+    expect(resultsOf([[bus('15', 'じゅうご'), 'バスは十五分おきに来る'], [bus('二十五', 'にじゅうご'), 'バスは25分おきに来る']])).toEqual([REAL, REAL])
   })
 
   it('asks again for a typing mistake that is no Japanese, and keeps the text', () => {
@@ -506,6 +527,17 @@ const rows = (name: string) =>
 const headers = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('columnheader').map((h) => h.textContent)
 
 describe('the score of a Say It session (issue #217)', () => {
+  it('says which sentence AI wrote, and calls none of that list real (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }, COFFEE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    press('Show answer')
+    press('End session')
+    expect(headers('To review')).toEqual(['Question', 'Your answer', 'The example sentence', 'Learn the pattern'])
+    expect(rows('To review').map(([question, , sentence]) => [question.textContent!.includes(BIKE.en), sentence.textContent!.includes('Written by AI')])).toEqual([[true, true], [false, false]])
+    expect(screen.getByRole('main')).not.toHaveTextContent(/real sentence/i)
+  })
+
   it('lists each missed sentence with the replies, what was wrong, the real sentence and its pattern', () => {
     openSession([BIKE])
     reply('この自転車を使うもいいですか')
@@ -513,6 +545,7 @@ describe('the score of a Say It session (issue #217)', () => {
     press('Show answer')
     press('End session')
     expect(headers('To review')).toEqual(['Question', 'Your answer', 'The real sentence', 'Learn the pattern'])
+    expect(screen.getByRole('main')).not.toHaveTextContent('Written by AI')
     const [[question, mine, real, learn]] = rows('To review')
     expect(question).toHaveTextContent('Can I use this bike? in polite Japanese')
     expect(question).not.toHaveTextContent('自転車')
@@ -549,16 +582,44 @@ describe('the score of a Say It session (issue #217)', () => {
     expect(real.querySelector('mark')).toHaveTextContent('盗(ぬす)まれました')
   })
 
-  it('a question that was wrong and then neutral counts no attempt', () => {
-    openSession([BIKE, COFFEE])
+  it('a question that was wrong and then neutral stays missed, and Practise again asks it (issue #225)', () => {
+    openSession([BIKE, COFFEE, STOLEN])
     reply('この自転車を使うもいいですか')
     pressEnter()
     reply('昨日は店でコーヒーを飲んだ')
     pressEnter()
-    reply('この自転車を使えますか')
+    reply('わからない')
     pressEnter()
-    expect(screen.getByRole('main')).toHaveTextContent('1 of 1 completed, in 1 attempt')
-    expect(within(rows('Not counted')[0][1]).getAllByRole('listitem')).toHaveLength(2)
+    reply('この自転車を使えますか')
+    // It does not come back in this session.
+    expect(screen.getByText('3 of 3 done')).toBeInTheDocument()
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 2 attempts')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Session complete$/)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['To review 1', 'Not counted 1', 'Completed 1'])
+    const [[question, mine]] = rows('To review')
+    expect(question).toHaveTextContent(BIKE.en)
+    const [wrong, neutral] = within(mine).getAllByRole('listitem')
+    expect(wrong).toHaveTextContent('You used the dictionary form 使う.')
+    expect(neutral).toHaveTextContent('この自転車を使えますか Different grammar.')
+    expect(rows('Not counted')[0][0]).toHaveTextContent(STOLEN.en)
+    // Also after a reload of the score.
+    cleanup()
+    render(<Practice />)
+    press('Practise this one again')
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
+  })
+
+  it('a question whose answer was shown and that was then neutral stays missed too (issue #225)', () => {
+    openSession([BIKE])
+    press('Show answer')
+    press('Next')
+    reply('わからない')
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('0 of 1 completed, in 1 attempt')
+    expect(rows('To review')).toHaveLength(1)
+    expect(screen.queryByRole('table', { name: 'Not counted' })).not.toBeInTheDocument()
   })
 
   it('a session with neutral results is no "Perfect run"', () => {
@@ -819,5 +880,169 @@ describe('the Say It setup (issue #213)', () => {
     render(<Practice search="mode=say-it" />)
     expect(row('Levels')).toBe('N5, N4, N3, N2')
     expect(row('Questions')).toBe('7')
+  })
+})
+
+describe('Say It with only one Grammar Pattern (issue #225)', () => {
+  const LINK = 'mode=say-it&pattern=te-mo-ii'
+  const session = () => within(screen.getByRole('region', { name: 'Your session' }))
+  const row = (label: string) => session().queryByText(label, { selector: 'dt' })?.nextElementSibling!.textContent
+  const options = () => JSON.parse(localStorage.getItem('conjugationDrillOptions')!)
+  const MORE = [BIKE, { ...BIKE, tatoeba: 11, en: 'May I sit here?' }, { ...BIKE, tatoeba: 12, en: 'May I open the window?' }]
+  const patterns = { 'te-mo-ii': { name: '〜てもいい', level: 'N5', count: 3 }, ta: { name: '〜た', level: 'N5', count: 40 } }
+  const serve = (body: unknown = patterns) => vi.fn(async () => new Response(JSON.stringify(body)))
+  let load: MockInstance<typeof content.loadSayItLevel>
+
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/practice')
+    vi.stubGlobal('fetch', serve())
+    load = vi.spyOn(content, 'loadSayItLevel').mockResolvedValue([...MORE, COFFEE])
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    window.history.replaceState(null, '', '/')
+  })
+  const open = async (search = LINK) => {
+    render(<Practice search={search} />)
+    if (search.includes('pattern=te-mo-ii')) await screen.findByText('〜てもいい', { selector: 'p *' })
+  }
+  const back = () => screen.getByRole('button', { name: 'Back to all patterns' })
+
+  it('the setup names the pattern and its number of sentences, and has no levels', async () => {
+    await open()
+    const limit = screen.getByRole('group', { name: 'Grammar Pattern' })
+    expect(limit).toHaveTextContent('Only 〜てもいい N5 (est.)')
+    expect(limit).toHaveTextContent('Every question uses this pattern. It has only 3 sentences, so the session is shorter. Go back to all patterns to choose JLPT Levels.')
+    expect(row('Pattern')).toBe('Only 〜てもいい')
+    expect(row('Questions')).toBe('3')
+    expect(row('To draw from')).toBe('3')
+    expect(row('Levels')).toBeUndefined()
+    expect(screen.queryByRole('group', { name: 'JLPT Level' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Questions'), { target: { value: '2' } })
+    expect(row('Questions')).toBe('2')
+    expect(limit).toHaveTextContent('Every question uses this pattern. Go back')
+  })
+
+  it('asks only about the pattern, also when its level is off, and once about each sentence', async () => {
+    localStorage.setItem('conjugationDrillOptions', JSON.stringify({ ...DEFAULT_OPTIONS, sayIt: { ...DEFAULT_OPTIONS.sayIt, off: ['N5', 'N4', 'N3', 'N2', 'N1'] } }))
+    await open()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    press('Start')
+    expect(await screen.findByText('0 of 3 done')).toBeInTheDocument()
+    expect(load.mock.calls.map(([level]) => level)).toEqual(['N5'])
+    const asked = JSON.parse(localStorage.getItem('conjugationDrillSession')!).queue.map((s: QuestionSpec) => s.sayIt!.en)
+    expect(asked.sort()).toEqual(MORE.map((q) => q.en).sort())
+    expect(options().sayIt.off).toHaveLength(5)
+  })
+
+  it('the file of the site has the real number of questions of each pattern, and is small', async () => {
+    load.mockRestore()
+    const text = await (await patternsFile()).text()
+    expect(text.length).toBeLessThan(50_000)
+    const real: Record<string, { level: JlptLevel; count: number }> = JSON.parse(text)
+    vi.stubGlobal('fetch', serve(real))
+    const [slug, { count }] = Object.entries(real).sort(([, a], [, b]) => a.count - b.count)[0]
+    expect(count).toBeGreaterThan(0)
+    render(<Practice search={`mode=say-it&pattern=${slug}`} />)
+    fireEvent.change(screen.getByLabelText('Questions'), { target: { value: '900' } })
+    press('Start')
+    expect(await screen.findByText(`0 of ${count} done`, {}, { timeout: 10_000 })).toBeInTheDocument()
+    cleanup()
+    render(<Practice search="mode=say-it&pattern=te-mo-ii" />)
+    press('Start')
+    expect(await screen.findByText(`0 of ${real['te-mo-ii'].count} done`, {}, { timeout: 10_000 })).toBeInTheDocument()
+  }, 60_000)
+
+  it('goes back to all patterns, with the focus on the levels that take its place', async () => {
+    await open()
+    fireEvent.click(back())
+    expect(screen.queryByRole('group', { name: 'Grammar Pattern' })).not.toBeInTheDocument()
+    expect(row('Levels')).toBe('All')
+    expect(row('Pattern')).toBeUndefined()
+    expect(screen.getByRole('checkbox', { name: 'N5' })).toHaveFocus()
+    expect(window.location.search).toBe('')
+  })
+
+  it('is not in the remembered setup: the usual link and another mode have no limit', async () => {
+    await open()
+    fireEvent.click(screen.getByRole('radio', { name: 'Shown' }))
+    expect(JSON.stringify(options())).not.toContain('te-mo-ii')
+    cleanup()
+    render(<Practice search="mode=say-it" />)
+    expect(row('Levels')).toBe('All')
+    expect(row('Words')).toBe('Shown')
+    cleanup()
+    await open()
+    press('Particles')
+    expect(window.location.search).toBe('')
+    cleanup()
+    render(<Practice search="mode=say-it" />)
+    expect(row('Levels')).toBe('All')
+  })
+
+  it('stays after a reload of the setup, and Reset keeps it', async () => {
+    await open()
+    press('Reset')
+    expect(row('Pattern')).toBe('Only 〜てもいい')
+    expect(window.location.search).toBe('?pattern=te-mo-ii')
+    cleanup()
+    render(<Practice search={window.location.search} />)
+    expect(row('Mode')).toBe('Say It')
+    expect(await screen.findByText('N5 (est.)')).toBeInTheDocument()
+  })
+
+  it('stays after a reload of a running session, for the next session too', async () => {
+    await open()
+    press('Start')
+    await screen.findByText('0 of 3 done')
+    expect(window.location.search).toBe('')
+    cleanup()
+    render(<Practice />)
+    expect(screen.getByText('0 of 3 done')).toBeInTheDocument()
+    press('End session')
+    cleanup()
+    render(<Practice />)
+    press('New session')
+    expect(await screen.findByRole('group', { name: 'Grammar Pattern' })).toHaveTextContent('Only 〜てもいい')
+    fireEvent.click(back())
+    expect(row('Levels')).toBe('All')
+  })
+
+  it('an unfinished session brings back its own limit, and a link does not change it', async () => {
+    await open()
+    press('Start')
+    await screen.findByText('0 of 3 done')
+    cleanup()
+    render(<Practice search="mode=say-it" />)
+    expect(row('Levels')).toBe('All')
+    press('Continue your quiz')
+    press('End session')
+    press('New session')
+    expect(await screen.findByRole('group', { name: 'Grammar Pattern' })).toHaveTextContent('Only 〜てもいい')
+  })
+
+  it.each(['pattern=', 'pattern=no-such-pattern', 'pattern=constructor'])('a link with %s says that there is nothing to ask, and leads back to all patterns', async (link) => {
+    render(<Practice search={`mode=say-it&${link}`} />)
+    expect(await session().findByRole('alert')).toHaveTextContent('Go back to all patterns to start.')
+    expect(screen.getByRole('group', { name: 'Grammar Pattern' })).toHaveTextContent('Say It has no sentences for the Grammar Pattern of this link.')
+    expect(row('Pattern')).toBe('None')
+    press('Start')
+    await Promise.resolve()
+    expect(load).not.toHaveBeenCalled()
+    fireEvent.click(back())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    press('Start')
+    expect(await screen.findByText(/^0 of \d+ done$/)).toBeInTheDocument()
+  })
+
+  it('says so when the pattern does not load, and Start tries again', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    render(<Practice search={LINK} />)
+    expect(await screen.findByText(/The pattern did not load\./)).toBeInTheDocument()
+    press('Start')
+    expect(await session().findByRole('alert')).toHaveTextContent('The sentences did not load. Check your internet connection, then press Start again.')
+    vi.stubGlobal('fetch', serve())
+    press('Start')
+    expect(await screen.findByText('0 of 3 done')).toBeInTheDocument()
   })
 })
