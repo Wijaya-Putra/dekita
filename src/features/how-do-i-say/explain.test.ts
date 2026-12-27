@@ -199,6 +199,18 @@ describe('A small word whose meaning depends on its place (issue #222)', () => {
     expect(slugs(japanese)).toContain('sou-da-hearsay')
   })
 
+  it.each([
+    ['明日は雨だそうだ。', '明日は 雨だ そうだ'],
+    ['彼は学生だそうです。', '彼は 学生だ そうです'],
+    ['明日は休みだそうだ。', '明日は 休み だ そうだ'],
+    ['結婚するのだそうです。', '結婚する のだ そうです'],
+    ['彼女は急に泣きだした。', '彼女は 急に 泣き だした'],
+    ['さあ、歩きだそう。', 'さあ 歩き だそう'],
+  ])('だ and そう are no Form of だす: %s', (japanese, expected) => {
+    expect(texts(japanese).join(' ')).toBe(expected)
+    expect(slugs(japanese).includes('sou-da-hearsay')).toBe(expected.includes('だ そう'))
+  })
+
   it('そう by itself is still “so”, and 〜そう after a stem says how it looks', () => {
     expect(part('そうです。', 'そうです').meaning).toBe('so; that way')
     expect(part('そう思う。', 'そう').meaning).toBe('so; that way')
