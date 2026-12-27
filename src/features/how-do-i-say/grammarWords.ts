@@ -235,12 +235,12 @@ HELPERS.出す.word.reading = 'だす'
 HELPERS.合う.word.reading = 'あう'
 HELPERS.終わる.word.reading = 'おわる'
 
-/** Entries of the Word list that are an ending or a whole expression, so they are no part of their own. */
+/** Words of the site that are an ending or a whole expression, so they are no part of their own. */
 export const NOT_WORDS = new Set(
   '学生だ 様になる そうだ みたいだ らしい たい がる たがる っぽい される させる したい となる しかない べきではない でもない までもない ではない じゃない ないといけない でしかない にくい ちゃう てる しようと いいね どこにもない どうにもならない と とく めく どうぞ どうか しない ひょっと とんとんだ ＯＵＴだ Ｈだ Ｈ ＯＮ ＯＫ ＫＯ それらしい 来る(きたる) 在る; 有る つかえる 為る 成る 居る 有る 在る'.split(' '),
 )
 
-/** Meanings that read better in a sentence than the short one of the Word list. */
+/** Meanings that read better in a sentence than the short one of the Word. */
 export const MEANINGS: Record<string, string> = {
   貯める: 'to save up (money)', 好きだ: 'to like', 大好きだ: 'to love; to like very much', 嫌いだ: 'to dislike', 大嫌いだ: 'to hate', 上手だ: 'good at', 下手だ: 'bad at', 得意だ: 'good at', 苦手だ: 'bad at', 欲しい: 'to want', ある: 'to be; to have (things)', いる: 'to be; to have (people and animals)', いい: 'good',
 }
@@ -293,7 +293,7 @@ export const NOUN_MEANINGS: Record<string, string> = {
   僕: 'I; me (used by men)', 前: 'before; in front', 中: 'inside; middle', 内: 'inside', 方: 'side; way', 家: 'house; home', 人: 'person; people', 日: 'day', 何: 'what', 上: 'top; on', 下: 'under; below', 後: 'after', 間: 'between; while', 時: 'time; when', とき: 'time; when', こと: 'thing; (the act of)', 事: 'thing; matter', もの: 'thing', 物: 'thing', ため: 'for; because of', うち: 'inside; while; my home', 本: 'book', 一つ: 'one (thing)', 二つ: 'two (things)', 三つ: 'three (things)', 四つ: 'four (things)', 五つ: 'five (things)', 六つ: 'six (things)', 七つ: 'seven (things)', 八つ: 'eight (things)', 九つ: 'nine (things)', 一分: 'one minute', 二分: 'two minutes', 五分: 'five minutes', 十分: 'ten minutes; enough', 十二分: 'twelve minutes', 何分: 'how many minutes', 五月: 'May', 二度: 'twice; two degrees', 一時: 'one o’clock; for a time',
   目: 'eye', 手: 'hand', 気: 'feeling; mind', もう: 'already; (not) any more', よく: 'well; often', まだ: 'still; (not) yet',
 }
-/** Other kanji for a Word of the site. The Word lists have only the usual spelling. */
+/** Other kanji for a Word of the site. A Word has only its usual spelling. */
 export const VARIANTS: Record<string, string> = {
   温かい: '暖かい', 貯める: '溜める', 聴く: '聞く', 観る: '見る', 逢う: '会う', 恐い: '怖い', 淋しい: '寂しい', 創る: '作る', 造る: '作る', 獲る: '取る', 軟らかい: '柔らかい', 誉める: '褒める', 哀しい: '悲しい', 有難い: 'ありがたい', 聴こえる: '聞こえる', 見付ける: '見つける', 上手い: 'うまい', 旨い: 'うまい', 凄い: 'すごい', 酷い: 'ひどい',
 }

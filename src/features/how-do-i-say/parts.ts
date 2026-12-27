@@ -113,7 +113,7 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
 }
 const HELPER_WORDS: WordsMap = Object.fromEntries(Object.entries(HELPERS).map(([key, { word }]) => [key, word]))
 
-/** The spellings of a verb that is made of two and that the Word list does not have, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
+/** The spellings of a verb that is made of two and is no Word of the site, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
 function addCompounds(spellings: Map<string, WordUse[]>, nouns: Map<string, Noun[]>) {
   const stemUses = (text: string) => (spellings.get(text) ?? []).filter(({ helper, forms }) => !helper && forms.some(({ kind }) => kind === 'ます stem'))
   for (const [noun, [entry]] of nouns) {
@@ -344,7 +344,7 @@ function nounsOf(spelled: string, nouns: Map<string, Noun[]>): Noun[] {
   return nouns.get(spelled) ?? []
 }
 
-/** A noun with する is one verb, also when the Word list does not have it: 称賛された. */
+/** A noun with する is one verb, also when it is no Word of the site: 称賛された. */
 function joinSuru(tokens: Token[]): Token[] {
   const out: Token[] = []
   for (const token of tokens) {

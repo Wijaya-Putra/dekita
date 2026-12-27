@@ -85,7 +85,7 @@ function nounMeaning(text: string, nouns: Noun[], english: string): string {
   return short(meanings.find((meaning) => englishWords(meaning.replace(/\([^)]*\)/g, '')).some((word) => own.has(word))) ?? meanings[0] ?? '')
 }
 
-/** 辞める is only a job; やめる in kana is more often 止める, which the Word list does not have. */
+/** 辞める is only a job; やめる in kana is more often 止める, which is no Word of the site. */
 const KANA_MEANINGS: Record<string, string> = { やめる: 'to stop; to quit' }
 const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.dictionary] ?? word.meaning
 
