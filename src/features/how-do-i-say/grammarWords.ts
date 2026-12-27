@@ -272,7 +272,7 @@ export const TIME_WORDS = /(?:時|時半|曜日|月|年|日|朝|晩|夜|昼|頃|
 export const QUESTION_WORDS = /^(?:何|なに|なん|誰|だれ|どこ|いつ|どう|なぜ|どうして|どの|どれ|どちら|どんな|いくつ|いくら)/
 export const PRONOUNS = new Set('私 僕 俺 彼 彼女 あなた 君 誰 これ それ あれ どれ ここ そこ あそこ どこ 私たち 彼ら みんな 皆 自分 だれ わたし'.split(' '))
 /** Kana nouns that are more often two parts: いる and か, はい and り. */
-export const NOT_NOUNS = new Set('ジョン いるか よりも までも とかく それな たので ことに ともに'.split(' '))
+export const NOT_NOUNS = new Set('ジョン いいね いるか よりも までも とかく それな たので ことに ともに'.split(' '))
 /** Kana nouns and adverbs of 1 or 2 letters that are common. Any other short kana text is more often a part of something else: はか, かに, ない. */
 export const SHORT_KANA = new Set('くせ せい ごく ここ そこ どこ これ それ あれ どれ とき もの こと ため うち もう まだ よく すぐ ほか いつ もし ただ ほぼ つい まま たび わけ はず いま うそ みな ほう あと まえ まず また ひと どう そう パン ドア バス ペン ガス ビル メモ シャツ ズボン ベル'.split(' '))
 /** Nouns whose first JMdict meaning is a rare one. */

@@ -33,7 +33,7 @@ const POLITE = new Map([...PAIRS.map(([casual, polite]): [string, string] => [ca
 
 /** Honorific and humble verbs: their plain Forms are not casual speech. */
 const KEIGO = new Set('いただく くださる いらっしゃる おっしゃる なさる いたす もうす もうしあげる まいる ござる ございます ぞんじる うかがう めしあがる'.split(' '))
-const isKeigo = (token: Token) => token.uses.length > 0 && token.uses.every(({ word, forms }) => KEIGO.has(word.reading) || forms.every((f) => /gou$/.test(f.kind)))
+const isKeigo = (token: Token) => token.uses.length > 0 && token.uses.every(({ word, forms }) => KEIGO.has(word.reading) || forms.every((f) => /(?:sonkeigo|kenjougo)$/.test(f.kind)))
 
 const END = /^[。．.！!？?…]+$/
 const isPoliteToken = (token: Token) => (isWord(token) && token.uses[0].forms.some((f) => f.polite)) || CASUAL.has(token.text) || token.text === 'すみません'
@@ -68,7 +68,8 @@ function endOf(tokens: Token[], from: number, to: number) {
 function styleOf(tokens: Token[], from: number, to: number): Style | null {
   const { core } = endOf(tokens, from, to)
   const token = tokens[core]
-  if (isPoliteToken(token) || /^(?:ください|下さい)$/.test(token.text)) return 'polite'
+  // 大丈夫です、ありがとう is polite: one polite end is enough.
+  if (tokens.slice(from, core + 1).some(isPoliteToken) || /^(?:ください|下さい)$/.test(token.text)) return 'polite'
   if (token.kind === 'mark' || token.kind === 'unknown' || token.kind === 'broken') return null
   if (isParticle(token) && token.text !== 'の') return null
   return 'casual'
@@ -131,6 +132,8 @@ export function restyle(tokens: Token[], english: string, data: ExplainData, sty
 
     const token = tokens[core]
     const before = tokens[core - 1]
+    if (/^[ごお]$/.test(tokens[core - 2]?.text ?? '') && isCopula(token)) fail(`The site cannot make this sentence casual, because ${tokens[core - 2].text}${before.text} is honorific or humble speech.`)
+    if (!isPoliteToken(token) && !/^(?:ください|下さい)$/.test(token.text)) return swaps
     // か goes, and the question stays in the mark: 買いましたか。 → 買った？
     const ask = (text: string): Swap[] => {
       const last = mark && !/[？?]/.test(mark.text) ? mark.end : tokens[to - 1].end
@@ -185,6 +188,9 @@ export function restyle(tokens: Token[], english: string, data: ExplainData, sty
     const put = (text: string, ask = isQuestion && !isAsked): Swap[] => [...swaps, { start: token.start, end: token.end, text: text + (ask ? 'か' : '') }]
     if (token.text === 'の' && isParticle(token) && isQuestion) return put('んです')
     const fixed = POLITE.get(token.text)
+    // 不注意|である ⇒ 不注意です, one part.
+    const adjective = /^であ/.test(token.text) && tokens[core - 1]?.kind === 'word' ? tokens[core - 1] : null
+    if (fixed && adjective) return [...swaps, { start: adjective.start, end: token.end, text: adjective.text + fixed }]
     if (fixed) return put(fixed)
     if (token.kind === 'fixed' && /^(?:べき|みたい|よう)$/.test(token.text)) return put(`${token.text}です`)
     if (isTe(token) && !isAsked && !isQuestion) return put(`${token.text}ください`)

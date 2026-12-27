@@ -98,7 +98,7 @@ function placeAt(tokens: Token[], i: number, text: string, english: string): Pic
   }
   const whole = at(text)
   if (whole !== undefined) return { from: i, to: i, use: whole ?? undefined }
-  const [, lead, rest] = LEAD.exec(text) ?? /^([そこ]の|お)(.+)$/.exec(text) ?? []
+  const [, lead, rest] = LEAD.exec(text) ?? /^([そこ]の|お)(.+)$/.exec(text) ?? /^(.+)(の)$/.exec(text) ?? []
   if (!rest) return null
   const last = at(rest)
   if (last === undefined) return null
@@ -200,7 +200,7 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, data: 
     const swaps: Swap[] = [because && isNa(word.group) !== isNa(data.words[target.key].group) ? { start, end: next.end, text: text + because } : { start, end, text }]
     const { takes } = place.meaning
     if (!isNa(word.group) && !isI(word.group)) {
-      const isPlainVoice = use.forms.every(({ aux, kind }) => !/passive|causative/.test(aux) && !/gou$/.test(kind))
+      const isPlainVoice = use.forms.every(({ aux, kind }) => !/passive|causative/.test(aux) && !/(?:sonkeigo|kenjougo)$/.test(kind))
       if (takes !== meaning.takes) {
         const at = takes && isPlainVoice ? objectParticle(tokens, from, takes) : null
         if (at === null || !meaning.takes || objectParticle(tokens, from, meaning.takes) !== null) return null

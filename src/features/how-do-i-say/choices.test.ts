@@ -67,6 +67,8 @@ describe('Choose the meaning of an English word (issue #223)', () => {
     ['The mouse is under the desk.', 'マウスは机の下にあります。', 'ネズミ', 'ネズミは机の下にいます。'],
     ['She stopped.', '彼女は立ち止まった。', 'やめる', '彼女はやめた。'],
     ['I left my bag at home.', 'バッグを家に忘れました。', '置いてくる', 'バッグを家に置いてきました。'],
+    ['He is my old teacher.', '彼は私の元の先生です。', '年配の', '彼は私の年配の先生です。'],
+    ['She is a nice person.', '彼女はいい人です。', '優しい', '彼女は優しい人です。'],
     ['She is pretty.', '彼女は綺麗なので人気がある。', '可愛い', '彼女は可愛いので人気がある。'],
     ['She is pretty.', '彼女は可愛いので人気がある。', '綺麗だ', '彼女は綺麗なので人気がある。'],
     ['She is pretty.', '彼女は可愛いと思う。', '綺麗だ', '彼女は綺麗だと思う。'],
@@ -81,6 +83,7 @@ describe('Choose the meaning of an English word (issue #223)', () => {
   it.each([
     ['a word with one meaning here', 'The test was pretty hard.', 'テストはかなり難しかった。'],
     ['the English that tells the meaning', 'My older brother likes dogs.', '兄は犬が好きです。'],
+    ['money that goes back to a person', 'He returned the money to me.', '彼は私にお金を返してくれた。'],
     ['the weather', 'It is hot today.', '今日は暑いです。'],
     ['a photo', 'I took a picture of the mountain.', '山の写真を撮りました。'],
     ['a word that the translator left out', 'I called my friend.', '友達と話しました。'],
@@ -102,7 +105,7 @@ describe('The list of meanings (issue #223)', () => {
     return [...words, ...nouns].join('; ')
   }
   it('has only words that the site knows', () => {
-    const parts = (ja: string) => (/^(?:お酒|お皿)$/.test(ja) ? ja.slice(1) : ja === '置いてくる' ? '置く' : ja)
+    const parts = (ja: string) => (/^(?:昔|年配)の$/.test(ja) ? ja.slice(0, -1) : /^(?:お酒|お皿)$/.test(ja) ? ja.slice(1) : ja === '置いてくる' ? '置く' : ja)
     const unknown = CHOICES.flatMap(({ as, meanings }) => (as === 'that' ? [] : meanings)).filter(({ ja }) => !glosses(parts(ja)))
     expect(unknown).toEqual([])
   })

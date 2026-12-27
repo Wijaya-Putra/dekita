@@ -92,7 +92,7 @@ export function usesOf(token: Token, before: Token | undefined, english: string)
   if (uses.length < 2) return uses
   // 開けます is 開ける before it is the potential of 開く, and 見える is a verb of its own before it is a respectful 来る.
   if (uses.every((use) => use.word.meaning === uses[0].word.meaning || use.word.reading.replace('よい', 'いい') === uses[0].word.reading.replace('よい', 'いい'))) return [uses[0]]
-  const direct = uses.filter((use) => use.forms.some((form) => !form.aux && !/gou$/.test(form.kind)))
+  const direct = uses.filter((use) => use.forms.some((form) => !form.aux && !/(?:sonkeigo|kenjougo)$/.test(form.kind)))
   if (direct.length && direct.length < uses.length) return usesOf({ ...token, uses: direct }, before, english)
   const afterTe = isTe(before) && uses.find((use) => AFTER_TE[use.word.reading])
   if (afterTe) return [afterTe]

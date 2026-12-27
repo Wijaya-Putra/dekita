@@ -31,6 +31,8 @@ describe('Polite or casual (issue #223)', () => {
     ['手伝ってくれてありがとうございます。', '手伝ってくれてありがとう。'],
     ['遅れてごめんなさい。', '遅れてごめん。'],
     ['高いですね。', '高いね。'],
+    ['天気がいいですね。', '天気がいいね。'],
+    ['大丈夫です、ありがとう。', '大丈夫だ、ありがとう。'],
     ['学生ですよ。', '学生だよ。'],
   ])('%s ⇒ casual: %s', (polite, casual) => {
     expect(read(polite).style).toMatchObject({ now: 'polite', can: true })
@@ -61,6 +63,8 @@ describe('Polite or casual (issue #223)', () => {
     ['何をしているの？', '何をしているんですか？'],
     ['もっと勉強するべきだ。', 'もっと勉強するべきです。'],
     ['ここで待って。', 'ここで待ってください。'],
+    ['彼は不注意である。', '彼は不注意です。'],
+    ['仕事が手に入るようになった。', '仕事が手に入るようになりました。'],
     ['飲みすぎた。', '飲みすぎました。'],
   ])('%s ⇒ polite: %s', (casual, polite) => {
     expect(read(casual).style).toMatchObject({ now: 'casual', can: true })
@@ -78,6 +82,8 @@ describe('Polite or casual (issue #223)', () => {
   it.each([
     ['水をください。', 'casual', 'を'],
     ['水をいただけますか。', 'casual', 'honorific or humble'],
+    ['道をお見せします。', 'casual', 'honorific or humble'],
+    ['紅茶をご希望ですか？', 'casual', 'honorific or humble'],
     ['遅れてすみません。', 'casual', 'すみません'],
     ['飛べたらいいので。', 'polite', 'ので'],
     ['もっと食べろ。', 'polite', '食べろ'],
