@@ -92,6 +92,8 @@
 /* Every rounded-* size maps onto one scale, so no page can use another corner size (rounded-full stays for pills and circles). */
 @theme inline {
   --font-sans: var(--font-noto-sans-jp), "Noto Sans CJK JP", system-ui, sans-serif;
+  /* Only fonts that the device has, but for the Latin letters: --font-latin is one file (app/how-do-i-say/page.tsx). For text that no request may tell about. */
+  --font-device: var(--font-latin), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", Meiryo, "Yu Gothic", system-ui, sans-serif;
   /* A mark in a sentence */
   --radius-2xs: 4px;
   /* A label */

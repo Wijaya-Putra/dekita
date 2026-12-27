@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ReadingPage, ReadingSection, ReadingTitle } from '@/components/layout/ReadingPage'
+import { CardLink } from '@/components/ui/card'
 import { MixedText } from '@/components/ui/mixed-text'
 import { GUIDES } from './guideData'
 import { ResourceCardLinks } from './ResourceCardLinks'
@@ -12,6 +13,14 @@ export function ResourcesPage() {
       <div className="mt-7 grid gap-5 md:grid-cols-3">
         <ResourceCardLinks heading="h2" />
       </div>
+      <CardLink href="/how-do-i-say" aria-labelledby="how-do-i-say" aria-describedby="how-do-i-say-text" className="mt-5 flex flex-col gap-1.5 p-5">
+        <h2 id="how-do-i-say" className="text-22 leading-[1.3] font-extrabold">
+          How do I say…?
+        </h2>
+        <p id="how-do-i-say-text" className="leading-[1.6]">
+          Type your own English sentence. You get it in Japanese, with the meaning and the grammar of each part.
+        </p>
+      </CardLink>
       <ReadingSection id="guides" title="Guides">
         <ul className="grid gap-x-10 border-t md:grid-cols-2">
           {GUIDES.map(({ slug, title, summary }) => (
