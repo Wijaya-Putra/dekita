@@ -7,7 +7,8 @@ Trial for "How do I say…?" ([ADR 0007](../adr/0007-machine-translation-in-the-
 - **The model runs in Chrome, Edge, Firefox and Playwright's WebKit on a Windows computer.** Loading takes 1.0 to 1.5 seconds from the same computer, without a real download. A sentence takes about 0.05 seconds; the first one takes 0.4 to 0.7 seconds.
 - **Not tested: Safari and any phone.** Playwright's WebKit is not Safari: it is a test build of the same engine, here on Windows. The owner must try both (steps below). The engine takes 343 MB of memory, which is a risk on a phone.
 - **Splitting: kuromoji (about 17 MB more) is better, but the browser's own splitter comes close when Words and Forms may correct it.** On 66 Machine Translations: 56 right with kuromoji, and 51 (Chrome, Edge, WebKit) or 50 (Firefox) with the browser's splitter.
-- **The owner decides on the 17 MB.** The choice is at the end.
+- **The owner decides on the 17 MB.** The choice is below.
+- **What ships (issue #222) uses the browser's splitter only as a hint, and splits 39 (Chrome) and 38 (Firefox) of 40 unseen sentences right.** 9 of their 190 explained parts were wrong. See [the second measurement](#second-measurement-the-splitter-that-ships-issue-222).
 
 ## The translator
 
@@ -135,6 +136,44 @@ The three test sentences of the spec: browser + join 0 of 3; browser + correct 1
 
 Is about 7 to 10 more right sentences in every 100 worth 17.8 MB more on the first use? The numbers are small: 2 or 3 sentences on set 2. Either way, between 1 in 10 and 1 in 5 sentences has a wrong part, so the page must handle a part that it cannot explain.
 
+## Second measurement: the splitter that ships (issue #222)
+
+26 December 2026. "How do I say…?" now takes the cuts of the browser only as a hint. `src/features/how-do-i-say/parts.ts` looks for the cheapest way to cover the sentence with Words in all their Forms, the JMdict nouns and adverbs (issue #215), small words and numbers. So the Forms that the first trial missed (掃除させて, 眠れなかった, 飛べたら) are covered now, and Practice does not change.
+
+### Sentences split right
+
+| Sentences | Seen before? | Browser alone: Chrome | Firefox | What ships: Chrome | Firefox |
+|---|---|---|---|---|---|
+| Sets 1 and 2 (66) | yes, we tuned on them | 6 | 4 | 66 | 66 |
+| Set 3 (38), first run | no | 2 | 2 | 35 | 35 |
+| Set 4 (40), first run | no | 4 | 3 | **39 (98%)** | **38 (95%)** |
+| Set 4, after the fixes below | yes | 4 | 3 | 38 | 38 |
+
+- Sets 3 and 4 are 40 new English sentences each, translated in Chrome 159. The expected cuts were written before any splitter ran on the sentences. In set 3 we left out 2 sentences with a word that does not exist.
+- **Set 4 is the fair test**: no code changed because of it before its first run. Set 3 showed what to fix, so it counts only for its first run. An AI agent wrote the expected cuts and judged the explanations; no native speaker checked them.
+- The method and the sentences are not those of the kuromoji runs, so do not read this as "better than kuromoji". But it is a reason to stay without the 17.8 MB.
+
+### Wrong explanations
+
+We read every explained part of sets 3 and 4 on the first run.
+
+| | Parts | With a reason | Wrong or unsupported reason | Right reason, wrong meaning |
+|---|---|---|---|---|
+| Set 3, first run | 190 | 170 | 4 | 3 |
+| **Set 4, first run** | 190 | 169 | **8 (5%)** | **1** |
+
+The 8 in set 4: に in 後に有名になった taken for the に of なる; で in 読んだ中で最高 taken for a place; も in あまりにも and 一度も with a rule for は, が and を; 近く and 遅く taken for adverbs (近くに, 遅くまで); を with できない in 読み書きできない; and 分 in 2人分 taken for minutes. The wrong meaning is "to erase" for 電気を消す. All are fixed now. **There is no unseen set after these fixes, so expect some wrong parts in new sentences**, and the page says that the translation can be wrong.
+
+### Warnings
+
+- A Form that does not exist gets a warning, with the right Form when only one is possible: 返しなければならない → 返さなければならない. A part that the site does not know gets no meaning and no reason: 変えよい, 沈く, 迷気.
+- False warnings, on 1,760 right sentences (every fourth sentence of the Say It data): a warning "is not a Form" in **0**, and "the site does not know this part" in 238 (14%). Most of these are casual speech and rare words. A name in katakana gets a note, not a warning.
+- Mistakes that make another real word get no warning: ごとにおいましたか.
+
+### Time
+
+A sentence takes about 11 to 20 ms (median, Node, with other work on the computer). In Chrome made 4 times slower, the first sentence stopped the page for 0.85 seconds, so it runs in a worker now; the longest stop is then 0.06 seconds. The page loads two more files, the same for every sentence: `words.json` (0.28 MB with gzip) and `nouns.json` (0.85 MB). It does not use `loadNouns`: that asks for parts by the characters of the text, and so tells the server something about the learner's sentence.
+
 ## The sentences
 
 ｜ is a needed cut, ⁄ a cut that may be there. Punctuation is left out. B = browser, K = kuromoji; J = join, C = correct. Edge and WebKit gave the same as Chrome.
@@ -218,3 +257,95 @@ Is about 7 to 10 more right sentences in every 100 worth 17.8 MB more on the fir
 | 28 | I feel like taking a walk. | 散歩した ｜ 気分 ⁄ です | yes | yes | yes | yes | yes | yes |
 | 29 | I wish I could fly. | 飛べたら ｜ いい ｜ ので | no | no | no | no | no | no |
 | 30 | What time does the bank open? | 銀行 ｜ は ｜ 何 ⁄ 時 ｜ に ｜ 口座 ｜ を ｜ 開設します ｜ か | yes | no | yes | yes | yes | yes |
+
+In sets 3 and 4 the last two columns are the splitter that ships, after all fixes.
+
+### Set 3
+
+| # | English | Machine Translation, with the expected cuts | Chrome | Firefox |
+|---|---|---|---|---|
+| 1 | I have to return this book tomorrow. | 明日 ｜ この ｜ 本 ｜ を ｜ 返さなければならない | yes | yes |
+| 2 | My older sister bought an expensive red car. | 姉 ｜ は ｜ 高価 ⁄ な ｜ 赤い ｜ 車 ｜ を ｜ 買いました | yes | yes |
+| 3 | We were late because the bus didn't come. | バス ｜ が ｜ 来なかった ｜ ので ｜ 遅れました | yes | yes |
+| 4 | Please wait here until the doctor calls you. | 医師から電話がかかってきるまで、ここでお待ちください。 (left out) | – | – |
+| 5 | I want to buy a gift for my friend's wedding. | 友達 ｜ の ｜ 結婚 ⁄ 式 ｜ の ｜ プレゼント ｜ を ｜ 買いたいです | yes | yes |
+| 6 | If you study every day, you will pass the exam. | 毎日 ｜ 勉強すれば ｜ 試験 ｜ に ｜ 合格する ｜ でしょう | yes | yes |
+| 7 | He was scolded by his boss in front of everyone. | 彼 ｜ は ｜ 上司 ｜ に ｜ 皆 ｜ の ｜ 前 ｜ で ｜ 叱られた | yes | yes |
+| 8 | Do you know who broke the window? | 誰 ｜ が ｜ 窓 ⁄ ガラス ｜ を ｜ 割った ｜ か ｜ 知っています ｜ か | yes | yes |
+| 9 | I can't sleep when it is noisy. | うるさい ｜ とき ｜ は ｜ 眠れない | yes | yes |
+| 10 | Let's eat dinner before we watch the movie. | 映画 ｜ を ｜ 見る ｜ 前 ⁄ に ｜ 夕食 ｜ を ｜ 食べましょう | yes | yes |
+| 11 | She is cooking while listening to music. | 彼女 ｜ は ｜ 音楽 ｜ を ｜ 聴きながら ｜ 料理 ｜ を ｜ している | yes | yes |
+| 12 | I tried the cake that my grandmother made. | 祖母 ｜ が ｜ 作った ｜ ケーキ ｜ を ｜ 試して ｜ みました | yes | yes |
+| 13 | You don't need to worry about money. | お ⁄ 金 ｜ の ｜ 心配 ｜ は ｜ 必要 ｜ ありません | yes | yes |
+| 14 | The town where I was born is very quiet. | 私 ｜ が ｜ 生まれた ｜ 町 ｜ は ｜ とても ｜ 静かです | yes | yes |
+| 15 | My son is not good at swimming. | 息子 ｜ は ｜ 泳ぎ ｜ が ｜ 得意ではありません | yes | yes |
+| 16 | It seems that he has already left. | どうやら ｜ 彼 ｜ は ｜ すでに ｜ 去った ｜ よう ⁄ だ | yes | yes |
+| 17 | May I open the window? | 窓 ｜ を ｜ 開けます ｜ か | yes | yes |
+| 18 | I used to play tennis when I was young. | 若い ｜ 頃 ｜ は ｜ テニス ｜ を ｜ やっていた | no | no |
+| 19 | There are three cats under the table. | テーブル ｜ の ｜ 下 ｜ に ｜ 猫 ｜ が ｜ 三 ⁄ 匹 ｜ います | yes | yes |
+| 20 | I decided to quit smoking. | 禁煙する ｜ こと ⁄ に ｜ 決めました | yes | yes |
+| 21 | This soup is hot, so be careful. | この ｜ スープ ｜ は ｜ 温かい ｜ ので ｜ 注意して ｜ ください | yes | yes |
+| 22 | He pretended not to see me. | 彼 ｜ は ｜ 私 ｜ に ｜ 会う ｜ の ｜ を ｜ 見ない ｜ ふり ⁄ を ⁄ した | yes | yes |
+| 23 | I'm hungry but I don't have any food. | お ⁄ 腹 ｜ は ｜ 空いている ｜ が ｜ 食べ ⁄ 物 ｜ は ｜ ない | yes | yes |
+| 24 | Could you lend me your umbrella? | 傘 ｜ を ｜ 貸して ｜ くれます ｜ か | yes | yes |
+| 25 | Tokyo is the most crowded city in Japan. | 東京 ｜ は ｜ 日本 ｜ で ｜ 最も ｜ 混雑している ｜ 都市 ⁄ です | yes | yes |
+| 26 | I have been learning the piano for five years. | 私 ｜ は ｜ ピアノ ｜ を ｜ 5 ⁄ 年 ⁄ 間 ｜ 習っています | yes | yes |
+| 27 | My phone is broken, so I need to buy a new one. | 携帯 ⁄ 電話 ｜ が ｜ 壊れている ｜ ので ｜ 新しい ｜ スマホ ｜ を ｜ 買う ｜ 必要 ｜ が ｜ あります | yes | yes |
+| 28 | She looks happy today. | 彼女 ｜ は ｜ 今日 ｜ 幸せ ⁄ そう ⁄ に ｜ 見える | yes | yes |
+| 29 | They were made to clean the classroom. | 彼 ⁄ ら ｜ は ｜ 教室 ｜ を ｜ 掃除する ｜ ため ⁄ に ｜ 作られた | yes | yes |
+| 30 | I don't think he will come. | 彼 ｜ が ｜ 来る ｜ と ⁄ は ｜ 思えない | yes | yes |
+| 31 | What do you want to do this weekend? | 今週 ⁄ 末 ｜ 何 ｜ を ｜ したいです ｜ か | yes | yes |
+| 32 | The weather is getting warmer. | 天気 ｜ が ｜ ますます ｜ 暖かく ｜ なっています | yes | yes |
+| 33 | I forgot to bring my passport. | パスポート ｜ を ｜ 持って ⁄ くる ｜ こと ｜ を ｜ 忘れた | yes | yes |
+| 34 | It is easy to get lost in this station. | この駅で迷気になるのは簡単だ。 (left out) | – | – |
+| 35 | We should help each other. | お ⁄ 互い ｜ に ｜ 助け ⁄ 合う ｜ べき ⁄ だ | no | no |
+| 36 | I would rather stay home than go out in the rain. | 雨 ｜ の ｜ 中 ｜ に ｜ 出かける ｜ より ｜ 家 ｜ に ｜ いたい | yes | yes |
+| 37 | He talks a lot, but he never listens. | 彼 ｜ は ｜ たくさん ｜ 話す ｜ が ｜ 決して ｜ 耳 ｜ を ｜ 傾けない | yes | yes |
+| 38 | Thank you for helping me yesterday. | 昨日 ｜ 手伝って ｜ くれて ｜ ありがとう | yes | yes |
+| 39 | I was surprised by the news. | その ｜ 知らせ ｜ に ｜ 驚いた | yes | yes |
+| 40 | Only you can solve this problem. | この ｜ 問題 ｜ を ｜ 解決できる ｜ の ｜ は ｜ あなた ｜ だけ ⁄ です | yes | yes |
+
+### Set 4
+
+| # | English | Machine Translation, with the expected cuts | Chrome | Firefox |
+|---|---|---|---|---|
+| 1 | I have never eaten raw fish before. | 生魚 ｜ を ｜ 食べた ｜ こと ｜ は ｜ 一度 ⁄ も ｜ ありません | yes | yes |
+| 2 | My father goes to work by train every morning. | 父 ｜ は ｜ 毎朝 ｜ 電車 ｜ で ｜ 仕事 ｜ に ｜ 行きます | yes | yes |
+| 3 | She is afraid of dogs. | 彼女 ｜ は ｜ 犬 ｜ が ｜ 怖い | yes | yes |
+| 4 | Please turn off the lights when you leave the room. | 部屋 ｜ を ｜ 出る ｜ とき ｜ は ｜ 電気 ｜ を ｜ 消して ｜ ください | yes | yes |
+| 5 | I was so tired that I went to bed early. | あまり ⁄ に ⁄ も ｜ 疲れていて ｜ 早く ｜ 寝た | yes | yes |
+| 6 | He asked me where the post office was. | 彼 ｜ は ｜ 郵便局 ｜ の ｜ 場所 ｜ を ｜ 私 ｜ に ｜ 尋ねた | yes | yes |
+| 7 | We are planning to travel to Kyoto next spring. | 来春 ｜ に ｜ 京都 ｜ へ ｜ 旅行する ｜ 予定 ⁄ です | yes | yes |
+| 8 | This is the best book I have ever read. | これ ｜ は ｜ 私 ｜ が ｜ 今まで ｜ 読んだ ｜ 中 ｜ で ｜ 最高 ｜ の ｜ 本 ⁄ です | yes | yes |
+| 9 | If I had more money, I would buy a new computer. | お金 ｜ が ｜ あれば ｜ 新しい ｜ コンピュータ ｜ を ｜ 買う ｜ だろう | yes | yes |
+| 10 | My neighbor's dog barks every night. | 隣人 ｜ の ｜ 犬 ｜ が ｜ 毎晩 ｜ 吠える | yes | yes |
+| 11 | You must not smoke in this building. | この ｜ 建物 ｜ で ｜ 喫煙して ｜ は ｜ ならない | no | no |
+| 12 | I couldn't find my keys this morning. | 今朝 ｜ 鍵 ｜ が ｜ 見つからなかった | yes | yes |
+| 13 | She teaches English at a high school. | 彼女 ｜ は ｜ 高校 ｜ で ｜ 英語 ｜ を ｜ 教えている | yes | yes |
+| 14 | The children are playing in the park. | 子供 ⁄ たち ｜ は ｜ 公園 ｜ で ｜ 遊んでいます | yes | yes |
+| 15 | I don't like spicy food very much. | 辛い ｜ 食べ物 ｜ は ｜ あまり ｜ 好きではない | yes | yes |
+| 16 | He became famous after he wrote this song. | 彼 ｜ は ｜ この ｜ 曲 ｜ を ｜ 書いた ｜ 後 ｜ に ｜ 有名に ｜ なった | yes | yes |
+| 17 | Can you help me carry these boxes? | これら ⁄ の ｜ 箱 ｜ を ｜ 運ばせる ｜ お ⁄ 手伝い ｜ が ｜ できます ｜ か | yes | yes |
+| 18 | It has been raining since yesterday. | 昨日 ｜ から ｜ 雨 ｜ が ｜ 降っています | yes | yes |
+| 19 | I am looking for a cheap apartment near the university. | 大学 ｜ の ｜ 近く ｜ に ｜ 安い ｜ アパート ｜ を ｜ 探しています | yes | yes |
+| 20 | She was praised by her teacher. | 彼女 ｜ は ｜ 先生 ｜ から ｜ 称賛された | yes | yes |
+| 21 | What time does the last train leave? | 最終 ⁄ 列車 ｜ は ｜ 何時 ｜ に ｜ 出発します ｜ か | yes | yes |
+| 22 | I would like to make a reservation for two people. | 2人 ⁄ 分 ｜ の ｜ 予約 ｜ を ｜ したいです | yes | yes |
+| 23 | He can neither read nor write Chinese. | 彼 ｜ は ｜ 中国語 ｜ を ｜ 読み ⁄ 書き ｜ できない | no | no |
+| 24 | My grandfather is eighty years old but he still works. | 私 ｜ の ｜ 祖父 ｜ は ｜ 80歳 ⁄ です ｜ が ｜ まだ ｜ 働いています | yes | yes |
+| 25 | I bought this shirt because it was cheap. | この ｜ シャツ ｜ は ｜ 安かった ｜ ので ｜ 買った | yes | yes |
+| 26 | Do you want to go to the beach with me on Sunday? | 日曜日 ｜ に ｜ 私 ｜ と ｜ 一緒 ⁄ に ｜ ビーチ ｜ に ｜ 行きたいです ｜ か | yes | yes |
+| 27 | He forgot his umbrella on the bus. | 彼 ｜ は ｜ バス ｜ に ｜ 傘 ｜ を ｜ 忘れた | yes | yes |
+| 28 | The soup tastes a little salty. | スープ ｜ は ｜ 少し ｜ 塩味 ｜ が ｜ する | yes | yes |
+| 29 | I let my son play games for one hour. | 息子 ｜ に ｜ 1時間 ｜ ゲーム ｜ を ｜ させて ｜ おきました | yes | yes |
+| 30 | You don't look well. Are you all right? | 見た目 ｜ が ｜ よくない ｜ 皆 ｜ 正しいです ｜ か | yes | yes |
+| 31 | It is dangerous to swim in this river. | この ｜ 川 ｜ で ｜ 泳ぐ ｜ の ｜ は ｜ 危険です | yes | yes |
+| 32 | She left the window open. | 彼女 ｜ は ｜ 窓 ｜ を ｜ 開けた | yes | yes |
+| 33 | I think that learning languages is fun. | 言語 ｜ を ｜ 学ぶ ｜ こと ｜ は ｜ 楽しい ｜ と ｜ 思います | yes | yes |
+| 34 | He is taller than his father. | 彼 ｜ は ｜ 父親 ｜ より ｜ 背 ｜ が ｜ 高い | yes | yes |
+| 35 | I got up late, so I missed the bus. | 遅く ｜ まで ｜ 起きた ｜ ので ｜ バス ｜ に ｜ 乗り ⁄ 遅れました | yes | yes |
+| 36 | Please speak louder because I can't hear you. | 聞こえない ｜ から ｜ 声 ｜ を ｜ 大きく ｜ 響かないで ｜ ください | yes | yes |
+| 37 | My computer suddenly stopped working. | 突然 ｜ コンピュータ ｜ が ｜ 動作 ｜ を ｜ 停止しました | yes | yes |
+| 38 | I am proud of my daughter. | 私 ｜ は ｜ 娘 ｜ を ｜ 誇り ｜ に ｜ 思っています | yes | yes |
+| 39 | There is nothing to eat in the refrigerator. | 冷蔵庫 ｜ に ｜ は ｜ 食べる ｜ もの ｜ が ｜ 何 ⁄ も ｜ ありません | yes | yes |
+| 40 | She kept waiting for him in the cold rain. | 彼女 ｜ は ｜ 冷たい ｜ 雨 ｜ の ｜ 中 ｜ 彼 ｜ を ｜ ずっと ｜ 待ち ⁄ 続けていた | yes | yes |

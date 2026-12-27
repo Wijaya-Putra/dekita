@@ -1,13 +1,15 @@
 import { formTable, rubyParts, wordWithParenReading, type RubyPart, type Rules, type Word } from '@/engine'
+import type { PatternInfo } from './explain'
 import type { Splitter } from './splitter'
 
 /** What the site knows about readings, from readingData.ts. */
 export interface ReadingData {
-  /** Key and Word. Only Words with kanji. */
+  /** Key and Word. */
   words: Array<[key: string, word: Word]>
   rules: Rules
   /** Every reading that the site knows for a noun that stands alone. */
   nouns: Record<string, string[]>
+  patterns: PatternInfo[]
 }
 
 export interface ReadText {
@@ -35,8 +37,8 @@ const SUFFIX = /^[中末頃分度間]/
 /** きたる, an old Word that stands only in front of a noun. 来る is くる. */
 const LEFT_OUT = '来る(きたる)'
 
-/** A kanji reads in another way when it is a part of a longer word (口: 入り口), so a match counts only as a whole word. */
-export function addReadings(text: string, data: ReadingData, split: Splitter): ReadText {
+/** `sure` holds the places where a new word starts for certain, also between two kanji. A kanji reads in another way when it is a part of a longer word (口: 入り口), so a match counts only as a whole word. */
+export function addReadings(text: string, data: ReadingData, split: Splitter, sure = new Set<number>()): ReadText {
   const tokens = split(text)
   const cuts = new Set([0])
   for (const token of tokens) cuts.add([...cuts].at(-1)! + token.length)
@@ -44,11 +46,11 @@ export function addReadings(text: string, data: ReadingData, split: Splitter): R
 
   /** Whether a known word stands across this place, so that the cut can be wrong: 今|日本, not 今日|本. */
   const inWord = (at: number) => [...matches.found.keys()].some((word) => text.slice(Math.max(0, at - word.length + 1), at + word.length - 1).includes(word))
-  const newWord = (at: number) => TIME.has(text.slice(at - 2, at)) && !SUFFIX.test(text.slice(at)) && !inWord(at)
+  const newWord = (at: number) => sure.has(at) || (TIME.has(text.slice(at - 2, at)) && !SUFFIX.test(text.slice(at)) && !inWord(at))
   const startsWord = (at: number, first: string, noun: boolean) => {
     const before = text[at - 1] ?? ''
     if (JOINS.test(before) && HAN.test(first)) return cuts.has(at) && newWord(at)
-    return noun ? cuts.has(at) && !KATAKANA.test(before) : cuts.has(at) || HAN.test(first)
+    return noun ? cuts.has(at) && (sure.has(at) || !KATAKANA.test(before)) : cuts.has(at) || HAN.test(first)
   }
   const endsWord = (end: number, last: string) => cuts.has(end) && !(HAN.test(last) && ((JOINS.test(text[end] ?? '') && !newWord(end)) || HONORIFIC.test(text.slice(end))))
 
@@ -114,7 +116,8 @@ function findMatches(text: string, { words, rules, nouns }: ReadingData) {
     if (HAN.test(spelling) && text.includes(spelling)) found.set(spelling, [...(found.get(spelling) ?? []), { ruby: wordWithParenReading(spelling, kana), kana, noun }])
   }
   for (const [key, word] of words) {
-    if (key === LEFT_OUT || !text.includes(HAN.exec(word.dictionary)![0])) continue
+    const kanji = HAN.exec(word.dictionary)?.[0]
+    if (key === LEFT_OUT || !kanji || !text.includes(kanji)) continue
     // The noun of a する verb and the bare な-adjective: 勉強, 元気.
     const ending = word.group === 'suru' ? 'する' : word.group === 'na-adjective' ? 'だ' : ''
     if (ending && word.dictionary.endsWith(ending) && word.reading.endsWith(ending)) add(word.dictionary.slice(0, -ending.length), word.reading.slice(0, -ending.length))

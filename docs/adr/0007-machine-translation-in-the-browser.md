@@ -22,4 +22,4 @@ A second trial the same day ran 70 sentences in Chrome, Edge, Firefox and Playwr
 - The page always says that a Machine Translation can be wrong.
 - A Machine Translation never becomes an Example Sentence, a practice question or an Accepted Answer. ADR 0006 still decides what content ships.
 - Say It does not use the model. It checks against a real Example Sentence.
-- Open: the splitter that finds the parts of a Machine Translation. With the site's Words and Forms, the one in the browser split 51 of 66 right (Firefox 50) and kuromoji 56, for 17.8 MB more on the first use. The owner decides.
+- Open: the splitter that finds the parts of a Machine Translation. With the site's Words and Forms, the one in the browser split 51 of 66 right (Firefox 50) and kuromoji 56, for 17.8 MB more on the first use. The owner decides. The page ships with the one in the browser, which got 39 of 40 new sentences right (Firefox 38) once the JMdict nouns were in (issue #222); `splitter.ts` is the one place to change it.
