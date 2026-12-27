@@ -2,7 +2,7 @@
 
 Written by scripts/meanings-check.mjs. Do not edit by hand.
 
-The list has 243 English words, in 285 places of a sentence, with 628 meanings. Passed: 628. Not passed: 0.
+The list has 265 English words, in 309 places of a sentence, with 677 meanings. Passed: 677. Not passed: 0.
 
 The AI sees the Japanese word, its label, the other meanings beside it, and one or two sentences that the code of the site built. It does not see every sentence that a learner can type. No native speaker checked its verdicts.
 
@@ -54,6 +54,7 @@ Each was taken out of the list as it stood.
 | Meaning | Fault | Reason |
 |---|---|---|
 | appointment 約束 | words | 予定 means a plan or schedule in general, not an arrangement with a person you will meet. |
+| beat 殴る | words | 叩く usually means to hit or slap with an open hand or an object, so it does not fit the label "with the fists". |
 | character 性格 | words | "this character" in these sentences is not used in English to mean someone's personality, so 性格 does not fit. |
 | chicken 鶏 | words | Uncountable "chicken" in "I like chicken" means the meat, and the bird would need "chickens". |
 | chinese 中華料理 | words | 和食 and 日本食 mean Japanese food, not Chinese food. |
@@ -61,6 +62,8 @@ Each was taken out of the list as it stood.
 | country 国 | japanese | 私は国に住んでいます is not something a native speaker would say, because bare 国 does not work here without a modifier such as この or その. |
 | floor 床 | japanese | A floor that is cold to the touch is 冷たい, not 寒い, so この床は寒い is unnatural. |
 | french フランス料理 | words | 和食 and 日本食 mean Japanese food and 中国料理 means Chinese food, not French food. |
+| gift 贈り物 | japanese | 彼女には贈り物がある does not naturally say that she has a present with her; it suggests there is a present for her, and 贈り物を持っている is needed. |
+| hall 廊下 | english | "a long way between rooms" reads as "a great distance between rooms", not as a corridor; "a long, narrow passage between rooms" would be clear. |
 | hard 大変だ | words | 厳しい, given as also written, means harsh or severe, not that something takes a lot of effort. |
 | heart 胸 | words | English "heart" does not mean the chest, and 胸が痛む here expresses the same feeling as 心が痛む, so the label misleads. |
 | hold 押さえる | words | 抑える means to suppress or restrain (a feeling, a cost), not to hold an object so that it does not move. |
@@ -90,3 +93,4 @@ Each was taken out of the list as it stood.
 | take 受け取る | words | 受け止める means to catch, stop or come to terms with something, not to receive a thing that someone gives you. |
 | that あの | words | the also-written あれらの is plural and means "those", not singular "that". |
 | that その | words | the also-written それらの is plural and means "those", not singular "that". |
+| tip 助言 | english | "useful words" reads as useful vocabulary, not as advice; "helpful advice" would be clear. |
