@@ -18,9 +18,9 @@ Faults of the sample; a question can have more than one: pattern 14, english 8, 
 
 ## All results
 
-The questions of the site now: 8136. Passed: 8136. Not checked: 0. Failed and still there: 0.
+The questions of the site now: 8295. Passed: 8295. Not checked: 0. Failed and still there: 0.
 
-Checked in all, with those that a later build changed or left out: 9505. Failed: 1202. By fault: pattern 526, english 263, words 215, reading 163, japanese 85, style 18, unsuitable 16, solvers 6, level 1.
+Checked in all, with those that a later build changed or left out: 9682. Failed: 1220. By fault: pattern 528, english 263, words 222, reading 167, japanese 90, style 18, unsuitable 16, solvers 9, level 2.
 
 The AI checks the Japanese, the English, the readings, the Target Pattern, the style, the main words, and if the sentence suits every learner. It does not see the other known translations that a reply may match. No native speaker checked its verdicts.
 
@@ -30,9 +30,9 @@ On 26 December 2026, with opus: 24 of 24 planted faults (`say-it-planted.json`) 
 
 ## AI-written questions
 
-On the site: 312. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 312.
+On the site: 471. With a passed judge and 3 passed solvers (opus, sonnet, haiku): 471.
 
-Judged in all: 348. Refused: 36. By fault: words 15, pattern 7, solvers 6, japanese 4, english 3, reading 2, level 1. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
+Judged in all: 525. Refused: 54. By fault: words 22, pattern 9, solvers 9, japanese 9, reading 6, english 3, level 2. A solver fault means that a model did not get from the English to the Target Pattern, or that a wrong pattern of the hint also says the English.
 
 The trial of the solvers, on 27 December 2026: opus solved 55, sonnet 57 and haiku 52 of 60 real questions, and none of them solved one of the same 60 with a wrong pattern of the hint as the key. The real ones that they missed have English that does not lead to the pattern, such as "Are you a teacher?" for 〜んです.
 
@@ -383,6 +383,7 @@ The build leaves these out.
 | koso 10677081 | english | The Japanese means "I am who I am because of my hardships", which "I am my struggles" does not convey. |
 | koso 1790069 | english | 必要な事 means "necessary things", not "important things", so the English changes the meaning. |
 | koto-da ai-360c6ed8 | japanese | 間に合いたいなら is unnatural because 間に合う is not a controllable action; 遅れたくないなら is what people say. |
+| koto-dakara ai-87bf3f55 | reading | 心配性 is read しんぱいしょう, not しんぱいせい. |
 | koto-ga-aru 11532936 | pattern | こんなこと is a noun phrase meaning "this kind of thing" with ある meaning happen, not a verb plus ことがある. |
 | koto-ga-dekiru 11900727 | pattern | Here こと is the noun "things" in やりたいこと plus ができる, not the verb + ことができる ability pattern. |
 | koto-ga-dekiru 2110635 | japanese, words | 貸してくれることができる is unnatural because くれる does not combine with ことができる, and 貸す means "to lend", not "to hand". |
@@ -403,6 +404,7 @@ The build leaves these out.
 | koto-ni-suru 1585237 | reading | 店 standing alone here is read みせ, not てん. |
 | koto-ni-suru 9725229 | pattern | 見なかったことにする means to pretend not to have seen, not to decide to do something. |
 | koto-ni-wa 10135784 | pattern | ついたことに here is nominalizer こと plus に marking the cause of びっくりする, not the sentence adverbial 〜ことに. |
+| koto-wa-ga ai-08447157 | solvers | haiku picked 〜ようでは, 〜けど / 〜けれども |
 | koto-wa-nai 175196 | english, words | ことはない means "there's no need to", not "it's no use", and 生きる here means "to live", not "to be in use". |
 | ku-nai-katta-ku-nakatta 10759885 | english | The Japanese says "Doesn't it kind of stink?", not "What's that smell?", so a learner could not reach it from the English. |
 | ku-nai-katta-ku-nakatta 10901760 | reading | 辛くない meaning "not spicy" is read からくない, not つらくない. |
@@ -517,6 +519,7 @@ The build leaves these out.
 | mo-emphasis 12146418 | pattern | In あと1時間もすれば the も marks a rough sufficient amount ("in another hour or so"), not "as much as" or "not even one". |
 | mo-emphasis 227006 | pattern | The marked もらえます is the potential of the verb もらう, not the emphatic particle も after a quantity. |
 | mo-emphasis 235779 | pattern | In 1時間もたてば the も marks a rough sufficient amount ("in just an hour or so"), not "as much as" or "not even one". |
+| mo-kamawazu ai-f3340cd4 | japanese | 費用 means the expense of a project or activity and does not go with buying things one likes; a native speaker would say 値段もかまわず. |
 | mono-da 10675374 | pattern | もの here is a plain noun referring to the rumor (a groundless one), not the ものだ of natural truth, nostalgia or deep feeling. |
 | mono-da 10917241 | pattern | もの here is a plain noun meaning "thing (Tom made)", not the 〜ものだ grammar. |
 | mono-da 116422 | pattern | もの here is a plain noun referring to the answer ("a reasonable one"), not the 〜ものだ grammar. |
@@ -527,8 +530,11 @@ The build leaves these out.
 | mono-de-wa-nai 10989326 | english | The Japanese is a reflective "one really shouldn't listen to people's breakup stories", not "I beg of you not to". |
 | mono-ga-aru 10188191 | pattern | ものがある here literally means "there are things that come into view", not the emphatic 〜ものがある pattern. |
 | mono-mon 10459619 | pattern | 楽しんだもん勝ち is the set expression 〜もの勝ち ("whoever does it wins"), not the sentence-ending もん of excuse. |
+| mono-nara ai-8c18c694 | words | 休める here is the potential form 'to be able to take a day off', not 'to rest'. |
 | mono-no 11992680 | words | 寝る here means to fall asleep, not "to go to bed", which is ベッドに入る in this sentence. |
 | mono-no 198491 | words | 進む is glossed "to go forward", but here it is part of the idiom 気が進まない, "to not feel like it". |
+| mono-no ai-7ee8cfe8 | words | 出る here means 'to graduate from', not 'to be found'. |
+| mono-no ai-f690e338 | words | 大変 here means 'hard, tough', not 'very'. |
 | mou-ta 10298606 | pattern | もう here goes with やめる and means 'no longer, now', not 'already have done'. |
 | mou-ta 11029673 | pattern | 沈もうとしていた is the volitional form + とする (be about to), not the adverb もう with a past verb. |
 | mou-ta 12829765 | words | 返す here means 'to give back, to return', not 'to do ... back'. |
@@ -559,6 +565,8 @@ The build leaves these out.
 | nagara 10697620 | reading, words | 駄弁った is the verb 駄弁る, read だべった (not だべんった) and meaning to chat, not the noun だべん 'foolish tale'. |
 | nagara 11029781 | pattern | いいながら is the concessive ながら (although I say), not two actions done at the same time. |
 | nagara 2561738 | pattern | 恥ずかしながら is a set phrase meaning 'though I'm embarrassed to say', not two actions at the same time. |
+| nagara-mo ai-9d555de4 | japanese, pattern | To express regret at a cancellation, natives use the set phrase 残念ながら without も, and there is no real 'although' contrast here. |
+| nagara-mo ai-ec7d5885 | reading, japanese, words | 夜更かし is read よふかし, not よるふかし, so 夜(よる) is also wrong as a main word, and つい needs 夜更かしをしてしまいます to sound natural and match "end up". |
 | nagara-ni-nagara-no 10169483 | words | お酒 here means "alcoholic drink" in general, not "sake". |
 | nai 10181518 | pattern | ない in 関係ない is the adjective 'there is no', not the plain negative of a verb. |
 | nai 10181635 | pattern | ない in 聞いたことない is the adjective ない of ことがない 'have never', not the plain negative of a verb. |
@@ -568,6 +576,7 @@ The build leaves these out.
 | nai 2432348 | pattern | The ない in 危ない is part of the i-adjective itself, not the plain negative of a verb. |
 | nai-kagiri 1058312 | words | 聞く耳 in 聞く耳を持たない means willingness to listen, not "acute ear". |
 | nai-kagiri 1650127 | words | 連絡 means contact or getting in touch, not "meeting". |
+| nai-koto-ni-wa ai-d2de2a2f | solvers | haiku picked none |
 | nai-koto-wa-nai ai-3fd10034 | reading | 辛い means spicy here and must be read からい, not つらい. |
 | nai-to-ikenai-nakucha 11064137 | english | The English says "together", but the Japanese has no 一緒に or similar word. |
 | nai-to-ikenai-nakucha 182600 | english | "Make some time" reads as setting time aside, while the Japanese means "we have to hurry and go". |
@@ -603,6 +612,10 @@ The build leaves these out.
 | ne 1278406 | pattern | Here ね softens a request ("keep smiling, okay?") and does not seek agreement or share a feeling. |
 | ne 2312105 | pattern | ね here softens a negative request (〜ないでね) and does not seek agreement or share a feeling as "isn't it?; right?" says. |
 | ne 98914 | english | "He is cool" is normally read as stylish (かっこいい), whereas 冷静 means calm and level-headed. |
+| ni-atatte ai-8f64d53a | pattern | にあたって is for one's own preparation or action at an important step, so for a father's gift a native would say 就職祝いに. |
+| ni-atatte ai-d72d67f4 | reading | 専門家 is read せんもんか, not せんもんいえ. |
+| ni-atatte ai-dd917986 | solvers | haiku picked 〜にあたって, 〜に先立って |
+| ni-atatte ai-fcc453e6 | reading | With を and the meaning 'to open a shop', 開く is read ひらく, not あく. |
 | ni-iku 105292 | pattern | 会いに来る means "come to do", not "go to do" as the pattern 〜に行く says. |
 | ni-iku 149098 | english | The Japanese says 車で (by car), but the English does not mention a car. |
 | ni-iku 150449 | pattern | 会いに来て means "come to do", not "go to do" as the pattern 〜に行く says. |
@@ -616,6 +629,11 @@ The build leaves these out.
 | ni-kagiru 189566 | words | 雨 means "rain", not "rainy day", which is 雨の日. |
 | ni-kagitte 11561486 | japanese | シャワーをしている and 電話がかかるんだ are unnatural here; a native would say シャワーを浴びている and 電話がかかってくるんだ. |
 | ni-kagitte 2182977 | words | いいこと is not "good thing" here, because いい belongs to やらなくていい ("don't have to do"). |
+| ni-kagitte ai-b6a6d3cc | words | 出る here means to come up or appear on an exam, not "to come from". |
+| ni-kakete-wa ai-1125a261 | words, level | 出る does not mean "to come from" here, and the set idiom 右に出る者はいない (no one surpasses) is harder than N2. |
+| ni-kakete-wa ai-5f3f9bdb | words | 負ける means to lose or be beaten, not "to be second", which is only taken from the English idiom. |
+| ni-kakete-wa ai-98039711 | japanese | 知識にかけては does not go well with 詳しい, since one is 詳しい about computers, not about knowledge; パソコンにかけては would be natural. |
+| ni-kakete-wa ai-bbfd3ae4 | japanese | うまさにかけては followed by プロのようです is awkward and can sound like "she seems to be a professional"; a native would say 妹の歌のうまさはプロ並みです. |
 | ni-kakotsukete 3598515 | english | The English leaves out the idea of using things as a pretext (にかこつけて), so a learner could not reach this Japanese. |
 | ni-kanshite-ni-kansuru 12631926 | reading | 実 in 実のところ is read じつ, not み. |
 | ni-kanshite-ni-kansuru 222150 | english, style | The Japanese says "sorry I can't be of much help on this matter", not anything about a reference to a work, and it ends in polite すみません though marked casual. |
