@@ -4,6 +4,7 @@ import { LevelBadge } from '@/components/ui/level-badge'
 import { MixedText } from '@/components/ui/mixed-text'
 import { PatternName } from '@/features/grammar/PatternName'
 import { BASIC, type Explanation, type Part, type PatternInfo } from './explain'
+import { PractiseLink } from './PractiseLink'
 
 /** How the Japanese sentence is built: its parts, each with the meaning and the reason, and its Grammar Patterns. */
 export function Explained({ explanation: { parts, patterns } }: { explanation: Explanation }) {
@@ -101,11 +102,14 @@ function PatternArticle({ pattern: { slug, pattern, level, meaning } }: { patter
           <MixedText text={meaning} />
         </p>
       </div>
-      <Button asChild variant="outline" className="h-12 px-5 text-lg">
-        <Link href={`/grammar/${slug}`} prefetch={false} aria-describedby={`pattern-${slug}`}>
-          See pattern
-        </Link>
-      </Button>
+      <div className="flex flex-wrap gap-2.5">
+        <PractiseLink slug={slug} describedBy={`pattern-${slug}`} />
+        <Button asChild variant="outline" className="h-12 px-5 text-lg">
+          <Link href={`/grammar/${slug}`} prefetch={false} aria-describedby={`pattern-${slug}`}>
+            See pattern
+          </Link>
+        </Button>
+      </div>
     </article>
   )
 }

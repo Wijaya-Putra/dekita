@@ -13,6 +13,8 @@ interface SavedQuiz {
   options: QuizOptions
   /** The Words of its open questions that are not curated: their files are not loaded at the start. */
   words: WordsMap
+  /** The one Grammar Pattern of a limited Say It session. It is no option: the setup must not remember it (issue #225). */
+  pattern: string | null
 }
 
 /** The unfinished quiz stays in the browser, saved after every answer, so that a closed tab does not lose it. */
@@ -55,7 +57,7 @@ function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | n
   try {
     const raw = storage.getItem(key)
     if (!raw) return null
-    const { options, words = {}, ...session } = JSON.parse(raw) as SessionState & Partial<SavedQuiz>
+    const { options, words = {}, pattern = null, ...session } = JSON.parse(raw) as SessionState & Partial<SavedQuiz>
     if (!Array.isArray(session.queue) || !Array.isArray(session.log)) return null
     const known = { ...curatedWords, ...words }
     const entries = session.queue.filter(isWordSpec).map((spec) => spec.entry)
@@ -64,7 +66,7 @@ function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | n
     const fits = (spec: QuestionSpec) =>
       !isWordSpec(spec) || (!!conjugations[spec.entry][spec.transformation.from]?.forms.length && !!conjugations[spec.entry][spec.transformation.to]?.forms.length && !spec.id.endsWith('::meaning'))
     if (!session.queue.every(fits)) return null
-    return { session, words, options: options ? migrateOptions(options) : { ...stored, flags: { ...stored.flags, ...modeFlags(modeOfSpec(currentSpec(session))) } } }
+    return { session, words, pattern, options: options ? migrateOptions(options) : { ...stored, flags: { ...stored.flags, ...modeFlags(modeOfSpec(currentSpec(session))) } } }
   } catch {
     return null
   }
@@ -79,7 +81,7 @@ export const loadScore = (stored: QuizOptions) => load(sessionStorage, SCORE_KEY
 
 /** The fields of the session stay at the top, as before issue #190, so that an older version of the site can read them. */
 function save(storage: Storage, key: string, quiz: SavedQuiz | null) {
-  if (quiz) storage.setItem(key, JSON.stringify({ ...quiz.session, options: quiz.options, words: quiz.words }))
+  if (quiz) storage.setItem(key, JSON.stringify({ ...quiz.session, options: quiz.options, words: quiz.words, ...(quiz.pattern !== null && { pattern: quiz.pattern }) }))
   else storage.removeItem(key)
 }
 
@@ -87,8 +89,9 @@ export const saveUnfinishedQuiz = (quiz: SavedQuiz | null) => save(localStorage,
 export const saveScore = (quiz: SavedQuiz | null) => save(sessionStorage, SCORE_KEY, quiz)
 
 /** A session with its options and its Words, ready to save. */
-export const quizToSave = (session: SessionState, options: QuizOptions, words: WordsMap): SavedQuiz => ({
+export const quizToSave = (session: SessionState, options: QuizOptions, words: WordsMap, pattern: string | null): SavedQuiz => ({
   session,
   options,
+  pattern,
   words: Object.fromEntries(session.queue.filter((spec) => isWordSpec(spec) && !curatedWords[spec.entry]).map(({ entry }) => [entry, words[entry]])),
 })

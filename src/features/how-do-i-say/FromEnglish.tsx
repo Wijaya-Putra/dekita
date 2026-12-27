@@ -7,6 +7,7 @@ import { MixedText } from '@/components/ui/mixed-text'
 import { PatternName } from '@/features/grammar/PatternName'
 import { BASIC } from './explain'
 import type { Chosen, EnglishPattern, FoundSentence, FromEnglish } from './englishHelp'
+import { PractiseLink } from './PractiseLink'
 import type { Sentence } from './sentence'
 import type { UseFromEnglish } from './useFromEnglish'
 
@@ -138,11 +139,14 @@ function PatternRow({ pattern: { slug, pattern, level, meaning }, Heading }: { p
           <MixedText text={meaning} />
         </p>
       </div>
-      <Button asChild variant="outline" className="h-12 px-5 text-lg">
-        <Link href={`/grammar/${slug}`} prefetch={false} aria-describedby={`english-${slug}`}>
-          See pattern
-        </Link>
-      </Button>
+      <div className="flex flex-wrap gap-2.5">
+        <PractiseLink slug={slug} describedBy={`english-${slug}`} />
+        <Button asChild variant="outline" className="h-12 px-5 text-lg">
+          <Link href={`/grammar/${slug}`} prefetch={false} aria-describedby={`english-${slug}`}>
+            See pattern
+          </Link>
+        </Button>
+      </div>
     </article>
   )
 }

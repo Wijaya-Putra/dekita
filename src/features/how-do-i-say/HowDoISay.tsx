@@ -10,6 +10,7 @@ import type { Change } from './change'
 import { ChooseMeaning } from './ChooseMeaning'
 import { Explained } from './Explained'
 import { GrammarAndSentences, LostGrammar } from './FromEnglish'
+import { loadPractisable } from './practisable'
 import { browserReader } from './reader'
 import type { ReadText } from './readings'
 import type { Sentence } from './sentence'
@@ -97,6 +98,7 @@ export function HowDoISay({ translator: given }: { translator?: Translator }) {
     sentence.current = text
     setAsked(text)
     void from.load()
+    loadPractisable()
     if (download.current) return // The sentence shows when the download is done.
     const run = ++lastRun.current
     const found = await translator.check()

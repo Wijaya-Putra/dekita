@@ -37,6 +37,7 @@ const FILES: Record<string, unknown> = {
       { en: 'have you ever', patterns: ['experience'], sure: 'ことがあ' },
     ],
   },
+  'say-it-patterns.json': { must: { name: '〜なければならない', level: 'N5', count: 30 } },
   'real-sentences.json': [
     ['I have to return the book to the library.', 'その本を図書館に【返さないといけない】。', 11, 'must-too'],
     ['I should have listened to him.', '彼の話を【聞けばよかった】。', 12, 'ba-yokatta'],
@@ -92,6 +93,16 @@ describe('How do I say…?: the grammar of the English (issue #224)', () => {
     const link = within(pattern).getByRole('link', { name: 'See pattern' })
     expect(link).toHaveAttribute('href', '/grammar/experience')
     expect(link).toHaveAccessibleDescription(/〜たことがある/)
+  })
+
+  it('opens Say It with a pattern that it has questions for', async () => {
+    render(<HowDoISay translator={standIn({}, 'needs-download').translator} />)
+    await ask('She had to leave')
+    const [must, ...others] = within(grammar()).getAllByRole('article')
+    const practise = within(must).getByRole('link', { name: 'Practise' })
+    expect(practise).toHaveAttribute('href', '/practice?mode=say-it&pattern=must')
+    expect(practise).toHaveAccessibleDescription(/〜なければならない/)
+    for (const other of others) expect(within(other).queryByRole('link', { name: 'Practise' })).toBeNull()
   })
 
   it('takes the longest phrase, and shows the rarer patterns small', async () => {
@@ -279,7 +290,7 @@ describe('How do I say…?: the sentence stays in the browser (issue #224)', () 
       return fetch.mock.calls
     }
     const calls = await asked('I have to return my library book')
-    expect(calls).toEqual([['/how-do-i-say/phrases.json'], ['/how-do-i-say/real-sentences.json']])
+    expect(calls.flat().sort()).toEqual(['/how-do-i-say/phrases.json', '/how-do-i-say/real-sentences.json', '/practice/say-it-patterns.json'])
     expect(await asked('Zebras yawn')).toEqual(calls)
   })
 })
