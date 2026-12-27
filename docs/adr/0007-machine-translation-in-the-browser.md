@@ -4,7 +4,7 @@
 
 In a trial of 30 sentences (25 December 2026), most results were good, but "pretty older women" became かなり年上の女性 ("much older women"), "I should have studied more" lost its past, and "The more I study, the more I forget" came out wrong. After loading, a sentence took less than 0.1 seconds in Chrome and in Edge.
 
-A second trial the same day ran 70 sentences in Chrome, Edge, Firefox and Playwright's WebKit on a Windows computer ([findings](../research/translator-and-splitter-trial.md)). The model ran in all 4 and gave the same Japanese. It loaded in 1.0 to 1.5 seconds with the files on the same computer; a sentence took about 0.05 seconds, and the first one 0.4 to 0.7 seconds. 4 of the 70 results had a word that does not exist. Safari and phones are not tested yet: Playwright's WebKit is not Safari.
+A second trial the same day ran 70 sentences in Chrome, Edge, Firefox and Playwright's WebKit on a Windows computer ([findings](../research/translator-and-splitter-trial.md)). The model ran in all 4 and gave the same Japanese. It loaded in 1.0 to 1.5 seconds with the files on the same computer; a sentence took about 0.05 seconds, and the first one 0.4 to 0.7 seconds. 4 of the 70 results had a word that does not exist. Safari and phones are not tested yet: Playwright's WebKit is not Safari. The [trial of the finished page](../research/how-do-i-say-trial.md) (issue #226) got 32 of 40 new sentences right.
 
 ## Considered Options
 
