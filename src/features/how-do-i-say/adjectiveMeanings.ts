@@ -1,0 +1,51 @@
+// English adjectives with more than one meaning (issue #223). The rules of the list are in meanings.ts.
+import { ADJECTIVE, HE_IS, IS_ONLY, OVER, PERSON } from './englishPlaces'
+import type { Choice } from './meanings'
+
+export const ADJECTIVES: Choice[] = [
+  {
+    word: 'pretty',
+    as: 'adjective',
+    after: new RegExp(`^ ${ADJECTIVE} (?!and\\b|but\\b|yesterday|today|for\\b|to\\b|in\\b|at\\b|on\\b|when\\b|because\\b|that\\b|now\\b|here\\b|so\\b|than\\b)[a-z]+`),
+    before: /\b(?:a|an|the|some|two|three|many|with|like|likes|liked|love|loves|loved|prefer|prefers|want|wants|see|saw|met|know|knows|have|has|had|those|these|of|about|are|were)$/,
+    not: /\b(?:is|was|are|were|feels?|looks?|seems?) pretty\b/,
+    meanings: [{ ja: '綺麗だ', en: 'beautiful', also: ['美しい', '素敵だ'] }, { ja: '可愛い', en: 'cute', also: ['可愛らしい'] }, { ja: 'かなり', en: 'quite', example: true, also: ['とても', '結構', 'なかなか', 'すごく', '非常に', 'ずいぶん'] }],
+  },
+  {
+    word: 'pretty',
+    as: 'adjective',
+    notAfter: new RegExp(`^ ${ADJECTIVE}\\b`),
+    meanings: [{ ja: '綺麗だ', en: 'beautiful', also: ['美しい', '素敵だ'] }, { ja: '可愛い', en: 'cute', also: ['可愛らしい'] }],
+  },
+  {
+    word: 'hot',
+    as: 'adjective',
+    before: /\b(?:soup|food|curry|sauce|dish|noodles?|ramen|meal|pizza|stew|this|that|it)(?: is|'s| was| are| looks)(?: very| so| too| really)*$/,
+    after: OVER,
+    not: /\b(?:today|yesterday|tomorrow|tonight|outside|summer|weather|room|morning|night|day)\b/,
+    meanings: [{ ja: '熱い', en: 'very warm to touch' }, { ja: '辛い', en: 'spicy' }],
+  },
+  { word: 'cold', as: 'adjective', before: IS_ONLY, after: OVER, not: /\b(?:dog|cat|outside|winter|today|night|tonight)\b/, meanings: [{ ja: '寒い', en: 'feels the cold' }, { ja: '冷たい', en: 'not kind' }] },
+  { word: 'happy', as: 'adjective', before: /\bi(?:'m| am| was| feel| felt)(?: very| so| really)*$/, after: OVER, meanings: [{ ja: '嬉しい', en: 'glad about something' }, { ja: '幸せだ', en: 'happy with your life' }] },
+  { word: 'poor', as: 'adjective', after: new RegExp(`^ (?:old |little |young )?${PERSON}\\b`), meanings: [{ ja: '貧しい', en: 'without money', also: ['貧乏だ'] }, { ja: 'かわいそうだ', en: 'unlucky; you feel sorry' }] },
+  { word: 'strong', as: 'adjective', before: /\b(?:coffee|tea)(?: is| was|'s)(?: very| so| too| really)*$/, meanings: [{ ja: '濃い', en: 'strong in taste' }, { ja: '強い', en: 'powerful', mistake: true }] },
+  { word: 'quiet', as: 'adjective', before: HE_IS, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), not: /\b(?:today|now|yesterday|tonight)\b/, meanings: [{ ja: '静かだ', en: 'makes no noise' }, { ja: '無口だ', en: 'does not talk much' }] },
+  { word: 'quiet', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: '静かだ', en: 'makes no noise' }, { ja: '無口だ', en: 'does not talk much' }] },
+  { word: 'hard', as: 'adjective', before: /\b(?:this|that|it)(?: is|'s| was| looks)(?: very| so| too| really)*$/, after: OVER, meanings: [{ ja: '難しい', en: 'difficult' }, { ja: '硬い', en: 'not soft' }] },
+  { word: 'hard', as: 'adjective', before: /\b(?:job|work|life)(?: is|'s| was)(?: very| so| too| really)*$/, after: OVER, meanings: [{ ja: '大変だ', en: 'takes a lot of effort', also: ['厳しい'] }, { ja: '難しい', en: 'difficult' }] },
+  { word: 'light', as: 'adjective', before: /\b(?:room|kitchen|house|sky|office|apartment)(?: is| was|'s)(?: very| so| too| really| still)*$/, meanings: [{ ja: '明るい', en: 'not dark' }, { ja: '軽い', en: 'not heavy', mistake: true }] },
+  { word: 'light', as: 'adjective', before: /\b(?:it)(?: is| was|'s)(?: very| so| too| really| still)*$/, after: OVER, meanings: [{ ja: '軽い', en: 'not heavy' }, { ja: '明るい', en: 'not dark' }] },
+  { word: 'funny', as: 'adjective', before: /\b(?:he|she|this|that|it)(?: is|'s| was)(?: very| so| really| a)*$/, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), meanings: [{ ja: '面白い', en: 'makes you laugh', also: ['おかしい'] }, { ja: '変だ', en: 'strange' }] },
+  { word: 'funny', as: 'adjective', before: /\b(?:a|the|this|that|his|her|some)$/, after: /^ (?:picture|photo|face|name|hat|voice|sign|dance|walk|story|movie|video|man|woman|guy|boy|girl)\b/, meanings: [{ ja: '面白い', en: 'makes you laugh', also: ['おかしい'] }, { ja: '変だ', en: 'strange' }] },
+  { word: 'old', as: 'adjective', after: /^ (?:teacher|boss|student|classmate|neighbor|coach|doctor)\b/, meanings: [{ ja: '昔の', en: 'from the past', also: ['元の', '以前の', 'かつての', '前の'] }, { ja: '年配の', en: 'not young', also: ['高齢の'] }] },
+  { word: 'nice', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: 'いい', en: 'good', also: ['良い'] }, { ja: '優しい', en: 'kind', also: ['親切だ'] }, { ja: '素敵だ', en: 'attractive; lovely' }] },
+  { word: 'sweet', as: 'adjective', after: new RegExp(`^ ${PERSON}\\b`), meanings: [{ ja: '優しい', en: 'kind' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'like sugar', mistake: true }] },
+  { word: 'sweet', as: 'adjective', after: /^ (?:voice|smile)\b/, meanings: [{ ja: '優しい', en: 'gentle' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'soft, like sugar' }] },
+  { word: 'sweet', as: 'adjective', before: HE_IS, after: OVER, meanings: [{ ja: '優しい', en: 'kind' }, { ja: '可愛い', en: 'cute' }, { ja: '甘い', en: 'like sugar', mistake: true }] },
+  { word: 'free', as: 'adjective', before: /\b(?:are you|i am|i'm|is (?:he|she)|(?:he|she|we|they)(?: is| are|'s|'re)|(?:will|'ll) be)$/, after: /^(?: on \w+| this \w+| tomorrow| today| tonight| now| next \w+| after \w+| at \w+)/, meanings: [{ ja: '暇だ', en: 'has time' }, { ja: '自由だ', en: 'can do what you want', mistake: true }] },
+  { word: 'free', as: 'adjective', before: /\b(?:are you|i am|i'm|is (?:he|she)|(?:he|she|we|they)(?: is| are|'s|'re))(?: finally)?$/, after: /^\s*(?:$|[.!?])/, meanings: [{ ja: '暇だ', en: 'has time' }, { ja: '自由だ', en: 'can do what you want' }] },
+  { word: 'cheap', as: 'adjective', after: /^ (?:watch|bag|dress|suit|shirt|car|ring|clothes|shoes|furniture|necklace|jacket|coat)\b/, not: /\b(?:want|need|looking for|find)\b/, meanings: [{ ja: '安い', en: 'costs little' }, { ja: '安っぽい', en: 'looks low in quality' }] },
+  { word: 'serious', as: 'adjective', before: HE_IS, after: new RegExp(`^(?: ${PERSON}\\b.*|${OVER.source.slice(1)})`), not: /\ba serious\b/, meanings: [{ ja: '真面目だ', en: 'works hard; not playful' }, { ja: '本気だ', en: 'means it; not joking' }] },
+  { word: 'great', as: 'adjective', after: /^ (?:man|men|woman|women|person|people|leader|teacher|writer|artist|scientist|singer|player|king)\b/, meanings: [{ ja: '偉大だ', en: 'important in history' }, { ja: '素晴らしい', en: 'wonderful' }, { ja: '凄い', en: 'amazing' }] },
+  { word: 'fine', as: 'adjective', before: /\b(?:i am|i'm|he is|he's|she is|she's|\w+ (?:mother|father|son|daughter|brother|sister|wife|husband) is)$/, after: OVER, meanings: [{ ja: '元気だ', en: 'healthy; well' }, { ja: '大丈夫だ', en: 'all right; no problem' }] },
+]
