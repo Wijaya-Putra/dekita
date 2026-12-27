@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { dropReason, isUnsuited, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
+import { dropReason, fillUp, isUnsuited, loadSite, makeBuilder, pairUp, shareOut, styleOf, takeTurns, tokensOf } from './build-say-it.mjs'
 import { makeTokenizer } from './reading.mjs'
 
-let build, tokenize
+let build, site, tokenize
 beforeAll(async () => {
   tokenize = await makeTokenizer()
-  const site = await loadSite()
+  site = await loadSite()
   build = (pattern, match, ja, others = []) => makeBuilder({ ...site, tokenize })({ slug: 'x', pattern, re: new RegExp(match) }, { id: 7, ja, en: 'English.', others })
 }, 60_000)
 
@@ -79,6 +79,9 @@ describe('a question of Say It (issue #213)', () => {
     ['日本中で', '日本(にほん)中(じゅう)で'],
     ['手を放して', '手(て)を放(はな)して'],
     ['夜中に', '夜中(よなか)に'],
+    ['幸せ者と', '幸(しあわ)せ者(もの)と'],
+    ['鉛と金と', '鉛(なまり)と金(きん)と'],
+    ['とても読み辛い言語と', 'とても読(よ)み辛(づら)い言語(げんご)と'],
     ['大勢で', '大勢(おおぜい)で'],
   ])('reads %s right', (text, notation) => {
     const ja = text === '行って' ? '駅に行って' : text
@@ -120,6 +123,25 @@ describe('a question of Say It (issue #213)', () => {
     expect([make((q) => q.tatoeba === 7), make((q) => q.tatoeba === 8)?.tatoeba]).toEqual([null, 7])
   })
 
+  it('a pattern with too few sentences takes one with a number, when its reading is sure (issue #227)', () => {
+    const reasons = (ja) => [false, true].map((lastResort) => dropReason(ja, tokens(ja), lastResort))
+    expect(reasons('バスは15分おきに来る。')).toEqual(['has a number that kuromoji misreads', null])
+    expect(reasons('二回目の結婚です。')).toEqual(['has a number that kuromoji misreads', null])
+    expect(reasons('失業率は５％にまで上昇した。')[1]).toBe('has a number that kuromoji misreads')
+    expect(reasons('１８９５年に建てられた。')[1]).toBe('has a number that kuromoji misreads')
+    expect(reasons('彼は数日おきにここに来る。')[1]).toBe('has a number that kuromoji misreads')
+    expect(reasons('２、３日おきに電話して。')[1]).toBe('has a number that kuromoji misreads')
+  })
+
+  it.each([
+    ['〜おきに', 'おきに', 'バスは15分おきに来る。', 'バスは(わ)【15(じゅうご)分(ふん)おきに】来(く)る。'],
+    ['〜おきに', 'おきに', '私は一日おきに走る。', '私(わたし)は(わ)【一(いち)日(にち)おきに】走(はし)る。'],
+    ['〜た', 'た', '三日前に会った。', '三(みっ)日(か)前(まえ)に【会(あ)った】。'],
+  ])('reads a number with its counter: %s in %s', (pattern, match, ja, notation) => {
+    const make = makeBuilder({ ...site, tokenize })
+    expect(make({ slug: 'x', pattern, re: new RegExp(match) }, { id: 7, ja, en: 'E.', others: [] }, true).ja).toBe(notation)
+  })
+
   it('a pattern with no better sentence takes one with quotes', () => {
     const ja = '彼は「はい」と言った。'
     expect(dropReason(ja, tokens(ja), true)).toBeNull()
@@ -138,6 +160,22 @@ describe('the choice of sentences (issue #213)', () => {
   it('lets a pattern share a sentence when it has no other, so that no pattern is lost', () => {
     const a = sentence('a')
     expect(shareOut({ one: [a], two: [a] }, build, (s) => [s.ja])).toEqual({ one: ['one:a'], two: ['two:a'] })
+  })
+
+  it('gives a pattern with too few sentences those that the rules refuse at first, but only up to 10 and each once (issue #227)', () => {
+    const good = ['a', 'b'].map(sentence)
+    const second = Array.from({ length: 12 }, (_, i) => sentence(`second ${i}`))
+    const strict = (slug, s, lastResort) => (s.ja.startsWith('second') && !lastResort ? null : `${slug}:${s.ja}`)
+    const { few, enough } = shareOut({ few: [...second, ...good], enough: [second[0], ...Array.from({ length: 13 }, (_, i) => sentence(`good ${i}`))] }, strict, (s) => [s.ja])
+    expect(few).toEqual(['few:a', 'few:b', ...second.slice(0, 8).map((s) => `few:${s.ja}`)])
+    expect(enough).toHaveLength(13)
+  })
+
+  it('fills a pattern up to 10 with AI-written sentences, after the real ones, and leaves out those that failed (issue #227)', () => {
+    const questions = { few: Array.from({ length: 8 }, (_, i) => `real ${i}`), enough: Array(10).fill('real') }
+    const written = ['failed', 'a', 'b', 'c'].flatMap((ja) => ['few', 'enough', 'none'].map((pattern) => ({ pattern, ja })))
+    fillUp(questions, written, (_, { ja }) => (ja === 'failed' ? null : ja))
+    expect(questions).toEqual({ few: [...Array.from({ length: 8 }, (_, i) => `real ${i}`), 'a', 'b'], enough: Array(10).fill('real'), none: ['a', 'b', 'c'] })
   })
 
   it('stops at the limit', () => {

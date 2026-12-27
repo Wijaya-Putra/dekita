@@ -24,7 +24,7 @@ export interface SayItGrammar {
   rules: Rules
 }
 
-type Asked = Pick<SayItQuestion, 'ja' | 'others' | 'style' | 'en' | 'pattern' | 'patternName' | 'patternMeaning' | 'same'>
+type Asked = Pick<SayItQuestion, 'ja' | 'others' | 'style' | 'en' | 'pattern' | 'patternName' | 'patternMeaning' | 'same' | 'source'>
 
 /** What tells which Form a spelling stands for. */
 type Naming = Pick<Asked, 'pattern' | 'patternName' | 'en'>
@@ -481,6 +481,12 @@ export function sayItSteps(asked: Pick<Asked, 'ja'> & Naming, grammar: SayItGram
 }
 
 export function gradeSayIt(response: string, asked: Asked, grammar: SayItGrammar): SayItGrade {
+  const grade = gradeAllWays(response, asked, grammar)
+  // A sentence that AI wrote is not a real one (issue #227).
+  return asked.source === 'ai' ? { ...grade, note: grade.note.replaceAll('real sentence', 'example sentence') } : grade
+}
+
+function gradeAllWays(response: string, asked: Asked, grammar: SayItGrammar): SayItGrade {
   const { tried: _, ...own } = gradeWith(response, asked, grammar)
   if (own.result === 'correct' || !asked.same) return own
   const { name, ways } = asked.same

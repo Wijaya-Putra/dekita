@@ -22,3 +22,16 @@ Write content with AI only when no source exists (ADR 0006), mainly JLPT reading
 4. Commit the content file with the stored `aiCheck` results and the report.
 
 The step asks 3 separate AI solvers for the answer, without the answer key; all 3 must pick the keyed answer. The 3 solvers are 3 different models. A separate AI judge must find the Japanese natural, the level right and the explanation correct, and gives its reasons. kuromoji must know every word, and JMdict must have every word except particles, endings, symbols, numbers, suffixes and dependent words. The step stores the result and a hash of the question in `aiCheck`, so it checks only new or changed questions. `npm run check` fails for an AI-written question without a passed result for its current content. `scripts/ai-check-sample.json` is a sample batch with its stored results; it does not ship.
+
+## AI-written Say It sentences
+
+Every Grammar Pattern needs 10 Say It questions. First look for real sentences: read the `match` of the pattern in `content/grammar/` and widen it to all Forms and spellings (ふりをした, 振りをする, に決まってる), but never to other grammar. Then write only what is still missing:
+
+1. `npm run say-it-written -- --need N2` prints each Grammar Pattern that needs sentences, with its search, the sentences that it has and those that failed.
+2. Write a batch file: `{ "<slug>": [["<Japanese>", "<English>"], ...] }`, with about a third more than needed. A sentence has 8 to 40 characters, one sentence, no names of people, and words of the level of the pattern or below. The English must lead to the pattern by itself ("no wonder", "even if", "I hear"): the solvers see nothing else.
+3. Run `npm run say-it-written -- <batch.json>`. It refuses a sentence that breaks a rule and says why, and adds the others to `scripts/say-it-written.json`. The build adds the readings, the marked Target Pattern, the style, the main words and the hint.
+4. Run `npm run build-say-it`, then `npm run say-it-check`, and repeat both until the check has 0 left and the build takes no new sentence. Both keep every result: after a usage limit, run the same command again. It needs the `claude` command, signed in.
+5. A sentence that fails is out for good. Do not change it until it passes: go back to step 1 and write a new one.
+6. Commit after each batch: `data/say-it/`, `scripts/say-it-written.json`, `scripts/say-it-checks.json` and the two reports.
+
+The check of real sentences is one AI judge. An AI-written sentence needs more: the judge also refuses what nobody would say in daily life and what is above the level, and 3 solvers, 3 different models, must name the Target Pattern from the English alone. `npm run check` fails for a question without a passed result for its current content. Why it is so: ADR 0006.

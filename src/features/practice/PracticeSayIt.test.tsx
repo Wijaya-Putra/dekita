@@ -160,6 +160,26 @@ describe('a Say It question (issue #213)', () => {
     expect(screen.getByRole('link', { name: 'See this pattern' })).toHaveAttribute('href', '/grammar/te-mo-ii')
   })
 
+  it('a sentence that AI wrote says so, never calls itself real or from Tatoeba, and can be reported (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }])
+    reply('この車を使ってもいいですか')
+    expect(result()).toHaveTextContent('Correct')
+    const sentence = screen.getByRole('region', { name: 'The example sentence' })
+    expect(sentence).toHaveTextContent('Written by AI')
+    expect(sentence).toHaveTextContent('Can I use this bike?')
+    expect(document.body).not.toHaveTextContent(/real sentence|Tatoeba/i)
+    const report = new URL(screen.getByRole('link', { name: 'Report a problem' }).getAttribute('href')!)
+    const text = [...report.searchParams.values()].join('\n')
+    expect(text).toContain('ai-12345678')
+    expect(text).toContain('この自転車を使ってもいいですか。')
+    expect(text).not.toMatch(/tatoeba|undefined/i)
+  })
+
+  it('takes a number in digits or in kanji (issue #227)', () => {
+    const bus = (number: string, text: string): SayItQuestion => ({ ...COFFEE, pattern: 'oki-ni', patternName: '〜おきに', ja: `バスは(わ)${number}(${text})分(ふん)【おきに】来(く)る。` })
+    expect(resultsOf([[bus('15', 'じゅうご'), 'バスは十五分おきに来る'], [bus('二十五', 'にじゅうご'), 'バスは25分おきに来る']])).toEqual([REAL, REAL])
+  })
+
   it('asks again for a typing mistake that is no Japanese, and keeps the text', () => {
     openSession([BIKE])
     reply('konojitensmha')
@@ -553,6 +573,17 @@ const rows = (name: string) =>
 const headers = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('columnheader').map((h) => h.textContent)
 
 describe('the score of a Say It session (issue #217)', () => {
+  it('says which sentence AI wrote, and calls none of that list real (issue #227)', () => {
+    openSession([{ ...BIKE, tatoeba: undefined, source: 'ai', id: 'ai-12345678', others: [] }, COFFEE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    press('Show answer')
+    press('End session')
+    expect(headers('To review')).toEqual(['Question', 'Your answer', 'The example sentence', 'Learn the pattern'])
+    expect(rows('To review').map(([question, , sentence]) => [question.textContent!.includes(BIKE.en), sentence.textContent!.includes('Written by AI')])).toEqual([[true, true], [false, false]])
+    expect(screen.getByRole('main')).not.toHaveTextContent(/real sentence/i)
+  })
+
   it('lists each missed sentence with the replies, what was wrong, the real sentence and its pattern', () => {
     openSession([BIKE])
     reply('この自転車を使うもいいですか')
@@ -560,6 +591,7 @@ describe('the score of a Say It session (issue #217)', () => {
     press('Show answer')
     press('End session')
     expect(headers('To review')).toEqual(['Question', 'Your answer', 'The real sentence', 'Learn the pattern'])
+    expect(screen.getByRole('main')).not.toHaveTextContent('Written by AI')
     const [[question, mine, real, learn]] = rows('To review')
     expect(question).toHaveTextContent('Can I use this bike? in polite Japanese')
     expect(question).not.toHaveTextContent('自転車')
