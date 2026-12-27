@@ -7,6 +7,7 @@ Dekita (できた, "I did it!") is a free website to practise Japanese verb and 
 - **Five ways to practise**: Conjugation, Meaning Quiz, Particles, JLPT Drill and Say It
 - **Thousands of Words**, from JLPT N5 to N1, with filters for level and Verb Group
 - **A reason after each answer**: the rule, with a link to its page
+- **How do I say…?**: your own English sentence in Japanese, with the reason for each part. The translator runs in your browser, so your sentence stays on your device
 - **A reference**: a Dictionary, and pages for every Form, Particle and Grammar Pattern
 
 # About
@@ -45,6 +46,7 @@ Other useful commands:
 - The quiz tells you if you're right or wrong and explains why, and a missed question comes back later until you get it right
 - End a session early any time. The score shows what to review and what you completed, and you can practise the missed questions again
 - Look things up without a quiz: `/resources` leads to the Forms, the Guides, the Particles and the Grammar Patterns, and `/dictionary` finds any Word
+- To say something of your own, open "How do I say…?" (`/how-do-i-say`, in Resources). Type an English sentence, or only a part such as "have you ever". The first sentence needs a download of 38 MB, which the browser keeps. You get a Machine Translation, which can be wrong, with its meaning part by part, its Grammar Patterns and real sentences like it. Practise on a pattern opens Say It with only that pattern
 
 # Why extend?
 
@@ -66,6 +68,7 @@ So I forked it and figured I could continue that work and learn the code base a 
 - Example sentences, and "Why" after each answer: the rule, with a link to its page
 - A Meaning Quiz, Particle Questions and JLPT Drills
 - Say It: English sentences to say in Japanese, with the grammar of each reply corrected
+- How do I say…?: a translator in the browser, with an explanation of each part of the Japanese
 - A Dictionary, and reference pages for every Form, Particle and Grammar Pattern
 - A full rewrite to React + TypeScript, with a unit-tested conjugation engine
 
@@ -80,6 +83,7 @@ Terms: see `GLOSSARY.md`. Decisions: see `docs/adr/`.
 - `content/` — the Guides (`guide/`), the Form page prose (`guide/forms/`), Grammar Patterns (`grammar/`), the highlights of Example Sentences that are set by hand (`grammar-highlights.yaml`) and Particles (`particles/`).
 - `data/` — the Word data (`words.json`), the conjugation rules (`rules.json`) and the Example Sentences (`sentences.json`), and every JMdict meaning of each Word (`jmdict-meanings.json`, for the Dictionary only). Also the sentences of the Particles (`particle-sentences.json`, `particle-questions.json`) and the JLPT Drill questions (`jlpt/<level>/`). Import it as `@/data/...`.
 - `scripts/translator-files.mjs` — fetches the translator of "How do I say…?" from Mozilla into `public/translator/<version>/` (not in git), checks each SHA-256, and skips a file that is already right. `npm run build` runs it first and stops on a wrong file. The files are pinned in `src/features/how-do-i-say/translatorFiles.json`; a new file needs a new `version` there
+- `src/features/how-do-i-say/` — the page never sends what the learner types. Its data files are the same for every sentence, and it uses the fonts of the device (`font-device`), because the site's Japanese font comes in about 120 parts by character and each request would hint at the sentence. Only the Latin letters are the site's own, in `fonts/noto-sans-jp-latin.woff2`
 - `scripts/check-words.mjs` — `npm run check-words` checks every Word against JMdict and writes `scripts/word-check-report.md`; `scripts/suru-meanings.json` holds the "to do X" meanings of the suru verbs
 - `scripts/build-words.mjs` — `npm run build-words` builds the JMdict Words (`data/jmdict-common.json`, `data/jmdict-uncommon.json`) and the meanings (`data/jmdict-meanings.json`) from the pinned JMdict, sets `common`, `sasou` (さ before そう: 申し訳なさそう) and `phrase` (no お〜になる: 風邪をひく) on the curated Words in `data/words.json`, keeps the old keys of Words that got a new key (`data/moved-words.json`, for old Dictionary links) and writes `scripts/word-build-report.md`. Never edit the JMdict files by hand; `data/words.json` holds the hand-curated Words and wins over JMdict
 - `scripts/jlpt-words.mjs` — `node scripts/jlpt-words.mjs` sorts the entries of the JLPT word lists that can be な-adjectives or する verbs: which of them are, by JMdict, IPADIC and Tatoeba. It writes `scripts/jlpt-word-report.md`, with the entries that are left out and the ones that `data/words.json` still lacks
@@ -104,3 +108,5 @@ The JLPT Levels of the Words are estimates (no official list exists since 2010).
 The Grammar Patterns are based on the grammar dataset of [OpenJLPT](https://github.com/evanclan/OpenJLPT) (`data/grammar/`), under the Creative Commons Attribution-ShareAlike 4.0 licence ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The site's changes to them are shared under the same licence.
 
 The translator of "How do I say…?" is Mozilla's open English-to-Japanese translation model with its engine, [Bergamot](https://github.com/mozilla/translations), under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The site serves both unchanged, at one pinned version (`src/features/how-do-i-say/translatorFiles.json`), and they run in the learner's browser. The source of the engine is in that repository; the files come from [Firefox](https://github.com/mozilla-firefox/firefox/tree/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator).
+
+The font is [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP), under the [SIL Open Font License 1.1](https://openfontlicense.org/). The file of its Latin letters in `src/features/how-do-i-say/fonts/` has the licence beside it.
