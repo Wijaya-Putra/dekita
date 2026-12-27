@@ -97,6 +97,12 @@ const noTransformation = (name: string) => ({ from: name, to: name, phrase: name
 
 const sayItSpec = (q: SayItQuestion): QuestionSpec => ({ id: `say-it-${sayItId(q)}-${q.pattern}`, entry: q.pattern, transformation: noTransformation('say-it'), sayIt: q })
 
+/** What the log keeps of a Say It question, for the score screen. */
+function sayItEntry({ id }: QuestionSpec, { en, ja, style, pattern, patternName }: SayItQuestion) {
+  const real = sayItText(ja)
+  return { id, question: en, givenWordHtml: escapeHtml(real), answer: [real], sayIt: { ja, style }, page: { href: `/grammar/${pattern}`, name: patternName } }
+}
+
 /** A JLPT Drill question as a session spec. */
 const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
   id: q.id,
@@ -577,8 +583,7 @@ export function useQuizEngine(search: string = window.location.search) {
     const grade = gradeSayIt(response, q, { words, rules })
     const correct = grade.result === 'correct'
     const neutral = !correct && grade.result !== 'wrong'
-    const real = sayItText(q.ja)
-    setSession(recordAnswer(session!, spec, { id: spec.id, question: q.en, givenWordHtml: escapeHtml(real), response, answer: [real], correct, neutral, grade, page: { href: `/grammar/${q.pattern}`, name: q.patternName } }))
+    setSession(recordAnswer(session!, spec, { ...sayItEntry(spec, q), response, correct, neutral, grade }))
     // The result always stays until Next, also with automatic next: it shows the real sentence.
     setFeedback({ correct, neutral, response, note: grade.note, grade, steps: sayItSteps(q, { words, rules }) })
   }
@@ -587,8 +592,7 @@ export function useQuizEngine(search: string = window.location.search) {
   function showSayItAnswer() {
     if (!session || !sayItQuestion || feedback) return
     const spec = currentSpec(session)!
-    const real = sayItText(sayItQuestion.ja)
-    setSession(recordAnswer(session, spec, { id: spec.id, question: sayItQuestion.en, givenWordHtml: escapeHtml(real), response: '', answer: [real], correct: false, shown: true, page: { href: `/grammar/${sayItQuestion.pattern}`, name: sayItQuestion.patternName } }))
+    setSession(recordAnswer(session, spec, { ...sayItEntry(spec, sayItQuestion), response: '', correct: false, shown: true }))
     setFeedback({ correct: false, shown: true, response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, { words, rules }) })
   }
 
