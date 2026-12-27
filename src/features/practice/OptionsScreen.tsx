@@ -235,7 +235,7 @@ function SayItLimit({ engine, limit }: { engine: Engine; limit: Limit }) {
         {limit.status === 'known' && (
           <p className="text-xl leading-normal font-bold md:pt-1.5">
             Only <PatternName pattern={limit.name} labelClassName="text-base font-semibold" />{' '}
-            <span className="ml-1 align-middle">
+            <span className="align-middle">
               <LevelBadge level={limit.level} />
             </span>
           </p>

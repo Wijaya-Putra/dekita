@@ -44,7 +44,7 @@ export function SessionSummary({ engine, unit, selected }: { engine: Engine; uni
     [unit, limit ? Math.min(asked, limit.count) : loading || sayIt ? asked : Math.min(asked, poolSize), true],
     ...(sayIt ? [['Words', options.sayIt.words === 'shown' ? 'Shown' : 'Hidden', false] satisfies Row] : [['Answer Style', mode === 'meaning' || mode === 'jlpt' || options.answerStyle === 'choice' ? '4 choices' : 'Typed', false] satisfies Row]),
     [...selected, true],
-    ...(limit ? [['To draw from', limit.count.toLocaleString('en'), true] satisfies Row] : sayIt ? [] : [['To draw from', loading ? 'Loading…' : poolSize.toLocaleString('en'), true] satisfies Row]),
+    ...(limit ? [['To draw from', limit.count.toLocaleString('en'), false] satisfies Row] : sayIt ? [] : [['To draw from', loading ? 'Loading…' : poolSize.toLocaleString('en'), true] satisfies Row]),
   ]
 
   return (
