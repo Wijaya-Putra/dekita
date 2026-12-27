@@ -174,6 +174,8 @@ describe('What a trial with 40 new sentences showed (issue #226)', () => {
     expect(why('また会えるのが待ちきれない。', 'きれない')).toContain('After the ます stem of a verb, きる means “to do it completely”.')
     expect(slugs('また会えるのが待ちきれない。')).toContain('kiru-kirenai')
     expect(why('書き留めておくべきだった。', '書き留めて')).toContain('書き留めて is the te-form of 書き留める.')
+    // The noun 書き留め is registered mail, so its meaning says nothing about the verb.
+    expect(part('書き留めておくべきだった。', '書き留めて').meaning).toMatch(/^to write \+ to /)
     expect(part('書き留めておくべきだった。', 'おく').meaning).toBe('to do in advance')
   })
 

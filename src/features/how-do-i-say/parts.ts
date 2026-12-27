@@ -113,18 +113,20 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
 }
 const HELPER_WORDS: WordsMap = Object.fromEntries(Object.entries(HELPERS).map(([key, { word }]) => [key, word]))
 
-/** The spellings of a verb that is made of two and that the Word list does not have, such as 書き留めて. The noun 書き留め and the two verbs prove it. */
+/** The spellings of a verb that is made of two and that the Word list does not have, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
 function addCompounds(spellings: Map<string, WordUse[]>, nouns: Map<string, Noun[]>) {
   const stemUses = (text: string) => (spellings.get(text) ?? []).filter(({ helper, forms }) => !helper && forms.some(({ kind }) => kind === 'ます stem'))
   for (const [noun, [entry]] of nouns) {
     for (let cut = 1; cut < noun.length - 1; cut++) {
-      if (!HAN.test(noun[cut]) || !stemUses(noun.slice(0, cut)).length) continue
+      if (!HAN.test(noun[cut])) continue
+      const [opening] = stemUses(noun.slice(0, cut))
+      if (!opening) continue
       for (const { key, word } of stemUses(noun.slice(cut))) {
         const stem = wordStem(spellings, noun.slice(cut), key)
         const reading = entry.readings.find((one) => stem && one.endsWith(stem))
         if (!stem || !reading) continue
         const first = { kanji: noun.slice(0, cut), kana: reading.slice(0, -stem.length) }
-        const whole: Word = { ...word, dictionary: first.kanji + word.dictionary, reading: first.kana + word.reading, word: first.kanji + word.dictionary, meaning: `${entry.meanings[0]} (as a verb)`, level: undefined }
+        const whole: Word = { ...word, dictionary: first.kanji + word.dictionary, reading: first.kana + word.reading, word: first.kanji + word.dictionary, meaning: `${opening.word.meaning} + ${word.meaning}`, level: undefined }
         for (const [spelling, uses] of [...spellings]) {
           const text = first.kanji + spelling
           const forms = uses.filter((use) => use.key === key && !use.helper).flatMap((use) => use.forms).filter(({ kind }) => !isStem(kind))
