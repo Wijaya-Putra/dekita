@@ -83,7 +83,10 @@ const REAL = 'Correct It matches the real sentence.'
 const GRAMMAR = 'Correct The grammar is correct. The other words differ from the real sentence.'
 const UNKNOWN = "We can't check this one The site does not know this way to say it. It can still be correct, so it does not count as a mistake. Compare it with the real sentence below."
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -422,6 +425,19 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(said[2]).toContain('The pattern is right, but this is polite Japanese. You used the polite past 飲みました. The question asks for casual, so it needs the past 飲んだ.')
   })
 
+  it('a mistake in the style only has a heading about the style, not about the grammar (issue #217)', () => {
+    const said = resultsOf([
+      [BIKE, 'この自転車を使ってもいい？'],
+      [STOLEN, '自転車を盗まれた'],
+      [COFFEE, '昨日は店でコーヒーを飲みました'],
+      [STOLEN, '自転車を盗みました'],
+    ])
+    expect(said[0]).toMatch(/^Wrong style: use polite Japanese/)
+    expect(said[1]).toMatch(/^Wrong style: use polite Japanese/)
+    expect(said[2]).toMatch(/^Wrong style: use casual Japanese/)
+    expect(said[3]).toMatch(/^Wrong\. Correct grammar: 盗/)
+  })
+
   it('different grammar is not a mistake, and the note names it', () => {
     const said = resultsOf([
       [BIKE, 'この自転車を使えますか'],
@@ -481,6 +497,190 @@ describe('the grammar of a Say It reply (issue #214)', () => {
   })
 })
 
+/** The cells of each row of a list on the score screen, without its header row. */
+const rows = (name: string) =>
+  within(screen.getByRole('table', { name }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [within(row).getByRole('rowheader'), ...within(row).getAllByRole('cell')])
+const headers = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('columnheader').map((h) => h.textContent)
+
+describe('the score of a Say It session (issue #217)', () => {
+  it('lists each missed sentence with the replies, what was wrong, the real sentence and its pattern', () => {
+    openSession([BIKE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    press('Show answer')
+    press('End session')
+    expect(headers('To review')).toEqual(['Question', 'Your answer', 'The real sentence', 'Learn the pattern'])
+    const [[question, mine, real, learn]] = rows('To review')
+    expect(question).toHaveTextContent('Can I use this bike? in polite Japanese')
+    expect(question).not.toHaveTextContent('自転車')
+    const replies = within(mine).getAllByRole('listitem')
+    expect(replies).toHaveLength(2)
+    expect(replies[0]).toHaveTextContent('この自転車を使うもいいですか You used the dictionary form 使う. 〜てもいい needs the te-form 使って.')
+    expect(replies[0].querySelector('mark')).toHaveTextContent(/^使う$/)
+    expect(replies[1]).toHaveTextContent(/^Answer shown$/)
+    expect(furigana(real)).toEqual(['自転車=じてんしゃ', '使=つか'])
+    expect(real.querySelector('mark')).toHaveTextContent('使(つか)ってもいい')
+    expect(within(learn).getByRole('link', { name: '〜てもいい' })).toHaveAttribute('href', '/grammar/te-mo-ii')
+  })
+
+  it('shows the neutral results apart from the correct and the missed ones, and they do not change the score', () => {
+    openSession([BIKE, STOLEN, COFFEE])
+    reply('この自転車を使えますか')
+    pressEnter()
+    reply('わからない')
+    pressEnter()
+    reply('昨日は店でコーヒーを飲む')
+    press('End session')
+    expect(screen.getByRole('main')).toHaveTextContent('0 of 1 completed, in 1 attempt')
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['To review 1', 'Not counted 2'])
+    expect(rows('To review')).toHaveLength(1)
+    expect(headers('Not counted')).toEqual(['Question', 'Your answer', 'The real sentence', 'Learn the pattern'])
+    const [[bike, different, , learn], [stolen, unknown, real]] = rows('Not counted')
+    expect(bike).toHaveTextContent('Can I use this bike?')
+    expect(different).toHaveTextContent('この自転車を使えますか Different grammar. You used the polite potential form 使えます')
+    expect(different.querySelector('mark')).toBeNull()
+    expect(within(learn).getByRole('link')).toHaveAttribute('href', '/grammar/te-mo-ii')
+    expect(stolen).toHaveTextContent('My bicycle was stolen.')
+    expect(unknown).toHaveTextContent("わからない We can't check this one. The site does not know this way to say it. It can still be correct.")
+    expect(unknown).not.toHaveTextContent('below')
+    expect(real.querySelector('mark')).toHaveTextContent('盗(ぬす)まれました')
+  })
+
+  it('a question that was wrong and then neutral counts no attempt', () => {
+    openSession([BIKE, COFFEE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    reply('この自転車を使えますか')
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('1 of 1 completed, in 1 attempt')
+    expect(within(rows('Not counted')[0][1]).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('a session with neutral results is no "Perfect run"', () => {
+    openSession([BIKE, COFFEE])
+    reply('この自転車を使えますか')
+    pressEnter()
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Session complete$/)
+    cleanup()
+    sessionStorage.clear()
+    openSession([COFFEE])
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Perfect run')
+  })
+
+  it('lists each completed sentence with its replies, the real sentence and the number of attempts', () => {
+    openSession([BIKE])
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    reply('バイクを使ってもいいですか')
+    pressEnter()
+    expect(headers('Completed')).toEqual(['Question', 'Your answer', 'The real sentence', 'Attempts'])
+    const [[question, mine, real, attempts]] = rows('Completed')
+    expect(question).toHaveTextContent('Can I use this bike? in polite Japanese')
+    const [wrong, right] = within(mine).getAllByRole('listitem')
+    expect(wrong).toHaveTextContent('You used the dictionary form 使う.')
+    expect(right).toHaveTextContent('バイクを使ってもいいですか The grammar is correct. The other words differ from the real sentence.')
+    expect(right.querySelector('mark')).toBeNull()
+    expect(real.querySelector('mark')).toHaveTextContent('使(つか)ってもいい')
+    expect(attempts).toHaveTextContent('2 attempts')
+  })
+
+  it('is a tidy page for a session from before the notes and the furigana', () => {
+    const old = (id: number, q: SayItQuestion, response: string, extra: Partial<LogEntry>) => ({ id: `say-it-${id}`, question: q.en, givenWordHtml: 'x', response, answer: ['本物の文'], correct: false, page: { href: `/grammar/${q.pattern}`, name: q.patternName }, ...extra })
+    sessionStorage.setItem('conjugationDrillScore', JSON.stringify({ ...startSession([BIKE].map(spec)), masteredCount: 1, totalQuestions: 3, log: [old(0, BIKE, 'まちがい', {}), old(1, STOLEN, 'わからない', { neutral: true }), old(2, COFFEE, 'のんだ', { correct: true })] }))
+    render(<Practice />)
+    expect(rows('To review')[0][1]).toHaveTextContent(/^Your answer まちがい$/)
+    expect(rows('Not counted')[0][1]).toHaveTextContent("わからない We can't check this one.")
+    expect(rows('Completed')[0][2]).toHaveTextContent('本物の文')
+    expect(screen.getByRole('main').textContent).not.toMatch(/undefined|null/)
+  })
+
+  it('stays after a reload, with all its lists', () => {
+    openSession([BIKE, STOLEN])
+    reply('この自転車を使えますか')
+    pressEnter()
+    reply('自転車を盗みました')
+    press('End session')
+    const before = screen.getByRole('main').textContent
+    cleanup()
+    render(<Practice />)
+    expect(screen.getByRole('main').textContent).toBe(before)
+  })
+})
+
+describe('an unfinished Say It session, and practising again (issue #217)', () => {
+  const stored = () => JSON.parse(localStorage.getItem('conjugationDrillSession')!)
+  const words = () => screen.queryByRole('list', { name: 'Words' })
+  const sayIt: SayItOptions = { off: ['N1', 'N2'], words: 'shown' }
+
+  it('goes on after a reload with its own options, whatever the setup says now', () => {
+    openSession([BIKE, STOLEN, COFFEE], {}, sayIt)
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    reply('わからない')
+    cleanup()
+    // Another tab changed the setup.
+    localStorage.setItem('conjugationDrillOptions', JSON.stringify(DEFAULT_OPTIONS))
+    render(<Practice />)
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    expect(screen.getByText('1 of 3 done')).toBeInTheDocument()
+    expect(words()).toHaveTextContent('shop')
+    expect(stored().options.sayIt).toEqual(sayIt)
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    // The wrong one comes back also after the reload.
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    reply('この自転車を使ってもいいですか')
+    pressEnter()
+    expect(screen.getByRole('main')).toHaveTextContent('2 of 2 completed, in 3 attempts')
+    press('New session')
+    expect(screen.getByRole('checkbox', { name: 'N1' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Shown' })).toBeChecked()
+  })
+
+  it('the setup offers to continue it, with the same options', () => {
+    openSession([BIKE, COFFEE], {}, sayIt)
+    reply('わからない')
+    cleanup()
+    render(<Practice search="mode=meaning" />)
+    press('Continue your quiz')
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    expect(words()).toHaveTextContent('shop')
+    expect(stored().options.sayIt).toEqual(sayIt)
+  })
+
+  it('Practise again asks only the missed questions, with the same options', () => {
+    openSession([BIKE, STOLEN, COFFEE, { ...COFFEE, en: 'Never reached.' }], {}, sayIt)
+    reply('この自転車を使うもいいですか')
+    pressEnter()
+    reply('自転車を取られました')
+    pressEnter()
+    press('Show answer')
+    press('End session')
+    expect(rows('Not counted')).toHaveLength(1)
+    press('Practise these 2 again')
+    expect(screen.getByText('0 of 2 done')).toBeInTheDocument()
+    expect(screen.getByText(BIKE.en)).toBeInTheDocument()
+    expect(words()).toHaveTextContent('bike')
+    expect(stored().options.sayIt).toEqual(sayIt)
+    reply('この自転車を使ってもいいですか')
+    pressEnter()
+    expect(screen.getByText(COFFEE.en)).toBeInTheDocument()
+    reply('昨日は店でコーヒーを飲んだ')
+    pressEnter()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Perfect run')
+    expect(rows('Completed')).toHaveLength(2)
+  })
+})
+
 const PILL: SayItQuestion = {
   ...BIKE,
   tatoeba: 4,
@@ -518,7 +718,7 @@ describe('Interchangeable Patterns in a Say It reply (issue #218)', () => {
       [PILL, 'この薬を飲まないといけない'],
     ])
     expect(said[0]).toMatch(/^Wrong.*〜ないといけない needs/)
-    expect(said[1]).toMatch(/^Wrong.*this is casual Japanese/)
+    expect(said[1]).toMatch(/^Wrong style: use polite Japanese.*this is casual Japanese/)
   })
 
   it('does not change what the site says of other replies', () => {
