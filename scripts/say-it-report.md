@@ -8,9 +8,9 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1975 | 126 |
 | N2 | 123 | 123 | 0 | 1441 | 669 |
-| N1 | 123 | 123 | 2 | 1274 | 1025 |
+| N1 | 123 | 123 | 1 | 1275 | 1026 |
 
-Main words (main-words.mjs): 20423 in 9700 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20426 in 9701 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜を禁じ得ない (9), 〜すら (9)
+- N1: 〜を禁じ得ない (9)
 
 ## N5
 
@@ -463,7 +463,6 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
 | 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
-| 〜すら | sura | 13 | 9 | 0 |
 | 〜あっての | atte-no | 0 | 0 | 10 |
 | 〜ばこそ | ba-koso | 1 | 1 | 9 |
 | 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 10 |
@@ -542,6 +541,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜をよそに | o-yoso-ni | 0 | 0 | 10 |
 | 〜始末だ | shimatsu-da | 0 | 0 | 10 |
 | 〜そばから | soba-kara | 1 | 1 | 9 |
+| 〜すら | sura | 13 | 9 | 1 |
 | ただ〜のみ | tada-nomi | 1 | 1 | 9 |
 | 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 10 |
 | 〜たりとも | tari-tomo | 6 | 1 | 9 |
