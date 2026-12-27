@@ -64,9 +64,9 @@ describe('the shipped Say It questions (issue #213)', () => {
     expect(questions.filter((q) => !passed(q, store)).map((q) => `${q.pattern} ${sayItId(q)}`)).toEqual([])
   })
 
-  it('give every N5 to N3 pattern 10 questions, with AI-written ones only where real ones are too few (issue #227)', () => {
+  it('give every N5 to N2 pattern 10 questions, with AI-written ones only where real ones are too few (issues #227 and #228)', () => {
     const of = Object.groupBy(questions, (q) => q.pattern)
-    expect(Object.values(patterns).filter((p) => ['N5', 'N4', 'N3'].includes(p.level) && !(of[p.slug]?.length >= 10)).map((p) => p.slug)).toEqual([])
+    expect(Object.values(patterns).filter((p) => ['N5', 'N4', 'N3', 'N2'].includes(p.level) && !(of[p.slug]?.length >= 10)).map((p) => p.slug)).toEqual([])
     expect(Object.values(of).filter((list) => list.length > 10 && list.some((q) => q.source === 'ai')).map(([q]) => q.pattern)).toEqual([])
   })
 

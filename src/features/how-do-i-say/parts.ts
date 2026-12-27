@@ -52,6 +52,30 @@ function stemOf(text: string, group: string): string {
 }
 const ALWAYS = /^(?:kuru|aru|iru|ii|copula)$/
 
+interface Entry {
+  key: string
+  word: Word
+  inKana: boolean
+  /** Null when the text can have the Word in any spelling: する, くる, いる. */
+  stem: string | null
+  kana: string
+  /** The stem that a verb with a kanji has before a wrong ending. */
+  verbStem: string | null
+}
+/** What a look at one sentence needs of every Word: once for all sentences, because the page reads one for each meaning that it can offer. */
+const entries = new WeakMap<WordsMap, Entry[]>()
+function entriesOf(words: WordsMap): Entry[] {
+  const known = entries.get(words)
+  if (known) return known
+  const all = Object.entries(words).map(([key, word]): Entry => {
+    const { dictionary, reading, group } = word
+    const isVerb = (group === 'godan' || group === 'ichidan') && HAN.test(dictionary[0]) && dictionary.length > 1
+    return { key, word, inKana: KANA.test(dictionary) || IN_KANA.has(reading), stem: ALWAYS.test(group) || dictionary === 'する' ? null : stemOf(dictionary, group), kana: stemOf(reading, group), verbStem: isVerb ? dictionary.slice(0, -1) : null }
+  })
+  entries.set(words, all)
+  return all
+}
+
 /** Every Form that stands in the text, by spelling. */
 export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string, WordUse[]> {
   const found = new Map<string, WordUse[]>()
@@ -80,7 +104,10 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
     }
     for (const [spelling, forms] of here) found.set(spelling, [...(found.get(spelling) ?? []), { key, word, forms, helper }])
   }
-  for (const key in words) if (!words[key].unverified) visit(key, words[key], words)
+  for (const { key, word, inKana, stem, kana } of entriesOf(words)) {
+    if (word.unverified || (stem !== null && !text.includes(stem) && !((inKana || kana.length > 1) && text.includes(kana)))) continue
+    visit(key, word, words)
+  }
   for (const key in HELPERS) visit(key, HELPERS[key].word, HELPER_WORDS, true)
   return found
 }
@@ -152,7 +179,7 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
   let at = 0
   for (const token of own) cuts.add((at += token.length))
   const spellings = formsIn(text, data.words, data.rules)
-  const verbs = Object.keys(data.words).filter((key) => ['godan', 'ichidan'].includes(data.words[key].group) && HAN.test(data.words[key].dictionary[0]) && data.words[key].dictionary.length > 1 && text.includes(data.words[key].dictionary.slice(0, -1)))
+  const verbs = entriesOf(data.words).filter(({ verbStem }) => verbStem !== null && text.includes(verbStem)).map(({ key }) => key)
   const lengths = [...new Set([...spellings.keys(), ...data.nouns.keys(), ...Object.keys(FIXED).filter((word) => text.includes(word))].map((s) => s.length))].sort((a, b) => a - b)
 
   const edges: Edge[][] = Array.from({ length: text.length + 1 }, () => [])

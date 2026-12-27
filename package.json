@@ -22,6 +22,7 @@
     "build-say-it": "node scripts/build-say-it.mjs",
     "interchangeable": "node scripts/interchangeable.mjs",
     "say-it-check": "node scripts/say-it-check.mjs",
+    "meanings-check": "node scripts/meanings-check.mjs",
     "say-it-written": "node scripts/say-it-written.mjs",
     "say-it-hints": "node scripts/say-it-hints.mjs",
     "build-nouns": "node scripts/build-nouns.mjs",
