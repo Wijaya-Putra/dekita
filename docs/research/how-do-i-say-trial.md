@@ -80,7 +80,7 @@ In 35, 36 and 37 the meanings can show the learner that something is off ("to be
 - 待ちきれない and 書き留める are known: no false warning (14, 28).
 - やめる in kana is "to stop; to quit", not "to resign" (29). 僕 is "I", not "servant".
 
-On every 100th or so of the site's real sentences (1,000 in all), a warning came up for 116 before and 113 after. These sentences are correct Japanese, so most of those warnings are false: about 1 sentence in 9 has a word that the site does not know.
+Of 1,000 of the site's real sentences, picked at even steps, 116 had a warning before and 113 after. These sentences are correct Japanese, so most of those warnings are false: about 1 sentence in 9 has a word that the site does not know.
 
 ### "should have"
 
@@ -100,7 +100,7 @@ The Japanese font of the site is split by character into 124 files (5.5 MB). The
 
 | | Font files after the page opened | Only for one of the sentences |
 |---|---|---|
-| Before | 9 for each sentence | 6 and 6 |
+| Before, in Chrome | 9 for each sentence | 6 and 6 |
 | After, in Chrome, Edge and Firefox | 0 | 0 and 0 |
 
 All other requests are the same too: the page's code, 4 data files, the list of Grammar Patterns with questions, and the 6 files of the translator.
@@ -118,6 +118,8 @@ All other requests are the same too: the page's code, 4 data files, the list of 
 | From Practise to Say It and back: the sentence is still there | yes | yes | yes | **no** |
 | A failed download, then Try again | yes | yes | yes | **no** |
 | A second visit downloads nothing | yes | yes | yes | **no** |
+
+The size check also named the progress bar at each width: its fill is wider than its box on purpose and the box hides the rest, so this is no fault.
 
 The accessibility tree has the headings, names, states and the status message, but no real screen reader read the page. On a phone, the 343 MB of memory that the translator needs is still a risk.
 
