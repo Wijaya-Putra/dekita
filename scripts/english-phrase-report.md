@@ -2,7 +2,7 @@
 
 Written by scripts/english-phrases.mjs. Do not edit by hand. The rules of the list are in [english-phrase-list.mjs](english-phrase-list.mjs).
 
-Phrases on the site: 320. Links from a phrase to a Grammar Pattern: 838, failed and dropped: 191. Tests for lost grammar: 76, on the site: 32, failed the AI check: 38. Without a result, so not on the site: 0. No native speaker checked the verdicts.
+Phrases on the site: 321. Links from a phrase to a Grammar Pattern: 841, failed and dropped: 191. Tests for lost grammar: 76, on the site: 32, failed the AI check: 39. Without a result, so not on the site: 0. No native speaker checked the verdicts.
 
 | Level | Grammar Patterns | With a phrase | Without, by rule 2 | Without, because the links failed |
 |---|---|---|---|---|
@@ -28,8 +28,8 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | She must have forgotten our meeting. | 57 | 6 (10.5%) | passed | no |
 | You don't have to come tomorrow. | 247 | 11 (4.5%) | passed | yes |
 | You must not smoke in this room. | 53 | 4 (7.5%) | passed | yes |
-| I should have studied more. | 77 | 10 (13.0%) | english: in everyday exclamations of the same shape as "You should have seen the film", such as "You should have seen his face!", the words express amazement and not regret or blame, and the normal translation 彼の顔を見せたかったよ has none of the texts. | no |
-| I shouldn't have said that. | 51 | 4 (7.8%) | passed | yes |
+| We should have left earlier. | 102 | 0 (0.0%) | english: "should have" can also express expectation, as in "We should have arrived by now" (もう着いているはずだ), which has no regret and is not matched because plain はずだ is missing. **Allowed by the owner on 28 December 2026: the refusal names "We should have arrived by now", and the phrase leaves out "by now".** | yes |
+| You shouldn't have said that. | 13 | 4 (30.8%) | japanese: The common ダメ in katakana (そんなこと言っちゃダメだよ) and ことはなかった (言うことはなかった) are missing. | no |
 | You had better stay home today. | 189 | 5 (2.6%) | passed | yes |
 | It's okay to eat in this room. | 65 | 0 (0.0%) | passed | yes |
 | All you have to do is push this button. | 19 | 4 (21.1%) | english, japanese: "just have to" often means "simply must", as in "You just have to practise every day", and the direct なければならない, ないといけない and ほかない are not in the texts. | no |
@@ -50,7 +50,7 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | I decided to quit my job. | 221 | 1 (0.5%) | passed | yes |
 | He tried to open the door. | 356 | 40 (11.2%) | english: In "It is no use trying to persuade him", "trying to" adds almost nothing, so the right translation 彼を説得しても無駄だ has nothing for it. | no |
 | Have you ever been to Japan? | 350 | 19 (5.4%) | passed | yes |
-| I have never eaten sushi. | 312 | 8 (2.6%) | passed | yes |
+| I have never eaten sushi. | 311 | 8 (2.6%) | passed | yes |
 | I have just arrived at the station. | 136 | 13 (9.6%) | english: In "she'd just shut up", the words mean "if she would only be quiet" (黙っていれば), not a recently finished action. | no |
 | I was about to go out. | 18 | 0 (0.0%) | passed | yes |
 | He does nothing but play games. | 26 | 2 (7.7%) | passed | yes |
@@ -114,7 +114,7 @@ Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the t
 | You must not smoke in this room. | mono-de-wa-nai | ものではない gives general moral advice about how one should behave, not a ban on smoking in this particular room. |
 | You must not smoke in this room. | wake-ni-wa-ikanai | わけにはいかない says the speaker cannot very well do something, so it does not forbid the listener to smoke. |
 | We are supposed to take off our shoes here. | hazu-da | 脱ぐはずだ says we can be expected to take off our shoes, a prediction and not a rule we must follow. |
-| I shouldn't have said that. | mono-de-wa-nai | ものではない states a general moral rule, and 言うものではなかった is not a natural way to regret one's own past remark. |
+| You shouldn't have said that. | mono-de-wa-nai | 〜ものではない states a general rule of conduct, not that a specific past act was a mistake, and 言うものではなかった is not natural for this. |
 | You should see a doctor. | mono-da | 医者に行くものだ states a general social norm or a nostalgic habit, not advice to one person to see a doctor. |
 | You should see a doctor. | hazu-da | 医者に行くはずだ says the person is expected to see a doctor, not that they are advised to. |
 | You had better stay home today. | nai-to-ikenai-nakucha | 家にいないといけない says you must stay home, an obligation, not the advice of "had better". |

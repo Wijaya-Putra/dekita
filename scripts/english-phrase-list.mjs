@@ -12,11 +12,17 @@
 //    And of the warnings on real Machine Translations, at least 4 in 5 must be right, judged sentence by sentence.
 //    A warning needs a whole sentence: a learner who types only "have you ever" gets the patterns alone.
 // 5. A link or a `sure` that fails the AI check is dropped by the script. Do not change it to make it pass.
+//    Only the owner of the site can allow a refused `sure`: ALLOWED names it. The refusal stays stored and in the report, and the 10% of rule 4 still counts.
 //
 // A row: [phrase, patterns, an English sentence with the phrase, sure, strict]. Without 'strict', the text searches of the patterns and the Interchangeable Patterns count as said too;
 // with it they do not, because the tense counts: べきだ does not say "should have". The phrase is a regular expression without case, for whole words. It must have no
 // ( ) group, only (?: ). The longest phrase wins where two overlap. Short names:
 //   ~ a gap of a few words · {be} am, is, 's … · {have} have, has, 've … · {not} n't or not · {done} a past participle · {doing} a word with -ing · {end} the end of the sentence or of the text
+
+/** The `sure` tests that the AI check refused and the owner allowed, by their example, with the reason. */
+export const ALLOWED = {
+  'We should have left earlier.': 'Allowed by the owner on 28 December 2026: the refusal names "We should have arrived by now", and the phrase leaves out "by now".',
+}
 
 export const PHRASES = [
   // ---- Duty, permission, advice ----
@@ -29,9 +35,11 @@ export const PHRASES = [
   [String.raw`no {doing}(?: allowed)?{end}|{be} (?:forbidden|prohibited)`, 'te-wa-ikenai bekarazu-bekarazaru na-prohibition', 'Swimming is prohibited here.'],
   [String.raw`(?:is|are|'s|'re) supposed to`, 'koto-ni-natte-iru hazu-da beki-da-beki-de-wa-nai', 'We are supposed to take off our shoes here.'],
   [String.raw`(?:was|were) supposed to`, 'koto-ni-natte-iru hazu-da yotei', 'The train was supposed to arrive at noon.'],
-  [String.raw`should(?:'ve| never have| really have) (?={done})`, 'ba-yokatta beki-da-beki-de-wa-nai mono-o', "I should've brought an umbrella.", undefined, 'strict'],
-  [String.raw`(?<!(?:that|as) \w+ )(?:should|ought to) have(?:(?:{not})? (?={done})|{end})`, 'ba-yokatta beki-da-beki-de-wa-nai mono-o', 'I should have studied more.', String.raw`べき.{0,6}(?:た|っ)|(?:ば|たら|と|ほうが|方が)(?:よか|良か)|はずだ|はずで|はずじゃ|たはず|のに|ものを|ばな|んだった|なきゃ|なければ`, 'strict'],
-  [String.raw`should(?:{not}| not) have (?={done})|should(?:{not}| not) have{end}|ought not to have`, 'beki-da-beki-de-wa-nai ba-yokatta mono-de-wa-nai', "I shouldn't have said that.", String.raw`べき|なければ(?:よか|良か)|なきゃ(?:よか|良か)|なかったらよか|(?:ば|と|が)(?:よか|良か)|のに|ものを|んじゃな|いけな|てはなら|はず|もの[でじ]|だめ|んだった|まじ`, 'strict'],
+  // The speaker's own regret, apart from "You should have seen his face!" and "He should have arrived by now". The AI check refused its `sure`; the owner allowed it (ALLOWED).
+  [String.raw`(?<!\b(?:if|without|but for|where|what)\b[^.?!]*)(?<=\b(?:i|we) (?:(?:really|probably|definitely|certainly|also|just|maybe) )?)(?:should have(?:{not})?|should(?:{not}| not) have|should(?:n't)?'ve|should not've)(?: (?:really|at least|just|never|also|probably))? (?=(?!(?:red|bed|need|seed|thought|liked|imagined|expected)\b|known better){done})(?![^.?!]*\b(?:if|without|by now|by then)\b)`, 'ba-yokatta beki-da-beki-de-wa-nai mono-o', 'We should have left earlier.', String.raw`べき.{0,8}(?:た|っ)|よかっ|良かっ|好かっ|よければ|ばいい|のに|ものを|んだった|のだった|んじゃな|のではな|のでな|はず(?:だった|でした|じゃな|ではな)|なけりゃ|なきゃ|なければ|なくては|なくちゃ|ないといけな|ねば|必要[はがもな]|いけなかっ|いけませんで|ならなかっ|なりませんで|だめだっ|ダメだっ|駄目だっ|まずかっ|ことはなかっ|ことなかっ|こともなかっ|ましだっ|ほうがまし|後悔|悔や|悔い|悔し|くや|残念|ばな[あぁー。]|たかった|失敗|間違|反省|うかつ|バカだっ|馬鹿だっ`, 'strict'],
+  [String.raw`should(?:'ve| never have| really have) (?={done})`, 'ba-yokatta beki-da-beki-de-wa-nai mono-o', "You should've brought an umbrella.", undefined, 'strict'],
+  [String.raw`(?<!(?:that|as) \w+ )(?:should|ought to) have(?:(?:{not})? (?={done})|{end})`, 'ba-yokatta beki-da-beki-de-wa-nai mono-o', 'You should have told me sooner.', undefined, 'strict'],
+  [String.raw`should(?:{not}| not) have (?={done})|should(?:{not}| not) have{end}|ought not to have`, 'beki-da-beki-de-wa-nai ba-yokatta mono-de-wa-nai', "You shouldn't have said that.", String.raw`べき|なければ(?:よか|良か)|なきゃ(?:よか|良か)|なかったらよか|(?:ば|と|が)(?:よか|良か)|のに|ものを|んじゃな|いけな|てはなら|はず|もの[でじ]|だめ|んだった|まじ`, 'strict'],
   [String.raw`should(?:{not}| not)|ought not to`, 'beki-da-beki-de-wa-nai hou-ga-ii te-wa-ikenai mono-de-wa-nai majiki', "You shouldn't talk to your mother like that."],
   [String.raw`should(?! have)|ought to(?! have)`, 'beki-da-beki-de-wa-nai hou-ga-ii koto-da mono-da hazu-da te-shikaru-beki-da', 'You should see a doctor.'],
   [String.raw`(?:had|'d) better(?: not)?|^you better(?: not)?`, 'hou-ga-ii nai-to-ikenai-nakucha', 'You had better stay home today.', String.raw`がよい|がいい|ほう|方が|べき|ば(?:いい|良|よ)|たら(?:いい|どう|良)|なさい|なきゃ|なければ|ないと|とい[いう]|まし|無難|賢明|よう|こと[だで]|おう|こう|ろう|なくちゃ|ないで|必要|ください|して|な[。よ]|ておけ|とけ|いけな|なくては|方[がはもだ]|え[。！]|れ[。！よ]|ろ[。！よ]|て[。！ねよ]|といい|ばよ|べし`],

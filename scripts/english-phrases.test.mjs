@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { makeFinder, phraseRegex } from '../src/features/how-do-i-say/phraseFinder.ts'
-import { NO_PHRASE, PHRASES } from './english-phrase-list.mjs'
+import { ALLOWED, NO_PHRASE, PHRASES } from './english-phrase-list.mjs'
 import { patternMap, rowsOf, shipped } from './english-phrases.mjs'
 import { passedPairs } from './interchangeable.mjs'
 
@@ -54,6 +54,26 @@ describe('the English phrases of the site (issue #224)', () => {
     ['He does nothing but play games', '彼はゲームをします。', false],
   ])('knows whether the Japanese of “%s” says it: %s', (english, ja, isSaid) => {
     expect(shippedFind(english).map(({ phrase }) => new RegExp(phrase.sure).test(ja))).toEqual([isSaid])
+  })
+
+  it('have a refused test only where the owner allowed it, and keep the refusal', () => {
+    expect(Object.keys(ALLOWED)).toEqual(['We should have left earlier.'])
+    const kept = Object.values(read('scripts', 'english-phrase-checks.json')).filter(({ key }) => key === 'sure “We should have left earlier.”')
+    expect(kept.some(({ faults }) => faults?.length)).toBe(true)
+  })
+
+  it.each([
+    ['I should have studied more.', 'もっと勉強すべきだ。', true],
+    ['I should have studied more.', 'もっと勉強すべきだった。', false],
+    ['I should have studied more.', 'もっと勉強すればよかった。', false],
+    ["We should've brought more water.", 'もっと水を持ってくるべきだ。', true],
+    ["We shouldn't have eaten so much.", 'そんなに食べるべきではない。', true],
+    ["We shouldn't have eaten so much.", 'そんなに食べるべきではなかった。', false],
+    ['You should have seen his face!', '彼の顔を見せたかったよ。', false],
+    ['We should have arrived by now.', 'もう着いているはずだ。', false],
+    ['He should have arrived by now.', 'もう着いているはずだ。', false],
+  ])('know if “%s” lost its past in %s', (english, ja, isLost) => {
+    expect(shippedFind(english).some(({ phrase }) => phrase.sure && !new RegExp(phrase.sure).test(ja))).toBe(isLost)
   })
 
   it('takes every way of the Interchangeable Patterns for said (issue #218)', () => {
