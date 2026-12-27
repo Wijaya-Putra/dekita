@@ -511,6 +511,19 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(steps()).toEqual([])
   })
 
+  it('takes the error of an unreadable reply away with Show answer, also on the next question (issue #220)', () => {
+    openSession([BIKE, BIKE])
+    const box = screen.getByRole('textbox', { name: 'Your sentence' })
+    fireEvent.change(box, { target: { value: 'zzz' } })
+    fireEvent.submit(box.closest('form')!)
+    expect(screen.getByText(/^Type the sentence in Japanese/)).toBeInTheDocument()
+    press('Show answer')
+    expect(screen.queryByText(/^Type the sentence in Japanese/)).not.toBeInTheDocument()
+    expect(box).not.toBeInvalid()
+    press('Next')
+    expect(screen.queryByText(/^Type the sentence in Japanese/)).not.toBeInTheDocument()
+  })
+
   it('explains a Word by itself and not as a Form of another Word, and the passive where the English has it (issue #220)', () => {
     const cases: Array<[question: SayItQuestion, steps: string[]]> = [
       [{ ...BIKE, pattern: 'naide-kudasai', patternName: '〜ないでください', style: 'polite', en: "Don't make noise.", ja: '音(おと)を【立(た)てないでください】。', words: [] }, ['立(た)てるDictionary form', '→立(た)てないでTe-form negative', '→立(た)てないでくださいTe-form negative + ください']],

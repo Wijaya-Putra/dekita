@@ -36,6 +36,8 @@ interface TypedAnswerProps {
  */
 export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', sentence, label = 'Your answer', placeholder = 'Type in romaji or kana', describedBy, silent, hint, actions, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
+  // Show answer answers without a new reply, and the field stays for the next question.
+  if (answered && inputError) setInputError(false)
   const showHint = !answered && hint?.open
 
   const convertEarlyText = useEffectEvent(() => {
