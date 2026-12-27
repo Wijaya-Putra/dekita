@@ -6,18 +6,15 @@ import { LevelBadge } from '@/components/ui/level-badge'
 import { MixedText } from '@/components/ui/mixed-text'
 import { PatternName } from '@/features/grammar/PatternName'
 import { BASIC } from './explain'
-import type { EnglishPattern, FromEnglish } from './englishHelp'
+import type { Chosen, EnglishPattern, FoundSentence, FromEnglish } from './englishHelp'
 import type { Sentence } from './sentence'
 import type { UseFromEnglish } from './useFromEnglish'
 
 const PATTERNS = 3
 
-/** The Japanese that the page shows now: the Machine Translation, or what the learner made of it. */
-const textOf = (sentence: Sentence) => sentence.read.parts.map((part) => part.text).join('')
-
-/** Grammar of the English that the Machine Translation does not have. */
-export function LostGrammar({ found, japanese, sentence }: { found: FromEnglish | null; japanese: string; sentence: Sentence | null }) {
-  const lost = found?.lostIn(sentence ? textOf(sentence) : japanese) ?? []
+/** Grammar of the English that the Japanese does not have. `japanese` is what the page shows now, with the choices of the learner. */
+export function LostGrammar({ found, japanese }: { found: FromEnglish | null; japanese: string }) {
+  const lost = found?.lostIn(japanese) ?? []
   return (
     <div aria-live="polite">
       {lost.map(({ text, patterns }) => (
@@ -37,6 +34,11 @@ export function LostGrammar({ found, japanese, sentence }: { found: FromEnglish 
   )
 }
 
+const chosenIn = ({ choices, style }: Sentence): Chosen => ({
+  words: choices.flatMap(({ value, options }) => options.find((option) => option.value === value)?.ja ?? []),
+  style: style.now,
+})
+
 /** The Grammar Patterns of the English and the real sentences. They need no translator. `sentence` is the explained Japanese, once there is one. */
 export function GrammarAndSentences({ english, from: { found, hasFailed, load }, sentence, hasJapanese }: { english: string; from: UseFromEnglish; sentence: Sentence | null; hasJapanese: boolean }) {
   if (hasFailed) {
@@ -50,11 +52,12 @@ export function GrammarAndSentences({ english, from: { found, hasFailed, load },
     )
   }
   if (!found) return null
-  const isEmpty = !found.phrases.length && !found.sentences.length
+  const sentences = found.sentencesLike(sentence ? chosenIn(sentence) : undefined)
+  const isEmpty = !found.phrases.length && !sentences.length
   return (
     <>
       {found.phrases.length > 0 && <GrammarOfEnglish english={english} found={found} sentence={sentence} />}
-      {found.sentences.length > 0 && <RealSentences sentences={found.sentences} />}
+      {sentences.length > 0 && <RealSentences sentences={sentences} />}
       {isEmpty && !hasJapanese && (
         <p className="text-17 mt-11 max-w-[68ch] leading-[1.65]">
           The site has no Grammar Pattern and no real sentence for this. Try a shorter part, such as “have to” or “even if”, or look through the{' '}
@@ -144,7 +147,7 @@ function PatternRow({ pattern: { slug, pattern, level, meaning }, Heading }: { p
   )
 }
 
-function RealSentences({ sentences }: { sentences: FromEnglish['sentences'] }) {
+function RealSentences({ sentences }: { sentences: FoundSentence[] }) {
   return (
     <section aria-labelledby="like" className="mt-11">
       <h2 id="like" className="text-xl leading-[1.4] font-extrabold">

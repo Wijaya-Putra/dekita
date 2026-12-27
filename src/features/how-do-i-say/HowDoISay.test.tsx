@@ -8,7 +8,7 @@ import type { Translator } from './translator'
 const ALL = words as unknown as WordsMap
 /** Stand-in for the site's readings: real Words, and nouns with their readings. */
 const READINGS = {
-  words: ['食べる', '好きだ', '開く', '使う', '開く(あく)', '入る', '勉強', '来る', '始める'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
+  words: ['食べる', '好きだ', '綺麗だ', '可愛い', '開く', '使う', '開く(あく)', '入る', '勉強', '来る', '始める'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
   rules,
   nouns: { 女性: ['じょせい'], 寿司: ['すし'], 家: ['いえ', 'うち'], 明日: ['あした'], 私: ['わたし'], 口: ['くち'], 人: ['ひと'], 日: ['ひ'], 中: ['なか'] },
   patterns: [
@@ -19,6 +19,7 @@ const READINGS = {
 /** Stand-in for the JMdict nouns. */
 const NOUNS = [
   [['年上'], ['としうえ'], ['older; senior']],
+  [['かなり'], ['かなり'], ['considerably; fairly; quite']],
   [['女性'], ['じょせい'], ['woman; female']],
   [['明日'], ['あした', 'あす'], ['tomorrow']],
   [['私'], ['わたし'], ['I; me']],
@@ -352,5 +353,55 @@ describe('How do I say…?: how the sentence is built (issue #222)', () => {
     await ask('b')
     expect(built()).toHaveTextContent('好きです')
     expect(built()).not.toHaveTextContent('食べた')
+  })
+})
+
+describe('How do I say…?: choose the meaning and the style (issue #223)', () => {
+  const ENGLISH = 'I like pretty older woman'
+  const group = (name: string) => screen.getByRole('radiogroup', { name })
+  const choose = (name: RegExp | string) => act(async () => fireEvent.click(screen.getByRole('radio', { name })))
+  async function open(japanese = 'かなり年上の女性が好きです。', english = ENGLISH) {
+    const { translator } = standIn({ answers: { [english]: japanese } })
+    render(<HowDoISay translator={translator} />)
+    await ask(english)
+    return translator
+  }
+
+  it('changes the sentence, its furigana and its explanation, and still says that it can be wrong', async () => {
+    const translator = await open()
+    expect(within(group('Choose the meaning of pretty')).getAllByRole('radio').map((chip) => chip.textContent)).toEqual(['綺麗な beautiful', '可愛い cute', 'かなり quite, so “much older”'])
+    expect(screen.getByRole('radio', { name: /かなり/ })).toBeChecked()
+    await choose(/綺麗な/)
+    expect(plain()).toBe('綺麗な年上の女性が好きです。')
+    expect(screen.getByRole('radio', { name: /綺麗な/ })).toBeChecked()
+    expect(furigana()[0]).toBe('綺麗=きれい')
+    expect(screen.getByRole('region', { name: 'How it is built' })).toHaveTextContent('綺麗なbeautiful')
+    expect(screen.getByRole('status')).toHaveTextContent('綺麗な年上の女性が好きです。')
+    expect(screen.getByText(/This is a machine translation and can be wrong\./)).toBeInTheDocument()
+    await choose('Casual')
+    expect(plain()).toBe('綺麗な年上の女性が好き。')
+    await choose(/可愛い/)
+    expect(plain()).toBe('可愛い年上の女性が好き。')
+    await choose('Polite')
+    await choose(/かなり/)
+    expect(plain()).toBe('かなり年上の女性が好きです。')
+    expect(translator.translate).toHaveBeenCalledTimes(1)
+  })
+
+  it('forgets the choices with the next sentence', async () => {
+    const { translator } = standIn({ answers: { [ENGLISH]: 'かなり年上の女性が好きです。', 'I eat': '食べます。' } })
+    render(<HowDoISay translator={translator} />)
+    await ask(ENGLISH)
+    await choose('Casual')
+    await ask('I eat')
+    expect(plain()).toBe('食べます。')
+    expect(screen.queryByRole('radiogroup', { name: /meaning/ })).toBeNull()
+    expect(screen.getByRole('radio', { name: 'Polite' })).toBeChecked()
+  })
+
+  it('says why it cannot change a style, with no control that does nothing', async () => {
+    await open('女性。', 'A woman')
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(result()).toHaveTextContent('Casual. The site cannot make this sentence polite, because it ends with the noun 女性 and has no verb.')
   })
 })

@@ -184,7 +184,9 @@ export function splitParts(text: string, data: SplitData, split: Splitter): Toke
         // The noun 泳ぎ, not the stem of 泳ぐ, when nothing after it needs the stem.
         const isOneOf = (kind: string) => best.every((use) => use.forms.every((form) => form.kind === kind))
         const asNoun = nouns.length && ((onlyStem && !AFTER_STEM.test(next)) || (isOneOf('く form') && /^(?:に|まで|から|の|は|が|を|で)/.test(next)))
-        add(start, spelled, (known.length ? 1 : isOwn(spelled) ? 1.45 : 1.7) + (onlyStem && !asNoun ? 0.2 : 0), asNoun ? 'noun' : 'word', { uses: best, nouns, unsure: !known.length })
+        // 彼女は|やめた, not 早めた in kana, and よう|に|なった, not 担った.
+        const takesParticle = !known.length && ((/^[はがをにでとも]/.test(spelled) && /[\p{sc=Han}\p{sc=Katakana}ー]$/u.test(before)) || /^にな/.test(spelled))
+        add(start, spelled, (known.length ? 1 : isOwn(spelled) ? 1.45 : 1.7) + (takesParticle ? 0.6 : 0) + (onlyStem && !asNoun ? 0.2 : 0), asNoun ? 'noun' : 'word', { uses: best, nouns, unsure: !known.length })
       } else if (nouns.length) {
         // One kanji beside another is more often a part of a longer word.
         const alone = spelled.length === 1 && HAN.test(spelled) && (HAN.test(before.at(-1) ?? '') || HAN.test(next[0] ?? ''))
@@ -231,6 +233,8 @@ function joinCost(before: Edge | undefined, edge: Edge): number {
   // が and を after を, or を after a verb: a cut is wrong somewhere.
   if (edge.kind === 'fixed' && /^[がを]$/.test(edge.text) && before.kind === 'fixed' && /^[がをはも]$/.test(before.text)) return 2
   if (edge.uses.some((use) => use.helper) && !before.uses.some((use) => use.forms.some((form) => isStem(form.kind) || form.kind === 'bare form')) && edge.uses.every((use) => use.helper) && !/^(?:らし|だ|で|じゃ)/.test(edge.text)) return 2
+  // 綺麗だし is だ and し: だす goes after the ます stem of a verb.
+  if (/^(?:だす|出す|合う|始める|続ける|終わる|たがる)$/.test(edge.uses[0]?.word.dictionary ?? '') && edge.uses.every((use) => use.helper) && before.uses[0]?.forms.every((form) => form.kind === 'bare form')) return 2
   // ない after a noun without a Particle: 返し|ない.
   if (before.kind === 'noun' && edge.kind === 'word' && /^な[いかけくさ]/.test(edge.text) && HIRAGANA.test(before.text.at(-1)!)) return 1
   return 0

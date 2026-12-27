@@ -19,15 +19,15 @@ const PATTERNS = [
 /** Stand-in for the files of the site. */
 const FILES: Record<string, unknown> = {
   'words.json': {
-    words: ['勉強', '食べる', '返す'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
+    words: ['勉強', '食べる', '返す', '好きだ', '綺麗だ', '可愛い'].flatMap((key) => (key in ALL ? [[key, ALL[key]]] : [])),
     rules,
-    nouns: { 本: ['ほん'], 寿司: ['すし'] },
+    nouns: { 本: ['ほん'], 寿司: ['すし'], 女性: ['じょせい'] },
     patterns: [
       { ...PATTERNS[2], match: 'なければならない' },
       { ...PATTERNS[1], match: 'べきだ' },
     ],
   },
-  'nouns.json': [[['本'], ['ほん'], ['book']]],
+  'nouns.json': [[['本'], ['ほん'], ['book']], [['年上'], ['としうえ'], ['older; senior']], [['かなり'], ['かなり'], ['considerably; fairly; quite']], [['女性'], ['じょせい'], ['woman; female']]],
   'phrases.json': {
     patterns: PATTERNS,
     phrases: [
@@ -176,6 +176,37 @@ describe('How do I say…?: real sentences like yours (issue #224)', () => {
     expect(screen.getByText(/Try a shorter part/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Grammar Patterns' })).toHaveAttribute('href', '/grammar')
     expect(japanese()).not.toHaveTextContent('You still get')
+  })
+})
+
+describe('How do I say…?: after the learner chose a meaning or a style (issue #224)', () => {
+  const choose = (name: RegExp | string) => act(async () => fireEvent.click(screen.getByRole('radio', { name })))
+  const first = () => within(real()).getAllByRole('listitem')[0]
+  const ENGLISH = 'I like pretty older woman'
+
+  it('puts real sentences with that meaning and style first, and looks again for lost grammar', async () => {
+    const [sentences, grammar] = [FILES['real-sentences.json'], FILES['phrases.json'] as { phrases: object[] }]
+    FILES['real-sentences.json'] = [
+      ['She is a pretty woman.', '彼女はかなりの【女性だ】。', 21, 'plain'],
+      ['You are a pretty woman.', 'あなたは可愛い【女性だ】。', 22, 'plain'],
+      ['She was a pretty woman.', '彼女は綺麗な【女性です】。', 23, 'plain'],
+      ['She was a pretty woman.', '彼女は綺麗な【女性だ】。', 24, 'plain'],
+    ]
+    FILES['phrases.json'] = { ...grammar, phrases: [{ en: 'I like', patterns: ['plain'], sure: '好きです' }] }
+    render(<HowDoISay translator={standIn({ [ENGLISH]: 'かなり年上の女性が好きです。' }).translator} />)
+    await ask(ENGLISH)
+    Object.assign(FILES, { 'real-sentences.json': sentences, 'phrases.json': grammar })
+    expect(first()).toHaveTextContent('かなりの女性')
+    expect(screen.queryByText(/may have lost/)).toBeNull()
+    await choose(/可愛い/)
+    expect(first()).toHaveTextContent('可愛い女性')
+    await choose(/綺麗な/)
+    expect(first()).toHaveTextContent('綺麗な女性です')
+    await choose('Casual')
+    expect(first()).toHaveTextContent('綺麗な女性だ')
+    expect(japanese()).toHaveTextContent('The Japanese may have lost “I like”')
+    await choose('Polite')
+    expect(screen.queryByText(/may have lost/)).toBeNull()
   })
 })
 
