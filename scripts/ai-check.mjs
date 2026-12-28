@@ -1,18 +1,16 @@
 // The AI check of ADR 0006 (issue #127): `npm run ai-check [-- <content files>]` checks the new or changed AI-written questions, by default in data/jlpt, stores each result in the question, drops each question that fails, and writes scripts/ai-check-report.md.
-import { execFile } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { recordQuestions } from '../src/engine/jlpt.ts'
+import { askClaude as askModel, cell, hashOf } from './ai-judge.mjs'
 import { loadJmdict } from './check-words.mjs'
 import { makeTokenizer } from './reading.mjs'
 
 /** A hash of everything in a question but its stored AI check result: a changed question needs a new check. */
 export function contentHash(question) {
   const { aiCheck: _, ...content } = question
-  return createHash('sha256').update(JSON.stringify(content)).digest('hex').slice(0, 16)
+  return hashOf(content)
 }
 
 /** True when an AI-written question has a passed AI check of its current content. */
@@ -94,19 +92,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SOLVER_MODELS = ['opus', 'sonnet', 'haiku']
 const JUDGE_MODEL = 'opus'
 
-/** Asks a new headless Claude Code session, with no tools, settings or project files, so each solver is separate and cheap. */
-export function askClaude(role, prompt, schema, solver) {
-  const args = ['-p', '--model', role === 'solver' ? SOLVER_MODELS[solver] : JUDGE_MODEL, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--system-prompt', 'You check Japanese test questions for learners. Answer only in the JSON shape you are given.']
-  return new Promise((done, reject) => {
-    // A temp folder as the working folder: no CLAUDE.md of this repo reaches the AI.
-    const child = execFile('claude', args, { cwd: tmpdir(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
-      if (error) return reject(error)
-      const out = JSON.parse(stdout)
-      if (out.is_error || !out.structured_output) return reject(new Error(`claude gave no answer: ${out.result}`))
-      done(out.structured_output)
-    })
-    child.stdin.end(prompt)
-  })
+/** Asks a new session, so each solver is separate. Only the answer: checkQuestion stores it in the content file. */
+export async function askClaude(role, prompt, schema, solver) {
+  const { usage: _, cost: __, ...answer } = await askModel(prompt, { system: 'You check Japanese test questions for learners. Answer only in the JSON shape you are given.', schema, model: role === 'solver' ? SOLVER_MODELS[solver] : JUDGE_MODEL })
+  return answer
 }
 
 /** A function that says if JMdict has a word, in kanji or in kana. */
@@ -146,7 +135,7 @@ async function main() {
   }
   if (!report.length) return console.log('No new or changed AI-written questions.')
   const line = ({ file, id, result: r }) =>
-    `| ${file} | ${id} | ${r.passed ? 'passed' : '**dropped**'} | ${r.solvers.join(', ')} | ${[!r.judge.natural && 'unnatural', !r.judge.levelRight && 'wrong level', !r.judge.explanationRight && 'wrong explanation'].filter(Boolean).join(', ') || 'ok'}: ${r.judge.reasons.replace(/\|/g, '/').replace(/\n/g, ' ')} | ${r.unknownWords.join(' ') || '–'} |`
+    `| ${file} | ${id} | ${r.passed ? 'passed' : '**dropped**'} | ${r.solvers.join(', ')} | ${[!r.judge.natural && 'unnatural', !r.judge.levelRight && 'wrong level', !r.judge.explanationRight && 'wrong explanation'].filter(Boolean).join(', ') || 'ok'}: ${cell(r.judge.reasons)} | ${r.unknownWords.join(' ') || '–'} |`
   const md = [
     '# AI check report',
     '',
