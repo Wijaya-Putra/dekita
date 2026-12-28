@@ -53,7 +53,12 @@ export const isWord = (token: Token | undefined): token is Token => token?.kind 
 export const isCopula = (token: Token | undefined) => isWord(token) && token.uses[0].word.group === 'copula'
 export const isParticle = (token: Token | undefined, text?: string) => token?.kind === 'fixed' && Boolean(token.fixed!.particle) && (text === undefined || token.text === text)
 export const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && !(isAdjective(token.uses[0]) && token.text.endsWith('で')) && has(token, (f) => f.kind === 'te-form')
-export const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
+export const isIAdjective = (group: string) => group === 'i-adjective' || group === 'ii'
+export const isAdjective = ({ word }: WordUse) => isIAdjective(word.group) || word.group === 'na-adjective'
+/** The meaning and the reason of a Particle, with its Grammar Pattern. */
+const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
+/** What a Word that takes が means, but not いる “to be”, which reads as 要る “to need”. */
+const whatTakesGa = (token: Token) => (readingOf(token) === 'いる' && token.uses[0].word.dictionary !== '要る' ? undefined : TAKES_GA[readingOf(token)])
 const isBare = (token: Token | undefined) => isWord(token) && formsOf(token).every((f) => f.kind === 'bare form')
 /** A noun, or a な-adjective that stands as one. */
 export const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|多く|とおり|通り|たち|さん)$/.test(token.text))
@@ -364,7 +369,7 @@ class Reader {
   takesGa(i: number): boolean {
     const pred = this.tokens[i + 1]
     if (!isParticle(this.tokens[i], 'が') || !isWord(pred) || !isNoun(this.tokens[i - 1])) return false
-    return Boolean(TAKES_GA[readingOf(pred)]) && !(readingOf(pred) === 'いる' && pred.uses[0].word.dictionary !== '要る')
+    return Boolean(whatTakesGa(pred))
   }
 
   /** 三日 is “three days” and “the 3rd”: one of them when the words around it or the English prove it, or else both. */
@@ -527,7 +532,7 @@ class Reader {
     // Plain Forms.
     if (isNoun(next) && next.kind !== 'unknown' && !next.fixed && form.kind === '') {
       if (group === 'na-adjective') return ''
-      if (['i-adjective', 'ii'].includes(group)) return form.past || form.negative ? `It goes straight before the noun ${next.text}.` : `${token.text} is an い-adjective, so it goes straight before a noun.`
+      if (isIAdjective(group)) return form.past || form.negative ? `It goes straight before the noun ${next.text}.` : `${token.text} is an い-adjective, so it goes straight before a noun.`
       return `A verb goes in a plain Form straight before the noun that it describes (${next.text}).`
     }
     if (isVerb && isParticle(next, 'の')) return ''
@@ -554,7 +559,6 @@ class Reader {
     const noun = before && isNoun(before) ? before.text : ''
     const pred = this.predicateAfter(i)
     const verb = pred ? baseOf(pred) : ''
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const isEnd = !next || (next.kind === 'mark' && !/[、,]/.test(next.text)) || isParticle(next, 'ね') || isParticle(next, 'よ')
     const NO_REASON = { meaning: fixed.meaning, why: '', link: { href: `/particles/${PAGES[token.text]}`, text: `${token.text} has more than one use` } }
 
@@ -572,7 +576,7 @@ class Reader {
       case 'が': {
         if (!noun && !isParticle(before)) return isPredicate(before) ? say('but', 'が after a whole sentence means “but”, or leads to the next one.', 'ga-but') : NO_REASON
         const slug = 'ga-subject'
-        if (pred && TAKES_GA[readingOf(pred)] && !(readingOf(pred) === 'いる' && pred.uses[0].word.dictionary !== '要る')) return say('subject', `The person or thing that ${TAKES_GA[readingOf(pred)]} takes が, not を.`)
+        if (pred && whatTakesGa(pred)) return say('subject', `The person or thing that ${whatTakesGa(pred)} takes が, not を.`)
         if (pred && ['ある', 'いる'].includes(readingOf(pred)) && !formsOf(pred)[0].aux) return say('subject', `が marks what there is, with ${verb}.`, 'ga-aru-ga-iru')
         if (pred && formsOf(pred).every((f) => f.aux === 'potential')) return say('subject', `With the potential ${pred.text}, が marks who can do it or what can be done.`, slug)
         if (pred && formsOf(pred).every((f) => f.aux === 'desire')) return say('subject', `With 〜たい, が marks who wants it or what is wanted.`, slug)
@@ -642,7 +646,6 @@ class Reader {
 
   ni(i: number, noun: string, pred: Token | null, none: ReturnType<Reader['particle']>): ReturnType<Reader['particle']> {
     const { tokens } = this
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const next = tokens[i + 1]
     const before = tokens[i - 1]
     if (isWord(before) && has(before, (f) => f.kind === 'zu')) return say('without ~ing', 'に after 〜ず means “without ~ing”.', 'zu-ni')
@@ -674,7 +677,6 @@ class Reader {
   }
 
   de(i: number, noun: string, pred: Token | null, none: ReturnType<Reader['particle']>): ReturnType<Reader['particle']> {
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const next = this.tokens[i + 1]
     const before = this.tokens[i - 1]
     if (!noun) return none

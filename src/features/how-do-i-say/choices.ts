@@ -1,7 +1,7 @@
 // Lets the learner choose what an English word means, and puts that meaning into the Japanese (issue #223).
 // An offer needs four proofs: the English has the word once, in a place where the meanings of meanings.ts are possible; exactly one part of the Japanese is one of these meanings; the site can build the new part in the same Form, with the Particle that it takes; and the site can read the whole new sentence, with every other part unchanged.
 import { wordForms, type WordForm } from '@/engine/wordForms'
-import { isCopula, isNoun, isParticle, isWord, type ExplainData } from './explain'
+import { isCopula, isIAdjective, isNoun, isParticle, isWord, type ExplainData } from './explain'
 import { NOT_WORDS, TIME_WORDS } from './grammarWords'
 import { CHOICES, type Choice, type Meaning } from './meanings'
 import { rank, type Token, type WordUse } from './parts'
@@ -148,19 +148,18 @@ function describes(tokens: Token[], i: number): boolean {
   const next = tokens[i + 1]
   if (tokens[i].kind === 'noun') return isParticle(next, 'の') && (isNoun(tokens[i + 2]) || describes(tokens, i + 2))
   if (!isWord(tokens[i])) return false
-  const isAttributive = tokens[i].uses.some(({ word, forms }) => (word.group === 'na-adjective' ? forms.some((f) => f.kind === 'な form') : /^(?:i-adjective|ii)$/.test(word.group) && forms.some((f) => !f.kind && !f.polite)))
+  const isAttributive = tokens[i].uses.some(({ word, forms }) => (word.group === 'na-adjective' ? forms.some((f) => f.kind === 'な form') : isIAdjective(word.group) && forms.some((f) => !f.kind && !f.polite)))
   return isAttributive && next !== undefined && ((isNoun(next) && !next.fixed) || describes(tokens, i + 1))
 }
 
 const isNa = (group: string) => group === 'na-adjective'
-const isI = (group: string) => group === 'i-adjective' || group === 'ii'
 
 /** The target Word in the Form that the old Word has in the sentence, or null. */
 function inSameForm(tokens: Token[], i: number, use: WordUse, target: Target, english: string, data: ExplainData): string | null {
   const word = data.words[target.key]
   const all = wordForms(target.key, data.words, data.rules)
   const from = use.word.group
-  if ((isNa(from) || isI(from)) !== (isNa(word.group) || isI(word.group))) return null
+  if ((isNa(from) || isIAdjective(from)) !== (isNa(word.group) || isIAdjective(word.group))) return null
   const other = isNa(from) !== isNa(word.group)
   // 受け入れられない is “cannot accept” or “is not accepted”: the English tells which.
   const can = /\b(?:can|can't|cannot|could|couldn't|able)\b/.test(english.toLowerCase()) ? use.forms.filter(({ aux }) => aux === 'potential') : []
@@ -170,9 +169,9 @@ function inSameForm(tokens: Token[], i: number, use: WordUse, target: Target, en
     let kind: string | null = form.kind
     if (other && isNa(word.group)) kind = form.kind === 'く form' ? 'に form' : form.kind === 'い-adjective stem' ? 'bare form' : form.kind || form.polite || form.negative || form.past ? form.kind : naEnding(tokens, i)
     else if (other) kind = form.kind === 'に form' ? 'く form' : form.kind === 'な form' ? '' : form.kind === 'bare form' ? (tokens[i + 1]?.uses.some(({ helper, word: { reading } }) => helper && reading === 'すぎる') ? 'い-adjective stem' : '') : form.kind
-    if (kind === null || (form.kind === 'bare form' && isI(word.group) && !plainFits(tokens[i + 1]))) return null
+    if (kind === null || (form.kind === 'bare form' && isIAdjective(word.group) && !plainFits(tokens[i + 1]))) return null
     let found = formsWith(all, { ...form, kind })
-    if (other && form.negative && form.polite) found = found.filter((f) => /ないです$|なかったです$/.test(f.kanji) === isI(word.group))
+    if (other && form.negative && form.polite) found = found.filter((f) => /ないです$|なかったです$/.test(f.kanji) === isIAdjective(word.group))
     const text = nearest(target.isInKana ? found.map((f) => ({ ...f, kanji: f.kana })) : found, tokens[i].text, 'end')
     return text && target.lead + text
   })
@@ -212,7 +211,7 @@ export function swapsFor(tokens: Token[], place: Place, meaning: Meaning, englis
     const because = /^な?(ので|のに)$/.exec(next?.text ?? '')?.[1]
     const swaps: Swap[] = [because && isNa(word.group) !== isNa(data.words[target.key].group) ? { start, end: next.end, text: text + because } : { start, end, text }]
     const { takes } = place.meaning
-    if (!isNa(word.group) && !isI(word.group)) {
+    if (!isNa(word.group) && !isIAdjective(word.group)) {
       const isPlainVoice = use.forms.every(({ aux, kind }) => !/passive|causative/.test(aux) && !/(?:sonkeigo|kenjougo)$/.test(kind))
       if (takes !== meaning.takes) {
         const at = takes && isPlainVoice ? objectParticle(tokens, from, takes) : null

@@ -1,5 +1,5 @@
 // The meaning and the style that the learner chose, put into the Machine Translation (issue #223). docs/features/say-it-and-how-do-i-say.md has the method.
-import type { ExplainData, Part } from './explain'
+import { isIAdjective, type ExplainData, type Part } from './explain'
 import { ambiguousWords, nameOf, placeOf, swapsFor, type FoundChoice, type Place } from './choices'
 import type { Meaning } from './meanings'
 import type { Token } from './parts'
@@ -46,7 +46,7 @@ export type Cut = (text: string) => { tokens: Token[]; data: ExplainData }
 const doubts = (tokens: Token[]) => tokens.filter(({ kind, unsure }) => kind === 'unknown' || kind === 'broken' || unsure).length
 
 /** An い-adjective with what only a な-adjective or a noun takes: 可愛いなので, 可愛いだ. */
-const clashes = (tokens: Token[]) => tokens.filter(({ uses, text }, i) => uses[0] && /^(?:i-adjective|ii)$/.test(uses[0].word.group) && /い$/.test(text) && /^(?:な|だ|で(?!しょう))/.test(tokens[i + 1]?.text ?? '')).length
+const clashes = (tokens: Token[]) => tokens.filter(({ uses, text }, i) => uses[0] && isIAdjective(uses[0].word.group) && /い$/.test(text) && /^(?:な|だ|で(?!しょう))/.test(tokens[i + 1]?.text ?? '')).length
 
 /** The proof that a changed sentence is right: the site can read all of it, and every other part is as before. */
 function isSound(text: string, old: Token[], swaps: Swap[], cut: Cut): boolean {
