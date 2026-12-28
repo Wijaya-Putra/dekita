@@ -4,25 +4,25 @@ Written by scripts/build-say-it.mjs. A pattern gets up to 30 questions, and each
 
 | Level | Patterns | With a question | With fewer than 10 | Questions | Of these AI-written |
 |---|---|---|---|---|---|
-| N5 | 81 | 81 | 0 | 2358 | 0 |
+| N5 | 81 | 81 | 0 | 2357 | 0 |
 | N4 | 98 | 98 | 0 | 2653 | 14 |
 | N3 | 101 | 101 | 0 | 1975 | 126 |
-| N2 | 123 | 123 | 0 | 1440 | 669 |
-| N1 | 123 | 56 | 119 | 202 | 0 |
+| N2 | 123 | 123 | 0 | 1441 | 669 |
+| N1 | 123 | 123 | 1 | 1275 | 1026 |
 
-Main words (main-words.mjs): 16947 in 8628 questions. 611 questions have none, because no meaning could be proved or the only word is the answer.
+Main words (main-words.mjs): 20426 in 9701 questions. 616 questions have none, because no meaning could be proved or the only word is the answer.
 
 Sentences that the build left out, counted once for each pattern that wanted them. A pattern with too few sentences still takes those with quotes, a second sentence or a number with a sure reading:
 
-- 837: the sentence failed the AI check
-- 576: the sentence has a number that kuromoji misreads
-- 174: the sentence is more than one sentence
-- 119: the sentence has quotes
+- 841: the sentence failed the AI check
+- 578: the sentence has a number that kuromoji misreads
+- 173: the sentence is more than one sentence
+- 121: the sentence has quotes
 - 88: the sentence has the pattern only inside another word
 - 27: the sentence mixes polite and casual
 - 22: the sentence is not suited for every learner
 - 15: the sentence has Latin letters
-- 10: the sentence has a word that kuromoji does not know
+- 11: the sentence has a word that kuromoji does not know
 - 2: the sentence has a word that kuromoji misreads
 
 ## Grammar Patterns with fewer than 10 questions
@@ -33,7 +33,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 - N4: none
 - N3: none
 - N2: none
-- N1: 〜あっての (0), 〜ばそれまでだ (0), 〜べくもない (0), 〜べくして (0), 〜だの〜だの (0), 〜が早いか (0), 〜ぐるみ (0), 〜かと思いきや (0), 〜かいもなく (0), 〜かたがた (0), 〜かたわら (0), 〜きらいがある (0), 〜きっての (0), 〜ことこの上ない (0), 〜ことなしに (0), 〜こととて (0), 〜まじき (0), 〜ものを (0), 〜んがため(に) (0), 〜ないまでも (0), 〜ないものでもない (0), 〜ないとも限らない (0), 〜ならいざしらず / 〜はいざしらず (0), 〜ならまだしも (0), 〜なり〜なり (0), 〜にあって (0), 〜にひきかえ (0), 〜にかこつけて (0), 〜にかまけて (0), 〜にもまして (0), 〜に則って (0), 〜にして (0), 〜に即して (0), 〜にとどまらず (0), 〜には当たらない (0), 〜の至り (0), 〜の極み (0), 〜を踏まえて (0), 〜をいいことに (0), 〜を限りに (0), 〜を皮切りに (0), 〜を機に (0), 〜を禁じ得ない (0), 〜をものともせず (0), 〜をもって (0), 〜をおいて (0), 〜を余儀なくされる (0), 〜をよそに (0), 〜始末だ (0), 〜たら最後 / 〜が最後 (0), 〜てはばからない (0), 〜手前 (0), 〜と相まって (0), 〜とあって (0), 〜とばかりに (0), 〜といえども (0), 〜といい〜といい (0), 〜ときたら (0), 〜とみえる / 〜とみえて (0), 〜としたところで / 〜にしたところで (0), 〜ともあろう (0), 〜ともなると / 〜ともなれば (0), 〜うえは (0), 〜ずじまい (0), 〜ずにはおかない / 〜ないではおかない (0), 〜ずにはすまない / 〜ないではすまない (0), 〜ずとも (0), 〜ばこそ (1), 〜べく (1), 〜であれ / 〜であれ〜であれ (1), 〜がてら (1), 〜いかんで / 〜いかんによらず (1), 〜じみる / 〜じみた (1), 〜かぎりだ (1), 〜めく (1), 〜もさることながら (1), 〜に至る / 〜に至って / 〜に至っては (1), 〜に難くない (1), 〜にもほどがある (1), 〜に堪える / 〜に堪えない (1), 〜に足る (1), 〜そばから (1), ただ〜のみ (1), 〜たりとも (1), 〜たる (1), 〜てもさしつかえない (1), 〜てしかるべきだ (1), 〜てやまない (1), 〜といったところだ (1), 〜とはいえ (1), 〜はおろか (1), 〜(よ)うにも〜ない (1), 〜ずくめ (1), 〜だに (2), 〜ではあるまいし (2), 〜ごとき / 〜ごとく (2), 〜なくして(は) (2), 〜ならでは (2), 〜に言わせれば (2), 〜のみならず (2), 〜とあれば (2), 〜つ〜つ (2), 〜(よ)うものなら (2), 〜ゆえ(に) (2), 〜べからず / 〜べからざる (3), 〜極まる / 〜極まりない (3), 〜までだ / 〜までのことだ (3), 〜んばかり (3), 〜なり (3), 〜ともなく / 〜ともなしに (4), 〜(よ)うが〜まいが / 〜(よ)うと〜まいと (4), 〜ながらに / 〜ながらの (5), 〜なしに(は) (5), 〜てからというもの (5), 〜といったらない (5), 〜や否や (5), 〜までもない (7), 〜まみれ (9), 〜すら (9)
+- N1: 〜を禁じ得ない (9)
 
 ## N5
 
@@ -42,8 +42,8 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | 〜後で | ato-de | 17 | 14 | 0 |
 | 〜くらい / 〜ぐらい（approximately） | kurai-gurai | 44 | 14 | 0 |
 | 〜と〜とどちらが | to-to-dochira-ga | 24 | 19 | 0 |
+| 〜という（named） | to-iu-named | 30 | 21 | 0 |
 | 〜ごろ | goro | 31 | 22 | 0 |
-| 〜という（named） | to-iu-named | 30 | 22 | 0 |
 | 〜の中で〜が一番 | no-naka-de-ga-ichiban | 37 | 23 | 0 |
 | 〜たり〜たりする | tari-tari-suru | 30 | 26 | 0 |
 | 〜か（or） | ka-or | 45 | 28 | 0 |
@@ -450,7 +450,7 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 | たとえ〜ても | tatoe-te-mo | 25 | 18 | 0 |
 | 〜つつある | tsutsu-aru | 22 | 18 | 0 |
 | 〜にもかかわらず | ni-mo-kakawarazu | 19 | 19 | 0 |
-| 〜に過ぎない | ni-suginai | 24 | 21 | 0 |
+| 〜に過ぎない | ni-suginai | 24 | 22 | 0 |
 | 〜かのようだ | ka-no-you-da | 34 | 25 | 0 |
 | 〜ずにはいられない | zu-ni-wa-irarenai | 29 | 26 | 0 |
 | 〜ざるを得ない | zaru-o-enai | 29 | 27 | 0 |
@@ -462,126 +462,126 @@ Every pattern has a text search. A pattern with 0 Tatoeba sentences has none tha
 
 | Grammar Pattern | Slug | Tatoeba sentences | Real questions | AI-written questions |
 |---|---|---|---|---|
-| 〜あっての | atte-no | 0 | 0 | 0 |
-| 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 0 |
-| 〜べくもない | beku-mo-nai | 0 | 0 | 0 |
-| 〜べくして | beku-shite | 0 | 0 | 0 |
-| 〜だの〜だの | dano-dano | 0 | 0 | 0 |
-| 〜が早いか | ga-hayai-ka | 0 | 0 | 0 |
-| 〜ぐるみ | gurumi | 0 | 0 | 0 |
-| 〜かと思いきや | ka-to-omoikiya | 0 | 0 | 0 |
-| 〜かいもなく | kai-mo-naku | 0 | 0 | 0 |
-| 〜かたがた | katagata | 0 | 0 | 0 |
-| 〜かたわら | katawara | 0 | 0 | 0 |
-| 〜きらいがある | kirai-ga-aru | 0 | 0 | 0 |
-| 〜きっての | kitte-no | 0 | 0 | 0 |
-| 〜ことこの上ない | koto-kono-ue-nai | 0 | 0 | 0 |
-| 〜ことなしに | koto-nashi-ni | 0 | 0 | 0 |
-| 〜こととて | koto-tote | 0 | 0 | 0 |
-| 〜まじき | majiki | 0 | 0 | 0 |
-| 〜ものを | mono-o | 0 | 0 | 0 |
-| 〜んがため(に) | n-ga-tame-ni | 0 | 0 | 0 |
-| 〜ないまでも | nai-made-mo | 0 | 0 | 0 |
-| 〜ないものでもない | nai-mono-de-mo-nai | 0 | 0 | 0 |
-| 〜ないとも限らない | nai-to-mo-kagiranai | 0 | 0 | 0 |
-| 〜ならいざしらず / 〜はいざしらず | nara-iza-shirazu-wa-iza-shirazu | 0 | 0 | 0 |
-| 〜ならまだしも | nara-mada-shimo | 0 | 0 | 0 |
-| 〜なり〜なり | nari-nari | 0 | 0 | 0 |
-| 〜にあって | ni-atte | 0 | 0 | 0 |
-| 〜にひきかえ | ni-hikikae | 0 | 0 | 0 |
-| 〜にかこつけて | ni-kakotsukete | 1 | 0 | 0 |
-| 〜にかまけて | ni-kamakete | 0 | 0 | 0 |
-| 〜にもまして | ni-mo-mashite | 0 | 0 | 0 |
-| 〜に則って | ni-nottotte | 0 | 0 | 0 |
-| 〜にして | ni-shite | 0 | 0 | 0 |
-| 〜に即して | ni-sokushite | 0 | 0 | 0 |
-| 〜にとどまらず | ni-todomarazu | 1 | 0 | 0 |
-| 〜には当たらない | ni-wa-ataranai | 0 | 0 | 0 |
-| 〜の至り | no-itari | 0 | 0 | 0 |
-| 〜の極み | no-kiwami | 0 | 0 | 0 |
-| 〜を踏まえて | o-fumaete | 0 | 0 | 0 |
-| 〜をいいことに | o-ii-koto-ni | 0 | 0 | 0 |
-| 〜を限りに | o-kagiri-ni | 0 | 0 | 0 |
-| 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 0 |
-| 〜を機に | o-ki-ni | 0 | 0 | 0 |
-| 〜を禁じ得ない | o-kinjienai | 0 | 0 | 0 |
-| 〜をものともせず | o-mono-tomo-sezu | 0 | 0 | 0 |
-| 〜をもって | o-motte | 0 | 0 | 0 |
-| 〜をおいて | o-oite | 0 | 0 | 0 |
-| 〜を余儀なくされる | o-yogi-naku-sareru | 0 | 0 | 0 |
-| 〜をよそに | o-yoso-ni | 0 | 0 | 0 |
-| 〜始末だ | shimatsu-da | 0 | 0 | 0 |
-| 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 0 |
-| 〜てはばからない | te-habakaranai | 0 | 0 | 0 |
-| 〜手前 | temae | 0 | 0 | 0 |
-| 〜と相まって | to-aimatte | 0 | 0 | 0 |
-| 〜とあって | to-atte | 0 | 0 | 0 |
-| 〜とばかりに | to-bakari-ni | 0 | 0 | 0 |
-| 〜といえども | to-iedomo | 0 | 0 | 0 |
-| 〜といい〜といい | to-ii-to-ii | 0 | 0 | 0 |
-| 〜ときたら | to-kitara | 0 | 0 | 0 |
-| 〜とみえる / 〜とみえて | to-mieru-to-miete | 0 | 0 | 0 |
-| 〜としたところで / 〜にしたところで | to-shita-tokoro-de-ni-shita-tokoro-de | 0 | 0 | 0 |
-| 〜ともあろう | tomo-arou | 0 | 0 | 0 |
-| 〜ともなると / 〜ともなれば | tomo-naru-to-tomo-nareba | 0 | 0 | 0 |
-| 〜うえは | ue-wa | 0 | 0 | 0 |
-| 〜ずじまい | zu-jimai | 1 | 0 | 0 |
-| 〜ずにはおかない / 〜ないではおかない | zu-ni-wa-okanai-nai-de-wa-okanai | 0 | 0 | 0 |
-| 〜ずにはすまない / 〜ないではすまない | zu-ni-wa-sumanai-nai-de-wa-sumanai | 0 | 0 | 0 |
-| 〜ずとも | zu-tomo | 0 | 0 | 0 |
-| 〜ばこそ | ba-koso | 1 | 1 | 0 |
-| 〜べく | beku | 1 | 1 | 0 |
-| 〜であれ / 〜であれ〜であれ | de-are-de-are-de-are | 1 | 1 | 0 |
-| 〜がてら | gatera | 1 | 1 | 0 |
-| 〜いかんで / 〜いかんによらず | ikan-de-ikan-ni-yorazu | 1 | 1 | 0 |
-| 〜じみる / 〜じみた | jimiru-jimita | 2 | 1 | 0 |
-| 〜かぎりだ | kagiri-da | 1 | 1 | 0 |
-| 〜めく | meku | 1 | 1 | 0 |
-| 〜もさることながら | mo-saru-koto-nagara | 1 | 1 | 0 |
-| 〜に至る / 〜に至って / 〜に至っては | ni-itaru-ni-itatte-ni-itatte-wa | 1 | 1 | 0 |
-| 〜に難くない | ni-kataku-nai | 1 | 1 | 0 |
-| 〜にもほどがある | ni-mo-hodo-ga-aru | 1 | 1 | 0 |
-| 〜に堪える / 〜に堪えない | ni-taeru-ni-taenai | 1 | 1 | 0 |
-| 〜に足る | ni-taru | 1 | 1 | 0 |
-| 〜そばから | soba-kara | 1 | 1 | 0 |
-| ただ〜のみ | tada-nomi | 1 | 1 | 0 |
-| 〜たりとも | tari-tomo | 6 | 1 | 0 |
-| 〜たる | taru | 1 | 1 | 0 |
-| 〜てもさしつかえない | te-mo-sashitsukae-nai | 1 | 1 | 0 |
-| 〜てしかるべきだ | te-shikaru-beki-da | 1 | 1 | 0 |
-| 〜てやまない | te-yamanai | 1 | 1 | 0 |
-| 〜といったところだ | to-itta-tokoro-da | 1 | 1 | 0 |
-| 〜とはいえ | to-wa-ie | 2 | 1 | 0 |
-| 〜はおろか | wa-oroka | 1 | 1 | 0 |
-| 〜(よ)うにも〜ない | you-ni-mo-nai | 1 | 1 | 0 |
-| 〜ずくめ | zukume | 1 | 1 | 0 |
-| 〜だに | dani | 2 | 2 | 0 |
-| 〜ではあるまいし | de-wa-aru-mai-shi | 3 | 2 | 0 |
-| 〜ごとき / 〜ごとく | gotoki-gotoku | 2 | 2 | 0 |
-| 〜なくして(は) | nakushite-wa | 2 | 2 | 0 |
-| 〜ならでは | nara-de-wa | 2 | 2 | 0 |
-| 〜に言わせれば | ni-iwasereba | 2 | 2 | 0 |
-| 〜のみならず | nomi-narazu | 2 | 2 | 0 |
-| 〜とあれば | to-areba | 2 | 2 | 0 |
-| 〜つ〜つ | tsu-tsu | 2 | 2 | 0 |
-| 〜(よ)うものなら | you-mono-nara | 2 | 2 | 0 |
-| 〜ゆえ(に) | yue-ni | 3 | 2 | 0 |
-| 〜べからず / 〜べからざる | bekarazu-bekarazaru | 3 | 3 | 0 |
-| 〜極まる / 〜極まりない | kiwamaru-kiwamari-nai | 3 | 3 | 0 |
-| 〜までだ / 〜までのことだ | made-da-made-no-koto-da | 3 | 3 | 0 |
-| 〜んばかり | n-bakari | 4 | 3 | 0 |
-| 〜なり | nari | 3 | 3 | 0 |
-| 〜ともなく / 〜ともなしに | to-mo-naku-to-mo-nashi-ni | 4 | 4 | 0 |
-| 〜(よ)うが〜まいが / 〜(よ)うと〜まいと | you-ga-mai-ga-you-to-mai-to | 5 | 4 | 0 |
-| 〜ながらに / 〜ながらの | nagara-ni-nagara-no | 6 | 5 | 0 |
-| 〜なしに(は) | nashi-ni-wa | 5 | 5 | 0 |
-| 〜てからというもの | te-kara-to-iu-mono | 7 | 5 | 0 |
-| 〜といったらない | to-ittara-nai | 5 | 5 | 0 |
-| 〜や否や | ya-ina-ya | 5 | 5 | 0 |
-| 〜までもない | made-mo-nai | 7 | 7 | 0 |
-| 〜まみれ | mamire | 10 | 9 | 0 |
-| 〜すら | sura | 13 | 9 | 0 |
+| 〜を禁じ得ない | o-kinjienai | 0 | 0 | 9 |
+| 〜あっての | atte-no | 0 | 0 | 10 |
+| 〜ばこそ | ba-koso | 1 | 1 | 9 |
+| 〜ばそれまでだ | ba-sore-made-da | 0 | 0 | 10 |
+| 〜べからず / 〜べからざる | bekarazu-bekarazaru | 3 | 3 | 7 |
+| 〜べくもない | beku-mo-nai | 0 | 0 | 10 |
+| 〜べくして | beku-shite | 0 | 0 | 10 |
+| 〜べく | beku | 1 | 1 | 9 |
+| 〜だに | dani | 6 | 5 | 5 |
+| 〜だの〜だの | dano-dano | 0 | 0 | 10 |
+| 〜であれ / 〜であれ〜であれ | de-are-de-are-de-are | 1 | 1 | 9 |
+| 〜ではあるまいし | de-wa-aru-mai-shi | 3 | 2 | 8 |
+| 〜が早いか | ga-hayai-ka | 0 | 0 | 10 |
+| 〜がてら | gatera | 1 | 1 | 9 |
+| 〜ごとき / 〜ごとく | gotoki-gotoku | 5 | 3 | 7 |
+| 〜ぐるみ | gurumi | 0 | 0 | 10 |
+| 〜いかんで / 〜いかんによらず | ikan-de-ikan-ni-yorazu | 1 | 1 | 9 |
+| 〜じみる / 〜じみた | jimiru-jimita | 2 | 1 | 9 |
+| 〜かと思いきや | ka-to-omoikiya | 0 | 0 | 10 |
+| 〜かぎりだ | kagiri-da | 1 | 1 | 9 |
+| 〜かいもなく | kai-mo-naku | 1 | 1 | 9 |
+| 〜かたがた | katagata | 0 | 0 | 10 |
+| 〜かたわら | katawara | 0 | 0 | 10 |
+| 〜きらいがある | kirai-ga-aru | 0 | 0 | 10 |
+| 〜きっての | kitte-no | 0 | 0 | 10 |
+| 〜極まる / 〜極まりない | kiwamaru-kiwamari-nai | 3 | 3 | 7 |
+| 〜ことこの上ない | koto-kono-ue-nai | 0 | 0 | 10 |
+| 〜ことなしに | koto-nashi-ni | 0 | 0 | 10 |
+| 〜こととて | koto-tote | 0 | 0 | 10 |
+| 〜までだ / 〜までのことだ | made-da-made-no-koto-da | 8 | 8 | 2 |
+| 〜まじき | majiki | 0 | 0 | 10 |
+| 〜まみれ | mamire | 10 | 9 | 1 |
+| 〜めく | meku | 2 | 1 | 9 |
+| 〜もさることながら | mo-saru-koto-nagara | 1 | 1 | 9 |
+| 〜ものを | mono-o | 0 | 0 | 10 |
+| 〜んばかり | n-bakari | 4 | 3 | 7 |
+| 〜んがため(に) | n-ga-tame-ni | 0 | 0 | 10 |
+| 〜ながらに / 〜ながらの | nagara-ni-nagara-no | 6 | 5 | 5 |
+| 〜ないまでも | nai-made-mo | 0 | 0 | 10 |
+| 〜ないものでもない | nai-mono-de-mo-nai | 0 | 0 | 10 |
+| 〜ないとも限らない | nai-to-mo-kagiranai | 0 | 0 | 10 |
+| 〜なくして(は) | nakushite-wa | 3 | 3 | 7 |
+| 〜ならでは | nara-de-wa | 2 | 2 | 8 |
+| 〜ならいざしらず / 〜はいざしらず | nara-iza-shirazu-wa-iza-shirazu | 0 | 0 | 10 |
+| 〜ならまだしも | nara-mada-shimo | 0 | 0 | 10 |
+| 〜なり〜なり | nari-nari | 1 | 1 | 9 |
+| 〜なり | nari | 6 | 5 | 5 |
+| 〜なしに(は) | nashi-ni-wa | 9 | 8 | 2 |
+| 〜にあって | ni-atte | 0 | 0 | 10 |
+| 〜にひきかえ | ni-hikikae | 0 | 0 | 10 |
+| 〜に至る / 〜に至って / 〜に至っては | ni-itaru-ni-itatte-ni-itatte-wa | 1 | 1 | 9 |
+| 〜に言わせれば | ni-iwasereba | 2 | 2 | 8 |
+| 〜にかこつけて | ni-kakotsukete | 1 | 0 | 10 |
+| 〜にかまけて | ni-kamakete | 0 | 0 | 10 |
+| 〜に難くない | ni-kataku-nai | 1 | 1 | 9 |
+| 〜にもほどがある | ni-mo-hodo-ga-aru | 3 | 3 | 7 |
+| 〜にもまして | ni-mo-mashite | 0 | 0 | 10 |
+| 〜に則って | ni-nottotte | 0 | 0 | 10 |
+| 〜にして | ni-shite | 2 | 1 | 9 |
+| 〜に即して | ni-sokushite | 0 | 0 | 10 |
+| 〜に堪える / 〜に堪えない | ni-taeru-ni-taenai | 3 | 2 | 8 |
+| 〜に足る | ni-taru | 1 | 1 | 9 |
+| 〜にとどまらず | ni-todomarazu | 1 | 0 | 10 |
+| 〜には当たらない | ni-wa-ataranai | 2 | 2 | 8 |
+| 〜の至り | no-itari | 0 | 0 | 10 |
+| 〜の極み | no-kiwami | 0 | 0 | 10 |
+| 〜のみならず | nomi-narazu | 2 | 2 | 8 |
+| 〜を踏まえて | o-fumaete | 0 | 0 | 10 |
+| 〜をいいことに | o-ii-koto-ni | 0 | 0 | 10 |
+| 〜を限りに | o-kagiri-ni | 0 | 0 | 10 |
+| 〜を皮切りに | o-kawakiri-ni | 0 | 0 | 10 |
+| 〜を機に | o-ki-ni | 0 | 0 | 10 |
+| 〜をものともせず | o-mono-tomo-sezu | 0 | 0 | 10 |
+| 〜をもって | o-motte | 4 | 2 | 8 |
+| 〜をおいて | o-oite | 0 | 0 | 10 |
+| 〜を余儀なくされる | o-yogi-naku-sareru | 4 | 4 | 6 |
+| 〜をよそに | o-yoso-ni | 0 | 0 | 10 |
+| 〜始末だ | shimatsu-da | 0 | 0 | 10 |
+| 〜そばから | soba-kara | 1 | 1 | 9 |
+| 〜すら | sura | 13 | 9 | 1 |
+| ただ〜のみ | tada-nomi | 1 | 1 | 9 |
+| 〜たら最後 / 〜が最後 | tara-saigo-ga-saigo | 0 | 0 | 10 |
+| 〜たりとも | tari-tomo | 6 | 1 | 9 |
+| 〜たる | taru | 1 | 1 | 9 |
+| 〜てはばからない | te-habakaranai | 0 | 0 | 10 |
+| 〜てからというもの | te-kara-to-iu-mono | 7 | 5 | 5 |
+| 〜てもさしつかえない | te-mo-sashitsukae-nai | 2 | 1 | 9 |
+| 〜てしかるべきだ | te-shikaru-beki-da | 1 | 1 | 9 |
+| 〜てやまない | te-yamanai | 1 | 1 | 9 |
+| 〜手前 | temae | 0 | 0 | 10 |
+| 〜と相まって | to-aimatte | 0 | 0 | 10 |
+| 〜とあれば | to-areba | 3 | 3 | 7 |
+| 〜とあって | to-atte | 0 | 0 | 10 |
+| 〜とばかりに | to-bakari-ni | 0 | 0 | 10 |
+| 〜といえども | to-iedomo | 0 | 0 | 10 |
+| 〜といい〜といい | to-ii-to-ii | 0 | 0 | 10 |
+| 〜といったところだ | to-itta-tokoro-da | 7 | 6 | 4 |
+| 〜といったらない | to-ittara-nai | 5 | 5 | 5 |
+| 〜ときたら | to-kitara | 0 | 0 | 10 |
+| 〜とみえる / 〜とみえて | to-mieru-to-miete | 1 | 1 | 9 |
+| 〜ともなく / 〜ともなしに | to-mo-naku-to-mo-nashi-ni | 4 | 4 | 6 |
+| 〜としたところで / 〜にしたところで | to-shita-tokoro-de-ni-shita-tokoro-de | 0 | 0 | 10 |
+| 〜とはいえ | to-wa-ie | 2 | 1 | 9 |
+| 〜ともあろう | tomo-arou | 0 | 0 | 10 |
+| 〜ともなると / 〜ともなれば | tomo-naru-to-tomo-nareba | 0 | 0 | 10 |
+| 〜つ〜つ | tsu-tsu | 2 | 2 | 8 |
+| 〜うえは | ue-wa | 0 | 0 | 10 |
+| 〜はおろか | wa-oroka | 1 | 1 | 9 |
+| 〜や否や | ya-ina-ya | 8 | 8 | 2 |
+| 〜(よ)うが〜まいが / 〜(よ)うと〜まいと | you-ga-mai-ga-you-to-mai-to | 5 | 4 | 6 |
+| 〜(よ)うものなら | you-mono-nara | 2 | 2 | 8 |
+| 〜(よ)うにも〜ない | you-ni-mo-nai | 1 | 1 | 9 |
+| 〜ゆえ(に) | yue-ni | 5 | 2 | 8 |
+| 〜ずじまい | zu-jimai | 1 | 0 | 10 |
+| 〜ずにはおかない / 〜ないではおかない | zu-ni-wa-okanai-nai-de-wa-okanai | 0 | 0 | 10 |
+| 〜ずにはすまない / 〜ないではすまない | zu-ni-wa-sumanai-nai-de-wa-sumanai | 0 | 0 | 10 |
+| 〜ずとも | zu-tomo | 0 | 0 | 10 |
+| 〜ずくめ | zukume | 2 | 1 | 9 |
 | 〜かれ〜かれ | kare-kare | 14 | 13 | 0 |
+| 〜までもない | made-mo-nai | 16 | 15 | 0 |
 | 〜なりに / 〜なりの | nari-ni-nari-no | 17 | 15 | 0 |
 | 〜(よ)うが / 〜(よ)うと | you-ga-you-to | 31 | 26 | 0 |
 | 〜とは | to-wa | 35 | 27 | 0 |
