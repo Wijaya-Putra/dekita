@@ -58,7 +58,7 @@ export function SayItReview({ label, groups, completed = false }: { label: strin
 
 /** Every reply to a question, in order; the same reply twice in a row stands there once. */
 function Replies({ attempts }: { attempts: LogEntry[] }) {
-  const replies = attempts.filter(({ response, shown }, i) => i === 0 || response !== attempts[i - 1].response || shown !== attempts[i - 1].shown)
+  const replies = attempts.filter(({ response, outcome }, i) => i === 0 || response !== attempts[i - 1].response || outcome !== attempts[i - 1].outcome)
   return (
     <ul className="space-y-2">
       {replies.map((entry, i) => (
@@ -70,15 +70,16 @@ function Replies({ attempts }: { attempts: LogEntry[] }) {
   )
 }
 
-function Reply({ entry: { response, shown, correct, neutral, grade } }: { entry: LogEntry }) {
-  if (shown) return <span className="text-ink-soft text-17 font-medium">Answer shown</span>
+function Reply({ entry: { response, outcome, grade } }: { entry: LogEntry }) {
+  if (outcome === 'shown') return <span className="text-ink-soft text-17 font-medium">Answer shown</span>
   const marked = grade?.marked
+  const neutral = outcome === 'neutral'
   const unknown = neutral && grade?.result !== 'different'
   // The note of the result says "the real sentence below", and here it stands beside the reply.
   const note = unknown ? 'The site does not know this way to say it. It can still be correct.' : grade?.note
   return (
     <>
-      <span lang="ja" className={cn('text-17', correct ? 'text-correct font-semibold' : neutral ? 'font-medium' : 'text-wrong font-medium')}>
+      <span lang="ja" className={cn('text-17', outcome === 'correct' ? 'text-correct font-semibold' : neutral ? 'font-medium' : 'text-wrong font-medium')}>
         {marked ? <MarkedAnswer start={marked.start} marked={marked.wrong} end={marked.end} tone="wrong" /> : response}
       </span>
       {note && (

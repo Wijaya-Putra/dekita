@@ -1,6 +1,6 @@
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
-import { calculateAllConjugations, currentSpec, DEFAULT_OPTIONS, isSessionComplete, MEANING, type QuestionSpec, type QuizOptions, type Rules, type SessionState, type WordsMap } from '@/engine'
+import { calculateAllConjugations, currentSpec, DEFAULT_OPTIONS, isSessionComplete, MEANING, type LogEntry, type QuestionSpec, type QuizOptions, type Rules, type SessionState, type WordsMap } from '@/engine'
 import { modeFlags, OPTIONS_STORAGE_KEY, type Mode } from './modes'
 
 const curatedWords = wordsData as unknown as WordsMap
@@ -52,6 +52,14 @@ export function loadStoredOptions(): QuizOptions {
 /** The mode of a question. The option flags can name another one: a drill of one Word ignores them. */
 export const modeOfSpec = (spec?: QuestionSpec): Mode => (spec?.sayIt ? 'say-it' : spec?.jlpt ? 'jlpt' : spec?.particle ? 'particles' : spec?.transformation.type === MEANING ? 'meaning' : 'conjugation')
 
+/** An entry that was saved before `outcome` has three fields for it. */
+type OldEntry = Omit<LogEntry, 'outcome'> & { correct: boolean; neutral?: boolean; shown?: boolean }
+function migrateEntry(entry: LogEntry | OldEntry): LogEntry {
+  if ('outcome' in entry) return entry
+  const { correct, neutral, shown, ...rest } = entry
+  return { ...rest, outcome: correct ? 'correct' : neutral ? 'neutral' : shown ? 'shown' : 'wrong' }
+}
+
 /** A saved quiz, or null when there is none or it no longer fits the data (e.g. a Form was removed). stored: the options for a quiz that was saved without its own. */
 function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | null {
   try {
@@ -66,7 +74,7 @@ function load(storage: Storage, key: string, stored: QuizOptions): SavedQuiz | n
     const fits = (spec: QuestionSpec) =>
       !isWordSpec(spec) || (!!conjugations[spec.entry][spec.transformation.from]?.forms.length && !!conjugations[spec.entry][spec.transformation.to]?.forms.length && !spec.id.endsWith('::meaning'))
     if (!session.queue.every(fits)) return null
-    return { session, words, pattern, options: options ? migrateOptions(options) : { ...stored, flags: { ...stored.flags, ...modeFlags(modeOfSpec(currentSpec(session))) } } }
+    return { session: { ...session, log: session.log.map(migrateEntry) }, words, pattern, options: options ? migrateOptions(options) : { ...stored, flags: { ...stored.flags, ...modeFlags(modeOfSpec(currentSpec(session))) } } }
   } catch {
     return null
   }

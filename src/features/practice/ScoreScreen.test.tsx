@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { groupLogByQuestion, recordAnswer, startSession } from '@/engine'
+import { DEFAULT_OPTIONS, groupLogByQuestion, recordAnswer, startSession } from '@/engine'
 import type { LogEntry, QuestionSpec, SessionState, Transformation } from '@/engine'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
+import { loadScore } from './savedQuiz'
 import savedSessions from './savedSessions.json'
 import { ScoreScreen } from './ScoreScreen'
 
@@ -22,7 +23,7 @@ function answer(session: SessionState, id: string, correct: boolean, response = 
     givenWordHtml: id,
     response,
     answer: acceptedAnswers,
-    correct,
+    outcome: correct ? 'correct' : 'wrong',
     ...extra,
   })
 }
@@ -287,9 +288,17 @@ describe('ScoreScreen: the buttons (issue #195)', () => {
 })
 
 describe('ScoreScreen: a session that was saved before the new log fields (issue #195)', () => {
-  it.each(Object.entries(savedSessions).flatMap(([mode, versions]) => Object.entries(versions).map(([version, session]) => [mode, version, session as unknown as SessionState] as const)))(
+  /** The session as the site loads it from the browser. */
+  const loaded = (session: object) => {
+    sessionStorage.setItem('conjugationDrillScore', JSON.stringify(session))
+    return loadScore(DEFAULT_OPTIONS)!.session
+  }
+  afterEach(() => sessionStorage.clear())
+
+  it.each(Object.entries(savedSessions).flatMap(([mode, versions]) => Object.entries(versions).map(([version, session]) => [mode, version, session] as const)))(
     'is a tidy page: %s, saved by %s',
-    (_mode, _version, session) => {
+    (_mode, _version, saved) => {
+      const session = loaded(saved)
       renderScore(session)
       expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 2 attempts')
       const [missedEntry, completed] = session.log
@@ -304,10 +313,10 @@ describe('ScoreScreen: a session that was saved before the new log fields (issue
   )
 
   it('keeps the underlined target of an old JLPT sentence and the blank of an old Particle sentence', () => {
-    renderScore(savedSessions.jlpt.main as unknown as SessionState)
+    renderScore(loaded(savedSessions.jlpt.main))
     expect(rows('Completed')[0][0].querySelector('u')).toHaveTextContent('結婚しよう')
     cleanup()
-    renderScore(savedSessions.particles.main as unknown as SessionState)
+    renderScore(loaded(savedSessions.particles.main))
     expect(rows('To review')[0][0]).toHaveTextContent('僕＿左利きです。')
   })
 })

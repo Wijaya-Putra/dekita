@@ -1,11 +1,12 @@
 // Makes a sentence polite or casual (issue #223). It changes only what carries the style: the end of each sentence, and what stands before が, “but”.
+import type { SayItStyle } from '@/engine'
 import type { WordForm } from '@/engine/wordForms'
 import { isCopula, isNoun, isParticle, isTe, isWord, type ExplainData } from './explain'
 import { QUESTION_WORDS } from './grammarWords'
 import type { Token } from './parts'
 import { formsOfUse, formsWith, nearest, onlyOne, wordsAt, type Swap } from './rebuild'
 
-export type Style = 'polite' | 'casual'
+export type Style = SayItStyle
 
 export interface StyleState {
   /** The style that the sentence has now; null when the site does not know its end. */

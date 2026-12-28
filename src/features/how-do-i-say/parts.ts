@@ -113,7 +113,7 @@ export function formsIn(text: string, words: WordsMap, rules: Rules): Map<string
 }
 const HELPER_WORDS: WordsMap = Object.fromEntries(Object.entries(HELPERS).map(([key, { word }]) => [key, word]))
 
-/** The spellings of a verb that is made of two and that the Word list does not have, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
+/** The spellings of a verb that is made of two and is no Word of the site, such as 書き留めて. The noun 書き留め and the two verbs prove it. The noun can mean something else (registered mail), so the meaning is that of the two verbs. */
 function addCompounds(spellings: Map<string, WordUse[]>, nouns: Map<string, Noun[]>) {
   const stemUses = (text: string) => (spellings.get(text) ?? []).filter(({ helper, forms }) => !helper && forms.some(({ kind }) => kind === 'ます stem'))
   for (const [noun, [entry]] of nouns) {
@@ -286,7 +286,8 @@ function joinCost(before: Edge | undefined, edge: Edge): number {
   if (!before) return 0
   // が and を after を, or を after a verb: a cut is wrong somewhere.
   if (edge.kind === 'fixed' && /^[がを]$/.test(edge.text) && before.kind === 'fixed' && /^[がをはも]$/.test(before.text)) return 2
-  if (edge.uses.some((use) => use.helper) && !before.uses.some((use) => use.forms.some((form) => isStem(form.kind) || form.kind === 'bare form')) && edge.uses.every((use) => use.helper) && !/^(?:らし|だ|で|じゃ)/.test(edge.text)) return 2
+  // し of ムズムズしだした is no part of its own for the site.
+  if (edge.uses.some((use) => use.helper) && before.text !== 'し' && !before.uses.some((use) => use.forms.some((form) => isStem(form.kind) || form.kind === 'bare form')) && edge.uses.every((use) => use.helper && !/^(?:らしい|だ)$/.test(use.word.dictionary))) return 2
   // 綺麗だし is だ and し: だす goes after the ます stem of a verb.
   if (/^(?:だす|出す|合う|始める|続ける|終わる|たがる)$/.test(edge.uses[0]?.word.dictionary ?? '') && edge.uses.every((use) => use.helper) && before.uses[0]?.forms.every((form) => form.kind === 'bare form')) return 2
   // ない after a noun without a Particle: 返し|ない.
@@ -297,6 +298,8 @@ function joinCost(before: Edge | undefined, edge: Edge): number {
 function fits(use: WordUse, form: WordForm, before: string, next: string): boolean {
   if (goesOn(form, next)) return false
   if (use.word.group === 'copula') return !/^(?:で|な|に|なら)$/.test(form.kanji) && before !== '' && form.kind !== 'bare form'
+  // 雨だそうだ is だ and そうだ: だ cannot stand after a volitional.
+  if (form.kind === 'volitional' && form.kana.endsWith('だそう') && /^(?:だ|です)/.test(next)) return false
   if (use.helper) return HAN.test(before.at(-1) ?? '') || /[\p{sc=Hiragana}\p{sc=Katakana}]$/u.test(before)
   // The last kana of the stem belongs to the ending: 食べ in 食べる.
   if (isStem(form.kind)) return (stemFits(form.kind, next) && next !== '') || /^[、,]/.test(next) || (form.kind === 'ます stem' && AFTER_STEM.test(next))
@@ -342,7 +345,7 @@ function nounsOf(spelled: string, nouns: Map<string, Noun[]>): Noun[] {
   return nouns.get(spelled) ?? []
 }
 
-/** A noun with する is one verb, also when the Word list does not have it: 称賛された. */
+/** A noun with する is one verb, also when it is no Word of the site: 称賛された. */
 function joinSuru(tokens: Token[]): Token[] {
   const out: Token[] = []
   for (const token of tokens) {

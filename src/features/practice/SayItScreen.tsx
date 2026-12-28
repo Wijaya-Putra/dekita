@@ -21,7 +21,7 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
   const { session, sayItQuestion: question, feedback, showHint } = engine
   /** The pattern that the learner picked in the hint, with the number of the attempt: a question that comes back has a new hint. */
   const [pick, setPick] = useState<{ attempt: number; slug: string } | null>(null)
-  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: !!feedback?.shown, proceed: engine.proceed })
+  const { topRef, askRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question, feedback, choice: feedback?.outcome === 'shown', proceed: engine.proceed })
 
   if (!session || !question) return null
   const { hint } = question
@@ -78,12 +78,12 @@ export function SayItScreen(engine: ReturnType<typeof useQuizEngine>) {
               labels={hint.map(({ name }) => name)}
               notes={hint.map(({ meaning }) => <MixedText key={meaning} text={meaning} />)}
               accepted={question.pattern}
-              feedback={picked === null ? null : { correct: picked === question.pattern, response: picked }}
+              feedback={picked === null ? null : { outcome: picked === question.pattern ? 'correct' : 'wrong', response: picked }}
               onPick={(slug) => setPick({ attempt, slug })}
             />
           </section>
         )}
-        {feedback && !feedback.shown && (
+        {feedback && feedback.outcome !== 'shown' && (
           <p className="text-ink-soft text-17 mb-3 wrap-anywhere">
             Your sentence:{' '}
             <span lang="ja" className="text-foreground text-2xl font-semibold">

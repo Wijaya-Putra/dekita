@@ -20,7 +20,7 @@ export function AnswerPicture({ question, response }: { question: QuestionData; 
         <p className="text-muted-foreground text-17">{meaning}</p>
       </div>
       <YourAnswer response={response} questionData={question} />
-      <ResultBar correct={false} accepted={<AnswerList answers={question.answerReadingHtml} />} />
+      <ResultBar outcome="wrong" accepted={<AnswerList answers={question.answerReadingHtml} />} />
       <Why picture>
         <FormSteps steps={steps} />
         <RuleText rule={rule!} picture />

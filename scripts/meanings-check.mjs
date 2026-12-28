@@ -10,17 +10,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { askJudge, checkAll, hashOf, passed } from './say-it-check.mjs'
+import { askJudge, cell, endRun, hashOf, isPassed as passed, judgeAll, readStore, writeStore } from './ai-judge.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const at = (name) => join(root, 'scripts', name)
 const readJson = (name, none) => (existsSync(at(name)) ? JSON.parse(readFileSync(at(name), 'utf8')) : none)
-const MODEL = process.env.SAY_IT_MODEL ?? 'opus'
 const SIZE = 60
 /** Sentences for each meaning: more say little more, and make the check slower. */
 const SENTENCES = 2
 
-export const readChecks = () => readJson('meaning-checks.json', {})
+export const readChecks = () => readStore(at('meaning-checks.json'))
 export const readExamples = () => readJson('meaning-examples.json', [])
 
 // ---- What is checked ----
@@ -29,6 +28,15 @@ const PLACE = ['before', 'after', 'notBefore', 'notAfter', 'not', 'notJapanese']
 const text = (regex) => regex?.source ?? ''
 /** The labels of a meaning, as the learner and the AI see them. */
 const labelOf = ({ ja, en, also = [], mistake }) => `${ja} (${en})${also.length ? `, also written ${also.join(', ')}` : ''}${mistake ? " [translator's mistake]" : ''}`
+
+/** `place` is a part of the hash: a meaning in another place of the English needs another check. */
+const itemOf = (choice, meaning, as, sentences, place) => ({
+  choice,
+  meaning,
+  sentences,
+  hash: hashOf([meaning.ja, choice.word, as, labelOf(meaning), sentences, place]),
+  key: `${choice.word} ${meaning.ja}`,
+})
 
 /**
  * One item for each meaning of the list. site: { CHOICES, ambiguousWords, read(ja, en, change) }, where read is readSentence with the data of the site.
@@ -58,27 +66,14 @@ export function itemsOf({ CHOICES, ambiguousWords, read }, examples) {
     }
   }
   return CHOICES.flatMap((choice) =>
-    choice.meanings.map((meaning) => ({
-      choice,
-      meaning,
-      // The shape of a Say It question, because checkAll stores the results by its hash. The place in the English is a part of it: another place needs another check.
-      question: {
-        tatoeba: meaning.ja,
-        pattern: choice.word,
-        style: choice.as,
-        en: labelOf(meaning),
-        ja: built.get(`${placeOf(choice)}\n${meaning.ja}`) ?? [],
-        words: [meaning.takes ?? '', ...PLACE.map((field) => text(choice[field]))],
-      },
-    })),
+    choice.meanings.map((meaning) => itemOf(choice, meaning, choice.as, built.get(`${placeOf(choice)}\n${meaning.ja}`) ?? [], [meaning.takes ?? '', ...PLACE.map((field) => text(choice[field]))])),
   )
 }
 
-export const isPassed = ({ question }, store) => question.ja.length > 0 && passed(question, store)
+export const isPassed = (item, store) => item.sentences.length > 0 && passed(item, store)
 
 // ---- The question to the AI ----
 
-const SCHEMA = { type: 'object', properties: { verdicts: { type: 'array', items: { type: 'string' } } }, required: ['verdicts'] }
 const SYSTEM = 'You are a strict native Japanese editor and lexicographer who also knows English very well. You check a list of word meanings for a Japanese learning site. Answer only in the JSON shape you are given.'
 const RULES = `A learner types an English sentence. A machine translates it. When an English word can mean several things in that sentence, the site offers each meaning, and puts the Japanese word that the learner picks into the sentence.
 Each line below is one meaning that the site offers:
@@ -94,9 +89,9 @@ A label is a hint of a few words, not a definition: it need not cover all uses. 
 
 Give one string for each line, in order, and skip none: "<number> ok", or "<number> <fault>[, <fault>]: <reason in one short English sentence>".`
 
-const lineOf = ({ choice, meaning, question }, i) => `${i + 1}. ${choice.word} = ${question.en} | ${choice.meanings.filter((one) => one !== meaning).map((one) => `${one.ja} (${one.en})`).join('; ')} | ${question.ja.join(' / ')}`
+const lineOf = ({ choice, meaning, sentences }, i) => `${i + 1}. ${choice.word} = ${labelOf(meaning)} | ${choice.meanings.filter((one) => one !== meaning).map((one) => `${one.ja} (${one.en})`).join('; ')} | ${sentences.join(' / ')}`
 const promptOf = (batch) => `${RULES}\n\n${batch.map(lineOf).join('\n')}`
-const ask = (prompt) => askJudge(prompt, { system: SYSTEM, schema: SCHEMA })
+const ask = (prompt) => askJudge(prompt, { system: SYSTEM })
 
 // ---- The run ----
 
@@ -109,28 +104,22 @@ async function loadSite() {
   return { CHOICES, ambiguousWords, read: (ja, en, change) => readSentence(ja, en, data, rows, browserSplitter, change) }
 }
 
-function writeStore(store) {
-  const rows = Object.entries(store).sort(([a, x], [b, y]) => (x.key < y.key ? -1 : x.key > y.key ? 1 : a < b ? -1 : 1))
-  writeFileSync(at('meaning-checks.json'), `{\n${rows.map(([hash, result]) => `${JSON.stringify(hash)}:${JSON.stringify(result)}`).join(',\n')}\n}\n`)
-}
-
 /** A planted meaning has the shape { word, ja, en, also?, others: [[ja, en]], sentences, fault? }. */
-const plantedItem = ({ word, others, sentences, fault, ...meaning }) => ({ choice: { word, meanings: [meaning, ...others.map(([ja, en]) => ({ ja, en }))] }, meaning, fault, question: { tatoeba: meaning.ja, pattern: word, style: 'planted', en: labelOf(meaning), ja: sentences, words: [] } })
+const plantedItem = ({ word, others, sentences, fault, ...meaning }) => ({ ...itemOf({ word, meanings: [meaning, ...others.map(([ja, en]) => ({ ja, en }))] }, meaning, 'planted', sentences, []), fault })
 
 /** The planted meanings between real ones, as many in one call as in the real run. */
 async function trial(items) {
   const planted = readJson('meaning-planted.json', []).map(plantedItem)
   const mixed = planted.flatMap((one, i) => [one, ...items.slice(i * 7, i * 7 + 2)])
   const results = {}
-  const run = await checkAll(mixed, results, { ask, by: MODEL, size: SIZE, prompt: promptOf, save: () => {} })
-  const rows = planted.map(({ question, fault }) => ({ key: `${question.pattern} ${question.tatoeba}`, planted: fault ?? null, checked: hashOf(question) in results, ...results[hashOf(question)] }))
+  const run = await judgeAll(mixed, results, { ask, size: SIZE, prompt: promptOf, save: () => {} })
+  const rows = planted.map(({ key, hash, fault }) => ({ key, planted: fault ?? null, checked: hash in results, ...results[hash] }))
   console.log(run)
   for (const row of rows) console.log(`${!row.checked ? 'NOT CHECKED' : !!row.planted === !!row.faults ? 'right' : 'WRONG'} | ${row.key} | planted: ${row.planted ?? 'good'} | ${row.faults ?? 'ok'} ${row.why ?? ''}`)
   if (!run.left) writeFileSync(at('meaning-trial.json'), JSON.stringify(rows, null, 1) + '\n')
 }
 
 function writeReport(items, store) {
-  const cell = (value) => String(value).replace(/\|/g, '/').replace(/\n/g, ' ')
   const failed = Object.values(store).filter(({ faults }) => faults).sort((a, b) => (a.key < b.key ? -1 : 1))
   const trialRows = readJson('meaning-trial.json', [])
   const planted = trialRows.filter((row) => row.planted)
@@ -154,18 +143,17 @@ async function main(args) {
   const store = readChecks()
   if (args.includes('--list')) return console.log(items.map(lineOf).join('\n'))
   if (args.includes('--trial')) return trial(items)
-  const ready = items.filter(({ question }) => question.ja.length)
+  const ready = items.filter(({ sentences }) => sentences.length)
   for (const { choice, meaning } of items.filter((item) => !ready.includes(item))) console.log(`No example offers ${choice.word} ${meaning.ja}.`)
   if (args.includes('--check')) {
     const save = (checked, all) => {
-      writeStore(store)
+      writeStore(at('meaning-checks.json'), store)
       console.log(`${checked} of ${all} checked`)
     }
-    const run = await checkAll(ready, store, { ask, by: MODEL, size: SIZE, prompt: promptOf, save })
-    console.log(`Checked ${run.checked}; ${run.left} left.${run.stopped ? ` Stopped: ${run.stopped}` : ''}`)
-    if (run.left) process.exitCode = 1
+    const run = await judgeAll(ready, store, { ask, size: SIZE, prompt: promptOf, save })
+    endRun(run)
   }
-  for (const { choice, meaning, question } of items) if (store[hashOf(question)]?.faults) console.log(`FAILED ${choice.word} ${meaning.ja}: ${store[hashOf(question)].faults}: ${store[hashOf(question)].why}`)
+  for (const { key, hash } of items) if (store[hash]?.faults) console.log(`FAILED ${key}: ${store[hash].faults}: ${store[hash].why}`)
   writeReport(items, store)
 }
 

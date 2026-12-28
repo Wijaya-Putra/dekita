@@ -304,7 +304,7 @@ describe('Show answer (issue #216)', () => {
     expect(screen.getByText(BIKE.en)).toBeInTheDocument()
     expect(input()).toHaveValue('')
     press('Show answer')
-    expect(JSON.parse(localStorage.getItem('conjugationDrillSession')!).log.map((entry: LogEntry) => [entry.correct, !!entry.shown, entry.response])).toEqual([[false, true, ''], [true, false, '昨日は店でコーヒーを飲んだ'], [false, true, '']])
+    expect(JSON.parse(localStorage.getItem('conjugationDrillSession')!).log.map((entry: LogEntry) => [entry.outcome, entry.response])).toEqual([['shown', ''], ['correct', '昨日は店でコーヒーを飲んだ'], ['shown', '']])
     press('End session')
     expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 3 attempts')
     expect(within(screen.getByRole('table', { name: 'To review' })).getByText('Answer shown')).toBeInTheDocument()
@@ -457,6 +457,70 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(said[1]).toMatch(/^Wrong style: use polite Japanese/)
     expect(said[2]).toMatch(/^Wrong style: use casual Japanese/)
     expect(said[3]).toMatch(/^Wrong\. Correct grammar: 盗/)
+  })
+
+  it('a spelling that is two Forms counts as the one that the pattern needs (issue #214)', () => {
+    const dream: SayItQuestion = { ...BIKE, pattern: 'zaru-o-enai', patternName: '〜ざるを得ない', patternMeaning: 'cannot help but', en: 'He had to give up his dream after his accident.', ja: '事故(じこ)の後(あと)、彼(かれ)は(わ)夢(ゆめ)を【諦(あきら)めざるを得(え)なかった】んです。', others: [] }
+    const said = resultsOf([
+      [dream, '事故の後、彼は夢を諦めざるを得ませんでした'],
+      [dream, 'じこのあと、かれはゆめをあきらめざるをえませんでした'],
+      [dream, '事故の後、彼は夢を諦めるざるを得ませんでした'],
+    ])
+    expect(said[0]).toBe(GRAMMAR)
+    expect(said[1]).toBe(GRAMMAR)
+    expect(said[2]).toMatch(/^Wrong\. .*You used the dictionary form 諦める\. 〜ざるを得ない needs the ない stem 諦め\./)
+  })
+
+  it('かったですか is not the か after the Target Pattern (issue #214)', () => {
+    const [said] = resultsOf([[{ ...BIKE, pattern: 'mashita', patternName: '〜ました', patternMeaning: 'did', en: 'Who came?', ja: '誰(だれ)が【来(き)ました】か？' }, '誰が来たかったですか']])
+    expect(said).toMatch(/^Different grammar /)
+  })
+
+  it('the words after the Target Pattern tell where its Form ends, and the last Word takes the Form that the pattern has (issue #214)', () => {
+    const said = resultsOf([
+      [{ ...BIKE, pattern: 'zu-ni-wa-irarenai', patternName: '〜ずにはいられない', style: 'casual', en: 'I could not refrain from smoking.', ja: '私(わたし)は(わ)煙草(たばこ)を【吸(す)わずには(わ)いられなかった】。' }, '私は煙草を吸わずにはいられませんでした'],
+      [{ ...BIKE, pattern: 'ijou-wa', patternName: '〜以上', en: 'Now that I have taken it on, I will do it to the end.', ja: '【引(ひ)き受(う)けた以上(いじょう)】、最後(さいご)までやります。' }, 'ひきうけたいじょう、さいごまでやる'],
+      [{ ...BIKE, pattern: 'ni-kanshite-ni-kansuru', patternName: '〜に関して', en: 'He complains about everything.', ja: '彼(かれ)は(わ)【何(なに)に関(かん)して】も文句(もんく)を言(い)います。' }, '彼は何に関しても文句を言う'],
+    ])
+    for (const text of said) expect(text).toMatch(/^Wrong style: .*The pattern is right/)
+  })
+
+  it('the other negation is Wrong only when no other word can turn the meaning round (issue #214)', () => {
+    const age: SayItQuestion = { ...BIKE, pattern: 'nai', patternName: '〜ない', style: 'casual', en: "He doesn't look his age.", ja: '彼(かれ)は(わ)年(とし)に【見(み)えない】。', others: ['彼(かれ)は(わ)若(わか)く見(み)える。'] }
+    const forgive: SayItQuestion = { ...BIKE, pattern: 'te-ageru', patternName: '〜てあげる', style: 'casual', en: "I'll forgive you just this once.", ja: '今回(こんかい)だけは(わ)【許(ゆる)してあげる】。', others: [] }
+    const said = resultsOf([
+      [age, '彼は年より若く見える'],
+      [forgive, '今回しか許してあげない'],
+      [age, '彼は年に見える'],
+      [age, '年に見えるよ'],
+      [age, 'かれがとしにみえる'],
+      [forgive, '今回だけは許してあげない'],
+    ])
+    expect(said.map((text) => text!.split(/[ .]/)[0])).toEqual(['Different', 'Different', 'Wrong', 'Wrong', 'Wrong', 'Wrong'])
+    expect(said[2]).toContain('You used the dictionary form 見える. This sentence needs the negative form 見えない.')
+    // あげる after a te-form is not "to raise".
+    expect(said[5]).toContain('You used the negative form あげない. This sentence needs the dictionary form あげる.')
+  })
+
+  it('another way to say the same is no lost pattern: an invitation, an active verb with its subject, a question and a spoken command (issue #214)', () => {
+    const movie: SayItQuestion = { ...BIKE, pattern: 'ni-iku', patternName: '〜に行く', style: 'casual', en: "Let's go to a movie.", ja: '映画(えいが)を【見(み)に行(い)こう】よ。', others: [] }
+    const bitten: SayItQuestion = { ...STOLEN, en: 'I was bitten by a dog.', ja: '犬(いぬ)に手(て)を【噛(か)まれました】。' }
+    const dinner: SayItQuestion = { ...STOLEN, en: 'Dinner has already been made.', ja: '夕食(ゆうしょく)は(わ)もう【作(つく)られました】。' }
+    const station: SayItQuestion = { ...BIKE, pattern: 'eru-rareru-potential', patternName: '〜える / 〜られる（potential）', en: 'How can I get to the station?', ja: 'どうやって駅(えき)に【行(い)けます】か。', others: [] }
+    const run: SayItQuestion = { ...BIKE, pattern: 'naide-kudasai', patternName: '〜ないでください', patternMeaning: "please don't (do)", en: "Please don't run here.", ja: 'ここで【走(はし)らないでください】。', others: [] }
+    const eat: SayItQuestion = { ...BIKE, pattern: 'sugiru', patternName: '〜すぎる', patternMeaning: 'too much', en: 'I ate too much.', ja: '私(わたし)は(わ)【食(た)べすぎました】。', others: [] }
+    const said = resultsOf([
+      [movie, '映画を見に行きませんか'],
+      [bitten, '犬が手を噛みました'],
+      [dinner, '夕食はもう作りました'],
+      [station, 'どうやって駅に行きますか'],
+      [run, 'ここで走らない'],
+      [eat, '私はあまりにもたくさん食べました'],
+      [movie, '映画を見に行くよ'],
+      [bitten, '犬に手を噛みました'],
+      [eat, '私は食べました'],
+    ])
+    expect(said.map((text) => text!.split(/[ .]/)[0])).toEqual(['Different', 'Different', 'Different', 'Different', 'Different', 'Different', 'Wrong', 'Wrong', 'Wrong'])
   })
 
   it('different grammar is not a mistake, and the note names it', () => {
@@ -714,11 +778,11 @@ describe('the score of a Say It session (issue #217)', () => {
     expect(attempts).toHaveTextContent('2 attempts')
   })
 
-  it('is a tidy page for a session from before the notes and the furigana', () => {
-    const old = (id: number, q: SayItQuestion, response: string, extra: Partial<LogEntry>) => ({ id: `say-it-${id}`, question: q.en, givenWordHtml: 'x', response, answer: ['本物の文'], correct: false, page: { href: `/grammar/${q.pattern}`, name: q.patternName }, ...extra })
-    sessionStorage.setItem('conjugationDrillScore', JSON.stringify({ ...startSession([BIKE].map(spec)), masteredCount: 1, totalQuestions: 3, log: [old(0, BIKE, 'まちがい', {}), old(1, STOLEN, 'わからない', { neutral: true }), old(2, COFFEE, 'のんだ', { correct: true })] }))
+  it('is a tidy page for a session from before the notes, the furigana and the one outcome of an entry', () => {
+    const old = (id: number, q: SayItQuestion, response: string, extra: { correct?: boolean; neutral?: boolean; shown?: boolean }) => ({ id: `say-it-${id}`, question: q.en, givenWordHtml: 'x', response, answer: ['本物の文'], correct: false, page: { href: `/grammar/${q.pattern}`, name: q.patternName }, ...extra })
+    sessionStorage.setItem('conjugationDrillScore', JSON.stringify({ ...startSession([BIKE].map(spec)), masteredCount: 1, totalQuestions: 3, log: [old(0, BIKE, 'まちがい', {}), old(0, BIKE, '', { shown: true }), old(1, STOLEN, 'わからない', { neutral: true }), old(2, COFFEE, 'のんだ', { correct: true })] }))
     render(<Practice />)
-    expect(rows('To review')[0][1]).toHaveTextContent(/^Your answer まちがい$/)
+    expect(rows('To review')[0][1]).toHaveTextContent(/^Your answer まちがい ?Answer shown$/)
     expect(rows('Not counted')[0][1]).toHaveTextContent("わからない We can't check this one.")
     expect(rows('Completed')[0][2]).toHaveTextContent('本物の文')
     expect(screen.getByRole('main').textContent).not.toMatch(/undefined|null/)

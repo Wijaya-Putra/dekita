@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { askClaude } from './ai-check.mjs'
+import { cell } from './ai-judge.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const posix = (path) => path.split(sep).join('/')
@@ -99,7 +100,7 @@ async function main() {
     '',
     '| Item | Problem |',
     '| --- | --- |',
-    ...problems.flatMap((i) => results.get(i.id).map((p) => `| ${i.id} | ${p.replace(/\|/g, '/').replace(/\n/g, ' ')} |`)),
+    ...problems.flatMap((i) => results.get(i.id).map((p) => `| ${i.id} | ${cell(p)} |`)),
     '',
     '## Items checked without a problem',
     '',

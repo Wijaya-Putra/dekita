@@ -10,12 +10,11 @@
 // until no question is unchecked. Do not repair a failed question by hand; correct the script that made the fault, or let it go.
 // An AI-written question (issue #227) needs more: the judge is stricter, and 3 solvers must get from the English to the pattern (say-it-solvers.mjs).
 // Before you use another model or more questions in one call, run the trial: it must find the planted faults.
-import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { askJudge, cell, EFFORT, FAULTS, hashOf as hashOfContent, isPassed, judgeAll, JUDGE_MODEL as MODEL, readStore as readResults, writeStore } from './ai-judge.mjs'
 import { readDir } from './build-grammar-sentences.mjs'
 import { interchangeableSlugs } from './interchangeable.mjs'
 import { LEVELS, readPatterns } from './jlpt-patterns.mjs'
@@ -25,33 +24,25 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const storePath = join(root, 'scripts', 'say-it-checks.json')
 const reportPath = join(root, 'scripts', 'say-it-check-report.md')
 const samplePath = join(root, 'scripts', 'say-it-sample.json')
-const MODEL = process.env.SAY_IT_MODEL ?? 'opus'
-const EFFORT = process.env.SAY_IT_EFFORT ?? 'low'
 /** 1, 40 and 120 questions in one call found the same planted faults (24 of 24) and refused the same good ones. */
 const SIZE = 60
-const AT_ONCE = 3
 const SAMPLE = 70
 
 // ---- The stored results ----
 
 /** What the AI sees of a question. The other translations are not in it: they only accept a reply, and the learner never sees them. */
-export const hashOf = ({ tatoeba, id, pattern, style, en, ja, words }) => createHash('sha256').update(JSON.stringify([tatoeba ?? id, pattern, style, en, ja, words])).digest('hex').slice(0, 16)
+export const hashOf = ({ tatoeba, id, pattern, style, en, ja, words }) => hashOfContent([tatoeba ?? id, pattern, style, en, ja, words])
 /** The Tatoeba ID, or the ID of an AI-written question. */
 const idOf = (q) => String(q.tatoeba ?? q.id)
 const keyOf = (q) => `${q.pattern} ${idOf(q)}`
 const isWritten = (q) => q.source === 'ai'
 
 /** { [hash]: { key, by, faults?, why?, solvers? } }; solvers: the models that solved an AI-written question. */
-export const readStore = () => (existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) : {})
-function saveStore(store) {
-  const rows = Object.entries(store).sort(([a, x], [b, y]) => (x.key < y.key ? -1 : x.key > y.key ? 1 : a < b ? -1 : 1))
-  // One result per line: a readable diff.
-  writeFileSync(storePath, `{\n${rows.map(([hash, result]) => `${JSON.stringify(hash)}:${JSON.stringify(result)}`).join(',\n')}\n}\n`)
-}
+export const readStore = () => readResults(storePath)
 
 export function passed(q, store) {
-  const result = store[hashOf(q)]
-  return !!result && !result.faults && (!isWritten(q) || SOLVERS.every((model) => result.solvers?.includes(model)))
+  const hash = hashOf(q)
+  return isPassed({ hash }, store) && (!isWritten(q) || SOLVERS.every((model) => store[hash].solvers?.includes(model)))
 }
 
 /** Faults of the sentence itself: no script can mend them. */
@@ -77,8 +68,6 @@ export function dropByReader(items, store, [pattern, id, fault, why]) {
 
 // ---- The question to the AI ----
 
-export const FAULTS = ['japanese', 'english', 'reading', 'pattern', 'style', 'words', 'unsuitable', 'level']
-const SCHEMA = { type: 'object', properties: { verdicts: { type: 'array', items: { type: 'string' } } }, required: ['verdicts'] }
 const SYSTEM = 'You are a strict native Japanese editor who also knows English and JLPT grammar. You check practice questions for a Japanese learning site. Answer only in the JSON shape you are given.'
 const RULES = `In each question below, a learner sees the English, the style and the grammar pattern's level, and types the Japanese. The site then shows the Japanese with its readings.
 Each question has this shape:
@@ -107,62 +96,9 @@ const WRITTEN_RULES = `An AI wrote all of these sentences to practise the patter
 /** The judge's question for AI-written sentences. */
 export const writtenPrompt = (batch) => promptOf(batch).replace('Report only real faults', `${WRITTEN_RULES}\nReport only real faults`)
 
-/** "3 english, words: The reason." → [3, { faults, why }]; "3 ok" → [3, {}]; null when it cannot be read. */
-function readVerdict(text) {
-  const [, n, ok, faults, why] = /^(\d+)\.? (?:(ok)\.?|([a-z, ]+): ?(.*))$/s.exec(text.trim()) ?? []
-  if (ok) return [Number(n), {}]
-  const names = faults?.split(',').map((f) => f.trim())
-  return names?.every((f) => FAULTS.includes(f)) ? [Number(n), { faults: names, why }] : null
-}
-
-export class UsageLimit extends Error {}
-
-/** Asks a new headless Claude Code session without tools, settings or project files, as in ai-check.mjs. */
-export function askJudge(prompt, { system = SYSTEM, schema = SCHEMA, model = MODEL } = {}) {
-  const args = ['-p', '--model', model, '--effort', EFFORT, '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--system-prompt', system]
-  return new Promise((done, reject) => {
-    const child = execFile('claude', args, { cwd: tmpdir(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
-      let out
-      try {
-        out = JSON.parse(stdout)
-      } catch {
-        return reject(error ?? new Error(`claude gave no JSON: ${stdout.slice(0, 200)}`))
-      }
-      if (error || out.is_error || !out.structured_output) return reject(new (/limit/i.test(String(out.result)) ? UsageLimit : Error)(`claude gave no answer: ${out.result ?? error?.message}`))
-      done({ ...out.structured_output, usage: out.usage, cost: out.total_cost_usd })
-    })
-    child.stdin.end(prompt)
-  })
-}
-
-/**
- * Checks the items { question, pattern } without a stored result, `size` in one call and `atOnce` calls at the same time, and saves after each call.
- * Any failed call stops the run: the results so far stay, and nothing is asked again. Returns { checked, left, stopped }.
- */
-export async function checkAll(items, store, { ask, by, size = SIZE, atOnce = AT_ONCE, prompt = promptOf, save }) {
-  const open = items.filter(({ question }) => !store[hashOf(question)])
-  const queue = Array.from({ length: Math.ceil(open.length / size) }, (_, i) => open.slice(i * size, (i + 1) * size))
-  let checked = 0
-  let stopped = null
-  const work = async () => {
-    for (let batch; !stopped && (batch = queue.shift()); ) {
-      try {
-        const { verdicts } = await ask(prompt(batch))
-        for (const verdict of verdicts.map(readVerdict)) {
-          const question = verdict && batch[verdict[0] - 1]?.question
-          if (!question || store[hashOf(question)]) continue
-          store[hashOf(question)] = { key: keyOf(question), by, ...verdict[1] }
-          checked++
-        }
-        save(checked, open.length)
-      } catch (error) {
-        stopped = error.message
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: atOnce }, work))
-  return { checked, left: open.length - checked, stopped }
-}
+/** Checks the items { question, pattern } without a stored result: see judgeAll. */
+export const checkAll = (items, store, options) =>
+  judgeAll(items.map((item) => ({ ...item, hash: hashOf(item.question), key: keyOf(item.question) })), store, { size: SIZE, prompt: promptOf, ...options })
 
 // ---- The sample, and what it decides ----
 
@@ -240,7 +176,7 @@ async function trial(size, written) {
   let cost = 0
   let tokens = 0
   const ask = async (prompt) => {
-    const answer = await askJudge(prompt)
+    const answer = await askJudge(prompt, { system: SYSTEM })
     cost += answer.cost
     tokens += answer.usage.output_tokens
     return answer
@@ -282,7 +218,6 @@ function writtenReport(items, store) {
 }
 
 function writeReport(items, store) {
-  const cell = (text) => String(text).replace(/\|/g, '/').replace(/\n/g, ' ')
   const results = Object.values(store)
   const failed = results.filter((r) => r.faults).sort((a, b) => (a.key < b.key ? -1 : 1))
   const open = items.filter(({ question }) => !store[hashOf(question)])
@@ -320,17 +255,17 @@ async function main(args) {
   const store = readStore()
   if (args.includes('--drop')) {
     dropByReader(items, store, args.slice(args.indexOf('--drop') + 1))
-    saveStore(store)
+    writeStore(storePath, store)
   } else if (!args.includes('--report')) {
     const chosen = args.includes('--sample') ? pickSample(items, SAMPLE) : items
     let cost = 0
     const ask = async (prompt) => {
-      const answer = await askJudge(prompt)
+      const answer = await askJudge(prompt, { system: SYSTEM })
       cost += answer.cost
       return answer
     }
     const save = (checked, all) => {
-      saveStore(store)
+      writeStore(storePath, store)
       console.log(`${checked} of ${all} checked, $${cost.toFixed(2)}`)
     }
     const say = (what, n, { left, stopped }) => console.log(`${what} ${n}; ${left} left.${stopped ? ` Stopped: ${stopped}` : ''}`)
@@ -340,7 +275,7 @@ async function main(args) {
     if (written.length && !run.stopped) {
       const judged = await checkAll(written, store, { ask, by: MODEL, prompt: writtenPrompt, save })
       say('AI-written: judged', judged.checked, judged)
-      const solved = judged.stopped ? { asked: 0, left: written.length, stopped: null } : await solveAll(withChoices(written), store, { ask: askSolver, save: () => saveStore(store) })
+      const solved = judged.stopped ? { asked: 0, left: written.length, stopped: null } : await solveAll(withChoices(written), store, { ask: askSolver, save: () => writeStore(storePath, store) })
       say(`AI-written ($${solverCost.toFixed(2)}): asked the solvers about`, solved.asked, solved)
       run.left += judged.left + solved.left
     }

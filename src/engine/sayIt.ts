@@ -251,7 +251,7 @@ const otherStyle = (style: SayItStyle): SayItStyle => (style === 'polite' ? 'cas
 
 /**
  * Compares a reply with the known translations and the Target Pattern. It never says that Japanese it does not know is wrong.
- * shortcut: a mistake outside the Target Pattern passes as "other words"; the note sends the learner to the real sentence.
+ * shortcut: a mistake outside the Target Pattern passes as "other words"; the note sends the learner to the real sentence. Check the other words when learners take such a reply for a right one.
  */
 export function checkSayIt(response: string, { ja, others, style }: Pick<SayItQuestion, 'ja' | 'others' | 'style'>): SayItResult {
   const reply = plain(response)

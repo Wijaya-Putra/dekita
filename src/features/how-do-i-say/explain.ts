@@ -53,7 +53,12 @@ export const isWord = (token: Token | undefined): token is Token => token?.kind 
 export const isCopula = (token: Token | undefined) => isWord(token) && token.uses[0].word.group === 'copula'
 export const isParticle = (token: Token | undefined, text?: string) => token?.kind === 'fixed' && Boolean(token.fixed!.particle) && (text === undefined || token.text === text)
 export const isTe = (token: Token | undefined) => isWord(token) && !isCopula(token) && !(isAdjective(token.uses[0]) && token.text.endsWith('で')) && has(token, (f) => f.kind === 'te-form')
-export const isAdjective = ({ word }: WordUse) => ['i-adjective', 'ii', 'na-adjective'].includes(word.group)
+export const isIAdjective = (group: string) => group === 'i-adjective' || group === 'ii'
+export const isAdjective = ({ word }: WordUse) => isIAdjective(word.group) || word.group === 'na-adjective'
+/** The meaning and the reason of a Particle, with its Grammar Pattern. */
+const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
+/** What a Word that takes が means, but not いる “to be”, which reads as 要る “to need”. */
+const whatTakesGa = (token: Token) => (readingOf(token) === 'いる' && token.uses[0].word.dictionary !== '要る' ? undefined : TAKES_GA[readingOf(token)])
 const isBare = (token: Token | undefined) => isWord(token) && formsOf(token).every((f) => f.kind === 'bare form')
 /** A noun, or a な-adjective that stands as one. */
 export const isNoun = (token: Token | undefined) => token?.kind === 'noun' || token?.kind === 'number' || token?.kind === 'unknown' || isBare(token) || (token?.kind === 'fixed' && !token.fixed!.particle && /^(?:ほう|そう|わけ|多く|とおり|通り|たち|さん)$/.test(token.text))
@@ -85,7 +90,7 @@ function nounMeaning(text: string, nouns: Noun[], english: string): string {
   return short(meanings.find((meaning) => englishWords(meaning.replace(/\([^)]*\)/g, '')).some((word) => own.has(word))) ?? meanings[0] ?? '')
 }
 
-/** 辞める is only a job; やめる in kana is more often 止める, which the Word list does not have. */
+/** 辞める is only a job; やめる in kana is more often 止める, which is no Word of the site. */
 const KANA_MEANINGS: Record<string, string> = { やめる: 'to stop; to quit' }
 const wordMeaning = ({ key, word }: WordUse) => MEANINGS[key] ?? MEANINGS[word.dictionary] ?? word.meaning
 
@@ -251,7 +256,20 @@ class Reader {
     }
     if (texts(i, 'わけ', 'が') && isWord(tokens[i + 2]) && tokens[i + 2].text.startsWith('な')) return say(i + 2, 'there is no way that', 'わけがない after a plain Form says that something cannot be true.', 'wake-ga-nai')
     if (texts(i, 'わけ', 'に', 'は') && isWord(tokens[i + 3]) && reads(i + 3, 'いく')) return say(i + 3, 'cannot (it would be wrong)', 'わけにはいかない after the dictionary form says that you cannot do it, because it would not be right.', 'wake-ni-wa-ikanai')
-    if (texts(i, 'ところ') && isCopula(tokens[i + 1]) && isPast(before)) return say(i + 1, 'to have just done', 'ところだ after the past means that it ended a moment ago.', 'ta-tokoro')
+    if ((texts(i, 'ところ') || texts(i, '所')) && isWord(before) && isCopula(tokens[i + 1])) {
+      const moment = this.momentOf(i)
+      if (moment) {
+        this.add(i, i + 1, `${moment.meaning}${moment.isSure ? '' : '; or: the place where'}`, [moment.isSure ? moment.why : `${moment.why} It can also be a place.`])
+        this.found(...(moment.isSure ? ['tokoro-da'] : []))
+        return i + 1
+      }
+    }
+    if (texts(i, 'そう') && isPredicate(before) && (before!.kind === 'fixed' || has(before, (f) => !f.kind && !f.polite))) {
+      const last = isCopula(tokens[i + 1]) || isParticle(tokens[i + 1], 'で') ? i + 1 : i
+      this.add(i, last, 'I hear that; they say that', ['そうだ after a plain Form says what you heard.'])
+      this.found('sou-da-hearsay')
+      return last
+    }
     if (texts(i, 'つもり') && isPlainNonPast(before) && isCopula(tokens[i + 1])) return say(i + 1, 'to intend to ~', 'つもり after the dictionary form says what you plan to do.', 'tsumori')
     if (texts(i, 'はず') && isPredicate(before) && isCopula(tokens[i + 1])) return say(i + 1, 'should be; is expected to', 'はず after a plain Form says what you expect for a good reason.', 'hazu-da')
     if (texts(i, 'に') && (reads(i + 1, 'ちがいない') || (texts(i + 1, '違い') && reads(i + 2, 'ある')))) return say(reads(i + 1, 'ちがいない') ? i + 1 : i + 2, 'must be; without a doubt', 'に違いない after a plain Form or a noun says that you are sure.', 'ni-chigai-nai')
@@ -284,6 +302,23 @@ class Reader {
     }
     if (texts(i, 'より', 'も')) return say(i + 1, 'than', 'より marks what you compare with, and も makes it stronger.', 'yori')
     return null
+  }
+
+  /** The moment that ところだ after a verb names. Only a word such as 今 or the English proves it: ここは私が働くところだ is a place. */
+  momentOf(i: number): { meaning: string; why: string; isSure: boolean } | null {
+    const before = this.tokens[i - 1]
+    const place = this.tokens[i + 1]
+    const text = this.tokens.slice(0, i).map((token) => token.text).join('')
+    const isPlace = /(?:[こそあど]こ|これ|それ|あれ)[はが]/.test(text) || /\b(?:where|place|spot)\b/i.test(this.english) || ['すむ', 'はたらく', 'いる', 'ある'].includes(readingOf(before))
+    const say = (meaning: string, why: string, english: RegExp, japanese = NOW) => ({ meaning, why, isSure: !isPlace && (japanese.test(text) || english.test(this.english)) })
+    if (isAdjective(before.uses[0]) || isCopula(before)) return null
+    if (has(before, isNegative)) return null
+    if (isPast(before) && has(before, (f) => f.aux === 'progressive')) return say('to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.', /\bin the middle\b|\bjust\b/i)
+    if (isPast(before)) return say('to have just done', 'ところだ after the past means that it ended a moment ago.', /\bjust\b/i)
+    if (!isPlainNonPast(before)) return null
+    if (has(before, (f) => f.aux === 'progressive')) return say('to be in the middle of ~ing', isPast(place) ? 'ところだった after 〜ている means that it went on at that moment.' : 'ところだ after 〜ている means that it goes on right now.', /\bin the middle\b|\bright now\b|\bjust\b/i)
+    if (isPast(place)) return say('almost did ~; was about to ~', `${this.tokens[i].text}${place.text} after the dictionary form means that it nearly happened, or was about to.`, /\balmost\b|\bnearly\b|\babout to\b/i, /もう少し|もうちょっと|危うく|あやうく|危なく/)
+    return say('to be about to ~', 'ところだ after the dictionary form means that it is about to start.', /\babout to\b|\bjust\b/i)
   }
 
   one(i: number): number {
@@ -334,14 +369,27 @@ class Reader {
   takesGa(i: number): boolean {
     const pred = this.tokens[i + 1]
     if (!isParticle(this.tokens[i], 'が') || !isWord(pred) || !isNoun(this.tokens[i - 1])) return false
-    return Boolean(TAKES_GA[readingOf(pred)]) && !(readingOf(pred) === 'いる' && pred.uses[0].word.dictionary !== '要る')
+    return Boolean(whatTakesGa(pred))
+  }
+
+  /** 三日 is “three days” and “the 3rd”: one of them when the words around it or the English prove it, or else both. */
+  dayMeaning(i: number): string | null {
+    const all = this.tokens[i].nouns.flatMap((noun) => noun.meanings)
+    const days = all.find((meaning) => /\bdays?$/.test(meaning))
+    const date = all.find((meaning) => /^(?:\d+(?:st|nd|rd|th)|first) day of the month/.test(meaning))?.split('; ')[0]
+    if (!days || !date) return null
+    const next = this.tokens[i + 1]?.text ?? ''
+    if (/月$/.test(this.tokens[i - 1]?.text ?? '') || /\b\d+(?:st|nd|rd|th)\b/.test(this.english)) return date
+    if (/^(?:で$|間|ほど|くらい|ぐらい|以内|以上|後|前|目|ごと|おき|かか)/.test(next) || /\bdays\b|\b(?:a|one|all|whole) day\b/i.test(this.english)) return days
+    return `${days}; or: ${date}`
   }
 
   noun(i: number): number {
     const token = this.tokens[i]
     const { end, why, link } = this.particles(i)
     const meaning =
-      token.kind === 'number' ? (token.nouns.length ? nounMeaning(token.text, token.nouns, this.english) : countMeaning(token.text)) : token.kind === 'fixed' ? token.fixed!.meaning : token.nouns.length || !token.uses.length ? nounMeaning(token.text, token.nouns, this.english) : wordMeaning(token.uses[0])
+      this.dayMeaning(i) ??
+      (token.kind === 'number' ? (token.nouns.length ? nounMeaning(token.text, token.nouns, this.english) : countMeaning(token.text)) : token.kind === 'fixed' ? token.fixed!.meaning : token.nouns.length || !token.uses.length ? nounMeaning(token.text, token.nouns, this.english) : wordMeaning(token.uses[0]))
     const own: string[] = []
     if (token.kind === 'number' && !token.nouns.length && COUNTERS[token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')]) own.push(`After a number, ${token.text.replace(/^[0-9０-９.一二三四五六七八九十百千万何数半]+/, '')} means “${meaning}”.`)
     if (token.kind === 'fixed') own.push(token.fixed!.why ?? '')
@@ -484,7 +532,7 @@ class Reader {
     // Plain Forms.
     if (isNoun(next) && next.kind !== 'unknown' && !next.fixed && form.kind === '') {
       if (group === 'na-adjective') return ''
-      if (['i-adjective', 'ii'].includes(group)) return form.past || form.negative ? `It goes straight before the noun ${next.text}.` : `${token.text} is an い-adjective, so it goes straight before a noun.`
+      if (isIAdjective(group)) return form.past || form.negative ? `It goes straight before the noun ${next.text}.` : `${token.text} is an い-adjective, so it goes straight before a noun.`
       return `A verb goes in a plain Form straight before the noun that it describes (${next.text}).`
     }
     if (isVerb && isParticle(next, 'の')) return ''
@@ -511,7 +559,6 @@ class Reader {
     const noun = before && isNoun(before) ? before.text : ''
     const pred = this.predicateAfter(i)
     const verb = pred ? baseOf(pred) : ''
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const isEnd = !next || (next.kind === 'mark' && !/[、,]/.test(next.text)) || isParticle(next, 'ね') || isParticle(next, 'よ')
     const NO_REASON = { meaning: fixed.meaning, why: '', link: { href: `/particles/${PAGES[token.text]}`, text: `${token.text} has more than one use` } }
 
@@ -529,7 +576,7 @@ class Reader {
       case 'が': {
         if (!noun && !isParticle(before)) return isPredicate(before) ? say('but', 'が after a whole sentence means “but”, or leads to the next one.', 'ga-but') : NO_REASON
         const slug = 'ga-subject'
-        if (pred && TAKES_GA[readingOf(pred)] && !(readingOf(pred) === 'いる' && pred.uses[0].word.dictionary !== '要る')) return say('subject', `The person or thing that ${TAKES_GA[readingOf(pred)]} takes が, not を.`)
+        if (pred && whatTakesGa(pred)) return say('subject', `The person or thing that ${whatTakesGa(pred)} takes が, not を.`)
         if (pred && ['ある', 'いる'].includes(readingOf(pred)) && !formsOf(pred)[0].aux) return say('subject', `が marks what there is, with ${verb}.`, 'ga-aru-ga-iru')
         if (pred && formsOf(pred).every((f) => f.aux === 'potential')) return say('subject', `With the potential ${pred.text}, が marks who can do it or what can be done.`, slug)
         if (pred && formsOf(pred).every((f) => f.aux === 'desire')) return say('subject', `With 〜たい, が marks who wants it or what is wanted.`, slug)
@@ -599,7 +646,6 @@ class Reader {
 
   ni(i: number, noun: string, pred: Token | null, none: ReturnType<Reader['particle']>): ReturnType<Reader['particle']> {
     const { tokens } = this
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const next = tokens[i + 1]
     const before = tokens[i - 1]
     if (isWord(before) && has(before, (f) => f.kind === 'zu')) return say('without ~ing', 'に after 〜ず means “without ~ing”.', 'zu-ni')
@@ -631,7 +677,6 @@ class Reader {
   }
 
   de(i: number, noun: string, pred: Token | null, none: ReturnType<Reader['particle']>): ReturnType<Reader['particle']> {
-    const say = (meaning: string, why: string, slug?: string) => ({ meaning, why, slug })
     const next = this.tokens[i + 1]
     const before = this.tokens[i - 1]
     if (!noun) return none
@@ -646,6 +691,8 @@ class Reader {
   }
 }
 
+/** Words that put the sentence at this moment. */
+const NOW = /今(?![日年月週度朝晩夜])|(?:^|[、。])いま(?![すしせ])|ちょうど|これから|まさに|そのとき|その時/
 const PAGES: Record<string, string> = { は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', から: 'kara', くらい: 'kurai', ぐらい: 'kurai', ばかり: 'bakari', でも: 'demo' }
 
 /** Every sentence has these, so the page shows them last and small. */

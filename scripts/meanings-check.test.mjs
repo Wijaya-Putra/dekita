@@ -5,7 +5,6 @@ import { buildNounRows, buildReadingData } from '@/features/how-do-i-say/reading
 import { readSentence } from '@/features/how-do-i-say/sentence'
 import { browserSplitter } from '@/features/how-do-i-say/splitter'
 import { isPassed, itemsOf, readChecks, readExamples } from './meanings-check.mjs'
-import { hashOf } from './say-it-check.mjs'
 
 const data = buildReadingData()
 const rows = buildNounRows()
@@ -16,17 +15,17 @@ const itemsWith = (choice) => itemsOf({ ...site, CHOICES: [choice], ambiguousWor
 
 describe('the AI check of the meanings (issue #223)', () => {
   it('shows the AI each meaning in a sentence that the site built', () => {
-    expect(itemsWith(nail()).map(({ question }) => question.ja)).toEqual([['The nail is too long. → 爪が長すぎる。'], ['The nail is too long. → 釘が長すぎる。']])
+    expect(itemsWith(nail()).map(({ sentences }) => sentences)).toEqual([['The nail is too long. → 爪が長すぎる。'], ['The nail is too long. → 釘が長すぎる。']])
   })
 
   it('needs a new check when a label or a place in the English changes, and has no result for a failed meaning', () => {
     const [item] = itemsWith(nail())
-    const store = { [hashOf(item.question)]: { key: 'nail 爪', by: 'opus' } }
+    const store = { [item.hash]: { key: 'nail 爪', by: 'opus' } }
     expect(isPassed(item, store)).toBe(true)
     const [first, ...rest] = nail().meanings
     expect(isPassed(itemsWith(nail({ meanings: [{ ...first, en: 'for wood' }, ...rest] }))[0], store)).toBe(false)
     expect(isPassed(itemsWith(nail({ not: /\bhammer\b/ }))[0], store)).toBe(false)
-    expect(isPassed(item, { [hashOf(item.question)]: { key: 'nail 爪', by: 'opus', faults: ['words'], why: '' } })).toBe(false)
+    expect(isPassed(item, { [item.hash]: { key: 'nail 爪', by: 'opus', faults: ['words'], why: '' } })).toBe(false)
   })
 
   it('has a passed result for every meaning of the list, with an example of each: run npm run meanings-check -- --check', () => {

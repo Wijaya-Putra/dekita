@@ -37,7 +37,7 @@ export function ScoreScreen(engine: Engine) {
   const asked = new Set(history.map(([{ id }]) => id))
   const notAsked = new Set(session.queue.map((spec) => spec.id).filter((id) => !asked.has(id))).size
   // A neutral answer is no attempt, and a question with only neutral answers is no part of the score.
-  const attempts = session.log.filter((entry) => !entry.neutral).length
+  const attempts = session.log.filter((entry) => entry.outcome !== 'neutral').length
   const scored = history.length - neutral
   const score = `${completed.length} of ${scored}`
 
@@ -47,7 +47,7 @@ export function ScoreScreen(engine: Engine) {
         <div>
           {/* Not a control, so it shows no focus ring. */}
           <h1 ref={headingRef} tabIndex={-1} className="text-34 leading-[1.3] font-black text-balance outline-none">
-            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions - neutral, session.log.some((entry) => entry.neutral))}
+            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions - neutral, session.log.some((entry) => entry.outcome === 'neutral'))}
           </h1>
           {history.length === 0 ? (
             <p className="text-muted-foreground mt-1 text-xl">No questions were attempted.</p>
@@ -168,8 +168,8 @@ function ToReview({ entries }: { entries: LogEntry[] }) {
                 <Question entry={entry} />
               </StackedCell>
               <StackedCell label="Your answer">
-                <span className={cn(entry.shown ? 'text-ink-soft' : 'text-wrong', 'font-medium', sizeOf(entry))}>
-                  {entry.shown ? 'Answer shown' : diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
+                <span className={cn(entry.outcome === 'shown' ? 'text-ink-soft' : 'text-wrong', 'font-medium', sizeOf(entry))}>
+                  {entry.outcome === 'shown' ? 'Answer shown' : diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
                 </span>
               </StackedCell>
               <StackedCell label="Accepted Answer">

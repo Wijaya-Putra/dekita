@@ -62,7 +62,7 @@ function LastAnswer({ engine: { options, session, feedback, sayItQuestion } }: {
   if (sayItQuestion || !options.flags.go_to_next_question) return null
   return (
     <p role="status" aria-label="Last answer" className="sr-only">
-      {!feedback && session?.log.at(-1)?.correct && `Correct. ${doneCount(session)} of ${session.totalQuestions} done.`}
+      {!feedback && session?.log.at(-1)?.outcome === 'correct' && `Correct. ${doneCount(session)} of ${session.totalQuestions} done.`}
     </p>
   )
 }

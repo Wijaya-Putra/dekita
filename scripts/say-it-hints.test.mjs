@@ -14,7 +14,7 @@ const bySlug = Object.fromEntries(patterns.map((p) => [p.slug, p]))
 const BIKE = { tatoeba: 221549, pattern: 'te-mo-ii', en: 'Can I use this bike?', ja: 'この自転車(じてんしゃ)を【使(つか)ってもいい】ですか。', others: ['この自転車(じてんしゃ)、借(か)りられますか。'] }
 const offered = (question, interchangeable) => makeHints(patterns, interchangeable)({ ...BIKE, ...question }).map((p) => p.slug)
 
-describe('the wrong patterns of a hint', () => {
+describe('the wrong patterns of a hint (issue #216)', () => {
   it('leave out what the English can mean, and another way to say the Target Pattern', () => {
     const must = offered({ pattern: 'nakereba-naranai-nakute-wa-ikenai', en: 'I have to go home.', ja: '家(いえ)に【帰(かえ)らなければならない】。', others: [] })
     expect(must).toContain('ga-hoshii')
@@ -48,7 +48,7 @@ describe('the wrong patterns of a hint', () => {
   })
 })
 
-describe('the shipped hints', () => {
+describe('the shipped hints (issue #216)', () => {
   const read = (...path) => readFileSync(join(root, 'data', 'say-it', ...path), 'utf8')
 
   it.each(LEVELS)('%s: are those of the shipped questions (npm run say-it-hints)', (level) => {

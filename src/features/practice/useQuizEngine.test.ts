@@ -40,7 +40,7 @@ describe('useQuizEngine', () => {
     act(() => hook.result.current.startQuiz())
 
     act(() => hook.result.current.submitAnswer('__never_matches__'))
-    expect(hook.result.current.feedback).toEqual({ correct: false, response: '__never_matches__' })
+    expect(hook.result.current.feedback).toEqual({ outcome: 'wrong', response: '__never_matches__' })
 
     act(() => hook.result.current.proceed())
     expect(hook.result.current.feedback).toBeNull()
@@ -48,7 +48,7 @@ describe('useQuizEngine', () => {
     const rightAnswer = hook.result.current.questionData!.answerKanji[0]
     act(() => hook.result.current.submitAnswer(rightAnswer))
     // go_to_next_question defaults to off, so a correct answer still leaves feedback visible.
-    expect(hook.result.current.feedback).toEqual({ correct: true, response: rightAnswer })
+    expect(hook.result.current.feedback).toEqual({ outcome: 'correct', response: rightAnswer })
   })
 
   it('auto-advances past feedback on a correct answer when go_to_next_question is enabled', () => {
@@ -75,7 +75,7 @@ describe('useQuizEngine', () => {
 
     const kanaAnswer = hook.result.current.questionData!.answerKana[0]
     act(() => hook.result.current.submitAnswer(kanaAnswer))
-    expect(hook.result.current.feedback?.correct).toBe(true)
+    expect(hook.result.current.feedback?.outcome).toBe('correct')
   })
 
   describe('option setters', () => {
@@ -380,7 +380,7 @@ describe('useQuizEngine', () => {
         expect(data.sentence!.before + data.sentence!.blank + data.sentence!.after).toBe(data.spec.sentence!.jp)
         expect(data.questionPhrase).toMatch(/^Fill in the blank\. Use the .+\.$/)
         act(() => hook.result.current.submitAnswer(data.sentence!.blank))
-        expect(hook.result.current.feedback!.correct, data.spec.id).toBe(true)
+        expect(hook.result.current.feedback!.outcome, data.spec.id).toBe('correct')
         act(() => hook.result.current.proceed())
       }
       expect(hook.result.current.screen).toBe('score')
@@ -405,11 +405,11 @@ describe('useQuizEngine', () => {
       expect(choices).toHaveLength(4)
 
       act(() => hook.result.current.submitAnswer(choices.find((c) => !c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(false)
+      expect(hook.result.current.feedback!.outcome).toBe('wrong')
       act(() => hook.result.current.proceed())
       // The question comes back later; answer the next one right.
       act(() => hook.result.current.submitAnswer(hook.result.current.questionData!.choices!.find((c) => c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(true)
+      expect(hook.result.current.feedback!.outcome).toBe('correct')
     })
   })
 
@@ -429,7 +429,7 @@ describe('useQuizEngine', () => {
       expect(hook.result.current.session!.totalQuestions).toBe(3)
 
       act(() => hook.result.current.submitAnswer(q.choices!.find((c) => c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(true)
+      expect(hook.result.current.feedback!.outcome).toBe('correct')
     })
   })
 

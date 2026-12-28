@@ -9,17 +9,16 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { askJudge, cell, endRun, hashOf, isPassed, judgeAll, JUDGE_MODEL, readStore, writeStore } from './ai-judge.mjs'
 import { frontmatter, readDir } from './build-grammar-sentences.mjs'
 import { GROUPS } from './interchangeable-patterns.mjs'
 import { LEVELS } from './jlpt-patterns.mjs'
-import { askJudge, checkAll, hashOf } from './say-it-check.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const storePath = join(root, 'scripts', 'interchangeable-checks.json')
 const trialPath = join(root, 'scripts', 'interchangeable-trial.json')
 const reportPath = join(root, 'scripts', 'interchangeable-report.md')
 const dataDir = join(root, 'data', 'say-it')
-const MODEL = process.env.SAY_IT_MODEL ?? 'opus'
 /** The sentences that the AI sees of a pair, for each of its two patterns. */
 const SENTENCES = 10
 /** Pairs in one call. */
@@ -53,7 +52,7 @@ const wayOf = ([pattern, name, texts]) => ({
   }),
 })
 
-/** Every pair of the list: { ways: [a, b], group, hash, key }. */
+/** Every pair of the list: { ways: [a, b], group, name, hash, key }. */
 export function pairsOf(groups) {
   return groups.flatMap((group) => {
     const ways = group.ways.map(wayOf)
@@ -64,8 +63,10 @@ export function pairsOf(groups) {
         if (group.only && ![a, b].some((way) => group.only.includes(way.pattern))) return []
         if (group.one && ![a, b].some((way) => group.one.includes(way.name))) return []
         const limits = ['only', 'style', 'when', 'not', 'after', 'next'].map((name) => String(group[name] ?? ''))
-        const question = { tatoeba: `${a.name} = ${b.name}`, pattern: a.pattern ?? b.pattern, ja: JSON.stringify([a, b, limits]) }
-        return [{ ways: [a, b], group, question, hash: hashOf(question) }]
+        const name = `${a.name} = ${b.name}`
+        const pattern = a.pattern ?? b.pattern
+        // The stored results have this shape: another one would need a new check of every pair.
+        return [{ ways: [a, b], group, name, hash: hashOf([name, pattern, null, null, JSON.stringify([a, b, limits]), null]), key: `${pattern} ${name}` }]
       }),
     )
   })
@@ -173,12 +174,6 @@ export function makeSwap(engine, grammar) {
 
 // ---- The AI check ----
 
-export const readStore = () => (existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) : {})
-const writeStore = (store) =>
-  writeFileSync(storePath, `{\n${Object.entries(store).sort(([, a], [, b]) => (a.key < b.key ? -1 : 1)).map(([hash, result]) => `${JSON.stringify(hash)}:${JSON.stringify(result)}`).join(',\n')}\n}\n`)
-
-export const passed = (pair, store) => !!store[pair.hash] && !store[pair.hash].faults
-
 const SYSTEM = 'You are a strict native Japanese editor who also knows English and JLPT grammar. You check a list of interchangeable grammar patterns for a Japanese learning site. Answer only in the JSON shape you are given.'
 const RULES = `A learner sees an English sentence and types the Japanese. The site knows one real Japanese sentence. A learner who uses another pattern with the same meaning must be told "correct", and one who uses a pattern with another meaning must not.
 
@@ -193,7 +188,7 @@ These are NOT faults: a difference in formality, politeness, age or region alone
 
 Give one string for each item, in order, and skip none: "<number> ok", or "<number> <fault>[, <fault>]: <the changed words, and the reason in one short English sentence>".`
 
-const promptOf = (batch) => `${RULES}\n\n${batch.map(({ question, lines }, i) => `${i + 1}. ${question.tatoeba}\n${lines.map((l) => `   ${l.en} | ${plainText(l.before)} | ${plainText(l.after)}`).join('\n')}`).join('\n')}`
+const promptOf = (batch) => `${RULES}\n\n${batch.map(({ name, lines }, i) => `${i + 1}. ${name}\n${lines.map((l) => `   ${l.en} | ${plainText(l.before)} | ${plainText(l.after)}`).join('\n')}`).join('\n')}`
 const ask = (prompt) => askJudge(prompt, { system: SYSTEM })
 
 const order = (line) => createHash('sha256').update(line.before).digest('hex')
@@ -267,7 +262,7 @@ export function levelFile(questions, pairs, swap) {
 }
 
 /** What the AI said of the planted pairs. */
-function trialLines(cell) {
+function trialLines() {
   if (!existsSync(trialPath)) return []
   const rows = JSON.parse(readFileSync(trialPath, 'utf8'))
   const count = (good, ok) => rows.filter((r) => r.good === good && !r.faults === ok).length
@@ -280,28 +275,27 @@ function trialLines(cell) {
 }
 
 function writeReport(pairs, store) {
-  const cell = (text) => String(text).replace(/\|/g, '/').replace(/\n/g, ' ')
   const checked = pairs.filter((pair) => store[pair.hash])
-  const row = (pair) => `| ${cell(pair.question.tatoeba)} | ${pair.ways.map((way) => way.pattern ?? 'no Grammar Pattern').join(', ')} | ${store[pair.hash].sentences} |`
-  const failed = checked.filter((pair) => !passed(pair, store))
+  const row = (pair) => `| ${cell(pair.name)} | ${pair.ways.map((way) => way.pattern ?? 'no Grammar Pattern').join(', ')} | ${store[pair.hash].sentences} |`
+  const failed = checked.filter((pair) => !isPassed(pair, store))
   const open = pairs.filter((pair) => !store[pair.hash])
   writeFileSync(
     reportPath,
     [
       '# Say It: the AI check of the Interchangeable Patterns', '', 'Written by scripts/interchangeable.mjs. Do not edit by hand. The rules of the list are in [interchangeable-patterns.mjs](interchangeable-patterns.mjs).', '',
       `Pairs: ${pairs.length}. Passed: ${checked.length - failed.length}. Failed and dropped: ${failed.length}. Without a result, so not on the site: ${open.length}. No native speaker checked the verdicts.`, '',
-      ...trialLines(cell),
-      '## Passed', '', '| Pair | Grammar Patterns | Sentences that the AI saw |', '|---|---|---|', ...checked.filter((pair) => passed(pair, store)).map(row), '',
-      '## Failed', '', '| Pair | Fault | Reason |', '|---|---|---|', ...failed.map((pair) => `| ${cell(pair.question.tatoeba)} | ${store[pair.hash].faults.join(', ')} | ${cell(store[pair.hash].why)} |`), '',
-      ...(open.length ? ['## Without a result', '', 'No question and no example has a sentence for them, or the check did not run yet.', '', ...open.map((pair) => `- ${pair.question.tatoeba}`), ''] : []),
+      ...trialLines(),
+      '## Passed', '', '| Pair | Grammar Patterns | Sentences that the AI saw |', '|---|---|---|', ...checked.filter((pair) => isPassed(pair, store)).map(row), '',
+      '## Failed', '', '| Pair | Fault | Reason |', '|---|---|---|', ...failed.map((pair) => `| ${cell(pair.name)} | ${store[pair.hash].faults.join(', ')} | ${cell(store[pair.hash].why)} |`), '',
+      ...(open.length ? ['## Without a result', '', 'No question and no example has a sentence for them, or the check did not run yet.', '', ...open.map((pair) => `- ${pair.name}`), ''] : []),
     ].join('\n'),
   )
 }
 
 /** The pairs that ship. */
 export const passedPairs = () => {
-  const store = readStore()
-  return pairsOf(GROUPS).filter((pair) => passed(pair, store))
+  const store = readStore(storePath)
+  return pairsOf(GROUPS).filter((pair) => isPassed(pair, store))
 }
 
 /** The slugs of every two Grammar Patterns of the list, for the hint, which must not offer one for the other. With those that failed: they can still be right in some sentence. */
@@ -322,33 +316,32 @@ async function main(args) {
   const questions = LEVELS.flatMap(readLevel)
   const examples = readExamples(engine)
   const pairs = pairsOf(GROUPS)
-  const store = readStore()
+  const store = readStore(storePath)
   if (args.includes('--list')) {
-    for (const { question, lines } of withLines(pairs, questions, examples, swap)) console.log(`\n${question.tatoeba} (${lines.length})\n${lines.map((l) => `  ${plainText(l.before)} → ${plainText(l.after)}`).join('\n')}`)
+    for (const { name, lines } of withLines(pairs, questions, examples, swap)) console.log(`\n${name} (${lines.length})\n${lines.map((l) => `  ${plainText(l.before)} → ${plainText(l.after)}`).join('\n')}`)
     return
   }
   if (args.includes('--trial')) {
     const { PLANTED } = await import('./interchangeable-planted.mjs')
     const items = withLines(pairsOf(PLANTED), questions, examples, swap)
     const results = {}
-    const run = await checkAll(items, results, { ask, by: MODEL, size: SIZE, prompt: promptOf, save: () => {} })
+    const run = await judgeAll(items, results, { ask, size: SIZE, prompt: promptOf, save: () => {} })
     const good = (pair) => !!pair.group.good
-    const wrong = items.filter((pair) => results[pair.hash] && passed(pair, results) !== good(pair))
-    console.log(`${MODEL}: ${items.length - wrong.length - run.left} of ${items.length} planted pairs judged right (${items.filter((p) => !good(p)).length} false ones).`, run)
-    for (const pair of items) console.log(`${wrong.includes(pair) ? 'WRONG ' : ''}${good(pair) ? 'good' : 'false'} ${pair.question.tatoeba} (${pair.lines.length}): ${results[pair.hash]?.faults ?? 'ok'} ${results[pair.hash]?.why ?? ''}`)
-    if (!run.left) writeFileSync(trialPath, JSON.stringify(items.map((pair) => ({ pair: pair.question.tatoeba, good: good(pair), ...results[pair.hash] })), null, 1) + '\n')
+    const wrong = items.filter((pair) => results[pair.hash] && isPassed(pair, results) !== good(pair))
+    console.log(`${JUDGE_MODEL}: ${items.length - wrong.length - run.left} of ${items.length} planted pairs judged right (${items.filter((p) => !good(p)).length} false ones).`, run)
+    for (const pair of items) console.log(`${wrong.includes(pair) ? 'WRONG ' : ''}${good(pair) ? 'good' : 'false'} ${pair.name} (${pair.lines.length}): ${results[pair.hash]?.faults ?? 'ok'} ${results[pair.hash]?.why ?? ''}`)
+    if (!run.left) writeFileSync(trialPath, JSON.stringify(items.map((pair) => ({ pair: pair.name, good: good(pair), ...results[pair.hash] })), null, 1) + '\n')
     return
   }
   if (args.includes('--check')) {
     const items = withLines(pairs, questions, examples, swap).filter((item) => item.lines.length)
     const save = (checked, all) => {
       for (const item of items) if (store[item.hash]) store[item.hash].sentences ??= item.lines.length
-      writeStore(store)
+      writeStore(storePath, store)
       console.log(`${checked} of ${all} checked`)
     }
-    const run = await checkAll(items, store, { ask, by: MODEL, size: SIZE, prompt: promptOf, save })
-    console.log(`Checked ${run.checked}; ${run.left} left.${run.stopped ? ` Stopped: ${run.stopped}` : ''}`)
-    if (run.left) process.exitCode = 1
+    const run = await judgeAll(items, store, { ask, size: SIZE, prompt: promptOf, save })
+    endRun(run)
   }
   writeReport(pairs, store)
   writeWays(swap)

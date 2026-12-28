@@ -189,6 +189,77 @@ describe('What a trial with 40 new sentences showed (issue #226)', () => {
   })
 })
 
+describe('A small word whose meaning depends on its place (issue #222)', () => {
+  const slugs = (japanese: string) => read(japanese).explanation.patterns.map(({ slug }) => slug)
+
+  it.each(['彼は来るそうです。', '彼は来ないそうだ。', '彼女は綺麗だそうです。', '雨が降ったそうで、道が濡れている。', '彼は来るそう。'])('そう after a plain Form is hearsay: %s', (japanese) => {
+    const one = parts(japanese).find(({ text }) => /^そう/.test(text))!
+    expect(one.meaning).toBe('I hear that; they say that')
+    expect(one.why).toEqual(['そうだ after a plain Form says what you heard.'])
+    expect(slugs(japanese)).toContain('sou-da-hearsay')
+  })
+
+  it.each([
+    ['明日は雨だそうだ。', '明日は 雨だ そうだ'],
+    ['彼は学生だそうです。', '彼は 学生だ そうです'],
+    ['明日は休みだそうだ。', '明日は 休み だ そうだ'],
+    ['結婚するのだそうです。', '結婚する のだ そうです'],
+    ['彼女は急に泣きだした。', '彼女は 急に 泣き だした'],
+    ['さあ、歩きだそう。', 'さあ 歩き だそう'],
+    ['鼻がムズムズしだした。', '鼻が ムズムズ し だした'],
+  ])('だ and そう are no Form of だす: %s', (japanese, expected) => {
+    expect(texts(japanese).join(' ')).toBe(expected)
+    expect(slugs(japanese).includes('sou-da-hearsay')).toBe(expected.includes('だ そう'))
+  })
+
+  it.each([
+    ['今から行くところです。', '', 'ところです', 'to be about to ~', 'ところだ after the dictionary form means that it is about to start.'],
+    ['出かけるところだ。', 'I was just about to go out.', 'ところだ', 'to be about to ~', 'ところだ after the dictionary form means that it is about to start.'],
+    ['今、食べているところです。', '', 'ところです', 'to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.'],
+    ['もう少しで死ぬところだった。', '', 'ところだった', 'almost did ~; was about to ~', 'ところだった after the dictionary form means that it nearly happened, or was about to.'],
+    ['ちょうど食べていたところだ。', '', 'ところだ', 'to have been in the middle of ~ing', 'ところだ after 〜ていた means that it went on at that moment.'],
+    ['そのとき、お茶を入れているところだった。', '', 'ところだった', 'to be in the middle of ~ing', 'ところだった after 〜ている means that it went on at that moment.'],
+    ['今それをやっているところだ。', '', 'ところだ', 'to be in the middle of ~ing', 'ところだ after 〜ている means that it goes on right now.'],
+    ['たった今着いたところだ。', '', 'ところだ', 'to have just done', 'ところだ after the past means that it ended a moment ago.'],
+  ])('ところだ after a verb tells the moment when the sentence proves it: %s', (japanese, english, text, meaning, reason) => {
+    expect(part(japanese, text, english)).toMatchObject({ meaning, why: [reason] })
+    expect(slugs(japanese)).toContain('tokoro-da')
+  })
+
+  it.each(['ここは私が働くところです。', '彼が住んでいるところです。', '今住んでいるところです。', 'ここは彼と会ったところです。'])('ところ can also be a place, and the page does not decide without a proof: %s', (japanese) => {
+    const one = part(japanese, 'ところです')
+    expect(one.meaning).toMatch(/; or: the place where$/)
+    expect(one.why.join(' ')).toContain('It can also be a place.')
+  })
+
+  it.each([
+    ['三日で終わります。', '', '三日', 'three days'],
+    ['二日間休みました。', '', '二日間', 'days'],
+    ['十日かかる。', 'It takes ten days.', '十日', 'ten days'],
+    ['五月三日に会います。', '', '三日に', '3rd day of the month'],
+    ['十日に会いましょう。', "Let's meet on the 10th.", '十日に', '10th day of the month'],
+    ['三日に会います。', '', '三日に', 'three days; or: 3rd day of the month'],
+    ['二十日は休みです。', '', '二十日は', '20 days; or: 20th day of the month'],
+    ['一日勉強した。', '', '一日', 'one day; or: first day of the month'],
+    ['りんごを三つ買った。', '', '三つ', 'three (things)'],
+    ['りんごを六つください。', '', '六つ', 'six (things)'],
+    ['一分待って。', '', '一分', 'one minute'],
+    ['五分で着く。', '', '五分', 'five minutes'],
+    ['五月に行く。', '', '五月に', 'May'],
+    ['何分かかりますか。', '', '何分', 'how many minutes'],
+    ['二度会った。', '', '二度', 'twice; two degrees'],
+  ])('a number has the meaning that the sentence proves, or both: %s', (japanese, english, text, meaning) => {
+    expect(parts(japanese, english).find((one) => one.text.startsWith(text))!.meaning).toBe(meaning)
+  })
+
+  it('そう by itself is still “so”, and 〜そう after a stem says how it looks', () => {
+    expect(part('そうです。', 'そうです').meaning).toBe('so; that way')
+    expect(part('そう思う。', 'そう').meaning).toBe('so; that way')
+    expect(slugs('彼は来るそうです。')).not.toContain('sou-da-appearance')
+    expect(slugs('雨が降りそうです。')).not.toContain('sou-da-hearsay')
+  })
+})
+
 describe('The parts of a sentence (issue #222)', () => {
   it.each([
     ['明日雨が降れば行かない。', '明日 雨が 降れば 行かない'],

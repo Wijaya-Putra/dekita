@@ -8,11 +8,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { askJudge, cell, endRun, hashOf, isPassed, judgeAll, readStore, writeStore } from './ai-judge.mjs'
 import { readDir } from './build-grammar-sentences.mjs'
 import { ALLOWED, NO_PHRASE, PHRASES } from './english-phrase-list.mjs'
 import { passedPairs } from './interchangeable.mjs'
 import { readPatterns } from './jlpt-patterns.mjs'
-import { askJudge, checkAll, hashOf } from './say-it-check.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const inScripts = (name) => join(root, 'scripts', name)
@@ -22,7 +22,6 @@ const trialPath = inScripts('english-phrase-trial.json')
 const reportPath = inScripts('english-phrase-report.md')
 const outPath = join(root, 'data', 'how-do-i-say', 'phrases.json')
 const pairsPath = join(root, 'scripts', '.cache', 'tatoeba', 'say-it-pairs.json')
-const MODEL = process.env.SAY_IT_MODEL ?? 'opus'
 /** Rule 4 of the list. */
 const MAX_LACKING = 0.1
 
@@ -54,12 +53,14 @@ export function rowsOf(list, patterns, pairs) {
 
 const mark = (en, marks) => [...marks].reverse().reduce((text, [start, end]) => `${text.slice(0, start)}[${text.slice(start, end)}]${text.slice(end)}`, en)
 
-/** Every link and every `sure` as an item for checkAll. lines: English sentences with the phrase in [ ]. */
+/** Every link and every `sure` as an item for judgeAll. lines: English sentences with the phrase in [ ]. */
 export function itemsOf(rows, linesOf) {
+  // The stored results have this shape: another one would need a new check of every item.
+  const stored = (row, pattern, texts = null) => ({ hash: hashOf([`“${row.example}”`, pattern, null, row.en, texts, null]), key: `${pattern} “${row.example}”` })
   return rows.flatMap((row) => {
     const lines = linesOf(row)
-    const links = row.patterns.map((slug) => ({ kind: 'link', row, slug, lines, question: { pattern: slug, tatoeba: `“${row.example}”`, en: row.en } }))
-    return row.sure ? [...links, { kind: 'sure', row, lines, question: { pattern: 'sure', tatoeba: `“${row.example}”`, en: row.en, ja: row.sure } }] : links
+    const links = row.patterns.map((slug) => ({ kind: 'link', row, slug, lines, ...stored(row, slug) }))
+    return row.sure ? [...links, { kind: 'sure', row, lines, ...stored(row, 'sure', row.sure) }] : links
   })
 }
 
@@ -91,18 +92,17 @@ const ask = (prompt) => askJudge(prompt, { system: SYSTEM })
 
 /** Asks the AI about the links and the `sure` tests that have no result yet. */
 async function check(items, store, patterns, save) {
-  const link = await checkAll(items.filter((item) => item.kind === 'link'), store, { ask, by: MODEL, size: 45, prompt: linkPrompt(patterns), save })
+  const link = await judgeAll(items.filter((item) => item.kind === 'link'), store, { ask, size: 45, prompt: linkPrompt(patterns), save })
   if (link.stopped) return link
-  const sure = await checkAll(items.filter((item) => item.kind === 'sure'), store, { ask, by: MODEL, size: 12, prompt: surePrompt, save })
+  const sure = await judgeAll(items.filter((item) => item.kind === 'sure'), store, { ask, size: 12, prompt: surePrompt, save })
   return { checked: link.checked + sure.checked, left: link.left + sure.left, stopped: sure.stopped }
 }
 
 // ---- What ships ----
 
 const keyOf = (row) => row.example
-const isOk = (question, store) => !!store[hashOf(question)] && !store[hashOf(question)].faults
 /** A `sure` ships when the AI passed it, or when it refused it and the owner allowed it (rule 5). */
-const isAllowed = (row, question, store) => isOk(question, store) || (!!store[hashOf(question)] && !!ALLOWED[keyOf(row)])
+const isAllowed = (item, store) => isPassed(item, store) || (!!store[item.hash] && !!ALLOWED[keyOf(item.row)])
 /** Rule 4: enough real pairs, and nearly all of them say it. A phrase of #224's own test cases with few pairs needs the AI check alone. */
 const isMeasured = (row, measure) => (measure[keyOf(row)]?.lacking ?? 1) <= MAX_LACKING * (measure[keyOf(row)]?.pairs ?? 0)
 
@@ -111,19 +111,18 @@ export function shipped(rows, store, measure) {
   const items = itemsOf(rows, () => [])
   return rows.flatMap((row) => {
     const own = items.filter((item) => item.row === row)
-    const slugs = own.filter(({ kind, question }) => kind === 'link' && isOk(question, store)).map(({ slug }) => slug)
+    const slugs = own.filter((item) => item.kind === 'link' && isPassed(item, store)).map(({ slug }) => slug)
     const sure = own.find(({ kind }) => kind === 'sure')
     if (!slugs.length) return []
-    return [{ en: row.en, patterns: slugs, ...(sure && isAllowed(row, sure.question, store) && isMeasured(row, measure) ? { sure: row.sure } : {}), ...(row.tense ? { tense: true } : {}) }]
+    return [{ en: row.en, patterns: slugs, ...(sure && isAllowed(sure, store) && isMeasured(row, measure) ? { sure: row.sure } : {}), ...(row.tense ? { tense: true } : {}) }]
   })
 }
 
 function writeReport(rows, store, measure, patterns) {
-  const cell = (text) => String(text).replace(/\|/g, '/').replace(/\n/g, ' ')
   const items = itemsOf(rows, () => [])
   const of = (kind) => items.filter((item) => item.kind === kind)
-  const failed = (kind) => of(kind).filter(({ question }) => store[hashOf(question)]?.faults)
-  const open = items.filter(({ question }) => !store[hashOf(question)])
+  const failed = (kind) => of(kind).filter(({ hash }) => store[hash]?.faults)
+  const open = items.filter(({ hash }) => !store[hash])
   const out = shipped(rows, store, measure)
   const linked = new Set(out.flatMap((row) => row.patterns))
   const levels = ['N5', 'N4', 'N3', 'N2', 'N1']
@@ -145,10 +144,10 @@ function writeReport(rows, store, measure, patterns) {
       '## Tests for lost grammar', '', `Of the Tatoeba pairs with the phrase, the share whose Japanese has none of the texts. More than ${MAX_LACKING * 100}%, and the phrase gives no warning.`, '', '| Example | Pairs | Without the texts | AI check | On the site |', '|---|---|---|---|---|',
       ...measured.map((row) => {
         const { pairs = 0, lacking = 0 } = measure[keyOf(row)] ?? {}
-        const verdict = store[hashOf(items.find((item) => item.kind === 'sure' && item.row === row).question)]
+        const verdict = store[items.find((item) => item.kind === 'sure' && item.row === row).hash]
         return `| ${cell(row.example)} | ${pairs} | ${lacking} (${pairs ? ((100 * lacking) / pairs).toFixed(1) : '-'}%) | ${verdict ? (verdict.faults ? `${verdict.faults.join(', ')}: ${cell(verdict.why)}${ALLOWED[keyOf(row)] ? ` **${cell(ALLOWED[keyOf(row)])}**` : ''}` : 'passed') : 'no result'} | ${out.some((o) => o.en === row.en && o.sure) ? 'yes' : 'no'} |`
       }), '',
-      '## Links that failed', '', '| Example | Grammar Pattern | Reason |', '|---|---|---|', ...failed('link').map(({ row, slug, question }) => `| ${cell(row.example)} | ${slug} | ${cell(store[hashOf(question)].why)} |`), '',
+      '## Links that failed', '', '| Example | Grammar Pattern | Reason |', '|---|---|---|', ...failed('link').map(({ row, slug, hash }) => `| ${cell(row.example)} | ${slug} | ${cell(store[hash].why)} |`), '',
     ].join('\n'),
   )
 }
@@ -179,7 +178,7 @@ function pairsByRow(rows, makeFinder) {
 async function main(args) {
   const patterns = patternMap()
   const rows = rowsOf(PHRASES, patterns, passedPairs())
-  const store = readJson(storePath, {})
+  const store = readStore(storePath)
   const measure = readJson(measurePath, {})
   const { makeFinder } = await loadFinder()
   if (args.some((arg) => ['--measure', '--check', '--trial'].includes(arg))) {
@@ -206,7 +205,7 @@ async function main(args) {
       const items = itemsOf(planted, lines).filter(({ kind, row }) => kind === PLANTED[planted.indexOf(row)].kind)
       const results = {}
       const run = await check(items, results, patterns, () => {})
-      const verdicts = items.map(({ kind, row, slug, question }) => ({ item: `${kind} “${row.example}” → ${slug ?? PHRASES.find(([en]) => en === row.en)?.[1].split(' ')[0] ?? 'test'}`, good: PLANTED[planted.indexOf(row)].good, ...results[hashOf(question)] }))
+      const verdicts = items.map(({ kind, row, slug, hash }) => ({ item: `${kind} “${row.example}” → ${slug ?? PHRASES.find(([en]) => en === row.en)?.[1].split(' ')[0] ?? 'test'}`, good: PLANTED[planted.indexOf(row)].good, ...results[hash] }))
       for (const v of verdicts) console.log(v.good === !v.faults ? '     ' : 'WRONG', v.good ? 'good ' : 'false', v.item, v.faults ?? 'ok', v.why ?? '')
       console.log(run)
       if (!run.left) writeFileSync(trialPath, JSON.stringify(verdicts, null, 1) + '\n')
@@ -214,11 +213,10 @@ async function main(args) {
     }
     if (args.includes('--check')) {
       const run = await check(itemsOf(rows, linesFrom(10)), store, patterns, (checked, all) => {
-        writeLines(storePath, Object.fromEntries(Object.entries(store).sort(([, a], [, b]) => (a.key < b.key ? -1 : 1))))
+        writeStore(storePath, store)
         console.log(`${checked} of ${all} checked`)
       })
-      console.log(`Checked ${run.checked}; ${run.left} left.${run.stopped ? ` Stopped: ${run.stopped}` : ''}`)
-      if (run.left) process.exitCode = 1
+      endRun(run)
     }
   }
   writePhrases(shipped(rows, store, measure))

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { checkAll, dropByReader, dropper, hashOf, needsFullCheck, passed, pickSample, UsageLimit, writtenPrompt } from './say-it-check.mjs'
+import { UsageLimit } from './ai-judge.mjs'
+import { checkAll, dropByReader, dropper, hashOf, needsFullCheck, passed, pickSample, writtenPrompt } from './say-it-check.mjs'
 
 const PATTERN = { level: 'N5', pattern: '〜てもいい', meaning: 'may' }
 const question = (n, more = {}) => ({ tatoeba: n, pattern: 'te-mo-ii', style: 'polite', en: `Sentence ${n}.`, ja: '【見(み)てもいい】ですか。', others: [], words: [['見(み)る', 'to look']], ...more })
