@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { RubyText } from '@/components/ui/ruby-text'
 import { StackedCell, StackedRow, StackedTable } from '@/components/ui/stacked-table'
-import { answerDiff, isJapanese, type AnswerDiff, type LogEntry } from '@/engine'
+import { answerDiff, isJapanese, isSayItEntry, outcomeOf, sentenceName, type AnswerDiff, type LogEntry } from '@/engine'
 import { JlptText } from '@/features/practice/JlptText'
 import { MarkedAnswer } from '@/features/practice/MarkedAnswer'
+import { SayItReview } from '@/features/practice/SayItReview'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
 
@@ -25,13 +26,20 @@ export function ScoreScreen(engine: Engine) {
 
   if (!session) return null
 
-  // A question is completed when its last answer was right. One that the session never got to is in neither list.
-  const completed = history.filter((attempts) => attempts.at(-1)!.correct)
-  const toReview = history.filter((attempts) => !attempts.at(-1)!.correct).map((attempts) => attempts.at(-1)!)
+  // A question that the session never got to is in none of the lists.
+  const completed = history.filter((attempts) => outcomeOf(attempts) === 'completed')
+  const notCounted = history.filter((attempts) => outcomeOf(attempts) === 'neutral')
+  const different = notCounted.filter((attempts) => attempts.at(-1)!.grade?.result === 'different').length
+  const neutral = notCounted.length
+  const unchecked = neutral - different
+  const toReview = history.filter((attempts) => outcomeOf(attempts) === 'missed')
+  const sayIt = session.log.some(isSayItEntry)
   const asked = new Set(history.map(([{ id }]) => id))
   const notAsked = new Set(session.queue.map((spec) => spec.id).filter((id) => !asked.has(id))).size
-  const attempts = session.log.length
-  const score = `${completed.length} of ${history.length}`
+  // A neutral answer is no attempt, and a question with only neutral answers is no part of the score.
+  const attempts = session.log.filter((entry) => entry.outcome !== 'neutral').length
+  const scored = history.length - neutral
+  const score = `${completed.length} of ${scored}`
 
   return (
     <main className="mx-auto w-full max-w-page px-4 pt-5 pb-12 md:px-6 md:pt-8">
@@ -39,15 +47,27 @@ export function ScoreScreen(engine: Engine) {
         <div>
           {/* Not a control, so it shows no focus ring. */}
           <h1 ref={headingRef} tabIndex={-1} className="text-34 leading-[1.3] font-black text-balance outline-none">
-            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions)}
+            {getPerformanceTitle(history.length, session.queue.length === 0, attempts, session.totalQuestions - neutral, session.log.some((entry) => entry.outcome === 'neutral'))}
           </h1>
           {history.length === 0 ? (
             <p className="text-muted-foreground mt-1 text-xl">No questions were attempted.</p>
           ) : (
             <>
-              <p className="mt-1 text-xl">
-                <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
-              </p>
+              {scored > 0 && (
+                <p className="mt-1 text-xl">
+                  <strong className="text-44 mr-1.5 leading-[1.2] font-black tabular-nums">{score}</strong> completed, in {count(attempts, 'attempt')}
+                </p>
+              )}
+              {different > 0 && (
+                <p className="text-muted-foreground mt-1">
+                  {count(different, scored > 0 ? 'other sentence' : 'sentence')} had different grammar. {different === 1 ? 'It does' : 'They do'} not count.
+                </p>
+              )}
+              {unchecked > 0 && (
+                <p className="text-muted-foreground mt-1">
+                  The site could not check {count(unchecked, scored > 0 ? 'other sentence' : 'sentence')}. {unchecked === 1 ? 'It does' : 'They do'} not count.
+                </p>
+              )}
               {notAsked > 0 && <p className="text-muted-foreground mt-1">You did not get to the other {notAsked === 1 ? 'question' : `${notAsked} questions`}.</p>}
             </>
           )}
@@ -63,16 +83,35 @@ export function ScoreScreen(engine: Engine) {
           </Button>
         </div>
       </div>
-      {history.length > 0 && (
+      {scored > 0 && (
         <Progress
-          value={(completed.length / history.length) * 100}
+          value={(completed.length / scored) * 100}
           aria-label="Score"
           aria-valuetext={`${score} completed`}
           className="mt-5.5 h-3.5 [&_[data-slot=progress-indicator]]:bg-correct-edge"
         />
       )}
-      {toReview.length > 0 && <ToReview entries={toReview} />}
-      {completed.length > 0 && <Completed groups={completed} />}
+      {toReview.length > 0 &&
+        (sayIt ? (
+          <Section title="To review" size={toReview.length} note={toReview.flat().some(({ grade }) => grade?.marked) ? `The highlights show the mistake and the pattern of the ${sentenceName(toReview.flat().map(({ sayIt }) => sayIt?.source))}` : undefined}>
+            <SayItReview label="To review" groups={toReview} />
+          </Section>
+        ) : (
+          <ToReview entries={toReview.map((attempts) => attempts.at(-1)!)} />
+        ))}
+      {notCounted.length > 0 && (
+        <Section title="Not counted" size={notCounted.length}>
+          <SayItReview label="Not counted" groups={notCounted} />
+        </Section>
+      )}
+      {completed.length > 0 &&
+        (sayIt ? (
+          <Section title="Completed" size={completed.length}>
+            <SayItReview label="Completed" groups={completed} completed />
+          </Section>
+        ) : (
+          <Completed groups={completed} />
+        ))}
     </main>
   )
 }
@@ -80,11 +119,15 @@ export function ScoreScreen(engine: Engine) {
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
 /** Titles the session by how it actually went: quit early, or how many retries it took relative to the question count. */
-function getPerformanceTitle(attemptedCount: number, completedNaturally: boolean, totalAttempts: number, totalQuestions: number): string {
+function getPerformanceTitle(attemptedCount: number, completedNaturally: boolean, totalAttempts: number, totalQuestions: number, hasNeutral: boolean): string {
   if (attemptedCount === 0) return 'Session ended'
   if (!completedNaturally) return 'Session ended early'
 
+  if (totalQuestions === 0) return 'Session complete'
+
   const retryRate = totalAttempts / totalQuestions
+  // Neutral results are no part of the rate, so the title must not say that all went right.
+  if (retryRate <= 1 && hasNeutral) return 'Session complete'
   if (retryRate <= 1) return 'Perfect run — no retries needed!'
   if (retryRate <= 1.2) return 'Excellent work!'
   if (retryRate <= 1.5) return 'Great work — session complete!'
@@ -125,8 +168,8 @@ function ToReview({ entries }: { entries: LogEntry[] }) {
                 <Question entry={entry} />
               </StackedCell>
               <StackedCell label="Your answer">
-                <span className={cn('text-wrong font-medium', sizeOf(entry))}>
-                  {diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
+                <span className={cn(entry.outcome === 'shown' ? 'text-ink-soft' : 'text-wrong', 'font-medium', sizeOf(entry))}>
+                  {entry.outcome === 'shown' ? 'Answer shown' : diff ? <MarkedAnswer start={diff.start} marked={diff.wrong} end={diff.end} tone="wrong" /> : <Answer text={entry.response} />}
                 </span>
               </StackedCell>
               <StackedCell label="Accepted Answer">

@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     { source: '/study', destination: '/resources', permanent: true },
     { source: '/progress', destination: '/practice', permanent: true },
   ],
+  // The translator of How do I say…?: its folder name is its version, so a file never changes.
+  headers: async () => [{ source: '/translator/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }],
 }
 
 // The Guides, the Form page prose and the Grammar Patterns are MDX in content/. A Grammar Pattern keeps its fields in YAML frontmatter, which the page must not render.

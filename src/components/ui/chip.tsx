@@ -28,7 +28,24 @@ function CheckChip({ className, children, ...props }: React.ComponentProps<typeo
 
 /** Chips of which exactly one is selected; the arrow keys move the choice. */
 function RadioChips({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
-  return <RadioGroupPrimitive.Root data-slot="radio-chips" className={cn("flex flex-wrap gap-2", className)} {...props} />
+  // Radix moves the focus a moment after an arrow key goes down, and chooses the new chip only while the key is still down. After a quick press, this chooses it.
+  const arrow = React.useRef<"down" | "released" | null>(null)
+  return (
+    <RadioGroupPrimitive.Root
+      data-slot="radio-chips"
+      className={cn("flex flex-wrap gap-2", className)}
+      onKeyDown={(event) => (arrow.current = event.key.startsWith("Arrow") ? "down" : null)}
+      onKeyUp={() => (arrow.current &&= "released")}
+      onFocus={(event) => {
+        if (arrow.current === "released") event.target.closest<HTMLElement>("[role=radio]")?.click()
+        arrow.current = null
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) arrow.current = null
+      }}
+      {...props}
+    />
+  )
 }
 
 function RadioChip({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {

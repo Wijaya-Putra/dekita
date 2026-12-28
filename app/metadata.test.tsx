@@ -14,6 +14,7 @@ import FormsPage from './forms/page'
 import GrammarSlugPage from './grammar/[slug]/page'
 import GrammarPage from './grammar/page'
 import { metadata as fallback } from './layout'
+import HowDoISayPage from './how-do-i-say/page'
 import HomePage from './page'
 import ParticleSlugPage from './particles/[slug]/page'
 import ParticlesPage from './particles/page'
@@ -23,6 +24,7 @@ import sitemap from './sitemap'
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useSearchParams: () => new URLSearchParams() }))
 // The framework replaces the font call at build time.
 vi.mock('next/font/google', () => ({ Noto_Sans_JP: () => ({ variable: 'font' }) }))
+vi.mock('next/font/local', () => ({ default: () => ({ variable: 'font' }) }))
 
 const ADDRESS = 'https://dekita-verb-conjugation.vercel.app'
 
@@ -142,6 +144,7 @@ describe('Structured data (issue #189)', () => {
       [<FormsPage key="forms" />, [['Resources', '/resources'], ['Forms', '/forms']]],
       [<ParticlesPage key="particles" />, [['Resources', '/resources'], ['Particles', '/particles']]],
       [<GrammarPage key="grammar" />, [['Resources', '/resources'], ['Grammar', '/grammar']]],
+      [<HowDoISayPage key="how" />, [['Resources', '/resources'], ['How do I say…?', '/how-do-i-say']]],
       [<FormPage key="form" details={formDetails('te-form')!} patterns={[]} Prose={() => null} />, [['Resources', '/resources'], ['Forms', '/forms'], ['Te-form', '/forms/te-form']]],
       [<GuidePage key="guide" slug="verb-groups" title="Verb Groups">{null}</GuidePage>, [['Resources', '/resources'], ['Forms', '/forms'], ['Verb Groups', '/forms/verb-groups']]],
       [await ParticleSlugPage(slug('wa')), [['Resources', '/resources'], ['Particles', '/particles'], ['は', '/particles/wa']]],

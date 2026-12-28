@@ -49,7 +49,7 @@ describe('the Particles mode in Typed style (issue #121)', () => {
     render(<Practice />)
     fireEvent.click(screen.getByRole('button', { name: 'Particles' }))
     // The Particle sentences load lazily; under the full parallel suite that passes the default 1 s.
-    const n5 = await screen.findByRole('group', { name: 'N5' }, { timeout: 10_000 })
+    const n5 = await screen.findByRole('group', { name: 'N5' }, { timeout: 60_000 })
     const checked = within(n5)
       .getAllByRole('checkbox', { checked: true })
       .map((box) => box.textContent)

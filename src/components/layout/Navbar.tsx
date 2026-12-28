@@ -10,10 +10,10 @@ import { SfxToggle } from './SfxToggle'
 
 const FEEDBACK_URL = 'https://forms.gle/DMr4quLh7ksRVPS16'
 
-// Resources holds the Form pages, the Guides, the Particles and the Grammar Patterns.
+// Resources holds the Form pages, the Guides, the Particles, the Grammar Patterns and How do I say…?.
 const TABS = [
   { href: '/practice', label: 'Practice', icon: PenLine, sections: ['/practice'] },
-  { href: '/resources', label: 'Resources', icon: BookOpen, sections: ['/resources', '/forms', '/grammar', '/particles'] },
+  { href: '/resources', label: 'Resources', icon: BookOpen, sections: ['/resources', '/forms', '/grammar', '/particles', '/how-do-i-say'] },
   { href: '/dictionary', label: 'Dictionary', icon: BookA, sections: ['/dictionary'] },
 ]
 

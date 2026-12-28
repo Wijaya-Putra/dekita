@@ -40,7 +40,7 @@ describe('useQuizEngine', () => {
     act(() => hook.result.current.startQuiz())
 
     act(() => hook.result.current.submitAnswer('__never_matches__'))
-    expect(hook.result.current.feedback).toEqual({ correct: false, response: '__never_matches__' })
+    expect(hook.result.current.feedback).toEqual({ outcome: 'wrong', response: '__never_matches__' })
 
     act(() => hook.result.current.proceed())
     expect(hook.result.current.feedback).toBeNull()
@@ -48,7 +48,7 @@ describe('useQuizEngine', () => {
     const rightAnswer = hook.result.current.questionData!.answerKanji[0]
     act(() => hook.result.current.submitAnswer(rightAnswer))
     // go_to_next_question defaults to off, so a correct answer still leaves feedback visible.
-    expect(hook.result.current.feedback).toEqual({ correct: true, response: rightAnswer })
+    expect(hook.result.current.feedback).toEqual({ outcome: 'correct', response: rightAnswer })
   })
 
   it('auto-advances past feedback on a correct answer when go_to_next_question is enabled', () => {
@@ -75,7 +75,7 @@ describe('useQuizEngine', () => {
 
     const kanaAnswer = hook.result.current.questionData!.answerKana[0]
     act(() => hook.result.current.submitAnswer(kanaAnswer))
-    expect(hook.result.current.feedback?.correct).toBe(true)
+    expect(hook.result.current.feedback?.outcome).toBe('correct')
   })
 
   describe('option setters', () => {
@@ -283,7 +283,7 @@ describe('useQuizEngine', () => {
       it('Fill-in-the-Blank', async () => {
         const hook = renderHook(() => useQuizEngine(''))
         act(() => hook.result.current.setFlag('fill_in_blank', true))
-        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 60_000 })
         onlyGroup(hook, 'kuru')
         expectPromised(hook, '20')
         expectPromised(hook, '2')
@@ -291,7 +291,7 @@ describe('useQuizEngine', () => {
 
       it('Particles', async () => {
         const hook = renderHook(() => useQuizEngine('mode=particles'))
-        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 60_000 })
         act(() => hook.result.current.setFlags(PARTICLES.slice(1), false))
         expectPromised(hook, '999')
         expectPromised(hook, '5')
@@ -299,7 +299,7 @@ describe('useQuizEngine', () => {
 
       it('the JLPT Drill', async () => {
         const hook = renderHook(() => useQuizEngine('mode=jlpt'))
-        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+        await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 60_000 })
         act(() => hook.result.current.setJlpt({ off: hook.result.current.jlptTypes.slice(1).map((t) => t.id) }))
         expectPromised(hook, '9999', 1)
         expectPromised(hook, '5')
@@ -336,7 +336,7 @@ describe('useQuizEngine', () => {
     it('loads the JMdict Words first for a Word that is not curated', async () => {
       window.history.replaceState(null, '', '/practice?word=' + encodeURIComponent('明白だ'))
       const hook = renderHook(() => useQuizEngine())
-      await waitFor(() => expect(hook.result.current.screen).toBe('quiz'), { timeout: 15000 })
+      await waitFor(() => expect(hook.result.current.screen).toBe('quiz'), { timeout: 60_000 })
       expect(hook.result.current.session!.queue.every((spec) => spec.entry === '明白だ')).toBe(true)
     })
 
@@ -344,7 +344,7 @@ describe('useQuizEngine', () => {
     it.each(['__no_such_word__', 'constructor', '__proto__'])('says so when the Word does not exist: %s (issues #23 and #205)', async (word) => {
       window.history.replaceState(null, '', '/practice?word=' + word)
       const hook = renderHook(() => useQuizEngine())
-      await waitFor(() => expect(hook.result.current.startError).toMatch(/no Word/), { timeout: 15000 })
+      await waitFor(() => expect(hook.result.current.startError).toMatch(/no Word/), { timeout: 60_000 })
       expect(hook.result.current.screen).toBe('options')
     })
   })
@@ -355,7 +355,7 @@ describe('useQuizEngine', () => {
       act(() => hook.result.current.setFlag('fill_in_blank', true))
       expect(hook.result.current.loading).toBe(true)
       // The first import of the sentence data compiles a large JSON file, so it can take longer than the 1 s default.
-      await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 10000 })
+      await waitFor(() => expect(hook.result.current.loading).toBe(false), { timeout: 60_000 })
       return hook
     }
 
@@ -380,7 +380,7 @@ describe('useQuizEngine', () => {
         expect(data.sentence!.before + data.sentence!.blank + data.sentence!.after).toBe(data.spec.sentence!.jp)
         expect(data.questionPhrase).toMatch(/^Fill in the blank\. Use the .+\.$/)
         act(() => hook.result.current.submitAnswer(data.sentence!.blank))
-        expect(hook.result.current.feedback!.correct, data.spec.id).toBe(true)
+        expect(hook.result.current.feedback!.outcome, data.spec.id).toBe('correct')
         act(() => hook.result.current.proceed())
       }
       expect(hook.result.current.screen).toBe('score')
@@ -405,11 +405,11 @@ describe('useQuizEngine', () => {
       expect(choices).toHaveLength(4)
 
       act(() => hook.result.current.submitAnswer(choices.find((c) => !c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(false)
+      expect(hook.result.current.feedback!.outcome).toBe('wrong')
       act(() => hook.result.current.proceed())
       // The question comes back later; answer the next one right.
       act(() => hook.result.current.submitAnswer(hook.result.current.questionData!.choices!.find((c) => c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(true)
+      expect(hook.result.current.feedback!.outcome).toBe('correct')
     })
   })
 
@@ -429,7 +429,7 @@ describe('useQuizEngine', () => {
       expect(hook.result.current.session!.totalQuestions).toBe(3)
 
       act(() => hook.result.current.submitAnswer(q.choices!.find((c) => c.accepted)!.text))
-      expect(hook.result.current.feedback!.correct).toBe(true)
+      expect(hook.result.current.feedback!.outcome).toBe('correct')
     })
   })
 

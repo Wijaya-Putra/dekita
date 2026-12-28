@@ -1,0 +1,52 @@
+{
+  "version": "enja-3.0-wasm-4.0",
+  "files": [
+    {
+      "key": "script",
+      "name": "bergamot-translator.js",
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/bergamot-translator.js",
+      "sha256": "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d",
+      "gzipBytes": 22248
+    },
+    {
+      "key": "wasm",
+      "name": "bergamot-translator.wasm",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm-v2/a76f9efe-b185-4a7f-9c3b-5f5d216d12e6.zst",
+      "packedSha256": "327fcfc7b7e9d95f6fa0844ebf899cfc05469872ef02d3aef5783182839a6255",
+      "sha256": "f38ef807636a7c994afedaab7ff8ffe0d590d21897f05139f747b80fd7bbe926",
+      "gzipBytes": 1880394
+    },
+    {
+      "key": "model",
+      "name": "model.enja.intgemm.alphas.bin",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/a01a5318-41c7-4266-8fe1-66c105d6d711.zst",
+      "packedSha256": "f92259b9904812350b71f440c3328f3e2e856f31c1a3ab6002756380dd908e00",
+      "sha256": "59ae659f9bb63e4f81f474fe3c03d3f4499434b5f9e779fab7c12a45f31fd562",
+      "gzipBytes": 32467796
+    },
+    {
+      "key": "lex",
+      "name": "lex.50.50.enja.s2t.bin",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/83e22dc9-40c4-4ac1-8c25-5d3877b5f628.zst",
+      "packedSha256": "8954d5b63432366992b22ad2aaa11895e2643014835049fe677655540a705915",
+      "sha256": "edfb7eb47b98a2689b804ab3614c31b24f1257aa54b1154da3d85e1ae8152d9f",
+      "gzipBytes": 2271808
+    },
+    {
+      "key": "srcvocab",
+      "name": "srcvocab.enja.spm",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/d10e4482-b9ba-4565-ab44-5ba3cebcf94b.zst",
+      "packedSha256": "dd1e93d625d9a8d8a42f75255343f302ea37527933eda1a490652b66a7408a64",
+      "sha256": "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889",
+      "gzipBytes": 424359
+    },
+    {
+      "key": "trgvocab",
+      "name": "trgvocab.enja.spm",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/e54d177c-1131-4fbf-90ea-6741a98d6675.zst",
+      "packedSha256": "5384abf34f0e1298f795bd14909a577272059041e60f91a5eb10500e35d0ee98",
+      "sha256": "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1",
+      "gzipBytes": 451069
+    }
+  ]
+}

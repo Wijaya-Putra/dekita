@@ -19,19 +19,19 @@
  ],
  "aida-aida-ni": [
   {
-   "ja": "夜の間に雨が降った。",
-   "en": "It rained during the night.",
-   "id": 79727
-  },
-  {
    "ja": "嵐の間ずっと寝ていた。",
    "en": "I slept through the storm.",
    "id": 2104777
   },
   {
-   "ja": "夜の間に火事が起こった。",
-   "en": "A fire broke out during the night.",
-   "id": 79723
+   "ja": "夏休みの間にそれをした。",
+   "en": "I did that during the summer holidays.",
+   "id": 8720976
+  },
+  {
+   "ja": "私は少しの間、席を外した。",
+   "en": "I excused myself for a minute.",
+   "id": 9165483
   }
  ],
  "amari-nai": [
@@ -463,6 +463,23 @@
    "id": 11557405
   }
  ],
+ "de-means": [
+  {
+   "ja": "彼は車で来ます。",
+   "en": "He'll come here by car.",
+   "id": 10558803
+  },
+  {
+   "ja": "バスで行けるよ。",
+   "en": "You can get there by bus.",
+   "id": 11700119
+  },
+  {
+   "ja": "列車で行きます。",
+   "en": "I'll come by train.",
+   "id": 13115756
+  }
+ ],
  "de-mo-suggestion": [
   {
    "ja": "酒でも飲もうよ。",
@@ -478,6 +495,23 @@
    "ja": "お茶でも飲もうか？",
    "en": "Shall we have some tea?",
    "id": 11582986
+  }
+ ],
+ "de-place": [
+  {
+   "ja": "彼は森で迷った。",
+   "en": "He lost his way in the woods.",
+   "id": 103742
+  },
+  {
+   "ja": "門の前で待つよ。",
+   "en": "I'll wait for you at the front gate.",
+   "id": 8572349
+  },
+  {
+   "ja": "外で待ってるね。",
+   "en": "I'll be waiting outside.",
+   "id": 8634234
   }
  ],
  "de-wa-arimasen-ja-nai": [
@@ -714,6 +748,23 @@
    "ja": "彼は料理が上手だ。",
    "en": "He is good at cooking.",
    "id": 98952
+  }
+ ],
+ "ga-subject": [
+  {
+   "ja": "雨が降っている。",
+   "en": "It is raining.",
+   "id": 5212
+  },
+  {
+   "ja": "僕が払っとこう。",
+   "en": "I'll pay for it.",
+   "id": 82362
+  },
+  {
+   "ja": "風が吹いている。",
+   "en": "The wind is blowing.",
+   "id": 84041
   }
  ],
  "ga-suki-ga-kirai": [
@@ -983,14 +1034,14 @@
    "id": 1614179
   },
   {
-   "ja": "昔ほどお金はないんだ。",
-   "en": "I don't have as much money as I used to have.",
-   "id": 10517494
-  },
-  {
    "ja": "時間ほど大切な物はない。",
    "en": "Nothing is more important than time.",
    "id": 150565
+  },
+  {
+   "ja": "健康ほど貴重な物はない。",
+   "en": "Nothing is so precious as health.",
+   "id": 175463
   }
  ],
  "hoka-nai": [
@@ -1118,18 +1169,35 @@
    "id": 4636745
   },
   {
-   "ja": "私が誰かわかる？",
-   "en": "Do you know who I am?",
-   "id": 10037930
-  },
-  {
    "ja": "何の日か分かる？",
    "en": "Do you know what day it is?",
    "id": 11588808
+  },
+  {
+   "ja": "どうやるか教えて。",
+   "en": "Tell me how you solved the problem.",
+   "id": 201122
   }
  ],
  "ka-nai-ka-no-uchi-ni": [],
  "ka-no-you-da": [],
+ "ka-or": [
+  {
+   "ja": "ペンか鉛筆、持ってる？",
+   "en": "Do you have a pen or a pencil?",
+   "id": 9532986
+  },
+  {
+   "ja": "彼は一日か二日で帰ります。",
+   "en": "He will be back in a day or two.",
+   "id": 109901
+  },
+  {
+   "ja": "彼はロンドンかパリにいる。",
+   "en": "He is either in London or in Paris.",
+   "id": 110308
+  }
+ ],
  "ka-question": [
   {
    "ja": "家に来ませんか。",
@@ -1235,6 +1303,24 @@
    "id": 3424661
   }
  ],
+ "kara-from": [
+  {
+   "ja": "ここから遠いの？",
+   "en": "Is it far from here?",
+   "id": 5055
+  },
+  {
+   "ja": "そこから降りろ！",
+   "en": "Get down from there.",
+   "id": 213754
+  },
+  {
+   "ja": "ここから動くな。",
+   "en": "Don't move from here.",
+   "id": 650692
+  }
+ ],
+ "kara-iu-to-kara-itte": [],
  "kara-koso": [
   {
    "ja": "彼女のことを愛していたからこそ、結婚しなかったんだ。",
@@ -1300,9 +1386,9 @@
    "id": 218920
   },
   {
-   "ja": "警察を呼んだから。",
-   "en": "I called the police.",
-   "id": 8974454
+   "ja": "眠いから、寝るね。",
+   "en": "I'm sleepy, so I'm going to bed.",
+   "id": 9199895
   }
  ],
  "kara-shite": [
@@ -1605,6 +1691,13 @@
    "id": 205777
   }
  ],
+ "koto-da": [
+  {
+   "ja": "泳ぎがどんどん上達したいならば、毎日練習を続けることです。",
+   "en": "If you'd like to continue to improve your swimming, just keep on practicing every day.",
+   "id": 189267
+  }
+ ],
  "koto-dakara": [
   {
    "ja": "トムのことだから感謝祭にはボストンに来るんじゃないかな。",
@@ -1646,6 +1739,23 @@
    "id": 114053
   }
  ],
+ "koto-instruction": [
+  {
+   "ja": "ここでは走らないこと。",
+   "en": "Don't run here.",
+   "id": 11145458
+  },
+  {
+   "ja": "行と行の間をあけること。",
+   "en": "Leave a space between the lines.",
+   "id": 173353
+  },
+  {
+   "ja": "ゴマはすって食べること。",
+   "en": "Sesame seeds should be ground and then eaten.",
+   "id": 11029452
+  }
+ ],
  "koto-ka": [
   {
    "ja": "これをどれだけ待っていたことか。",
@@ -1658,6 +1768,7 @@
    "id": 4900184
   }
  ],
+ "koto-kara": [],
  "koto-kono-ue-nai": [],
  "koto-naku": [
   {
@@ -1763,6 +1874,7 @@
   }
  ],
  "koto-tote": [],
+ "koto-wa-ga": [],
  "koto-wa-nai": [
   {
    "ja": "何も怖がることはない。",
@@ -1897,6 +2009,23 @@
    "ja": "警官のくせに泥棒を怖がるなんて。",
    "en": "Even though he's a policeman, he's afraid of thieves.",
    "id": 176375
+  }
+ ],
+ "kute-de": [
+  {
+   "ja": "ここは涼しくていい。",
+   "en": "It is nice and cool here.",
+   "id": 224273
+  },
+  {
+   "ja": "靴がきつくて足が痛い。",
+   "en": "These shoes are too tight. They hurt.",
+   "id": 179262
+  },
+  {
+   "ja": "簡単でわかりやすいよ。",
+   "en": "It's simple and intuitive.",
+   "id": 8954223
   }
  ],
  "mada-te-inai": [
@@ -2259,6 +2388,23 @@
    "id": 10534877
   }
  ],
+ "mo": [
+  {
+   "ja": "彼もそれを見た。",
+   "en": "He saw it also.",
+   "id": 98805
+  },
+  {
+   "ja": "私も元気ですよ。",
+   "en": "I'm fine too.",
+   "id": 152193
+  },
+  {
+   "ja": "私も１７歳です。",
+   "en": "I am seventeen years old, too.",
+   "id": 152225
+  }
+ ],
  "mo-ba-mo": [
   {
    "ja": "金もなければ友達もいない。",
@@ -2318,6 +2464,41 @@
    "id": 150823
   }
  ],
+ "mono-dakara-mono-de": [
+  {
+   "ja": "いつもの列車に乗り遅れたものですから。",
+   "en": "It's because I missed my usual train.",
+   "id": 228742
+  },
+  {
+   "ja": "返事が遅くなってすみません。忙しかったものですから。",
+   "en": "Sorry I didn't reply to your message earlier, I was busy.",
+   "id": 6565674
+  },
+  {
+   "ja": "人の心は分からないものだから、いい関係を維持するのは難しい。",
+   "en": "I struggle to understand how people feel, so keeping good relations is difficult.",
+   "id": 8868911
+  }
+ ],
+ "mono-de-wa-nai": [
+  {
+   "ja": "そんな風に言うものじゃない。",
+   "en": "Don't talk like that.",
+   "id": 204040
+  },
+  {
+   "ja": "他人の悪口を言うもんじゃない。",
+   "en": "You should not speak ill of others.",
+   "id": 138519
+  },
+  {
+   "ja": "ひとの別れ話なんて聞くもんじゃないな。",
+   "en": "I beg of you not to listen to people's breakup stories.",
+   "id": 10989326
+  }
+ ],
+ "mono-ga-aru": [],
  "mono-ka": [
   {
    "ja": "嘘などつくもんか。",
@@ -2922,6 +3103,23 @@
    "id": 12154610
   }
  ],
+ "ni-destination": [
+  {
+   "ja": "家に来ませんか。",
+   "en": "Why don't you come visit us?",
+   "id": 4856
+  },
+  {
+   "ja": "彼は店に行った。",
+   "en": "He's gone to the shops.",
+   "id": 101917
+  },
+  {
+   "ja": "彼は駅に着いた。",
+   "en": "He arrived at the station.",
+   "id": 109599
+  }
+ ],
  "ni-frequency": [
   {
    "ja": "年に一回してるよ。",
@@ -2968,6 +3166,23 @@
    "ja": "食べに行こうよ。",
    "en": "Let's go to eat.",
    "id": 10081423
+  }
+ ],
+ "ni-indirect-object": [
+  {
+   "ja": "トムに電話した？",
+   "en": "Did you call Tom?",
+   "id": 2304848
+  },
+  {
+   "ja": "トムに電話して。",
+   "en": "Call Tom.",
+   "id": 3480422
+  },
+  {
+   "ja": "私に話してたの？",
+   "en": "Were you talking to me?",
+   "id": 8715613
   }
  ],
  "ni-itaru-ni-itatte-ni-itatte-wa": [
@@ -3287,17 +3502,34 @@
    "id": 217070
   },
   {
-   "ja": "看護婦の指示に従ってください。",
-   "en": "Please follow the nurse's directions.",
-   "id": 183856
+   "ja": "私たちは時間割に従って勉強する。",
+   "en": "We study according to the schedule.",
+   "id": 165707
   },
   {
-   "ja": "君は彼に従ってさえいればいい。",
-   "en": "You only have to follow him.",
-   "id": 2226031
+   "ja": "私はあなたの助言に従って行動するつもりです。",
+   "en": "I will act on your advice.",
+   "id": 161662
   }
  ],
  "ni-shite": [],
+ "ni-shite-mo": [
+  {
+   "ja": "トムって、何するにしても上手いよね。",
+   "en": "No matter what Tom does, he does it well.",
+   "id": 10185218
+  },
+  {
+   "ja": "何をするにしても、ベストは尽くさなきゃ。",
+   "en": "In doing anything, you must do your best.",
+   "id": 9816977
+  },
+  {
+   "ja": "トムは何をやるにしても、上手にこなすよ。",
+   "en": "No matter what Tom does, he does it well.",
+   "id": 10185217
+  }
+ ],
  "ni-shite-wa": [
   {
    "ja": "今頃にしては暖かい。",
@@ -3744,6 +3976,7 @@
  "o-kagiri-ni": [],
  "o-kawakiri-ni": [],
  "o-ki-ni": [],
+ "o-kikkake-ni": [],
  "o-kinjienai": [],
  "o-komete": [
   {
@@ -4381,11 +4614,6 @@
  ],
  "ta": [
   {
-   "ja": "誰も来なかった。",
-   "en": "Nobody came.",
-   "id": 5093
-  },
-  {
    "ja": "学校に遅刻した。",
    "en": "I was late to school.",
    "id": 5249
@@ -4394,6 +4622,11 @@
    "ja": "休みは終わった。",
    "en": "The vacation is over now.",
    "id": 48301
+  },
+  {
+   "ja": "自分でも負けた。",
+   "en": "Even I was defeated.",
+   "id": 76057
   }
  ],
  "ta-bakari": [
@@ -5200,6 +5433,23 @@
   }
  ],
  "to-aimatte": [],
+ "to-and": [
+  {
+   "ja": "姉と弟がいます。",
+   "en": "I have a sister and a brother.",
+   "id": 11047968
+  },
+  {
+   "ja": "父と母と妹がいます。",
+   "en": "My family consists of my father, mother, and sister.",
+   "id": 84830
+  },
+  {
+   "ja": "トムと私は親友です。",
+   "en": "Tom and I are close friends.",
+   "id": 9842045
+  }
+ ],
  "to-areba": [
   {
    "ja": "必要とあれば色々と考えていきたい。",
@@ -5606,14 +5856,14 @@
    "id": 183598
   },
   {
-   "ja": "車に撥ねられるところだった。",
-   "en": "I was nearly hit by a car.",
-   "id": 149072
+   "ja": "もう少しで忘れるところだった。",
+   "en": "I almost forgot it.",
+   "id": 194134
   },
   {
-   "ja": "彼女は家を出るところだった。",
-   "en": "She was about to leave the house.",
-   "id": 9257693
+   "ja": "彼女は危うく溺れるところだった。",
+   "en": "She came near to drowning.",
+   "id": 90622
   }
  ],
  "tokoro-ni-tokoro-e-tokoro-o": [

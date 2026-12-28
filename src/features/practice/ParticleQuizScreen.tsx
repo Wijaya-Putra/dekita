@@ -53,7 +53,7 @@ export function ParticleQuizScreen(engine: Engine) {
               onNext={engine.proceed}
             />
             {/* The whole Particle is wrong, so no part of it is marked. */}
-            {feedback && !feedback.correct && (
+            {feedback && feedback.outcome === 'wrong' && (
               <p className="text-ink-soft text-17 mb-3 wrap-anywhere">
                 Your answer:{' '}
                 <span lang="ja" className="text-foreground text-2xl font-semibold">

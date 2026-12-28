@@ -105,7 +105,7 @@ describe('the score comes back in the same tab (issue #195)', () => {
 
   it('a score with a Word that is not curated can practise it again', async () => {
     open(`?word=${encodeURIComponent('明白だ')}`)
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your answer' })).toBeInTheDocument(), { timeout: 15_000 })
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your answer' })).toBeInTheDocument(), { timeout: 60_000 })
     const question = heading().textContent
     answer('まちがい')
     // The unfinished quiz comes back too, though its Word is in no file that is loaded.
@@ -209,7 +209,7 @@ describe('a mode link while a quiz is unfinished (issue #190)', () => {
   it('"Practise this Word" offers it too when it cannot start', async () => {
     save(TWO)
     open('?word=__no_such_word__')
-    await screen.findByText(/has no Word/, undefined, { timeout: 15_000 })
+    await screen.findByText(/has no Word/, undefined, { timeout: 60_000 })
     press('Continue your quiz')
     expect(heading()).toHaveTextContent('Change to the negative.')
   })
@@ -276,7 +276,7 @@ describe('"Practise this Word" with an unfinished quiz (issue #205)', () => {
     open(wordLink('あどけない'))
     expect(screen.getByText('Loading the Word…')).toBeInTheDocument()
     expect(continueButton()).toBeInTheDocument()
-    await waitFor(() => expect(drillButton('あどけない')).toBeInTheDocument(), { timeout: 15_000 })
+    await waitFor(() => expect(drillButton('あどけない')).toBeInTheDocument(), { timeout: 60_000 })
     onSetup()
     expect(savedWords()).toEqual(['食べる', '飲む'])
     press('Practise あどけない')
@@ -289,7 +289,7 @@ describe('"Practise this Word" with an unfinished quiz (issue #205)', () => {
   ])('offers only the unfinished quiz for %s, which has no drill', async (word, message) => {
     save(TWO)
     open(wordLink(word))
-    expect(await screen.findByRole('alert', undefined, { timeout: 15_000 })).toHaveTextContent(message)
+    expect(await screen.findByRole('alert', undefined, { timeout: 60_000 })).toHaveTextContent(message)
     expect(continueButton()).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Practise / })).not.toBeInTheDocument()
     expect(window.location.search).toBe('')

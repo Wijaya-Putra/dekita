@@ -1,16 +1,19 @@
+import Link from 'next/link'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { CheckChip, ChipNote, Chips, RadioChip, RadioChips } from '@/components/ui/chip'
+import { LevelBadge } from '@/components/ui/level-badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MixedText } from '@/components/ui/mixed-text'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { currentSpec, DISPLAY_MODE_OPTIONS, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType } from '@/engine'
+import { currentSpec, DISPLAY_MODE_OPTIONS, doneCount, FORM_OPTION_KEYS, GROUP_OPTION_KEYS, JLPT_LEVELS, LEVEL_OPTION_KEYS, PARTICLES_BY_LEVEL, particleFlag, type AnswerStyle, type JlptLevel, type JlptSection, type JlptType, questionCount, type SayItOptions } from '@/engine'
+import { PatternName } from '@/features/grammar/PatternName'
 import type { useQuizEngine } from '@/features/practice/useQuizEngine'
 import { cn } from '@/lib/utils'
-import { MODES } from './modes'
+import { modeLabel } from './modes'
 import { FORM_EXAMPLES, FORMS_BY_FAMILY, formOptionName, LABELS } from './optionLabels'
 import { modeOfSpec } from './savedQuiz'
 import { SessionSummary } from './SessionSummary'
@@ -33,13 +36,25 @@ export function OptionsScreen(engine: Engine) {
       {/* The phone bar at the bottom covers 7rem: a control that gets the focus must stay above it. */}
       <div className="mt-3 flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_16.875rem] md:items-start md:gap-11 max-md:[&_:is(button,input)]:scroll-mb-28">
         <div className="flex-1 max-md:pb-6">
-          {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : <AnswerStyleOption engine={engine} />}
+          {mode === 'say-it' && engine.sayItLimit && <SayItLimit engine={engine} limit={engine.sayItLimit} />}
+          {mode === 'jlpt' ? <JlptTestOptions engine={engine} /> : mode !== 'say-it' && <AnswerStyleOption engine={engine} />}
           <OptionRow label={unit} htmlFor="numQuestions">
             <Input id="numQuestions" type="number" inputMode="numeric" min={1} className="text-17 md:text-17 w-24" value={options.numQuestions} onChange={(e) => engine.setNumQuestions(e.target.value)} />
           </OptionRow>
           {mode === 'conjugation' && <QuestionFocusOption engine={engine} />}
 
           {mode === 'jlpt' && <JlptTypes engine={engine} />}
+          {mode === 'say-it' && (
+            <>
+              <SayItChoices engine={engine} />
+              <p className="text-17 pt-5.5 leading-[1.65]">
+                Do you have your own sentence?{' '}
+                <Link href="/how-do-i-say" className="inline-block py-1 underline underline-offset-4">
+                  How do I say…?
+                </Link>
+              </p>
+            </>
+          )}
           {mode === 'particles' && <Particles levels={particles} engine={engine} />}
           {(mode === 'conjugation' || mode === 'meaning') && (
             <>
@@ -52,7 +67,11 @@ export function OptionsScreen(engine: Engine) {
           engine={engine}
           unit={unit}
           selected={
-            mode === 'jlpt'
+            mode === 'say-it'
+              ? engine.sayItLimit
+                ? ['Pattern', limitText(engine.sayItLimit)]
+                : ['Levels', levelsText(options.sayIt.off)]
+              : mode === 'jlpt'
               ? ['Question types', engine.jlptTypes.filter((t) => !options.jlpt.off.includes(t.id)).length]
               : mode === 'particles'
                 ? ['Particles', particles.flatMap((l) => l.keys).filter((key) => options.flags[key]).length]
@@ -76,7 +95,7 @@ function UnfinishedQuiz({ quiz: { session }, drill, onContinue }: { quiz: NonNul
           Continue your quiz
         </Button>
         <p id={id}>
-          {MODES.find((m) => m.id === modeOfSpec(currentSpec(session)))!.label}, {session.masteredCount} of {session.totalQuestions} done
+          {modeLabel(modeOfSpec(currentSpec(session)))}, {doneCount(session)} of {session.totalQuestions} done
         </p>
       </div>
       {drill && (
@@ -197,6 +216,113 @@ function JlptTestOptions({ engine }: { engine: Engine }) {
         </RadioChips>
       </OptionRow>
     </>
+  )
+}
+
+/** "All", or the levels that are on. */
+const levelsText = (off: readonly JlptLevel[]) => (off.length === 0 ? 'All' : JLPT_LEVELS.filter((level) => !off.includes(level)).join(', ') || 'None')
+
+type Limit = NonNullable<Engine['sayItLimit']>
+
+/** The one Grammar Pattern in "Your session". */
+function limitText(limit: Limit): ReactNode {
+  if (limit.status !== 'known') return { loading: 'Loading…', failed: 'Not loaded', none: 'None' }[limit.status]
+  return (
+    <>
+      Only <PatternName pattern={limit.name} labelClassName="text-sm font-normal" />
+    </>
+  )
+}
+
+/** Say It with only one Grammar Pattern (issue #225): which one, how many sentences it has, and the way back to all patterns. */
+function SayItLimit({ engine, limit }: { engine: Engine; limit: Limit }) {
+  const id = useId()
+  const isFew = limit.status === 'known' && limit.count < questionCount(engine.options)
+  return (
+    <div role="group" aria-labelledby={id}>
+      <OptionRow label="Grammar Pattern" id={id}>
+        {limit.status === 'known' && (
+          <p className="text-xl leading-normal font-bold md:pt-1.5">
+            Only <PatternName pattern={limit.name} labelClassName="text-base font-semibold" />{' '}
+            <span className="align-middle">
+              <LevelBadge level={limit.level} />
+            </span>
+          </p>
+        )}
+        <p className="text-muted-foreground mt-1.5 mb-3 text-sm leading-relaxed">
+          {limit.status === 'loading' && 'Loading the pattern…'}
+          {limit.status === 'failed' && 'The pattern did not load. Check your internet connection, then press Start.'}
+          {limit.status === 'none' && 'Say It has no sentences for the Grammar Pattern of this link.'}
+          {limit.status === 'known' && (
+            <>
+              Every question uses this pattern. {isFew && `It has only ${limit.count} ${limit.count === 1 ? 'sentence' : 'sentences'}, so the session is shorter. `}
+              Go back to all patterns to choose JLPT Levels.
+            </>
+          )}
+        </p>
+        <Button variant="outline" className="text-15 h-11 rounded-sm px-3 font-semibold shadow-none" onClick={engine.removeSayItLimit}>
+          Back to all patterns
+        </Button>
+      </OptionRow>
+    </div>
+  )
+}
+
+/** The choices of Say It. One Grammar Pattern has one level, so it takes the levels away. */
+function SayItChoices({ engine }: { engine: Engine }) {
+  const isLimited = engine.sayItLimit !== null
+  const wasLimited = useRef(isLimited)
+  const levelsRef = useRef<HTMLDivElement>(null)
+  // "Back to all patterns" takes itself away, so a keyboard goes on at the levels that it brought.
+  useEffect(() => {
+    if (wasLimited.current && !isLimited) levelsRef.current!.querySelector('button')!.focus()
+    wasLimited.current = isLimited
+  }, [isLimited])
+  return (
+    <>
+      <SayItWordsOption engine={engine} />
+      {!isLimited && (
+        <div ref={levelsRef}>
+          <SayItLevels engine={engine} />
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Say It (issue #215): the main words are hidden at the start, because they are a hint. */
+function SayItWordsOption({ engine }: { engine: Engine }) {
+  const id = useId()
+  return (
+    <OptionRow label="Words" id={id}>
+      <RadioChips aria-labelledby={id} aria-describedby={`${id}-note`} value={engine.options.sayIt.words} onValueChange={(words) => engine.setSayIt({ words: words as SayItOptions['words'] })}>
+        <RadioChip value="hidden">Hidden</RadioChip>
+        <RadioChip value="shown">Shown</RadioChip>
+      </RadioChips>
+      <p id={`${id}-note`} className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+        <MixedText text="The main words of each sentence, such as 自転車 and 使う. You can show or hide them on any question." />
+      </p>
+    </OptionRow>
+  )
+}
+
+/** Say It (issue #213): its levels. It has no list of Grammar Patterns, because 526 are too many to look through. */
+function SayItLevels({ engine }: { engine: Engine }) {
+  const id = useId()
+  const { off } = engine.options.sayIt
+  return (
+    <OptionRow label="JLPT Level" id={id}>
+      <Chips role="group" aria-labelledby={id} aria-describedby={`${id}-note`}>
+        {JLPT_LEVELS.map((level) => (
+          <CheckChip key={level} checked={!off.includes(level)} onCheckedChange={(on) => engine.setSayIt({ off: on === true ? off.filter((l) => l !== level) : [...off, level] })}>
+            {level}
+          </CheckChip>
+        ))}
+      </Chips>
+      <p id={`${id}-note`} className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+        Any pattern from these levels can come up. Turn a level off to leave it out.
+      </p>
+    </OptionRow>
   )
 }
 

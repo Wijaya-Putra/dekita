@@ -1,5 +1,6 @@
 import type { JlptOptions, JlptQuestion } from './jlpt'
 import type { ParticleSentence } from './particles'
+import type { SayItOptions, SayItQuestion } from './sayIt'
 
 export interface Word {
   group: string
@@ -78,6 +79,7 @@ export interface QuizOptions {
   displayMode: DisplayMode
   answerStyle: AnswerStyle
   jlpt: JlptOptions
+  sayIt: SayItOptions
 }
 
 /** A real Japanese sentence that contains one Word in one Form (see scripts/build-sentences.mjs). */
@@ -104,6 +106,8 @@ export interface QuestionSpec {
   particle?: ParticleSentence & { particle: string }
   /** Set for a JLPT Drill question; entry is then its type. */
   jlpt?: JlptQuestion
+  /** Set for a Say It question; entry is then the slug of its Target Pattern. */
+  sayIt?: SayItQuestion
 }
 
 export interface VerbFormSet {

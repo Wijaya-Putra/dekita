@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { convertFinalN, convertRomajiAtCursor, romajiToKana } from '@/engine/romaji'
+import { convertFinalN, convertRomajiAtCursor, convertSentenceAtCursor, romajiToKana, sentenceToKana } from '@/engine/romaji'
 import { playTypingSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 
@@ -15,11 +15,17 @@ interface TypedAnswerProps {
   accepted?: string[]
   /** Shown when the answer is not Japanese. */
   error?: string
+  /** Set when the answer is a whole sentence: it can have spaces and punctuation. isReply tells if the site can read it. */
+  sentence?: { isReply: (value: string) => boolean }
+  label?: string
+  placeholder?: string
   /** The id of the question, for a page where the text field does not follow the question's heading. */
   describedBy?: string
   /** No sound while the learner types. */
   silent?: boolean
   hint?: { open: boolean; onToggle: () => void; children: ReactNode }
+  /** Other buttons in front of Check. */
+  actions?: ReactNode
   onAnswer: (answer: string) => void
   onNext: () => void
 }
@@ -28,13 +34,15 @@ interface TypedAnswerProps {
  * The text field of a Typed question: romaji turns into kana while the learner types.
  * It stays in the page and keeps the focus after the answer, so that a phone keeps its keyboard open and its Enter goes on.
  */
-export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', describedBy, silent, hint, onAnswer, onNext }: TypedAnswerProps) {
+export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your answer in Japanese (kana or kanji). Romaji turns into kana as you type.', sentence, label = 'Your answer', placeholder = 'Type in romaji or kana', describedBy, silent, hint, actions, onAnswer, onNext }: TypedAnswerProps) {
   const [inputError, setInputError] = useState(false)
+  // Show answer answers without a new reply, and the field stays for the next question.
+  if (answered && inputError) setInputError(false)
   const showHint = !answered && hint?.open
 
   const convertEarlyText = useEffectEvent(() => {
     const el = inputRef.current
-    if (el?.value) el.value = romajiToKana(el.value, accepted)
+    if (el?.value) el.value = sentence ? sentenceToKana(el.value) : romajiToKana(el.value, accepted)
   })
   // The page shows the text field before its scripts load, and the text of that time is still romaji.
   useEffect(() => convertEarlyText(), [])
@@ -42,9 +50,10 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (answered) return onNext()
-    const value = convertFinalN(inputRef.current?.value.trim() ?? '', accepted)
+    const typed = inputRef.current?.value.trim() ?? ''
+    const value = sentence ? sentenceToKana(typed) : convertFinalN(typed, accepted)
     if (!value) return
-    if (!JAPANESE_TEXT_PATTERN.test(value)) {
+    if (!(sentence ? sentence.isReply(value) : JAPANESE_TEXT_PATTERN.test(value))) {
       setInputError(true)
       inputRef.current?.focus()
       return
@@ -57,7 +66,8 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
     if (!silent) playTypingSfx()
     setInputError(false)
     const el = e.currentTarget
-    const result = convertRomajiAtCursor(el.value, el.selectionStart ?? el.value.length, accepted)
+    const cursor = el.selectionStart ?? el.value.length
+    const result = sentence ? convertSentenceAtCursor(el.value, cursor) : convertRomajiAtCursor(el.value, cursor, accepted)
     if (result) {
       el.value = result.value
       el.setSelectionRange(result.cursorPos, result.cursorPos)
@@ -74,8 +84,8 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
       <Input
         ref={inputRef}
         lang="ja"
-        placeholder="Type in romaji or kana"
-        aria-label="Your answer"
+        placeholder={placeholder}
+        aria-label={label}
         autoComplete="off"
         autoCapitalize="off"
         autoCorrect="off"
@@ -84,7 +94,7 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
         onInput={handleInput}
         aria-invalid={inputError}
         aria-describedby={cn(describedBy, inputError && 'answer-error', showHint && 'answer-hint') || undefined}
-        className="text-26 md:text-26 h-16 rounded-md border-2 text-center placeholder:text-lg"
+        className={cn('text-26 md:text-26 h-16 rounded-md border-2 text-center placeholder:text-lg', sentence && 'max-md:placeholder:text-[min(1rem,4vw)]')}
       />
       {inputError && (
         <p id="answer-error" role="alert" className="text-destructive text-15 mt-2">
@@ -92,13 +102,14 @@ export function TypedAnswer({ inputRef, answered, accepted, error = 'Type your a
         </p>
       )}
       {!answered && (
-        <div className="mt-4 flex gap-3">
+        <div className={cn('mt-4 flex gap-3', actions && 'max-md:flex-wrap')}>
           {hint && (
             <Button type="button" variant="outline" size="lg" className="h-13" onClick={hint.onToggle}>
               {hint.open ? 'Hide hint' : 'Hint'}
             </Button>
           )}
-          <Button type="submit" size="lg" className="h-13 flex-1 text-lg">
+          {actions}
+          <Button type="submit" size="lg" className={cn('h-13 flex-1 text-lg', actions && 'max-md:basis-full')}>
             Check
           </Button>
         </div>

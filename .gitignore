@@ -36,3 +36,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# The translator of "How do I say…?", fetched by scripts/translator-files.mjs
+public/translator

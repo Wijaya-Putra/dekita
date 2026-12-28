@@ -64,7 +64,7 @@ A spelling of a Word in a Form that counts as correct.
 _Avoid_: Correct answer, solution
 
 **Example Sentence**:
-A Japanese sentence with its English translation that shows one Word in one Form, one Grammar Pattern, or one use of a Particle. It is a real sentence from a corpus, unless it is marked as written by hand.
+A Japanese sentence with its English translation that shows one Word in one Form, one Grammar Pattern, or one use of a Particle. It is a real sentence from a corpus, unless it is marked as written by hand or by AI.
 _Avoid_: Sample sentence, example
 
 **Fill-in-the-Blank Question**:
@@ -86,8 +86,12 @@ _Avoid_: Sentence quiz, translation quiz, sentence builder
 The one Grammar Pattern that a Say It question tests, found in its Example Sentence.
 _Avoid_: Target Form, answer pattern
 
+**Main words**:
+The nouns, adverbs, verbs and adjectives of the Example Sentence of a Say It question, in their dictionary form, with their reading and the meaning that each has in that sentence. They never show the Target Pattern. A noun or an adverb is not a Word.
+_Avoid_: Vocabulary, word list, hint words
+
 **Interchangeable Patterns**:
-Grammar Patterns that say the same thing in the same sentence, such as 〜なければならない and 〜ないといけない, so that Say It counts each of them as correct.
+Two Grammar Patterns that can each stand in for the other in the sentence of a Say It question with the same meaning, such as 〜なければならない and 〜ないといけない, so that Say It counts both as correct. An expression that is not a Grammar Pattern, such as 〜かも for 〜かもしれない, can stand in for one, but it is never a Target Pattern.
 _Avoid_: Synonyms, related patterns
 
 ### Reference

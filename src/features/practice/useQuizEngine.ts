@@ -13,6 +13,7 @@ import {
   drillTransformations,
   fillInBlankSpecs,
   getVerbForms,
+  gradeSayIt,
   groupLogByQuestion,
   isSessionComplete,
   kanjiForm,
@@ -25,8 +26,12 @@ import {
   particleChoices,
   particleQuizSpecs,
   pickQuestionSpecs,
+  pickSayItQuestions,
   questionCount,
   recordAnswer,
+  sayItId,
+  sayItSteps,
+  sayItText,
   shortWording,
   shuffled,
   startSession,
@@ -35,11 +40,16 @@ import {
   type JlptOptions,
   type JlptQuestion,
   type JlptType,
+  type Outcome,
   type ParticleQuestionsMap,
   type QuestionData,
   type QuestionSpec,
   type QuizOptions,
+  type FormStep,
   type Rules,
+  type SayItGrade,
+  type SayItOptions,
+  type SayItQuestion,
   type SentencesMap,
   type SessionState,
   type VerbFormSet,
@@ -49,26 +59,29 @@ import { ownValue } from '@/lib/utils'
 import { JLPT_CONTENT, loadJlptLevel } from './jlptContent'
 import { isWordSpec, loadScore, loadStoredOptions, loadUnfinishedQuiz, quizToSave, saveScore, saveUnfinishedQuiz } from './savedQuiz'
 import { modeFlags, modeInUrl, modeOf, OPTIONS_STORAGE_KEY, type Mode } from './modes'
+import { useSayIt } from './useSayIt'
 
 const curatedWords = wordsData as unknown as WordsMap
 const rules = rulesData as unknown as Rules
+/** Say It explains a sentence with the curated Words only: the Words that another mode loads would change what a reply gets, and 損だ is not the そんな of そんな気がする. */
+const SAY_IT_GRAMMAR = { words: curatedWords, rules }
 type Screen = 'options' | 'quiz' | 'score'
 
-/** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode or a Word always opens the setup or its own quiz, and ends the score. */
+/** What /practice opens with: the score of this tab, the unfinished quiz, or the setup. A link with a mode, a Word or a Grammar Pattern always opens the setup or its own quiz, and ends the score. */
 function openPractice(search: string) {
   const params = new URLSearchParams(search)
   const stored = loadStoredOptions()
   const unfinished = loadUnfinishedQuiz(stored)
-  if (params.has('mode') || params.has('word')) {
+  if (params.has('mode') || params.has('word') || params.has('pattern')) {
     // A link such as /practice?mode=meaning selects its mode as a click does.
     const mode = modeInUrl(search)
     const options = mode ? { ...stored, flags: { ...stored.flags, ...modeFlags(mode) } } : stored
-    return { screen: 'options' as const, session: null, options, unfinishedQuiz: unfinished, words: unfinished?.words }
+    return { screen: 'options' as const, session: null, options, unfinishedQuiz: unfinished, words: unfinished?.words, pattern: mode === 'say-it' ? params.get('pattern') : null }
   }
   const score = loadScore(stored)
   if (score) return { ...score, screen: 'score' as const, unfinishedQuiz: unfinished, words: { ...unfinished?.words, ...score.words } }
   if (unfinished) return { ...unfinished, screen: 'quiz' as const, unfinishedQuiz: null }
-  return { screen: 'options' as const, session: null, options: stored, unfinishedQuiz: null, words: {} }
+  return { screen: 'options' as const, session: null, options: stored, unfinishedQuiz: null, words: {}, pattern: null }
 }
 
 /** The Particle Question on screen: its sentence, the Particle's slug for the link to its page, and the 4 choices in Choice style. */
@@ -82,16 +95,32 @@ const LOADING_ERROR = 'The questions are still loading. Try again in a moment.'
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-/** A JLPT Drill question as a session spec; it asks no Form change, so its transformation is a placeholder. */
+/** A question that asks no Form change has a placeholder for its transformation. */
+const noTransformation = (name: string) => ({ from: name, to: name, phrase: name, type: name, from_tags: [], to_tags: [], tags: [] })
+
+const sayItSpec = (q: SayItQuestion): QuestionSpec => ({ id: `say-it-${sayItId(q)}-${q.pattern}`, entry: q.pattern, transformation: noTransformation('say-it'), sayIt: q })
+
+/** What the log keeps of a Say It question, for the score screen. */
+function sayItEntry({ id }: QuestionSpec, { en, ja, style, pattern, patternName, source }: SayItQuestion) {
+  const real = sayItText(ja)
+  return { id, question: en, givenWordHtml: escapeHtml(real), answer: [real], sayIt: { ja, style, source }, page: { href: `/grammar/${pattern}`, name: patternName } }
+}
+
+/** A JLPT Drill question as a session spec. */
 const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
   id: q.id,
   entry: q.type,
-  transformation: { from: 'jlpt', to: 'jlpt', phrase: 'jlpt', type: 'jlpt', from_tags: [], to_tags: [], tags: [] },
+  transformation: noTransformation('jlpt'),
   jlpt: q,
 })
 
 export interface Feedback {
-  correct: boolean
+  outcome: Outcome
+  /** The grade of a Say It reply, and how its Target Pattern is built. */
+  grade?: SayItGrade
+  steps?: FormStep[]
+  /** What the result says about the answer. */
+  note?: string
   response: string
 }
 
@@ -99,13 +128,6 @@ export interface Feedback {
 export function useQuizEngine(search: string = window.location.search) {
   const [opened] = useState(() => openPractice(search))
   const [options, setOptions] = useState(opened.options)
-  // The mode leaves the URL, so that a reload keeps the learner's next choice.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (!params.has('mode')) return
-    params.delete('mode')
-    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''))
-  }, [])
 
   // The JMdict Words have no JLPT Level, so they load only when the Learner turns "No level" on; the uncommon ones only when the Learner also widens the Quiz Pool.
   const wantCommon = options.flags.nolevel === true
@@ -152,6 +174,8 @@ export function useQuizEngine(search: string = window.location.search) {
 
   const [screen, setScreen] = useState<Screen>(opened.screen)
   const [session, setSession] = useState<SessionState | null>(opened.session)
+  const sayIt = useSayIt(opened.pattern, screen === 'options')
+  const { pattern, setPattern, cancelStart } = sayIt
   /** The unfinished quiz while the learner is not in it: the setup offers to continue it, and a new quiz replaces it. */
   const [unfinishedQuiz, setUnfinishedQuiz] = useState(opened.unfinishedQuiz)
   const [firstSpec] = useState(() => (opened.screen === 'quiz' ? currentSpec(opened.session!)! : null))
@@ -161,6 +185,7 @@ export function useQuizEngine(search: string = window.location.search) {
   // The question on screen: it stays until Next, though a correct answer already takes it off the queue.
   const [particleQuestion, setParticleQuestion] = useState(() => firstSpec && particleOnScreen(firstSpec, options))
   const [jlptQuestion, setJlptQuestion] = useState<JlptQuestion | null>(firstSpec?.jlpt ?? null)
+  const [sayItQuestion, setSayItQuestion] = useState<SayItQuestion | null>(firstSpec?.sayIt ?? null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
@@ -176,13 +201,13 @@ export function useQuizEngine(search: string = window.location.search) {
   // The setup and a score that comes back leave the unfinished quiz alone: another tab can be busy with it.
   useEffect(() => {
     if (!session) return saveScore(null)
-    const quiz = quizToSave(session, options, words)
+    const quiz = quizToSave(session, options, words, pattern)
     // After the last right answer the session is over, though its question is still on screen.
     const over = screen === 'score' || isSessionComplete(session)
     saveScore(over ? quiz : null)
     if (!over) saveUnfinishedQuiz(quiz)
     else if (opened.screen !== 'score' || session !== opened.session) saveUnfinishedQuiz(null)
-  }, [screen, session, options, words, opened])
+  }, [screen, session, options, words, pattern, opened])
 
   // options.flags is a stable reference unless a checkbox actually changes
   // (setNumQuestions/setQuestionFocus don't touch it), so depending on it
@@ -207,6 +232,7 @@ export function useQuizEngine(search: string = window.location.search) {
   // The Meaning Quiz and the Particles mode win over Fill-in-the-Blank, a Conjugation setting.
   const mode = modeOf(options.flags)
   const jlptMode = mode === 'jlpt'
+  const sayItMode = mode === 'say-it'
   const particleMode = mode === 'particles'
   const meaningMode = mode === 'meaning'
   const fillMode = mode === 'conjugation' && options.flags.fill_in_blank === true
@@ -294,6 +320,7 @@ export function useQuizEngine(search: string = window.location.search) {
   /** Changes the options. The last start error was about the old ones. */
   function changeOptions(change: (prev: QuizOptions) => QuizOptions) {
     setStartError(null)
+    cancelStart()
     setOptions(change)
   }
 
@@ -312,11 +339,23 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function setMode(next: Mode) {
+    setPattern(null)
     changeOptions((prev) => ({ ...prev, flags: { ...prev.flags, ...modeFlags(next) } }))
+  }
+
+  /** Say It asks about every Grammar Pattern again. */
+  function removeSayItLimit() {
+    setPattern(null)
+    setStartError(null)
+    cancelStart()
   }
 
   function setJlpt(change: Partial<JlptOptions>) {
     changeOptions((prev) => ({ ...prev, jlpt: { ...prev.jlpt, ...change } }))
+  }
+
+  function setSayIt(change: Partial<SayItOptions>) {
+    changeOptions((prev) => ({ ...prev, sayIt: { ...prev.sayIt, ...change } }))
   }
 
   function setQuestionFocus(value: string) {
@@ -345,12 +384,14 @@ export function useQuizEngine(search: string = window.location.search) {
     setQuestionData(!isWordSpec(spec) ? null : buildQuestionData(spec, words, conjugations, opts, Math.random, readingConjugations, rules))
     setParticleQuestion(particleOnScreen(spec, opts))
     setJlptQuestion(spec.jlpt ?? null)
+    setSayItQuestion(spec.sayIt ?? null)
     setFeedback(null)
     setShowHint(false)
   }
 
   function startQuiz() {
-    if (loading) setStartError(LOADING_ERROR)
+    if (sayItMode) startSayIt()
+    else if (loading) setStartError(LOADING_ERROR)
     else if (jlptMode) startJlptDrill()
     else if (particleMode) startParticleQuiz()
     else if (meaningMode) startMeaningQuiz()
@@ -373,6 +414,14 @@ export function useQuizEngine(search: string = window.location.search) {
   function startJlptDrill() {
     // The number counts units: questions, or in Reading passages, so that a passage is never cut off.
     beginSession(randomPart(jlptPool).flat().map(jlptSpec))
+  }
+
+  /** A Say It session. Its sentences load now. */
+  async function startSayIt() {
+    setStartError(null)
+    const questions = await sayIt.loadQuestions(options.sayIt.off)
+    if (questions === 'failed') setStartError('The sentences did not load. Check your internet connection, then press Start again.')
+    else if (questions) beginSession(pickSayItQuestions(shuffled(questions, Math.random), questionCount(options)).map(sayItSpec))
   }
 
   /** As many random items as the learner asks for, or all when there are fewer. */
@@ -432,6 +481,7 @@ export function useQuizEngine(search: string = window.location.search) {
   }
 
   function showSession(next: SessionState, opts: QuizOptions) {
+    cancelStart()
     setStartError(null)
     forgetDrillWord()
     setUnfinishedQuiz(null)
@@ -444,16 +494,18 @@ export function useQuizEngine(search: string = window.location.search) {
   function continueQuiz() {
     if (!unfinishedQuiz) return
     setOptions(unfinishedQuiz.options)
+    setPattern(unfinishedQuiz.pattern)
     showSession(unfinishedQuiz.session, unfinishedQuiz.options)
   }
 
   function submitAnswer(response: string) {
+    if (session && sayItQuestion) return submitSayIt(response, sayItQuestion)
     if (session && jlptQuestion) return submitJlptAnswer(response, jlptQuestion)
     if (session && particleQuestion) return submitParticleAnswer(response.trim(), particleQuestion)
     if (!session || !questionData) return
 
     const trimmed = response.trim()
-    const correct = questionData.answerKanji.includes(trimmed) || questionData.answerKana.includes(trimmed)
+    const outcome = questionData.answerKanji.includes(trimmed) || questionData.answerKana.includes(trimmed) ? 'correct' : 'wrong'
     const spec = currentSpec(session)!
     const { givenWordHtml, givenReading, explanation: { rule } } = questionData
 
@@ -464,35 +516,36 @@ export function useQuizEngine(search: string = window.location.search) {
       givenWordHtml: givenReading ? wordWithParenReading(givenWordHtml, givenReading) : givenWordHtml,
       response: trimmed,
       answer: questionData.answerPlain,
-      correct,
+      outcome,
       answerKanji: questionData.answerKanji,
       answerKana: questionData.answerKana,
       page: rule ? { href: rule.formHref, name: rule.pageName } : undefined,
     })
 
-    finishAnswer(nextSession, correct, trimmed)
+    finishAnswer(nextSession, outcome, trimmed)
   }
 
   function submitParticleAnswer(response: string, particle: NonNullable<ReturnType<typeof particleOnScreen>>) {
     const spec = currentSpec(session!)!
-    const correct = particleAnswerAccepted(response, particle.particle)
+    const outcome = particleAnswerAccepted(response, particle.particle) ? 'correct' : 'wrong'
     const nextSession = recordAnswer(session!, spec, {
       id: spec.id,
       question: particle.en,
       givenWordHtml: escapeHtml(particle.ja.slice(0, particle.blank[0]) + '＿' + particle.ja.slice(particle.blank[1])),
       response,
       answer: [particle.particle],
-      correct,
+      outcome,
       answerKanji: [particle.particle],
       answerKana: [particle.particle],
       page: { href: `/particles/${particle.slug}`, name: particle.particle },
     })
-    finishAnswer(nextSession, correct, response)
+    finishAnswer(nextSession, outcome, response)
   }
 
   function submitJlptAnswer(response: string, q: JlptQuestion) {
     const spec = currentSpec(session!)!
     const answer = q.choices[q.answer]
+    const outcome = response === answer ? 'correct' : 'wrong'
     const type = JLPT_TYPES.find((t) => t.id === q.type)!
     const nextSession = recordAnswer(session!, spec, {
       id: spec.id,
@@ -500,19 +553,36 @@ export function useQuizEngine(search: string = window.location.search) {
       givenWordHtml: '',
       response,
       answer: [answer],
-      correct: response === answer,
+      outcome,
       answerKanji: [answer],
       answerKana: [answer],
       stem: q.stem,
     })
-    finishAnswer(nextSession, response === answer, response)
+    finishAnswer(nextSession, outcome, response)
   }
 
-  function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {
-    setSession(nextSession)
-    setFeedback({ correct, response })
+  function submitSayIt(response: string, q: SayItQuestion) {
+    const spec = currentSpec(session!)!
+    const grade = gradeSayIt(response, q, SAY_IT_GRAMMAR)
+    const outcome = grade.result === 'correct' || grade.result === 'wrong' ? grade.result : 'neutral'
+    setSession(recordAnswer(session!, spec, { ...sayItEntry(spec, q), response, outcome, grade }))
+    // The result always stays until Next, also with automatic next: it shows the real sentence.
+    setFeedback({ outcome, response, note: grade.note, grade, steps: sayItSteps(q, SAY_IT_GRAMMAR) })
+  }
 
-    if (correct && options.flags.go_to_next_question) {
+  /** Show answer: the question is missed and comes back later in the session. */
+  function showSayItAnswer() {
+    if (!session || !sayItQuestion || feedback) return
+    const spec = currentSpec(session)!
+    setSession(recordAnswer(session, spec, { ...sayItEntry(spec, sayItQuestion), response: '', outcome: 'shown' }))
+    setFeedback({ outcome: 'shown', response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, SAY_IT_GRAMMAR) })
+  }
+
+  function finishAnswer(nextSession: SessionState, outcome: Outcome, response: string) {
+    setSession(nextSession)
+    setFeedback({ outcome, response })
+
+    if (outcome === 'correct' && options.flags.go_to_next_question) {
       proceedFrom(nextSession)
     }
   }
@@ -550,6 +620,7 @@ export function useQuizEngine(search: string = window.location.search) {
     setQuestionData(null)
     setParticleQuestion(null)
     setJlptQuestion(null)
+    setSayItQuestion(null)
     setStartError(null)
     setScreen('options')
   }
@@ -571,6 +642,8 @@ export function useQuizEngine(search: string = window.location.search) {
     particleData,
     particleQuestion,
     jlptQuestion,
+    sayItQuestion,
+    starting: sayIt.starting,
     jlptLevels,
     jlptSections,
     jlptSection,
@@ -580,6 +653,9 @@ export function useQuizEngine(search: string = window.location.search) {
     setFlags,
     setMode,
     setJlpt,
+    setSayIt,
+    sayItLimit: sayIt.limit,
+    removeSayItLimit,
     setQuestionFocus,
     setNumQuestions,
     setDisplayMode,
@@ -594,6 +670,7 @@ export function useQuizEngine(search: string = window.location.search) {
     offeredDrill,
     continueQuiz,
     toggleHint,
+    showSayItAnswer,
     backToStart,
   }
 }

@@ -1,0 +1,60 @@
+{
+ "by": "opus",
+ "rows": [
+  {
+   "level": "N5",
+   "checked": 70,
+   "failed": 9
+  },
+  {
+   "level": "N4",
+   "checked": 70,
+   "failed": 7
+  },
+  {
+   "level": "N3",
+   "checked": 70,
+   "failed": 9
+  },
+  {
+   "level": "N2",
+   "checked": 70,
+   "failed": 2
+  },
+  {
+   "level": "N1",
+   "checked": 70,
+   "failed": 6
+  }
+ ],
+ "faults": [
+  [
+   "pattern",
+   14
+  ],
+  [
+   "english",
+   8
+  ],
+  [
+   "words",
+   7
+  ],
+  [
+   "reading",
+   5
+  ],
+  [
+   "style",
+   2
+  ],
+  [
+   "unsuitable",
+   2
+  ],
+  [
+   "japanese",
+   1
+  ]
+ ]
+}

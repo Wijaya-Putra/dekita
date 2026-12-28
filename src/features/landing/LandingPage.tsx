@@ -8,15 +8,17 @@ import { Input } from '@/components/ui/input'
 import { MixedText } from '@/components/ui/mixed-text'
 import kanjiWriting from '@/data/jlpt/n5/kanji-writing.json'
 import particleQuestions from '@/data/particle-questions.json'
+import sayIt from '@/data/say-it/n5.json'
 import rulesData from '@/data/rules.json'
 import wordsData from '@/data/words.json'
-import { glossedMeaning, type JlptQuestion, type ParticleQuestionsMap, type Rules, type WordsMap } from '@/engine'
+import { glossedMeaning, type JlptQuestion, type ParticleQuestionsMap, type Rules, type SayItFile, type WordsMap } from '@/engine'
 import { ALL_WORDS } from '@/features/dictionary/data'
 import { taberuForm } from '@/features/guide/guideData'
 import { ResourceCardLinks } from '@/features/guide/ResourceCardLinks'
 import { JlptText } from '@/features/practice/JlptText'
 import { MODES, type Mode } from '@/features/practice/modes'
 import { Gap } from '@/features/practice/QuestionParts'
+import { SayItSentence } from '@/features/practice/SayItSentence'
 import { cn } from '@/lib/utils'
 import { AnswerPicture } from './AnswerPicture'
 import { SampleQuestion } from './SampleQuestion'
@@ -30,9 +32,10 @@ const samples = buildSampleQuestions(words, rules)
 const answered = practiceQuestion(words, rules, '飲む', 'negative')
 const WORD_COUNT = Object.keys(ALL_WORDS).length.toLocaleString('en')
 
-// 「晴れると思うよ。」 and 「わかくない」: real questions, found by their id.
+// 「晴れると思うよ。」, 「わかくない」 and 「休んでもいいですか。」: real questions, found by their id.
 const particle = (particleQuestions as unknown as ParticleQuestionsMap).to.sentences.find((s) => s.id === 9682682)!
 const kanji = (kanjiWriting as unknown as JlptQuestion[]).find((q) => q.id === 'n5-kanji-writing-196614-若い')!
+const rest = (sayIt as unknown as SayItFile).questions.find((q) => q.tatoeba === 182696)!
 
 const Arrow = () => (
   <span aria-hidden="true" className="text-muted-foreground text-lg font-normal">
@@ -72,6 +75,15 @@ const MODE_EXAMPLES: Record<Mode, ReactNode> = {
       <span lang="ja">{kanji.choices[kanji.answer]}</span>
     </>
   ),
+  'say-it': (
+    <>
+      <span className="text-lg font-semibold">{rest.en}</span>
+      <Arrow />
+      <span lang="ja">
+        <SayItSentence ja={rest.ja} />
+      </span>
+    </>
+  ),
 }
 
 const PAGE = 'mx-auto max-w-page px-4 md:px-6'
@@ -107,11 +119,11 @@ export function LandingPage() {
       <section aria-labelledby="ways" className="bg-panel py-10 md:pt-14 md:pb-15">
         <div className={PAGE}>
           <h2 id="ways" className={HEADING}>
-            Four ways to practise
+            Five ways to practise
           </h2>
           <div className="mt-6.5 grid gap-3.5 md:grid-cols-2 md:gap-4.5">
             {MODES.map(({ id, label, description }) => (
-              <CardLink key={id} href={`/practice?mode=${id}`} aria-labelledby={`way-${id}`} aria-describedby={`way-${id}-text`} className="px-5.5 pt-4.5 pb-5">
+              <CardLink key={id} href={`/practice?mode=${id}`} aria-labelledby={`way-${id}`} aria-describedby={`way-${id}-text`} className="px-5.5 pt-4.5 pb-5 md:last:odd:col-span-2">
                 <h3 id={`way-${id}`} className="text-xl leading-[1.4] font-extrabold">
                   {label}
                 </h3>

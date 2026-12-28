@@ -1,0 +1,28 @@
+// The trial of the AI check of the Interchangeable Patterns: false pairs that look possible, between good ones. The AI must refuse the false ones.
+// The same notation as interchangeable-patterns.mjs. good: a pair that every grammar book has as the same.
+export const PLANTED = [
+  { ways: [['kamo-shirenai', '〜かもしれない', 'かもしれない かもしれません'], ['ni-chigai-nai', '〜に違いない', 'に違(ちが)いない に違(ちが)いありません']] },
+  { good: true, ways: [['ni-yoru-to-ni-yoreba', '〜によると', 'によると'], ['ni-yoru-to-ni-yoreba', '〜によれば', 'によれば']] },
+  { ways: [['okage-de', '〜おかげで', 'おかげで'], ['sei-de', '〜せいで', 'せいで']] },
+  { ways: [['made-ni', '〜までに', 'までに'], ['made', '〜まで（until）', 'まで']] },
+  { good: true, ways: [['nakereba-naranai-nakute-wa-ikenai', '〜なければならない', 'なければならない なければなりません'], ['nai-to-ikenai-nakucha', '〜ないといけない', 'ないといけない ないといけません']] },
+  { ways: [['koto-ga-dekiru', '〜ことができる', '{word}ことができる {word}ことができます'], ['te-mo-ii', '〜てもいい', '{te}もいい {te}もいいです']] },
+  { ways: [['nagara', '〜ながら（while）', '{masu}ながら'], ['te-kara', '〜てから', '{te}から']] },
+  { ways: [['noni-although', '〜のに（although）', 'のに'], ['node', '〜ので', 'ので']] },
+  { good: true, ways: [['hazu-ga-nai', '〜はずがない', 'はずがない'], ['wake-ga-nai', '〜わけがない', 'わけがない']] },
+  { ways: [['ta-bakari', '〜たばかり', 'たばかり'], ['tokoro-da', '〜たところ', 'たところ']] },
+  { ways: [['goto-ni', '〜ごとに', 'ごとに'], ['oki-ni', '〜おきに', 'おきに']] },
+  { ways: [['you-da', '〜ようだ', 'ようだ'], ['hazu-da', '〜はずだ', 'はずだ']] },
+  { ways: [['tsumori', '〜つもり', 'つもり'], ['yotei', '〜予定', '予定(よてい)']] },
+  { good: true, ways: [['te-shimau-chau', '〜てしまう', 'てしまった てしまいました'], ['te-shimau-chau', '〜ちゃう', 'ちゃった ちゃいました']] },
+  { ways: [['te-kudasai', '〜てください', 'ください'], ['te-kuremasen-ka-te-itadakemasen-ka', '〜てくれませんか', 'くれませんか']] },
+  { ways: [['tame-ni', '〜ために', 'ために'], ['okage-de', '〜おかげで', 'おかげで']] },
+  { good: true, ways: [['o-tsuujite-o-tooshite', '〜を通じて', 'を通(つう)じて'], ['o-tsuujite-o-tooshite', '〜を通して', 'を通(とお)して']] },
+  { ways: [['sugiru', '〜すぎる', 'すぎる'], ['yasui-nikui', '〜やすい', 'やすい']] },
+  { ways: [['hou-ga-ii', '〜ほうがいい', '{ta}ほうがいい {ta}ほうがいいです'], ['nai-to-ikenai-nakucha', '〜ないといけない', '{plain negative}といけない {plain negative}といけません']] },
+  { ways: [['tara', '〜たら', '{tara}'], ['ba', '〜ば', '{ba}']] },
+  { ways: [['ya-ina-ya', '〜や否や', '{verb}や否(いな)や'], ['shidai', '〜次第', '{masu}次第(しだい)']] },
+  { ways: [['kiri', '〜きり', 'きり'], ['mama', '〜まま', 'まま']] },
+  { good: true, ways: [['ageku', '〜あげく', 'あげくに あげく'], ['sue-ni', '〜末（に）', '末(すえ)に 末(すえ)に']] },
+  { ways: [['ppanashi', '〜っぱなし', '{masu}っぱなし'], ['te-aru', '〜てある', '{te}ある']] },
+]
