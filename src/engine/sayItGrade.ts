@@ -139,8 +139,8 @@ const sourceOf = ({ kanji, kana }: WordForm) => source(wordWithParenReading(kanj
 const spellings = (ja: string) => [sayItText(ja), ...[ja, ja.replace(PARTICLE, '$1')].map((text) => rubyParts(text).map(({ text, ruby }) => ruby ?? text).join(''))].map(plain)
 /** The two characters before a Word. */
 const contexts = (before: string) => spellings(before).map((text) => text.slice(-2)).filter(Boolean)
-/** True when the reply goes on as the sentence does after the Target Pattern. */
-const goesOnAs = (rest: string, after: string) => spellings(after).some((text) => text !== '' && rest.startsWith(text.slice(0, 2)))
+/** True when the reply goes on as the sentence does after the Target Pattern. One character proves it only at the end: か is also the start of かった. */
+const goesOnAs = (rest: string, after: string) => spellings(after).some((text) => (text.length > 1 ? rest.startsWith(text.slice(0, 2)) : text !== '' && rest === text))
 
 /** Every place where the reply has the Word, each as its longest Form. In kana, the place must fit too: しました is also in 話しました. */
 function usesOf(reply: string, { main, form: needed, before, tail, after }: Target, { words, rules }: SayItGrammar): Used[] {

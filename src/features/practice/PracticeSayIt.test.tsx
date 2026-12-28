@@ -471,6 +471,11 @@ describe('the grammar of a Say It reply (issue #214)', () => {
     expect(said[2]).toMatch(/^Wrong\. .*You used the dictionary form 諦める\. 〜ざるを得ない needs the ない stem 諦め\./)
   })
 
+  it('かったですか is not the か after the Target Pattern (issue #214)', () => {
+    const [said] = resultsOf([[{ ...BIKE, pattern: 'mashita', patternName: '〜ました', patternMeaning: 'did', en: 'Who came?', ja: '誰(だれ)が【来(き)ました】か？' }, '誰が来たかったですか']])
+    expect(said).toMatch(/^Different grammar /)
+  })
+
   it('the words after the Target Pattern tell where its Form ends, and the last Word takes the Form that the pattern has (issue #214)', () => {
     const said = resultsOf([
       [{ ...BIKE, pattern: 'zu-ni-wa-irarenai', patternName: '〜ずにはいられない', style: 'casual', en: 'I could not refrain from smoking.', ja: '私(わたし)は(わ)煙草(たばこ)を【吸(す)わずには(わ)いられなかった】。' }, '私は煙草を吸わずにはいられませんでした'],
