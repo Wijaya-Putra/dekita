@@ -238,7 +238,7 @@ describe('QuizScreen — before answering', () => {
 
 describe('QuizScreen — after answering', () => {
   it('on a correct answer, keeps the question and shows a green Correct bar with Next, and no headline (issues #100 and #192)', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Change to the negative.' })).toBeInTheDocument()
     expect(result()).toHaveTextContent(/^Correct$/)
@@ -252,7 +252,7 @@ describe('QuizScreen — after answering', () => {
     ['in kana', 'ならなかった', ['ならな', 'かった', '']],
     ['with kanji', '成るない', ['成', 'る', 'ない']],
   ])('on a wrong answer %s, marks the wrong part and shows a red bar with the Accepted Answer and Next (issues #100 and #192)', (_case, response, [start, wrong, end]) => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response } })} />)
 
     const mine = screen.getByText(/^Your answer:/)
     expect(mine).toHaveTextContent(`Your answer: ${start}${wrong}${end}`)
@@ -265,7 +265,7 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('marks the place of a missing kana, too (issue #192)', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: 'なない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response: 'なない' } })} />)
     const mark = screen.getByText(/^Your answer:/).querySelector('mark')!
     expect(mark).toHaveTextContent('')
     expect(mark.previousSibling).toHaveTextContent('な')
@@ -277,7 +277,7 @@ describe('QuizScreen — after answering', () => {
     const region = result()
     expect(region).toBeEmptyDOMElement()
 
-    rerender(<QuizScreen {...engine} feedback={{ correct: false, response: 'なる' }} />)
+    rerender(<QuizScreen {...engine} feedback={{ outcome: 'wrong', response: 'なる' }} />)
     expect(result()).toBe(region)
     expect(region).toHaveTextContent('Accepted Answer: 成(な)らない')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -285,25 +285,25 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('"Why" shows the given Form, the asked Form, the rule and its link (issue #192)', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: 'なる' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response: 'なる' } })} />)
     expect(within(why()!).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['成(な)るDictionary form, godan verb', '→成(な)らないPlain negative'])
     expect(why()).toHaveTextContent('godan verb: 〜る → 〜らない')
     expect(within(why()!).getByRole('link', { name: 'See this Form' })).toHaveAttribute('href', '/forms/negative')
   })
 
   it('shows the explanation by default, for both correct and incorrect answers, with no separate Explain step', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
     expect(why()).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Explain' })).not.toBeInTheDocument()
 
     cleanup()
 
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: 'wrong' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response: 'wrong' } })} />)
     expect(why()).toBeInTheDocument()
   })
 
   it('does not repeat the meaning inside the explanation - it only appears once, in the question banner', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
     expect(why()).toBeInTheDocument()
     expect(screen.getAllByText('to become')).toHaveLength(1)
     expect(screen.queryByText(/meaning:/i)).not.toBeInTheDocument()
@@ -313,24 +313,24 @@ describe('QuizScreen — after answering', () => {
     const questionData = makeQuestionData({
       explanation: { ...makeQuestionData().explanation, sentenceJp: '彼はよく成る。', sentenceEn: 'He often becomes (it).' },
     })
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' }, questionData })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' }, questionData })} />)
     expect(screen.getByText('彼はよく成る。')).toBeInTheDocument()
     expect(screen.getByText('He often becomes (it).')).toBeInTheDocument()
   })
 
   it('shows no example sentence when the word has none (the default fixture)', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
     expect(screen.queryByText('He often becomes (it).')).not.toBeInTheDocument()
   })
 
   it('shows a note about the word when the word data includes one', () => {
     const questionData = makeQuestionData({ explanation: { ...makeQuestionData().explanation, notes: '成る is a godan verb.' } })
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' }, questionData })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' }, questionData })} />)
     expect(screen.getByText('成る is a godan verb.')).toBeInTheDocument()
   })
 
   it('after a wrong answer, shows the rule that makes the Accepted Answer and links to the Form page', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: '成るない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response: '成るない' } })} />)
     expect(screen.getByText(/godan verb: 〜る → 〜らない/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See this Form' })).toHaveAttribute('href', '/forms/negative')
     expect(screen.queryByText(/exception/i)).not.toBeInTheDocument()
@@ -340,19 +340,19 @@ describe('QuizScreen — after answering', () => {
     const questionData = makeQuestionData({
       explanation: { ...makeQuestionData().explanation, rule: { text: 'godan verb: 行く → 行って', exception: true, formHref: '/forms/te-form', pageName: 'Te-form', linkText: 'See this Form' } },
     })
-    render(<QuizScreen {...makeEngine({ feedback: { correct: false, response: '行いて' }, questionData })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'wrong', response: '行いて' }, questionData })} />)
     expect(screen.getByText(/exception/i)).toBeInTheDocument()
   })
 
   it('notes that a trick question was already in the correct form', () => {
     const questionData = makeQuestionData({ isTrick: true })
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' }, questionData })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' }, questionData })} />)
     expect(screen.getByText(/This was a trick question/)).toBeInTheDocument()
   })
 
   it('shows multiple accepted answers as separate chips, not one run-on "X or Y" line', () => {
     const engine = makeEngine({
-      feedback: { correct: false, response: 'なる' },
+      feedback: { outcome: 'wrong', response: 'なる' },
       questionData: makeQuestionData({ answerReadingHtml: ['成(な)らない', 'なりません'] }),
     })
     render(<QuizScreen {...engine} />)
@@ -364,20 +364,20 @@ describe('QuizScreen — after answering', () => {
 
   it('hides the pronunciation button when the browser has no Japanese voice', () => {
     vi.stubGlobal('speechSynthesis', Object.assign(new EventTarget(), { getVoices: () => [{ lang: 'en-US' }] }))
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
     expect(screen.queryByRole('button', { name: 'Play pronunciation' })).not.toBeInTheDocument()
   })
 
   it('speaks the reading of the Word with the Japanese voice', () => {
     const synth = stubJapaneseVoice()
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' } })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Play pronunciation' }))
     expect(synth.speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'なる', lang: 'ja-JP' }))
   })
 
   it('keeps the answer input focused during feedback, so that the phone keyboard stays open and Enter goes on', () => {
-    const engine = makeEngine({ feedback: { correct: true, response: '成らない' } })
+    const engine = makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })
     render(<QuizScreen {...engine} />)
     const input = screen.getByRole('textbox', { name: 'Your answer' })
     expect(input).toHaveFocus()
@@ -387,12 +387,12 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('hides the Hint button/card once feedback is showing', () => {
-    render(<QuizScreen {...makeEngine({ feedback: { correct: true, response: '成らない' }, showHint: true })} />)
+    render(<QuizScreen {...makeEngine({ feedback: { outcome: 'correct', response: '成らない' }, showHint: true })} />)
     expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
   })
 
   it('pressing Tab does not advance, so keyboard users can reach the audio and End-session buttons', () => {
-    const engine = makeEngine({ feedback: { correct: true, response: '成らない' } })
+    const engine = makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })
     render(<QuizScreen {...engine} />)
 
     fireEvent.keyDown(window, { key: 'Tab' })
@@ -400,7 +400,7 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('pressing Enter also advances to the next question, without requiring a mouse click', () => {
-    const engine = makeEngine({ feedback: { correct: false, response: 'wrong' } })
+    const engine = makeEngine({ feedback: { outcome: 'wrong', response: 'wrong' } })
     render(<QuizScreen {...engine} />)
 
     fireEvent.keyDown(window, { key: 'Enter' })
@@ -408,7 +408,7 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('a held Enter key does not skip the result (issue #192)', () => {
-    const engine = makeEngine({ feedback: { correct: false, response: 'wrong' } })
+    const engine = makeEngine({ feedback: { outcome: 'wrong', response: 'wrong' } })
     render(<QuizScreen {...engine} />)
 
     expect(fireEvent.keyDown(window, { key: 'Enter', repeat: true })).toBe(false)
@@ -417,7 +417,7 @@ describe('QuizScreen — after answering', () => {
   })
 
   it('ignores an unrelated key while feedback is showing (only Tab/Enter advance)', () => {
-    const engine = makeEngine({ feedback: { correct: true, response: '成らない' } })
+    const engine = makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })
     render(<QuizScreen {...engine} />)
 
     fireEvent.keyDown(window, { key: 'a' })
@@ -438,7 +438,7 @@ describe('QuizScreen — after answering', () => {
     // must not also advance - otherwise "Next" would skip two questions,
     // and the audio button could never be used from the keyboard.
     stubJapaneseVoice()
-    const engine = makeEngine({ feedback: { correct: true, response: '成らない' } })
+    const engine = makeEngine({ feedback: { outcome: 'correct', response: '成らない' } })
     render(<QuizScreen {...engine} />)
 
     fireEvent.keyDown(screen.getByRole('button', { name: 'Play pronunciation' }), { key: 'Enter' })
@@ -492,13 +492,13 @@ describe('QuizScreen — Choice style (issue #116)', () => {
     fireEvent.keyDown(window, { key: '1', ctrlKey: true })
     expect(engine.submitAnswer).toHaveBeenCalledTimes(1)
 
-    rerender(<QuizScreen {...engine} feedback={{ correct: true, response: '食べなかった' }} />)
+    rerender(<QuizScreen {...engine} feedback={{ outcome: 'correct', response: '食べなかった' }} />)
     fireEvent.keyDown(window, { key: '1' })
     expect(engine.submitAnswer).toHaveBeenCalledTimes(1)
   })
 
   it('after a wrong pick, marks the pick and the Accepted Answer in words, and names the Form of every choice (issue #193)', () => {
-    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { correct: false, response: '食べた' } })} />)
+    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { outcome: 'wrong', response: '食べた' } })} />)
     const rows = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')
     expect(rows.map((row) => row.textContent)).toEqual([
       '1食(た)べないplain negative',
@@ -523,7 +523,7 @@ describe('QuizScreen — Choice style (issue #116)', () => {
     const engine = makeEngine({ questionData: choiceQuestion() })
     const { rerender } = render(<QuizScreen {...engine} />)
     fireEvent.keyDown(window, { key, repeat: true })
-    rerender(<QuizScreen {...engine} feedback={{ correct: false, response: '食べた' }} />)
+    rerender(<QuizScreen {...engine} feedback={{ outcome: 'wrong', response: '食べた' }} />)
     fireEvent.keyDown(window, { key, repeat: true })
     expect(engine.submitAnswer).not.toHaveBeenCalled()
     expect(engine.proceed).not.toHaveBeenCalled()
@@ -536,7 +536,7 @@ describe('QuizScreen — Choice style (issue #116)', () => {
     menu.setAttribute('role', role)
     const item = menu.appendChild(document.createElement('div'))
     fireEvent.keyDown(item, { key: '2' })
-    rerender(<QuizScreen {...engine} feedback={{ correct: false, response: '食べた' }} />)
+    rerender(<QuizScreen {...engine} feedback={{ outcome: 'wrong', response: '食べた' }} />)
     fireEvent.keyDown(item, { key: 'Enter' })
     menu.remove()
     expect(engine.submitAnswer).not.toHaveBeenCalled()
@@ -549,7 +549,7 @@ describe('QuizScreen — Choice style (issue #116)', () => {
   })
 
   it('after a right pick, says Correct, marks the pick and focuses Next', () => {
-    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { correct: true, response: '食べなかった' } })} />)
+    render(<QuizScreen {...makeEngine({ questionData: choiceQuestion(), feedback: { outcome: 'correct', response: '食べなかった' } })} />)
     expect(result()).toHaveTextContent(/^Correct$/)
     expect(choice('食(た)べなかった')).toHaveTextContent(/Your answer, correct$/)
     expect(screen.queryByText('Accepted Answer')).not.toBeInTheDocument()
@@ -566,7 +566,7 @@ describe('QuizScreen — Next and the report link (issue #116)', () => {
     const { rerender } = render(<QuizScreen {...engine} />)
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
 
-    rerender(<QuizScreen {...engine} feedback={{ correct: true, response: '成らない' }} />)
+    rerender(<QuizScreen {...engine} feedback={{ outcome: 'correct', response: '成らない' }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(engine.proceed).toHaveBeenCalledTimes(1)
   })

@@ -80,7 +80,7 @@ export function QuizScreen(engine: Engine) {
               onAnswer={engine.submitAnswer}
               onNext={engine.proceed}
             />
-            {feedback && !feedback.correct && <YourAnswer response={feedback.response} questionData={questionData} />}
+            {feedback && feedback.outcome === 'wrong' && <YourAnswer response={feedback.response} questionData={questionData} />}
           </>
         )}
         <AnswerResult

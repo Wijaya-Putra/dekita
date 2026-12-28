@@ -40,6 +40,7 @@ import {
   type JlptOptions,
   type JlptQuestion,
   type JlptType,
+  type Outcome,
   type ParticleQuestionsMap,
   type QuestionData,
   type QuestionSpec,
@@ -123,11 +124,7 @@ const jlptSpec = (q: JlptQuestion): QuestionSpec => ({
 })
 
 export interface Feedback {
-  correct: boolean
-  /** Neither correct nor wrong: the answer has different grammar, or the site could not check it. */
-  neutral?: boolean
-  /** The learner opened the answer (issue #216): missed, but not wrong. */
-  shown?: boolean
+  outcome: Outcome
   /** The grade of a Say It reply, and how its Target Pattern is built. */
   grade?: SayItGrade
   steps?: FormStep[]
@@ -569,7 +566,7 @@ export function useQuizEngine(search: string = window.location.search) {
     if (!session || !questionData) return
 
     const trimmed = response.trim()
-    const correct = questionData.answerKanji.includes(trimmed) || questionData.answerKana.includes(trimmed)
+    const outcome = questionData.answerKanji.includes(trimmed) || questionData.answerKana.includes(trimmed) ? 'correct' : 'wrong'
     const spec = currentSpec(session)!
     const { givenWordHtml, givenReading, explanation: { rule } } = questionData
 
@@ -580,35 +577,36 @@ export function useQuizEngine(search: string = window.location.search) {
       givenWordHtml: givenReading ? wordWithParenReading(givenWordHtml, givenReading) : givenWordHtml,
       response: trimmed,
       answer: questionData.answerPlain,
-      correct,
+      outcome,
       answerKanji: questionData.answerKanji,
       answerKana: questionData.answerKana,
       page: rule ? { href: rule.formHref, name: rule.pageName } : undefined,
     })
 
-    finishAnswer(nextSession, correct, trimmed)
+    finishAnswer(nextSession, outcome, trimmed)
   }
 
   function submitParticleAnswer(response: string, particle: NonNullable<ReturnType<typeof particleOnScreen>>) {
     const spec = currentSpec(session!)!
-    const correct = particleAnswerAccepted(response, particle.particle)
+    const outcome = particleAnswerAccepted(response, particle.particle) ? 'correct' : 'wrong'
     const nextSession = recordAnswer(session!, spec, {
       id: spec.id,
       question: particle.en,
       givenWordHtml: escapeHtml(particle.ja.slice(0, particle.blank[0]) + '＿' + particle.ja.slice(particle.blank[1])),
       response,
       answer: [particle.particle],
-      correct,
+      outcome,
       answerKanji: [particle.particle],
       answerKana: [particle.particle],
       page: { href: `/particles/${particle.slug}`, name: particle.particle },
     })
-    finishAnswer(nextSession, correct, response)
+    finishAnswer(nextSession, outcome, response)
   }
 
   function submitJlptAnswer(response: string, q: JlptQuestion) {
     const spec = currentSpec(session!)!
     const answer = q.choices[q.answer]
+    const outcome = response === answer ? 'correct' : 'wrong'
     const type = JLPT_TYPES.find((t) => t.id === q.type)!
     const nextSession = recordAnswer(session!, spec, {
       id: spec.id,
@@ -616,37 +614,36 @@ export function useQuizEngine(search: string = window.location.search) {
       givenWordHtml: '',
       response,
       answer: [answer],
-      correct: response === answer,
+      outcome,
       answerKanji: [answer],
       answerKana: [answer],
       stem: q.stem,
     })
-    finishAnswer(nextSession, response === answer, response)
+    finishAnswer(nextSession, outcome, response)
   }
 
   function submitSayIt(response: string, q: SayItQuestion) {
     const spec = currentSpec(session!)!
     const grade = gradeSayIt(response, q, SAY_IT_GRAMMAR)
-    const correct = grade.result === 'correct'
-    const neutral = !correct && grade.result !== 'wrong'
-    setSession(recordAnswer(session!, spec, { ...sayItEntry(spec, q), response, correct, neutral, grade }))
+    const outcome = grade.result === 'correct' || grade.result === 'wrong' ? grade.result : 'neutral'
+    setSession(recordAnswer(session!, spec, { ...sayItEntry(spec, q), response, outcome, grade }))
     // The result always stays until Next, also with automatic next: it shows the real sentence.
-    setFeedback({ correct, neutral, response, note: grade.note, grade, steps: sayItSteps(q, SAY_IT_GRAMMAR) })
+    setFeedback({ outcome, response, note: grade.note, grade, steps: sayItSteps(q, SAY_IT_GRAMMAR) })
   }
 
   /** Show answer: the question is missed and comes back later in the session. */
   function showSayItAnswer() {
     if (!session || !sayItQuestion || feedback) return
     const spec = currentSpec(session)!
-    setSession(recordAnswer(session, spec, { ...sayItEntry(spec, sayItQuestion), response: '', correct: false, shown: true }))
-    setFeedback({ correct: false, shown: true, response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, SAY_IT_GRAMMAR) })
+    setSession(recordAnswer(session, spec, { ...sayItEntry(spec, sayItQuestion), response: '', outcome: 'shown' }))
+    setFeedback({ outcome: 'shown', response: '', note: 'This question comes back later in the session.', steps: sayItSteps(sayItQuestion, SAY_IT_GRAMMAR) })
   }
 
-  function finishAnswer(nextSession: SessionState, correct: boolean, response: string) {
+  function finishAnswer(nextSession: SessionState, outcome: Outcome, response: string) {
     setSession(nextSession)
-    setFeedback({ correct, response })
+    setFeedback({ outcome, response })
 
-    if (correct && options.flags.go_to_next_question) {
+    if (outcome === 'correct' && options.flags.go_to_next_question) {
       proceedFrom(nextSession)
     }
   }

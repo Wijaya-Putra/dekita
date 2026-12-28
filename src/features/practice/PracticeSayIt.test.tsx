@@ -304,7 +304,7 @@ describe('Show answer (issue #216)', () => {
     expect(screen.getByText(BIKE.en)).toBeInTheDocument()
     expect(input()).toHaveValue('')
     press('Show answer')
-    expect(JSON.parse(localStorage.getItem('conjugationDrillSession')!).log.map((entry: LogEntry) => [entry.correct, !!entry.shown, entry.response])).toEqual([[false, true, ''], [true, false, '昨日は店でコーヒーを飲んだ'], [false, true, '']])
+    expect(JSON.parse(localStorage.getItem('conjugationDrillSession')!).log.map((entry: LogEntry) => [entry.outcome, entry.response])).toEqual([['shown', ''], ['correct', '昨日は店でコーヒーを飲んだ'], ['shown', '']])
     press('End session')
     expect(screen.getByRole('main')).toHaveTextContent('1 of 2 completed, in 3 attempts')
     expect(within(screen.getByRole('table', { name: 'To review' })).getByText('Answer shown')).toBeInTheDocument()
@@ -773,11 +773,11 @@ describe('the score of a Say It session (issue #217)', () => {
     expect(attempts).toHaveTextContent('2 attempts')
   })
 
-  it('is a tidy page for a session from before the notes and the furigana', () => {
-    const old = (id: number, q: SayItQuestion, response: string, extra: Partial<LogEntry>) => ({ id: `say-it-${id}`, question: q.en, givenWordHtml: 'x', response, answer: ['本物の文'], correct: false, page: { href: `/grammar/${q.pattern}`, name: q.patternName }, ...extra })
-    sessionStorage.setItem('conjugationDrillScore', JSON.stringify({ ...startSession([BIKE].map(spec)), masteredCount: 1, totalQuestions: 3, log: [old(0, BIKE, 'まちがい', {}), old(1, STOLEN, 'わからない', { neutral: true }), old(2, COFFEE, 'のんだ', { correct: true })] }))
+  it('is a tidy page for a session from before the notes, the furigana and the one outcome of an entry', () => {
+    const old = (id: number, q: SayItQuestion, response: string, extra: { correct?: boolean; neutral?: boolean; shown?: boolean }) => ({ id: `say-it-${id}`, question: q.en, givenWordHtml: 'x', response, answer: ['本物の文'], correct: false, page: { href: `/grammar/${q.pattern}`, name: q.patternName }, ...extra })
+    sessionStorage.setItem('conjugationDrillScore', JSON.stringify({ ...startSession([BIKE].map(spec)), masteredCount: 1, totalQuestions: 3, log: [old(0, BIKE, 'まちがい', {}), old(0, BIKE, '', { shown: true }), old(1, STOLEN, 'わからない', { neutral: true }), old(2, COFFEE, 'のんだ', { correct: true })] }))
     render(<Practice />)
-    expect(rows('To review')[0][1]).toHaveTextContent(/^Your answer まちがい$/)
+    expect(rows('To review')[0][1]).toHaveTextContent(/^Your answer まちがい ?Answer shown$/)
     expect(rows('Not counted')[0][1]).toHaveTextContent("わからない We can't check this one.")
     expect(rows('Completed')[0][2]).toHaveTextContent('本物の文')
     expect(screen.getByRole('main').textContent).not.toMatch(/undefined|null/)

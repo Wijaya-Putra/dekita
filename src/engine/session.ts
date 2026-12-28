@@ -3,18 +3,21 @@ import type { SayItQuestion } from './sayIt'
 import type { SayItGrade } from './sayItGrade'
 import type { QuestionSpec } from './types'
 
+/**
+ * How one answer ended. neutral: it has different grammar, or the site could not check it, so it counts neither as correct nor as missed (issues #213 and #214).
+ * shown: the learner opened the answer, so the question is missed and comes back, but nothing was wrong (issue #216).
+ */
+export type Outcome = 'correct' | 'wrong' | 'neutral' | 'shown'
+
 export interface LogEntry {
   id: string
   question: string
   /** The given Word, or the sentence of a Particle Question. Empty for a JLPT question: its stem is below. */
   givenWordHtml: string
+  /** Empty when the outcome is 'shown'. */
   response: string
   answer: string[]
-  correct: boolean
-  /** The answer has different grammar, or the site could not check it: it counts neither as correct nor as missed (issues #213 and #214). */
-  neutral?: boolean
-  /** The learner opened the answer: the question is missed and comes back, but nothing was wrong (issue #216). The response is empty then. */
-  shown?: boolean
+  outcome: Outcome
   /** The grade of a Say It reply: what was wrong, and where. A session that was saved before issue #214 has none. */
   grade?: SayItGrade
   /** The Example Sentence of a Say It question with its readings and its Target Pattern, and the style. A session that was saved before issue #217 has none. */
@@ -50,7 +53,7 @@ export function currentSpec(session: SessionState): QuestionSpec | undefined {
 }
 
 /** The questions that do not come back: the completed ones and the neutral ones. */
-export const doneCount = (session: SessionState): number => session.masteredCount + session.log.filter((entry) => entry.neutral).length
+export const doneCount = (session: SessionState): number => session.masteredCount + session.log.filter(({ outcome }) => outcome === 'neutral').length
 
 export function isSessionComplete(session: SessionState): boolean {
   return session.queue.length === 0
@@ -66,11 +69,11 @@ export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: L
   const log = [...session.log, entry]
   const rest = session.queue.slice(1)
 
-  if (entry.correct) {
+  if (entry.outcome === 'correct') {
     return { ...session, queue: rest, masteredCount: session.masteredCount + 1, log }
   }
 
-  if (entry.neutral) {
+  if (entry.outcome === 'neutral') {
     const missed = outcomeOf(log.filter(({ id }) => id === entry.id)) === 'missed'
     return { ...session, queue: rest, log, ...(missed && { missed: [...(session.missed ?? []), spec] }) }
   }
@@ -80,8 +83,8 @@ export function recordAnswer(session: SessionState, spec: QuestionSpec, entry: L
 
 /** How a question stands after its attempts. It is neutral only when no attempt was wrong or shown. */
 export function outcomeOf(attempts: LogEntry[]): 'completed' | 'missed' | 'neutral' {
-  if (attempts.at(-1)!.correct) return 'completed'
-  return attempts.every((entry) => entry.neutral) ? 'neutral' : 'missed'
+  if (attempts.at(-1)!.outcome === 'correct') return 'completed'
+  return attempts.every(({ outcome }) => outcome === 'neutral') ? 'neutral' : 'missed'
 }
 
 /** The questions that the learner answered but did not complete, once each, in the order in which they were first asked. A question that the session never got to is not one of them. */

@@ -7,12 +7,13 @@ import { AnswerResult } from '@/features/practice/ResultBar'
 import { TypedAnswer } from '@/features/practice/TypedAnswer'
 import { useQuestionFlow } from '@/features/practice/useQuestionFlow'
 import { RuleText } from '@/features/practice/Why'
+import type { Feedback } from '@/features/practice/useQuizEngine'
 import type { SampleQuestion as Sample } from './sampleQuestions'
 
 /** One Typed question at a time, made of the parts of the Practice question screen. Those parts import single files of the engine, because the whole engine would add 45 KB of rules to the landing page. */
 export function SampleQuestion({ samples }: { samples: Sample[] }) {
   const [index, setIndex] = useState(0)
-  const [feedback, setFeedback] = useState<{ correct: boolean; response: string } | null>(null)
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
   const sample = samples[index]
   const accepted = [...sample.answerKana, ...sample.answerKanji]
   const { questionRef, inputRef, resultRef, nextRef } = useQuestionFlow({ question: sample, feedback, choice: false, inPage: true, proceed })
@@ -40,10 +41,10 @@ export function SampleQuestion({ samples }: { samples: Sample[] }) {
           accepted={accepted}
           describedBy="sample-question"
           silent
-          onAnswer={(response) => setFeedback({ correct: accepted.includes(response), response })}
+          onAnswer={(response) => setFeedback({ outcome: accepted.includes(response) ? 'correct' : 'wrong', response })}
           onNext={proceed}
         />
-        {feedback && !feedback.correct && <YourAnswer response={feedback.response} questionData={sample} />}
+        {feedback && feedback.outcome === 'wrong' && <YourAnswer response={feedback.response} questionData={sample} />}
         <AnswerResult feedback={feedback} proceed={proceed} ref={resultRef} nextRef={nextRef} belowChoices={false} accepted={<AnswerList answers={sample.answerReadingHtml} />} />
       </div>
       {feedback && (
